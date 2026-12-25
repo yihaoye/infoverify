@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "InfoVerify stance eval (local test only)",
+  "version": "0.0.1",
+  "description": "Runs the same claim/headline pairs through Gemini Nano and small NLI models.",
+  "minimum_chrome_version": "138",
+  "permissions": ["storage"],
+  "action": { "default_title": "Open the stance eval page" },
+  "background": { "service_worker": "background.js" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": { "value": "require-corp" },
+  "cross_origin_opener_policy": { "value": "same-origin" }
+}
