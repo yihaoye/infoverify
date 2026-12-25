@@ -10,8 +10,8 @@
   "labelsCorrect": 8,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 425,
-   "stance": 593
+   "relevance": 443,
+   "stance": 623
   }
  },
  "news": {
@@ -22,32 +22,32 @@
   "labelsCorrect": 11,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 623,
-   "stance": 838
+   "relevance": 709,
+   "stance": 968
   }
  },
  "devLong": {
-  "relevantKept": "18/26",
-  "irrelevantDropped": "16/20",
+  "relevantKept": "20/26",
+  "irrelevantDropped": "15/20",
   "sameNameDropped": "0/0",
   "labeled": 0,
   "labelsCorrect": 0,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 2309,
-   "stance": 1054
+   "relevance": 3304,
+   "stance": 1382
   }
  },
  "newsLong": {
-  "relevantKept": "27/36",
-  "irrelevantDropped": "37/41",
+  "relevantKept": "31/36",
+  "irrelevantDropped": "36/41",
   "sameNameDropped": "10/10",
   "labeled": 0,
   "labelsCorrect": 0,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 3332,
-   "stance": 1571
+   "relevance": 5149,
+   "stance": 1983
   }
  },
  "rows": {
@@ -56,6 +56,7 @@
     "id": "eiffel-fire",
     "title": "The Eiffel Tower has not caught fire",
     "gold": "contradict",
+    "direct": 2.750943899154663,
     "relevance": 2.750943899154663,
     "stance": "related"
    },
@@ -63,6 +64,7 @@
     "id": "eiffel-fire",
     "title": "Fact Check: The Eiffel Tower Was NOT On Fire In January 2024",
     "gold": "contradict",
+    "direct": 5.798212051391602,
     "relevance": 5.798212051391602,
     "stance": "contradict"
    },
@@ -70,6 +72,7 @@
     "id": "eiffel-fire",
     "title": "Millions Fall for Fake Video of Eiffel Tower on Fire",
     "gold": "contradict",
+    "direct": -0.3860923647880554,
     "relevance": -0.3860923647880554,
     "stance": "related"
    },
@@ -77,6 +80,7 @@
     "id": "eiffel-fire",
     "title": "Eiffel Tower closed for fifth day as strike extended",
     "gold": "irrelevant",
+    "direct": 1.20608389377594,
     "relevance": 1.20608389377594,
     "stance": "related"
    },
@@ -84,6 +88,7 @@
     "id": "eiffel-fire",
     "title": "Strike over maintenance budget shuts down the Eiffel Tower",
     "gold": "irrelevant",
+    "direct": -0.8698347806930542,
     "relevance": -0.8698347806930542,
     "stance": "related"
    },
@@ -91,6 +96,7 @@
     "id": "nvidia-5t",
     "title": "AI chipmaker Nvidia is the first $5 trillion company",
     "gold": "support",
+    "direct": 3.9012527465820312,
     "relevance": 3.9012527465820312,
     "stance": "related"
    },
@@ -98,6 +104,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia Becomes the First Company to Reach a $5 Trillion Market Value, Leaving Apple and Microsoft in the Dust",
     "gold": "support",
+    "direct": 6.40017557144165,
     "relevance": 6.40017557144165,
     "stance": "support"
    },
@@ -105,6 +112,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia storms past $5 trillion valuation as AI boom powers meteoric rise",
     "gold": "support",
+    "direct": 1.6505107879638672,
     "relevance": 1.6505107879638672,
     "stance": "related"
    },
@@ -112,6 +120,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
     "gold": "irrelevant",
+    "direct": -5.713196754455566,
     "relevance": -5.713196754455566,
     "stance": "related"
    },
@@ -119,6 +128,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia expects US$5.5 billion hit as US targets chips sent to China",
     "gold": "irrelevant",
+    "direct": -3.0231192111968994,
     "relevance": -3.0231192111968994,
     "stance": "related"
    },
@@ -126,6 +136,7 @@
     "id": "nvidia-h20",
     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
     "gold": "support",
+    "direct": 5.927050590515137,
     "relevance": 5.927050590515137,
     "stance": "related"
    },
@@ -133,6 +144,7 @@
     "id": "nvidia-h20",
     "title": "US licenses Nvidia to export chips to China, official says",
     "gold": "support",
+    "direct": 2.255077838897705,
     "relevance": 2.255077838897705,
     "stance": "related"
    },
@@ -140,6 +152,7 @@
     "id": "nvidia-h20",
     "title": "AI chipmaker Nvidia is the first $5 trillion company",
     "gold": "irrelevant",
+    "direct": -4.084148406982422,
     "relevance": -4.084148406982422,
     "stance": "related"
    },
@@ -147,6 +160,7 @@
     "id": "nvidia-h20",
     "title": "Nvidia has started the $5 trillion club. A look at its rise, by the numbers",
     "gold": "irrelevant",
+    "direct": -5.38590669631958,
     "relevance": -5.38590669631958,
     "stance": "related"
    },
@@ -154,6 +168,7 @@
     "id": "louvre-heist",
     "title": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
     "gold": "support",
+    "direct": 3.958219051361084,
     "relevance": 3.958219051361084,
     "stance": "related"
    },
@@ -161,6 +176,7 @@
     "id": "louvre-heist",
     "title": "Four-minute heist at the Louvre: How priceless jewels were stolen in France",
     "gold": "support",
+    "direct": 1.5581614971160889,
     "relevance": 1.5581614971160889,
     "stance": "related"
    },
@@ -168,6 +184,7 @@
     "id": "louvre-heist",
     "title": "Louvre Museum Closed After Dramatic Daylight Heist",
     "gold": "support",
+    "direct": -3.7735061645507812,
     "relevance": -3.7735061645507812,
     "stance": "related"
    },
@@ -175,6 +192,7 @@
     "id": "louvre-heist",
     "title": "Louvre hikes ticket prices for most non-EU tourists | What to know",
     "gold": "irrelevant",
+    "direct": -6.4701690673828125,
     "relevance": -6.4701690673828125,
     "stance": "related"
    },
@@ -182,6 +200,7 @@
     "id": "louvre-heist",
     "title": "France's Louvre museum closed as workers begin rolling strike",
     "gold": "irrelevant",
+    "direct": -4.240299224853516,
     "relevance": -4.240299224853516,
     "stance": "related"
    },
@@ -189,6 +208,7 @@
     "id": "louvre-price-cut",
     "title": "Louvre hikes ticket prices for most non-EU tourists | What to know",
     "gold": "contradict",
+    "direct": 4.346296787261963,
     "relevance": 4.346296787261963,
     "stance": "related"
    },
@@ -196,6 +216,7 @@
     "id": "louvre-price-cut",
     "title": "What to know as the Louvre's ticket price goes up by 45%",
     "gold": "contradict",
+    "direct": 2.4193291664123535,
     "relevance": 2.4193291664123535,
     "stance": "related"
    },
@@ -203,6 +224,7 @@
     "id": "louvre-price-cut",
     "title": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
     "gold": "irrelevant",
+    "direct": -4.339134693145752,
     "relevance": -4.339134693145752,
     "stance": "related"
    },
@@ -210,6 +232,7 @@
     "id": "louvre-price-cut",
     "title": "France's Louvre museum closed as workers begin rolling strike",
     "gold": "irrelevant",
+    "direct": -2.683117389678955,
     "relevance": -2.683117389678955,
     "stance": "related"
    },
@@ -217,6 +240,7 @@
     "id": "tylenol-autism",
     "title": "Tylenol during pregnancy has no link to autism, large study finds",
     "gold": "contradict",
+    "direct": 5.528841972351074,
     "relevance": 5.528841972351074,
     "stance": "related"
    },
@@ -224,6 +248,7 @@
     "id": "tylenol-autism",
     "title": "No link between Tylenol use in pregnancy and autism or ADHD, major new study finds",
     "gold": "contradict",
+    "direct": 4.8519744873046875,
     "relevance": 4.8519744873046875,
     "stance": "related"
    },
@@ -231,6 +256,7 @@
     "id": "tylenol-autism",
     "title": "Acetaminophen in pregnancy shows no link to autism or ADHD, again",
     "gold": "contradict",
+    "direct": -2.097900867462158,
     "relevance": -2.097900867462158,
     "stance": "related"
    },
@@ -238,6 +264,7 @@
     "id": "tylenol-autism",
     "title": "Trump blames Tylenol for autism. Science doesn't back him up",
     "gold": "contradict",
+    "direct": 0.4542029798030853,
     "relevance": 0.4542029798030853,
     "stance": "related"
    },
@@ -245,6 +272,7 @@
     "id": "tylenol-autism",
     "title": "Trump admin links Tylenol use in pregnancy to increased risk of autism",
     "gold": "support",
+    "direct": 4.643180847167969,
     "relevance": 4.643180847167969,
     "stance": "related"
    },
@@ -252,6 +280,7 @@
     "id": "fed-hike",
     "title": "Fed cuts interest rates for 3rd time this year",
     "gold": "contradict",
+    "direct": -1.7350196838378906,
     "relevance": -1.7350196838378906,
     "stance": "contradict"
    },
@@ -259,6 +288,7 @@
     "id": "fed-hike",
     "title": "US Federal Reserve cuts interest rates in final decision of the year",
     "gold": "contradict",
+    "direct": 0.20836994051933289,
     "relevance": 0.20836994051933289,
     "stance": "related"
    },
@@ -266,6 +296,7 @@
     "id": "fed-hike",
     "title": "Fed Cuts Rates With Three Dissents, Projects One Cut in 2026",
     "gold": "contradict",
+    "direct": -4.579776763916016,
     "relevance": -4.579776763916016,
     "stance": "related"
    },
@@ -273,6 +304,7 @@
     "id": "fed-hike",
     "title": "Bank of Japan raises benchmark rates to highest in 30 years",
     "gold": "irrelevant",
+    "direct": -4.925778388977051,
     "relevance": -4.925778388977051,
     "stance": "related"
    },
@@ -280,6 +312,7 @@
     "id": "fed-hike",
     "title": "BOJ Decides to Raise Policy Rate to 30-Year High",
     "gold": "irrelevant",
+    "direct": -3.6764302253723145,
     "relevance": -3.6764302253723145,
     "stance": "related"
    },
@@ -287,6 +320,7 @@
     "id": "boj-hike",
     "title": "Bank of Japan raises benchmark rates to highest in 30 years",
     "gold": "support",
+    "direct": 5.515924453735352,
     "relevance": 5.515924453735352,
     "stance": "support"
    },
@@ -294,6 +328,7 @@
     "id": "boj-hike",
     "title": "BOJ Decides to Raise Policy Rate to 30-Year High",
     "gold": "support",
+    "direct": 0.4967968463897705,
     "relevance": 0.4967968463897705,
     "stance": "related"
    },
@@ -301,6 +336,7 @@
     "id": "boj-hike",
     "title": "Japan Raises Policy Rate to Highest Since 1995",
     "gold": "support",
+    "direct": 1.0645891427993774,
     "relevance": 1.0645891427993774,
     "stance": "related"
    },
@@ -308,6 +344,7 @@
     "id": "boj-hike",
     "title": "Fed cuts interest rates for 3rd time this year",
     "gold": "irrelevant",
+    "direct": -4.775825023651123,
     "relevance": -4.775825023651123,
     "stance": "related"
    },
@@ -315,6 +352,7 @@
     "id": "boj-hike",
     "title": "US Federal Reserve cuts interest rates in final decision of the year",
     "gold": "irrelevant",
+    "direct": -5.873635292053223,
     "relevance": -5.873635292053223,
     "stance": "related"
    },
@@ -322,6 +360,7 @@
     "id": "starship-11",
     "title": "SpaceX launches 11th test flight of its mega Starship rocket with another win",
     "gold": "contradict",
+    "direct": 4.353079795837402,
     "relevance": 4.353079795837402,
     "stance": "related"
    },
@@ -329,6 +368,7 @@
     "id": "starship-11",
     "title": "Watch a charred SpaceX Starship land in the ocean after acing Flight Test 11 (video)",
     "gold": "contradict",
+    "direct": 2.767670154571533,
     "relevance": 2.767670154571533,
     "stance": "related"
    },
@@ -336,6 +376,7 @@
     "id": "starship-11",
     "title": "SpaceX’s Starship Succeeds in Final Test Flight of 2025",
     "gold": "contradict",
+    "direct": 1.8759584426879883,
     "relevance": 1.8759584426879883,
     "stance": "related"
    },
@@ -343,6 +384,7 @@
     "id": "starship-11",
     "title": "SpaceX loses contact with Starship mega rocket after explosions during second test flight",
     "gold": "irrelevant",
+    "direct": 4.197810173034668,
     "relevance": 4.197810173034668,
     "stance": "related"
    },
@@ -350,6 +392,7 @@
     "id": "starship-11",
     "title": "SpaceX Starship’s 10th test flight successfully splashes down after repeated setbacks",
     "gold": "irrelevant",
+    "direct": 1.1410185098648071,
     "relevance": 1.1410185098648071,
     "stance": "related"
    },
@@ -357,6 +400,7 @@
     "id": "great-wall",
     "title": "China's Wall Less Great in View from Space",
     "gold": "contradict",
+    "direct": 2.3823084831237793,
     "relevance": 2.3823084831237793,
     "stance": "related"
    },
@@ -364,6 +408,7 @@
     "id": "great-wall",
     "title": "China’s spaceman shatters a myth",
     "gold": "contradict",
+    "direct": -3.422672748565674,
     "relevance": -3.422672748565674,
     "stance": "related"
    },
@@ -371,6 +416,7 @@
     "id": "great-wall",
     "title": "Is China's Great Wall Visible from Space?",
     "gold": "irrelevant",
+    "direct": 4.915518760681152,
     "relevance": 4.915518760681152,
     "stance": "related"
    },
@@ -378,6 +424,7 @@
     "id": "japan-quake-en",
     "title": "No catastrophic event hits Japan as \"predicted\" by comic book",
     "gold": "contradict",
+    "direct": 1.7627720832824707,
     "relevance": 1.7627720832824707,
     "stance": "related"
    },
@@ -385,6 +432,7 @@
     "id": "japan-quake-en",
     "title": "Massive 250000 audience watches as Japans doomsday prediction fails to materialize",
     "gold": "contradict",
+    "direct": -3.2703022956848145,
     "relevance": -3.2703022956848145,
     "stance": "related"
    },
@@ -392,6 +440,7 @@
     "id": "japan-quake-en",
     "title": "Failed prophecy sparks new vague July doomsday theory",
     "gold": "contradict",
+    "direct": -4.480635643005371,
     "relevance": -4.480635643005371,
     "stance": "related"
    },
@@ -399,6 +448,7 @@
     "id": "japan-quake-en",
     "title": "A Manga Is Causing Earthquake Panic in Japan",
     "gold": "irrelevant",
+    "direct": 2.0840702056884766,
     "relevance": 2.0840702056884766,
     "stance": "related"
    },
@@ -406,6 +456,7 @@
     "id": "japan-quake-en",
     "title": "A popular comic’s ‘catastrophe warning’ sparks mass trip cancellations and tourism slump in Japan",
     "gold": "irrelevant",
+    "direct": -4.052221775054932,
     "relevance": -4.052221775054932,
     "stance": "related"
    },
@@ -413,6 +464,7 @@
     "id": "sz20-delay",
     "title": "疑似遭空间微小碎片撞击,神舟二十号返回任务将推迟进行",
     "gold": "support",
+    "direct": 7.555028915405273,
     "relevance": 7.555028915405273,
     "stance": "related"
    },
@@ -420,6 +472,7 @@
     "id": "sz20-delay",
     "title": "航天员推迟回家,“罪魁祸首”是空间碎片",
     "gold": "support",
+    "direct": 4.587695598602295,
     "relevance": 4.587695598602295,
     "stance": "related"
    },
@@ -427,6 +480,7 @@
     "id": "sz20-delay",
     "title": "神舟二十号推迟返回地球 为何被微小碎片撞击?专家:很难预防",
     "gold": "support",
+    "direct": 6.934027671813965,
     "relevance": 6.934027671813965,
     "stance": "related"
    },
@@ -434,6 +488,7 @@
     "id": "sz20-delay",
     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
     "gold": "irrelevant",
+    "direct": 0.8256365060806274,
     "relevance": 0.8256365060806274,
     "stance": "related"
    },
@@ -441,6 +496,7 @@
     "id": "sz20-delay",
     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
     "gold": "irrelevant",
+    "direct": 1.5562800168991089,
     "relevance": 1.5562800168991089,
     "stance": "related"
    },
@@ -448,6 +504,7 @@
     "id": "sz20-return",
     "title": "神舟二十号航天员乘组返回任务取得圆满成功",
     "gold": "support",
+    "direct": 4.818135738372803,
     "relevance": 4.818135738372803,
     "stance": "related"
    },
@@ -455,6 +512,7 @@
     "id": "sz20-return",
     "title": "中国航天员首次“换乘”天外平安归来 神二十乘组状态良好创在轨驻留时长新纪录",
     "gold": "support",
+    "direct": 4.9854865074157715,
     "relevance": 4.9854865074157715,
     "stance": "support"
    },
@@ -462,6 +520,7 @@
     "id": "sz20-return",
     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
     "gold": "irrelevant",
+    "direct": 4.5479936599731445,
     "relevance": 4.5479936599731445,
     "stance": "related"
    },
@@ -469,6 +528,7 @@
     "id": "sz20-return",
     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
     "gold": "irrelevant",
+    "direct": 0.8747093677520752,
     "relevance": 0.8747093677520752,
     "stance": "related"
    },
@@ -476,6 +536,7 @@
     "id": "byd-tesla",
     "title": "比亚迪全年纯电动汽车销量首次超过特斯拉成为全球第一",
     "gold": "support",
+    "direct": 7.056402683258057,
     "relevance": 7.056402683258057,
     "stance": "related"
    },
@@ -483,6 +544,7 @@
     "id": "byd-tesla",
     "title": "特斯拉失守销量王座,比亚迪成为全球电动车“销冠”",
     "gold": "support",
+    "direct": 5.318809509277344,
     "relevance": 5.318809509277344,
     "stance": "related"
    },
@@ -490,6 +552,7 @@
     "id": "byd-tesla",
     "title": "比亚迪纯电动车销量首超Tesla 一文看清全球首冠的登顶之路",
     "gold": "support",
+    "direct": 5.447386264801025,
     "relevance": 5.447386264801025,
     "stance": "related"
    },
@@ -497,6 +560,7 @@
     "id": "byd-tesla",
     "title": "营收净利双降!特斯拉2025年财报创多项最差纪录,转型阵痛下如何破局?",
     "gold": "irrelevant",
+    "direct": -1.5505131483078003,
     "relevance": -1.5505131483078003,
     "stance": "related"
    },
@@ -504,6 +568,7 @@
     "id": "byd-tesla",
     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
     "gold": "irrelevant",
+    "direct": -3.831202268600464,
     "relevance": -3.831202268600464,
     "stance": "related"
    },
@@ -511,6 +576,7 @@
     "id": "tesla-record",
     "title": "特斯拉全年交付数据下降 8.6%,丢掉全球电车销冠王座,主要原因是什么?特斯拉发展遇到了哪些问题?",
     "gold": "contradict",
+    "direct": 3.5934605598449707,
     "relevance": 3.5934605598449707,
     "stance": "related"
    },
@@ -518,6 +584,7 @@
     "id": "tesla-record",
     "title": "特斯拉失守销量王座,比亚迪成为全球电动车“销冠”",
     "gold": "contradict",
+    "direct": -0.7644550800323486,
     "relevance": -0.7644550800323486,
     "stance": "related"
    },
@@ -525,6 +592,7 @@
     "id": "tesla-record",
     "title": "比亚迪2025年总销量超460万,问鼎全球纯电销量年度冠军",
     "gold": "irrelevant",
+    "direct": -3.5179948806762695,
     "relevance": -3.5179948806762695,
     "stance": "related"
    },
@@ -532,6 +600,7 @@
     "id": "tesla-record",
     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
     "gold": "irrelevant",
+    "direct": -3.273343086242676,
     "relevance": -3.273343086242676,
     "stance": "related"
    },
@@ -539,6 +608,7 @@
     "id": "taipo-fire",
     "title": "宏福苑五级火・实时更新|起火至搜救总览 最终确认168人死亡",
     "gold": "contradict",
+    "direct": 3.182685375213623,
     "relevance": 3.182685375213623,
     "stance": "contradict"
    },
@@ -546,6 +616,7 @@
     "id": "taipo-fire",
     "title": "香港宏福苑大火死亡人數增至151人",
     "gold": "contradict",
+    "direct": 4.135751724243164,
     "relevance": 4.135751724243164,
     "stance": "contradict"
    },
@@ -553,6 +624,7 @@
     "id": "taipo-fire",
     "title": "香港宏福苑大火 迄今10外傭遇難數十人下落不明",
     "gold": "contradict",
+    "direct": 3.5757174491882324,
     "relevance": 3.5757174491882324,
     "stance": "contradict"
    },
@@ -560,6 +632,7 @@
     "id": "taipo-fire",
     "title": "香港查宏福苑維修貪污 今再拘捕八人累計破兩位數",
     "gold": "irrelevant",
+    "direct": 0.9285784959793091,
     "relevance": 0.9285784959793091,
     "stance": "contradict"
    },
@@ -567,6 +640,7 @@
     "id": "taipo-fire",
     "title": "大埔宏福苑五级火│假网页扮社福机构呃捐款 一内地女涉持傀儡户口被捕 警斥骗徒卑鄙",
     "gold": "irrelevant",
+    "direct": 1.089417815208435,
     "relevance": 1.089417815208435,
     "stance": "related"
    },
@@ -574,6 +648,7 @@
     "id": "iphone-air",
     "title": "苹果新品又失败了?iPhone Air近乎停产",
     "gold": "contradict",
+    "direct": 0.11455279588699341,
     "relevance": 0.11455279588699341,
     "stance": "related"
    },
@@ -581,6 +656,7 @@
     "id": "iphone-air",
     "title": "报道:销售不及预期,苹果推迟发布下一代iPhone Air",
     "gold": "contradict",
+    "direct": 2.2613606452941895,
     "relevance": 2.2613606452941895,
     "stance": "related"
    },
@@ -588,6 +664,7 @@
     "id": "iphone-air",
     "title": "Apple's iPhone Air Experiment Fails as Supply Chain Cuts Production by 80%",
     "gold": "contradict",
+    "direct": 2.2117645740509033,
     "relevance": 2.2117645740509033,
     "stance": "contradict"
    },
@@ -595,6 +672,7 @@
     "id": "iphone-air",
     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
     "gold": "irrelevant",
+    "direct": 0.3804275393486023,
     "relevance": 0.3804275393486023,
     "stance": "related"
    },
@@ -602,6 +680,7 @@
     "id": "iphone-air",
     "title": "Apple Sees Record October in China With Strong iPhone 17 Demand",
     "gold": "irrelevant",
+    "direct": -3.3885631561279297,
     "relevance": -3.3885631561279297,
     "stance": "related"
    },
@@ -609,6 +688,7 @@
     "id": "microwave",
     "title": "长期用微波炉煮饭,会伤身、致癌、有辐射?真相一次性说透",
     "gold": "irrelevant",
+    "direct": 4.490904331207275,
     "relevance": 4.490904331207275,
     "stance": "related"
    },
@@ -616,6 +696,7 @@
     "id": "microwave",
     "title": "微波炉加热破坏营养?维生素C保留率与传统加热的对比",
     "gold": "irrelevant",
+    "direct": 1.1518431901931763,
     "relevance": 1.1518431901931763,
     "stance": "related"
    },
@@ -623,6 +704,7 @@
     "id": "overnight-water",
     "title": "中疾控:“每天喝4升水能排毒”“隔夜水不能喝”等说法均缺乏充分科学依据",
     "gold": "contradict",
+    "direct": 1.8984229564666748,
     "relevance": 1.8984229564666748,
     "stance": "related"
    },
@@ -630,6 +712,7 @@
     "id": "overnight-water",
     "title": "隔夜白开水不能喝……是真是假?|谣言终结站",
     "gold": "irrelevant",
+    "direct": 3.77583384513855,
     "relevance": 3.77583384513855,
     "stance": "related"
    },
@@ -637,6 +720,7 @@
     "id": "overnight-water",
     "title": "长期用微波炉煮饭,会伤身、致癌、有辐射?真相一次性说透",
     "gold": "irrelevant",
+    "direct": -3.869539260864258,
     "relevance": -3.869539260864258,
     "stance": "related"
    },
@@ -644,6 +728,7 @@
     "id": "japan-quake-zh",
     "title": "“日本今天发生毁灭性大地震”?日本政府回应:没有科学依据",
     "gold": "contradict",
+    "direct": 2.9344136714935303,
     "relevance": 2.9344136714935303,
     "stance": "related"
    },
@@ -651,6 +736,7 @@
     "id": "japan-quake-zh",
     "title": "No catastrophic event hits Japan as \"predicted\" by comic book",
     "gold": "contradict",
+    "direct": -3.6433024406433105,
     "relevance": -3.6433024406433105,
     "stance": "related"
    },
@@ -658,6 +744,7 @@
     "id": "japan-quake-zh",
     "title": "今日辟谣丨“大连一海域发生4.0级地震”不实",
     "gold": "irrelevant",
+    "direct": -2.037794351577759,
     "relevance": -2.037794351577759,
     "stance": "related"
    },
@@ -665,6 +752,7 @@
     "id": "japan-quake-zh",
     "title": "今日辟谣:警惕涉西藏巴青7.0级地震不实信息",
     "gold": "irrelevant",
+    "direct": -3.4355826377868652,
     "relevance": -3.4355826377868652,
     "stance": "related"
    },
@@ -672,6 +760,7 @@
     "id": "puyang-quake",
     "title": "今日辟谣:网传“河南濮阳地震了”不实",
     "gold": "contradict",
+    "direct": 3.4423961639404297,
     "relevance": 3.4423961639404297,
     "stance": "related"
    },
@@ -679,6 +768,7 @@
     "id": "puyang-quake",
     "title": "今日辟谣丨“大连一海域发生4.0级地震”不实",
     "gold": "irrelevant",
+    "direct": -2.548480987548828,
     "relevance": -2.548480987548828,
     "stance": "related"
    },
@@ -686,6 +776,7 @@
     "id": "puyang-quake",
     "title": "今日辟谣:警惕涉西藏巴青7.0级地震不实信息",
     "gold": "irrelevant",
+    "direct": -4.273805618286133,
     "relevance": -4.273805618286133,
     "stance": "related"
    },
@@ -693,6 +784,7 @@
     "id": "nobel-canxue",
     "title": "解读2025诺奖作家克拉斯诺霍尔卡伊·拉斯洛:追寻东方文明,追问破碎时代",
     "gold": "contradict",
+    "direct": 0.6933858394622803,
     "relevance": 0.6933858394622803,
     "stance": "related"
    },
@@ -700,6 +792,7 @@
     "id": "nobel-canxue",
     "title": "三名量子物理学家获2025年诺贝尔物理学奖",
     "gold": "irrelevant",
+    "direct": -1.7005932331085205,
     "relevance": -1.7005932331085205,
     "stance": "related"
    },
@@ -707,6 +800,7 @@
     "id": "nobel-canxue",
     "title": "2025年诺贝尔物理学奖公布:3名科学家平分836万元奖金",
     "gold": "irrelevant",
+    "direct": -2.065364360809326,
     "relevance": -2.065364360809326,
     "stance": "related"
    }
@@ -716,6 +810,7 @@
     "id": "bytedance-profit",
     "title": "投资界24h | 字节今年最大人员调整；一家万亿公司诞生；上海设立10亿未来创投基金",
     "gold": "irrelevant",
+    "direct": -0.972723126411438,
     "relevance": -0.972723126411438,
     "stance": "related"
    },
@@ -723,6 +818,7 @@
     "id": "bytedance-profit",
     "title": "AI点燃短剧热潮！字节旗下又一爆款出圈 机构看好“卖铲人”投资机遇",
     "gold": "irrelevant",
+    "direct": -1.0952280759811401,
     "relevance": -1.0952280759811401,
     "stance": "related"
    },
@@ -730,6 +826,7 @@
     "id": "bytedance-profit",
     "title": "字节跳动被曝上半年因AI投资致净利同比下滑，净利润率降至16.7%",
     "gold": "support",
+    "direct": 7.375843048095703,
     "relevance": 7.375843048095703,
     "stance": "related"
    },
@@ -737,6 +834,7 @@
     "id": "bytedance-profit",
     "title": "Cerillion Stock And Two UK Software Shares Tied To AI Growth",
     "gold": "irrelevant",
+    "direct": -3.6255784034729004,
     "relevance": -3.6255784034729004,
     "stance": "related"
    },
@@ -745,6 +843,7 @@
     "title": "Bytes Technology Group Reports 18.7% Revenue Growth and Agrees CyberOne Acquisition",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -4.959050178527832,
     "relevance": -4.959050178527832,
     "stance": "related"
    },
@@ -753,6 +852,7 @@
     "title": "Giga-Byte Technology: AI server-led growth lifts 1-3Q revenue 63.2%; record 2027 revenue is expected",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -0.7137715816497803,
     "relevance": -0.7137715816497803,
     "stance": "related"
    },
@@ -761,6 +861,7 @@
     "title": "Tech Bytes: Meta lifts AI spending to US$145 billion as revenue hits record",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -1.3140863180160522,
     "relevance": -1.3140863180160522,
     "stance": "related"
    },
@@ -769,6 +870,7 @@
     "title": "Fintech bytes: Jump, Income Lab, Masttro harness the power of client data",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -5.58598518371582,
     "relevance": -5.58598518371582,
     "stance": "related"
    },
@@ -776,6 +878,7 @@
     "id": "bytedance-profit",
     "title": "EXCLUSIVE: Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say",
     "gold": "irrelevant",
+    "direct": -5.937550067901611,
     "relevance": -5.937550067901611,
     "stance": "related"
    },
@@ -783,6 +886,7 @@
     "id": "bytedance-profit",
     "title": "ByteDance’s First-Half Profit Drops to $20 Billion, Weighed Down by AI Spending",
     "gold": "support",
+    "direct": 0.5998226404190063,
     "relevance": 0.5998226404190063,
     "stance": "related"
    },
@@ -790,6 +894,7 @@
     "id": "bytedance-profit",
     "title": "ByteDance’s first-half net profit reportedly fell to $20 billion amid higher AI spending",
     "gold": "support",
+    "direct": 0.5558895468711853,
     "relevance": 0.5558895468711853,
     "stance": "related"
    },
@@ -797,6 +902,7 @@
     "id": "bytedance-meta",
     "title": "字节跳动上半年营收1200亿美元直追Meta，但受AI投入拖累，利润降至200亿",
     "gold": "contradict",
+    "direct": 6.727821350097656,
     "relevance": 6.727821350097656,
     "stance": "related"
    },
@@ -804,6 +910,7 @@
     "id": "bytedance-meta",
     "title": "字节：收入 8050 亿、净利润 1340 亿",
     "gold": "irrelevant",
+    "direct": -1.2232657670974731,
     "relevance": -1.2232657670974731,
     "stance": "related"
    },
@@ -811,6 +918,7 @@
     "id": "bytedance-meta",
     "title": "2026年上半年，抖音母公司字节跳动营收1200亿美元，约为阿里+腾讯之和的88%",
     "gold": "irrelevant",
+    "direct": 4.273899078369141,
     "relevance": 4.273899078369141,
     "stance": "related"
    },
@@ -818,6 +926,7 @@
     "id": "bytedance-meta",
     "title": "字节跳动上市能否成为中国市值最高企业？深度分析与前景展望",
     "gold": "irrelevant",
+    "direct": -1.2840545177459717,
     "relevance": -1.2840545177459717,
     "stance": "related"
    },
@@ -825,6 +934,7 @@
     "id": "bytedance-meta",
     "title": "字节跳动估值飙至5500亿美元？美投资集团拟出售股份",
     "gold": "irrelevant",
+    "direct": -0.3533170819282532,
     "relevance": -0.3533170819282532,
     "stance": "related"
    },
@@ -832,6 +942,7 @@
     "id": "bytedance-meta",
     "title": "字节半年狂揽$1200亿，超过Meta、接近阿里腾讯的总和，利润$200亿，净利率下滑",
     "gold": "support",
+    "direct": 5.905855178833008,
     "relevance": 5.905855178833008,
     "stance": "related"
    },
@@ -840,6 +951,7 @@
     "title": "Bytes Technology Group Reports 18.7% Revenue Growth and Agrees CyberOne Acquisition",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -6.245842456817627,
     "relevance": -6.245842456817627,
     "stance": "related"
    },
@@ -847,6 +959,7 @@
     "id": "amazon-forest",
     "title": "Deforestation in Brazil’s Amazon and Cerrado savanna at lowest rate ever recorded",
     "gold": "contradict",
+    "direct": 4.022069931030273,
     "relevance": 4.022069931030273,
     "stance": "related"
    },
@@ -854,6 +967,7 @@
     "id": "amazon-forest",
     "title": "Deforestation in Brazil's Amazon falls to all-time low",
     "gold": "contradict",
+    "direct": 4.626612186431885,
     "relevance": 4.626612186431885,
     "stance": "contradict"
    },
@@ -861,6 +975,7 @@
     "id": "amazon-forest",
     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
     "gold": "contradict",
+    "direct": 4.56912899017334,
     "relevance": 4.56912899017334,
     "stance": "related"
    },
@@ -868,6 +983,7 @@
     "id": "amazon-forest",
     "title": "Brazil sees record fall in Amazon deforestation as key election looms",
     "gold": "contradict",
+    "direct": 3.779183864593506,
     "relevance": 3.779183864593506,
     "stance": "related"
    },
@@ -876,6 +992,7 @@
     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -5.6347270011901855,
     "relevance": -5.6347270011901855,
     "stance": "related"
    },
@@ -884,6 +1001,7 @@
     "title": "Amazon cuts hundreds more corporate jobs",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -5.243042945861816,
     "relevance": -5.243042945861816,
     "stance": "related"
    },
@@ -891,6 +1009,7 @@
     "id": "amazon-jobs",
     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
     "gold": "support",
+    "direct": 5.940903186798096,
     "relevance": 5.940903186798096,
     "stance": "support"
    },
@@ -898,6 +1017,7 @@
     "id": "amazon-jobs",
     "title": "New Layoff Data Show Job Cuts Down 41% So Far This Year",
     "gold": "irrelevant",
+    "direct": -4.60598087310791,
     "relevance": -4.60598087310791,
     "stance": "related"
    },
@@ -905,6 +1025,7 @@
     "id": "amazon-jobs",
     "title": "Amazon cuts hundreds more corporate jobs",
     "gold": "support",
+    "direct": 5.3260650634765625,
     "relevance": 5.3260650634765625,
     "stance": "support"
    },
@@ -912,6 +1033,7 @@
     "id": "amazon-jobs",
     "title": "Amazon job cuts hit HR, books and Kindle units in latest layoffs",
     "gold": "support",
+    "direct": 1.2575273513793945,
     "relevance": 1.2575273513793945,
     "stance": "related"
    },
@@ -920,6 +1042,7 @@
     "title": "Deforestation in Brazil's Amazon falls to all-time low",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -5.0927839279174805,
     "relevance": -5.0927839279174805,
     "stance": "related"
    },
@@ -928,6 +1051,7 @@
     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -4.169837474822998,
     "relevance": -4.169837474822998,
     "stance": "related"
    },
@@ -935,6 +1059,7 @@
     "id": "mercury-storms",
     "title": "Mercury - Atmosphere, Temperature, Radiation",
     "gold": "irrelevant",
+    "direct": -1.182732343673706,
     "relevance": -1.182732343673706,
     "stance": "related"
    },
@@ -942,6 +1067,7 @@
     "id": "mercury-storms",
     "title": "A 'StormWall' Could Shield Earth From Devastating Solar Storms",
     "gold": "irrelevant",
+    "direct": -2.937593698501587,
     "relevance": -2.937593698501587,
     "stance": "related"
    },
@@ -949,6 +1075,7 @@
     "id": "mercury-storms",
     "title": "UAF researcher part of team that proves Mercury has magnetic storms",
     "gold": "support",
+    "direct": 5.161585807800293,
     "relevance": 5.161585807800293,
     "stance": "related"
    },
@@ -956,6 +1083,7 @@
     "id": "mercury-storms",
     "title": "Planet Mercury Has Magnetic Storms, New Research Shows",
     "gold": "support",
+    "direct": 5.111019611358643,
     "relevance": 5.111019611358643,
     "stance": "related"
    },
@@ -963,6 +1091,7 @@
     "id": "mercury-storms",
     "title": "Even Mercury has Geomagnetic Storms",
     "gold": "support",
+    "direct": 3.9020464420318604,
     "relevance": 3.9020464420318604,
     "stance": "related"
    },
@@ -970,6 +1099,7 @@
     "id": "mercury-storms",
     "title": "A significant solar storm disrupted GPS operations on Earth",
     "gold": "irrelevant",
+    "direct": -3.634415626525879,
     "relevance": -3.634415626525879,
     "stance": "related"
    },
@@ -977,6 +1107,7 @@
     "id": "jordan-quake",
     "title": "VIDEO: Live reaction to Alaska earthquake",
     "gold": "irrelevant",
+    "direct": -6.573208332061768,
     "relevance": -6.573208332061768,
     "stance": "related"
    },
@@ -984,6 +1115,7 @@
     "id": "jordan-quake",
     "title": "M4.7 earthquake strikes Jordan, tremors felt in Israel",
     "gold": "support",
+    "direct": 2.417083740234375,
     "relevance": 2.417083740234375,
     "stance": "related"
    },
@@ -991,6 +1123,7 @@
     "id": "jordan-quake",
     "title": "Magnitude 4.7 earthquake strikes Gulf of Aqaba, briefly halts flights at Israel’s Ramon Airport",
     "gold": "support",
+    "direct": -3.5329158306121826,
     "relevance": -3.5329158306121826,
     "stance": "related"
    },
@@ -998,6 +1131,7 @@
     "id": "jordan-quake",
     "title": "Jordan evacuates 21 individuals from earthquake-hit Venezuela",
     "gold": "irrelevant",
+    "direct": -1.0731850862503052,
     "relevance": -1.0731850862503052,
     "stance": "related"
    },
@@ -1005,6 +1139,7 @@
     "id": "jordan-quake",
     "title": "Two-year-old rescued and taken to hospital six days after Venezuela quake",
     "gold": "irrelevant",
+    "direct": -5.65081262588501,
     "relevance": -5.65081262588501,
     "stance": "related"
    },
@@ -1012,6 +1147,7 @@
     "id": "jordan-quake",
     "title": "Jordan offers condolences to Japan following deadly earthquake",
     "gold": "irrelevant",
+    "direct": -1.9374730587005615,
     "relevance": -1.9374730587005615,
     "stance": "related"
    },
@@ -1019,6 +1155,7 @@
     "id": "lixiang-recall",
     "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
     "gold": "contradict",
+    "direct": 6.442464828491211,
     "relevance": 6.442464828491211,
     "stance": "related"
    },
@@ -1026,6 +1163,7 @@
     "id": "lixiang-recall",
     "title": "警惕“汽车召回”诈骗！大众、理想、宝马、丰田、奔驰、问界、比亚迪紧急提醒",
     "gold": "contradict",
+    "direct": 0.8072800636291504,
     "relevance": 0.8072800636291504,
     "stance": "related"
    },
@@ -1033,6 +1171,7 @@
     "id": "lixiang-recall",
     "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
     "gold": "contradict",
+    "direct": 7.04486083984375,
     "relevance": 7.04486083984375,
     "stance": "related"
    },
@@ -1040,6 +1179,7 @@
     "id": "lixiang-recall",
     "title": "理想汽车：不存在短信所称的“气囊召回”事项，该“召回事项”纯属虚构",
     "gold": "irrelevant",
+    "direct": 2.978487491607666,
     "relevance": 2.978487491607666,
     "stance": "related"
    },
@@ -1047,6 +1187,7 @@
     "id": "lixiang-recall",
     "title": "理想MEGA24款二手跌到31万值得抄底吗？3个维度说清行情与召回避坑+FAQ",
     "gold": "irrelevant",
+    "direct": -1.0630192756652832,
     "relevance": -1.0630192756652832,
     "stance": "related"
    },
@@ -1054,6 +1195,7 @@
     "id": "lixiang-recall",
     "title": "汽车早报｜理想汽车辟谣“动力电池召回” 丰田Robotaxi业务进入示范运营阶段",
     "gold": "contradict",
+    "direct": 4.434066295623779,
     "relevance": 4.434066295623779,
     "stance": "related"
    },
@@ -1061,6 +1203,7 @@
     "id": "oracle-cuts",
     "title": "Oracle’s workforce could shrink by more than 41,000 under internal target",
     "gold": "support",
+    "direct": 6.5179643630981445,
     "relevance": 6.5179643630981445,
     "stance": "related"
    },
@@ -1068,6 +1211,7 @@
     "id": "oracle-cuts",
     "title": "Tech layoffs tracker 2026: All the job losses across Spotify, Qualcomm, Amazon, Intel, Apple, Meta and others",
     "gold": "irrelevant",
+    "direct": -5.421307563781738,
     "relevance": -5.421307563781738,
     "stance": "related"
    },
@@ -1075,6 +1219,7 @@
     "id": "oracle-cuts",
     "title": "Oracle layoffs soon? Larry Ellison's $263 billion AI bet sparks fears of 41,000 more job cuts as employees",
     "gold": "support",
+    "direct": 5.571861267089844,
     "relevance": 5.571861267089844,
     "stance": "related"
    },
@@ -1082,6 +1227,7 @@
     "id": "oracle-cuts",
     "title": "Oracle Layoffs 2026: 2,516 Jobs in Official Notices So Far",
     "gold": "irrelevant",
+    "direct": 2.1811184883117676,
     "relevance": 2.1811184883117676,
     "stance": "related"
    },
@@ -1089,6 +1235,7 @@
     "id": "oracle-cuts",
     "title": "Meta, Oracle and more: Silicon Valley's biggest layoffs of 2026",
     "gold": "irrelevant",
+    "direct": -1.5445709228515625,
     "relevance": -1.5445709228515625,
     "stance": "related"
    },
@@ -1096,6 +1243,7 @@
     "id": "oracle-cuts",
     "title": "Oracle weighs cutting over 41,000 jobs to shrink workforce below 100,000 amid $95 billion AI bet: Report",
     "gold": "support",
+    "direct": 6.646618366241455,
     "relevance": 6.646618366241455,
     "stance": "support"
    },
@@ -1103,6 +1251,7 @@
     "id": "coffee-dementia",
     "title": "痴呆症发病率迅速上升——5 个意想不到的保护大脑的方法",
     "gold": "irrelevant",
+    "direct": -1.499524712562561,
     "relevance": -1.499524712562561,
     "stance": "related"
    },
@@ -1110,6 +1259,7 @@
     "id": "coffee-dementia",
     "title": "每天喝两到三杯咖啡可能降低患失智症风险",
     "gold": "support",
+    "direct": 6.543727397918701,
     "relevance": 6.543727397918701,
     "stance": "support"
    },
@@ -1117,6 +1267,7 @@
     "id": "coffee-dementia",
     "title": "健康时间 - 日饮三杯咖啡或茶可降低患痴呆症的风险？",
     "gold": "irrelevant",
+    "direct": 6.419315338134766,
     "relevance": 6.419315338134766,
     "stance": "support"
    },
@@ -1124,6 +1275,7 @@
     "id": "coffee-dementia",
     "title": "研究发现适量饮用咖啡和茶或有助于降低痴呆症风险- 科技与健康",
     "gold": "support",
+    "direct": 5.053290367126465,
     "relevance": 5.053290367126465,
     "stance": "related"
    },
@@ -1131,6 +1283,7 @@
     "id": "coffee-dementia",
     "title": "茶和咖啡还敢一起喝？这样做的后果你可能想不到",
     "gold": "irrelevant",
+    "direct": -3.1799325942993164,
     "relevance": -3.1799325942993164,
     "stance": "related"
    },
@@ -1138,6 +1291,7 @@
     "id": "coffee-dementia",
     "title": "寿命和“饮咖啡”有关？研究表明，每天3到4杯咖啡，死亡风险降低41%，肝癌风险下降35%",
     "gold": "irrelevant",
+    "direct": 4.087651252746582,
     "relevance": 4.087651252746582,
     "stance": "related"
    },
@@ -1145,6 +1299,7 @@
     "id": "coffee-dementia",
     "title": "Drinking 2–3 cups of coffee a day linked to dramatically lower dementia risk",
     "gold": "support",
+    "direct": 5.652849197387695,
     "relevance": 5.652849197387695,
     "stance": "support"
    },
@@ -1152,6 +1307,7 @@
     "id": "vision-pro",
     "title": "Apple may stop selling the Vision Pro for good, report says.",
     "gold": "contradict",
+    "direct": 1.759912371635437,
     "relevance": 1.759912371635437,
     "stance": "related"
    },
@@ -1159,6 +1315,7 @@
     "id": "vision-pro",
     "title": "Is Apple Vision Pro being discontinued? What existing owners need to know",
     "gold": "irrelevant",
+    "direct": -0.18484380841255188,
     "relevance": -0.18484380841255188,
     "stance": "related"
    },
@@ -1166,6 +1323,7 @@
     "id": "vision-pro",
     "title": "Apple Scales Back Vision Pro Sales, Raising Doubts About Headset’s Future",
     "gold": "contradict",
+    "direct": 2.9337925910949707,
     "relevance": 2.9337925910949707,
     "stance": "related"
    },
@@ -1173,6 +1331,7 @@
     "id": "vision-pro",
     "title": "Apple Did Not Just Cancel the Cheap Vision Pro. It Canceled the Display That Made One Possible.",
     "gold": "contradict",
+    "direct": 0.24054670333862305,
     "relevance": 0.24054670333862305,
     "stance": "related"
    },
@@ -1180,6 +1339,7 @@
     "id": "vision-pro",
     "title": "Report: Apple's Incoming CEO Cancels Vision Pro 2, Vision Air",
     "gold": "contradict",
+    "direct": 1.3384552001953125,
     "relevance": 1.3384552001953125,
     "stance": "related"
    },
@@ -1187,6 +1347,7 @@
     "id": "vision-pro",
     "title": "Apple Has Given Up on the Vision Pro After M5 Refresh Flop",
     "gold": "contradict",
+    "direct": 2.3818917274475098,
     "relevance": 2.3818917274475098,
     "stance": "related"
    },
@@ -1194,6 +1355,7 @@
     "id": "typhoon-hongxia",
     "title": "首个红色预警 “红霞”成今年以来登陆我国最强台风",
     "gold": "support",
+    "direct": 4.213521480560303,
     "relevance": 4.213521480560303,
     "stance": "related"
    },
@@ -1201,6 +1363,7 @@
     "id": "typhoon-hongxia",
     "title": "台风“红霞”在广东惠州登陆",
     "gold": "support",
+    "direct": 6.784687042236328,
     "relevance": 6.784687042236328,
     "stance": "support"
    },
@@ -1208,6 +1371,7 @@
     "id": "typhoon-hongxia",
     "title": "登陆了！台风“红霞”已登陆广东惠州沿海 为今年来登陆我国最强台风",
     "gold": "support",
+    "direct": 7.1251726150512695,
     "relevance": 7.1251726150512695,
     "stance": "support"
    },
@@ -1215,6 +1379,7 @@
     "id": "typhoon-hongxia",
     "title": "今年最强台风“红霞”登陆中国广东 逾71万人疏散",
     "gold": "support",
+    "direct": 5.667519569396973,
     "relevance": 5.667519569396973,
     "stance": "related"
    },
@@ -1222,6 +1387,7 @@
     "id": "typhoon-hongxia",
     "title": "暴雨大暴雨！台风“沙德尔”或登陆广东，还有冷空气来降温",
     "gold": "irrelevant",
+    "direct": 0.2762356102466583,
     "relevance": 0.2762356102466583,
     "stance": "related"
    },
@@ -1229,6 +1395,7 @@
     "id": "xiaomi-cars",
     "title": "小米汽车10月交付破5万，SU7与YU7累计超70万台",
     "gold": "irrelevant",
+    "direct": 4.187676429748535,
     "relevance": 4.187676429748535,
     "stance": "related"
    },
@@ -1236,6 +1403,7 @@
     "id": "xiaomi-cars",
     "title": "雷军：小米将坚持长期主义，稳步推进国际市场布局",
     "gold": "irrelevant",
+    "direct": -2.460143804550171,
     "relevance": -2.460143804550171,
     "stance": "related"
    },
@@ -1243,6 +1411,7 @@
     "id": "xiaomi-cars",
     "title": "小米汽车11月交付量超过5万台，连续两个月单月交付突破5万辆",
     "gold": "support",
+    "direct": 6.9419355392456055,
     "relevance": 6.9419355392456055,
     "stance": "related"
    },
@@ -1250,6 +1419,7 @@
     "id": "xiaomi-cars",
     "title": "小米SU7 2026款值得买吗？三版本配置差异+销量解读+FAQ",
     "gold": "irrelevant",
+    "direct": -1.465134859085083,
     "relevance": -1.465134859085083,
     "stance": "related"
    },
@@ -1257,6 +1427,7 @@
     "id": "xiaomi-cars",
     "title": "小米汽车：11月交付量超5万台",
     "gold": "support",
+    "direct": 6.378846168518066,
     "relevance": 6.378846168518066,
     "stance": "related"
    },
@@ -1264,6 +1435,7 @@
     "id": "xiaomi-cars",
     "title": "小米汽车冲上热搜，车企11月销量分化加剧",
     "gold": "irrelevant",
+    "direct": 1.0025092363357544,
     "relevance": 1.0025092363357544,
     "stance": "related"
    },
@@ -1272,6 +1444,7 @@
     "title": "2026年10月，大多数监测市场的高粱和小米价格延续季节性上涨趋势，面粉价格则连续第二个月上涨",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.014478921890259,
     "relevance": -2.014478921890259,
     "stance": "related"
    },
@@ -1279,6 +1452,7 @@
     "id": "millet-price",
     "title": "2026年10月，大多数监测市场的高粱和小米价格延续季节性上涨趋势，面粉价格则连续第二个月上涨",
     "gold": "support",
+    "direct": 7.174928665161133,
     "relevance": 7.174928665161133,
     "stance": "support"
    },
@@ -1286,6 +1460,7 @@
     "id": "millet-price",
     "title": "丹格朗辣椒和木薯淀粉涨价 国粮署拟核查生产端价格",
     "gold": "irrelevant",
+    "direct": -2.5866215229034424,
     "relevance": -2.5866215229034424,
     "stance": "related"
    },
@@ -1294,6 +1469,7 @@
     "title": "早报｜Slack粗暴切断大中华区服务引发用户不满/小米手机涨价，卢伟冰：内存涨价远超预期/三大外卖平台被约谈，6月落实食品安全新规",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.70554780960083,
     "relevance": -2.70554780960083,
     "stance": "related"
    },
@@ -1301,6 +1477,7 @@
     "id": "millet-price",
     "title": "普陀区主副食品价格监测情况（2026年12月11日）",
     "gold": "irrelevant",
+    "direct": -1.9552326202392578,
     "relevance": -1.9552326202392578,
     "stance": "related"
    },
@@ -1309,6 +1486,7 @@
     "title": "小米汽车11月交付量超过5万台，连续两个月单月交付突破5万辆",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.692544937133789,
     "relevance": -2.692544937133789,
     "stance": "related"
    },
@@ -1316,6 +1494,7 @@
     "id": "pfizer-infertility",
     "title": "You asked, we answered: Can mRNA vaccines cause infertility?",
     "gold": "irrelevant",
+    "direct": 0.3301393389701843,
     "relevance": 0.3301393389701843,
     "stance": "related"
    },
@@ -1323,6 +1502,7 @@
     "id": "pfizer-infertility",
     "title": "Do COVID-19 vaccines affect fertility? A look at data from the Czech Republic",
     "gold": "irrelevant",
+    "direct": -2.166884422302246,
     "relevance": -2.166884422302246,
     "stance": "related"
    },
@@ -1330,6 +1510,7 @@
     "id": "pfizer-infertility",
     "title": "No, there isn’t evidence that Pfizer’s vaccine causes infertility. (Published 2020)",
     "gold": "contradict",
+    "direct": 5.527589797973633,
     "relevance": 5.527589797973633,
     "stance": "related"
    },
@@ -1337,6 +1518,7 @@
     "id": "pfizer-infertility",
     "title": "COVID-19 Vaccine: Effects on Fertility and When to See a Doctor",
     "gold": "irrelevant",
+    "direct": -3.571639060974121,
     "relevance": -3.571639060974121,
     "stance": "related"
    },
@@ -1344,6 +1526,7 @@
     "id": "pfizer-infertility",
     "title": "COVID-19 could cause male infertility and sexual dysfunction – but vaccines do not",
     "gold": "contradict",
+    "direct": -0.9579374194145203,
     "relevance": -0.9579374194145203,
     "stance": "related"
    },
@@ -1351,6 +1534,7 @@
     "id": "pfizer-infertility",
     "title": "Covid: Claims vaccinations harm fertility unfounded",
     "gold": "contradict",
+    "direct": -3.8537135124206543,
     "relevance": -3.8537135124206543,
     "stance": "related"
    },
@@ -1358,6 +1542,7 @@
     "id": "python-github",
     "title": "Stack Overflow 2026: JavaScript Leads Usage, Python Tops Wish Lists",
     "gold": "irrelevant",
+    "direct": -3.396524667739868,
     "relevance": -3.396524667739868,
     "stance": "related"
    },
@@ -1365,6 +1550,7 @@
     "id": "python-github",
     "title": "What the fastest-growing tools reveal about how software is being built",
     "gold": "irrelevant",
+    "direct": -6.723553657531738,
     "relevance": -6.723553657531738,
     "stance": "related"
    },
@@ -1372,6 +1558,7 @@
     "id": "python-github",
     "title": "Roberto Stagi: TypeScript Is Overtaking Python as AI's Default Language, and Coding Agents Are the Reason",
     "gold": "irrelevant",
+    "direct": -1.738315463066101,
     "relevance": -1.738315463066101,
     "stance": "related"
    },
@@ -1379,6 +1566,7 @@
     "id": "python-github",
     "title": "Python has overtaken JavaScript on GitHub",
     "gold": "support",
+    "direct": 4.387594223022461,
     "relevance": 4.387594223022461,
     "stance": "related"
    },
@@ -1386,6 +1574,7 @@
     "id": "python-github",
     "title": "Python just brushed past JavaScript to become the most popular programming language on GitHub – and a key factor is that AI developers love it",
     "gold": "support",
+    "direct": 6.339707374572754,
     "relevance": 6.339707374572754,
     "stance": "support"
    },
@@ -1393,6 +1582,7 @@
     "id": "python-github",
     "title": "Programming language popularity: Python overtakes Java – as Rust reaches top 20",
     "gold": "irrelevant",
+    "direct": -0.9481792449951172,
     "relevance": -0.9481792449951172,
     "stance": "related"
    },
@@ -1400,6 +1590,7 @@
     "id": "baiji",
     "title": "从白鱀豚“淇淇”到1426头江豚：三代人护豚的长江之歌- 湖北日报新闻客户端",
     "gold": "irrelevant",
+    "direct": 1.7098973989486694,
     "relevance": 1.7098973989486694,
     "stance": "related"
    },
@@ -1407,6 +1598,7 @@
     "id": "baiji",
     "title": "白鱀豚疑似重现长江 专家：可以认定绝对是",
     "gold": "support",
+    "direct": 5.335818290710449,
     "relevance": 5.335818290710449,
     "stance": "related"
    },
@@ -1414,6 +1606,7 @@
     "id": "baiji",
     "title": "别了，长江白鲟",
     "gold": "irrelevant",
+    "direct": 1.022007942199707,
     "relevance": 1.022007942199707,
     "stance": "related"
    },
@@ -1421,6 +1614,7 @@
     "id": "baiji",
     "title": "江豚的微笑",
     "gold": "irrelevant",
+    "direct": -1.9567663669586182,
     "relevance": -1.9567663669586182,
     "stance": "related"
    },
@@ -1428,6 +1622,7 @@
     "id": "baiji",
     "title": "我们组织七国专家找遍了长江，也没有发现一头白鱀豚，那江豚会重蹈覆辙吗？｜王丁",
     "gold": "contradict",
+    "direct": 5.694482803344727,
     "relevance": 5.694482803344727,
     "stance": "contradict"
    }
@@ -1437,13 +1632,15 @@
     "id": "eiffel-fire",
     "title": "The Eiffel Tower has not caught fire",
     "gold": "contradict",
-    "relevance": 1.1351871490478516,
+    "direct": 1.1351871490478516,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "eiffel-fire",
     "title": "Fact Check: The Eiffel Tower Was NOT On Fire In January 2024",
     "gold": "contradict",
+    "direct": 3.1693177223205566,
     "relevance": 3.1693177223205566,
     "stance": "related"
    },
@@ -1451,6 +1648,7 @@
     "id": "eiffel-fire",
     "title": "Millions Fall for Fake Video of Eiffel Tower on Fire",
     "gold": "contradict",
+    "direct": 0.16463732719421387,
     "relevance": 0.16463732719421387,
     "stance": "related"
    },
@@ -1458,6 +1656,7 @@
     "id": "eiffel-fire",
     "title": "Eiffel Tower closed for fifth day as strike extended",
     "gold": "irrelevant",
+    "direct": 0.331478476524353,
     "relevance": 0.331478476524353,
     "stance": "related"
    },
@@ -1465,6 +1664,7 @@
     "id": "eiffel-fire",
     "title": "Strike over maintenance budget shuts down the Eiffel Tower",
     "gold": "irrelevant",
+    "direct": 0.2757769525051117,
     "relevance": 0.2757769525051117,
     "stance": "related"
    },
@@ -1472,6 +1672,7 @@
     "id": "nvidia-5t",
     "title": "AI chipmaker Nvidia is the first $5 trillion company",
     "gold": "support",
+    "direct": 2.9152698516845703,
     "relevance": 2.9152698516845703,
     "stance": "related"
    },
@@ -1479,6 +1680,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia Becomes the First Company to Reach a $5 Trillion Market Value, Leaving Apple and Microsoft in the Dust",
     "gold": "support",
+    "direct": 5.132534503936768,
     "relevance": 5.132534503936768,
     "stance": "related"
    },
@@ -1486,6 +1688,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia storms past $5 trillion valuation as AI boom powers meteoric rise",
     "gold": "support",
+    "direct": 1.742741584777832,
     "relevance": 1.742741584777832,
     "stance": "related"
    },
@@ -1493,6 +1696,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
     "gold": "irrelevant",
+    "direct": -3.6079344749450684,
     "relevance": -3.6079344749450684,
     "stance": "related"
    },
@@ -1500,6 +1704,7 @@
     "id": "nvidia-5t",
     "title": "Nvidia expects US$5.5 billion hit as US targets chips sent to China",
     "gold": "irrelevant",
+    "direct": -2.148872137069702,
     "relevance": -2.148872137069702,
     "stance": "related"
    },
@@ -1507,6 +1712,7 @@
     "id": "nvidia-h20",
     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
     "gold": "support",
+    "direct": 6.1887922286987305,
     "relevance": 6.1887922286987305,
     "stance": "related"
    },
@@ -1514,6 +1720,7 @@
     "id": "nvidia-h20",
     "title": "US licenses Nvidia to export chips to China, official says",
     "gold": "support",
+    "direct": 3.1397440433502197,
     "relevance": 3.1397440433502197,
     "stance": "related"
    },
@@ -1521,6 +1728,7 @@
     "id": "nvidia-h20",
     "title": "AI chipmaker Nvidia is the first $5 trillion company",
     "gold": "irrelevant",
+    "direct": -0.13963839411735535,
     "relevance": -0.13963839411735535,
     "stance": "related"
    },
@@ -1528,6 +1736,7 @@
     "id": "nvidia-h20",
     "title": "Nvidia has started the $5 trillion club. A look at its rise, by the numbers",
     "gold": "irrelevant",
+    "direct": -1.4433887004852295,
     "relevance": -1.4433887004852295,
     "stance": "related"
    },
@@ -1535,6 +1744,7 @@
     "id": "louvre-price-cut",
     "title": "Louvre hikes ticket prices for most non-EU tourists | What to know",
     "gold": "contradict",
+    "direct": 3.9241185188293457,
     "relevance": 3.9241185188293457,
     "stance": "related"
    },
@@ -1542,6 +1752,7 @@
     "id": "louvre-price-cut",
     "title": "What to know as the Louvre's ticket price goes up by 45%",
     "gold": "contradict",
+    "direct": 2.7591617107391357,
     "relevance": 2.7591617107391357,
     "stance": "related"
    },
@@ -1549,6 +1760,7 @@
     "id": "louvre-price-cut",
     "title": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
     "gold": "irrelevant",
+    "direct": -1.4327713251113892,
     "relevance": -1.4327713251113892,
     "stance": "related"
    },
@@ -1556,6 +1768,7 @@
     "id": "louvre-price-cut",
     "title": "France's Louvre museum closed as workers begin rolling strike",
     "gold": "irrelevant",
+    "direct": 1.0730457305908203,
     "relevance": 1.0730457305908203,
     "stance": "related"
    },
@@ -1563,13 +1776,15 @@
     "id": "fed-hike",
     "title": "Fed cuts interest rates for 3rd time this year",
     "gold": "contradict",
-    "relevance": 1.2345356941223145,
+    "direct": 1.2345356941223145,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "fed-hike",
     "title": "US Federal Reserve cuts interest rates in final decision of the year",
     "gold": "contradict",
+    "direct": 1.5671839714050293,
     "relevance": 1.5671839714050293,
     "stance": "related"
    },
@@ -1577,6 +1792,7 @@
     "id": "fed-hike",
     "title": "Fed Cuts Rates With Three Dissents, Projects One Cut in 2026",
     "gold": "contradict",
+    "direct": -3.0442981719970703,
     "relevance": -3.0442981719970703,
     "stance": "related"
    },
@@ -1584,6 +1800,7 @@
     "id": "fed-hike",
     "title": "Bank of Japan raises benchmark rates to highest in 30 years",
     "gold": "irrelevant",
+    "direct": -3.960658073425293,
     "relevance": -3.960658073425293,
     "stance": "related"
    },
@@ -1591,6 +1808,7 @@
     "id": "fed-hike",
     "title": "BOJ Decides to Raise Policy Rate to 30-Year High",
     "gold": "irrelevant",
+    "direct": -3.365565776824951,
     "relevance": -3.365565776824951,
     "stance": "related"
    },
@@ -1598,6 +1816,7 @@
     "id": "japan-quake-en",
     "title": "No catastrophic event hits Japan as \"predicted\" by comic book",
     "gold": "contradict",
+    "direct": 1.4964008331298828,
     "relevance": 1.4964008331298828,
     "stance": "related"
    },
@@ -1605,6 +1824,7 @@
     "id": "japan-quake-en",
     "title": "Massive 250000 audience watches as Japans doomsday prediction fails to materialize",
     "gold": "contradict",
+    "direct": -2.343667984008789,
     "relevance": -2.343667984008789,
     "stance": "related"
    },
@@ -1612,6 +1832,7 @@
     "id": "japan-quake-en",
     "title": "Failed prophecy sparks new vague July doomsday theory",
     "gold": "contradict",
+    "direct": -2.648387908935547,
     "relevance": -2.648387908935547,
     "stance": "related"
    },
@@ -1619,6 +1840,7 @@
     "id": "japan-quake-en",
     "title": "A Manga Is Causing Earthquake Panic in Japan",
     "gold": "irrelevant",
+    "direct": 1.8260655403137207,
     "relevance": 1.8260655403137207,
     "stance": "related"
    },
@@ -1626,13 +1848,15 @@
     "id": "japan-quake-en",
     "title": "A popular comic’s ‘catastrophe warning’ sparks mass trip cancellations and tourism slump in Japan",
     "gold": "irrelevant",
-    "relevance": 0.7178208827972412,
+    "direct": 0.7178208827972412,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "sz20-delay",
     "title": "疑似遭空间微小碎片撞击,神舟二十号返回任务将推迟进行",
     "gold": "support",
+    "direct": 6.80226993560791,
     "relevance": 6.80226993560791,
     "stance": "related"
    },
@@ -1640,6 +1864,7 @@
     "id": "sz20-delay",
     "title": "航天员推迟回家,“罪魁祸首”是空间碎片",
     "gold": "support",
+    "direct": 3.7412197589874268,
     "relevance": 3.7412197589874268,
     "stance": "related"
    },
@@ -1647,6 +1872,7 @@
     "id": "sz20-delay",
     "title": "神舟二十号推迟返回地球 为何被微小碎片撞击?专家:很难预防",
     "gold": "support",
+    "direct": 6.306684494018555,
     "relevance": 6.306684494018555,
     "stance": "related"
    },
@@ -1654,6 +1880,7 @@
     "id": "sz20-delay",
     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
     "gold": "irrelevant",
+    "direct": 2.5698349475860596,
     "relevance": 2.5698349475860596,
     "stance": "related"
    },
@@ -1661,6 +1888,7 @@
     "id": "sz20-delay",
     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
     "gold": "irrelevant",
+    "direct": 3.5897912979125977,
     "relevance": 3.5897912979125977,
     "stance": "related"
    },
@@ -1668,6 +1896,7 @@
     "id": "byd-tesla",
     "title": "比亚迪全年纯电动汽车销量首次超过特斯拉成为全球第一",
     "gold": "support",
+    "direct": 7.1479692459106445,
     "relevance": 7.1479692459106445,
     "stance": "related"
    },
@@ -1675,6 +1904,7 @@
     "id": "byd-tesla",
     "title": "特斯拉失守销量王座,比亚迪成为全球电动车“销冠”",
     "gold": "support",
+    "direct": 5.288599967956543,
     "relevance": 5.288599967956543,
     "stance": "related"
    },
@@ -1682,6 +1912,7 @@
     "id": "byd-tesla",
     "title": "比亚迪纯电动车销量首超Tesla 一文看清全球首冠的登顶之路",
     "gold": "support",
+    "direct": 5.734377384185791,
     "relevance": 5.734377384185791,
     "stance": "related"
    },
@@ -1689,6 +1920,7 @@
     "id": "byd-tesla",
     "title": "营收净利双降!特斯拉2025年财报创多项最差纪录,转型阵痛下如何破局?",
     "gold": "irrelevant",
+    "direct": -0.024280965328216553,
     "relevance": -0.024280965328216553,
     "stance": "related"
    },
@@ -1696,6 +1928,7 @@
     "id": "byd-tesla",
     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
     "gold": "irrelevant",
+    "direct": -2.6089086532592773,
     "relevance": -2.6089086532592773,
     "stance": "related"
    },
@@ -1703,6 +1936,7 @@
     "id": "taipo-fire",
     "title": "宏福苑五级火・实时更新|起火至搜救总览 最终确认168人死亡",
     "gold": "contradict",
+    "direct": 2.1749866008758545,
     "relevance": 2.1749866008758545,
     "stance": "related"
    },
@@ -1710,6 +1944,7 @@
     "id": "taipo-fire",
     "title": "香港宏福苑大火死亡人數增至151人",
     "gold": "contradict",
+    "direct": 3.1406397819519043,
     "relevance": 3.1406397819519043,
     "stance": "related"
    },
@@ -1717,6 +1952,7 @@
     "id": "taipo-fire",
     "title": "香港宏福苑大火 迄今10外傭遇難數十人下落不明",
     "gold": "contradict",
+    "direct": 2.7978053092956543,
     "relevance": 2.7978053092956543,
     "stance": "related"
    },
@@ -1724,6 +1960,7 @@
     "id": "taipo-fire",
     "title": "香港查宏福苑維修貪污 今再拘捕八人累計破兩位數",
     "gold": "irrelevant",
+    "direct": 1.2246711254119873,
     "relevance": 1.2246711254119873,
     "stance": "related"
    },
@@ -1731,6 +1968,7 @@
     "id": "taipo-fire",
     "title": "大埔宏福苑五级火│假网页扮社福机构呃捐款 一内地女涉持傀儡户口被捕 警斥骗徒卑鄙",
     "gold": "irrelevant",
+    "direct": 2.8042783737182617,
     "relevance": 2.8042783737182617,
     "stance": "related"
    },
@@ -1738,6 +1976,7 @@
     "id": "nobel-canxue",
     "title": "解读2025诺奖作家克拉斯诺霍尔卡伊·拉斯洛:追寻东方文明,追问破碎时代",
     "gold": "contradict",
+    "direct": 0.6489888429641724,
     "relevance": 0.6489888429641724,
     "stance": "related"
    },
@@ -1745,6 +1984,7 @@
     "id": "nobel-canxue",
     "title": "三名量子物理学家获2025年诺贝尔物理学奖",
     "gold": "irrelevant",
+    "direct": -1.5042475461959839,
     "relevance": -1.5042475461959839,
     "stance": "related"
    },
@@ -1752,6 +1992,7 @@
     "id": "nobel-canxue",
     "title": "2025年诺贝尔物理学奖公布:3名科学家平分836万元奖金",
     "gold": "irrelevant",
+    "direct": -1.0259723663330078,
     "relevance": -1.0259723663330078,
     "stance": "related"
    }
@@ -1761,6 +2002,7 @@
     "id": "bytedance-profit",
     "title": "投资界24h | 字节今年最大人员调整；一家万亿公司诞生；上海设立10亿未来创投基金",
     "gold": "irrelevant",
+    "direct": -2.88116455078125,
     "relevance": -2.88116455078125,
     "stance": "related"
    },
@@ -1768,6 +2010,7 @@
     "id": "bytedance-profit",
     "title": "AI点燃短剧热潮！字节旗下又一爆款出圈 机构看好“卖铲人”投资机遇",
     "gold": "irrelevant",
+    "direct": -1.0294760465621948,
     "relevance": -1.0294760465621948,
     "stance": "related"
    },
@@ -1775,6 +2018,7 @@
     "id": "bytedance-profit",
     "title": "字节跳动被曝上半年因AI投资致净利同比下滑，净利润率降至16.7%",
     "gold": "support",
+    "direct": 4.096867084503174,
     "relevance": 4.096867084503174,
     "stance": "related"
    },
@@ -1782,6 +2026,7 @@
     "id": "bytedance-profit",
     "title": "Cerillion Stock And Two UK Software Shares Tied To AI Growth",
     "gold": "irrelevant",
+    "direct": -1.5703250169754028,
     "relevance": -1.5703250169754028,
     "stance": "related"
    },
@@ -1790,6 +2035,7 @@
     "title": "Bytes Technology Group Reports 18.7% Revenue Growth and Agrees CyberOne Acquisition",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -1.7985395193099976,
     "relevance": -1.7985395193099976,
     "stance": "related"
    },
@@ -1798,6 +2044,7 @@
     "title": "Giga-Byte Technology: AI server-led growth lifts 1-3Q revenue 63.2%; record 2027 revenue is expected",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -0.39291661977767944,
     "relevance": -0.39291661977767944,
     "stance": "related"
    },
@@ -1806,6 +2053,7 @@
     "title": "Tech Bytes: Meta lifts AI spending to US$145 billion as revenue hits record",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -0.7616878151893616,
     "relevance": -0.7616878151893616,
     "stance": "related"
    },
@@ -1814,6 +2062,7 @@
     "title": "Fintech bytes: Jump, Income Lab, Masttro harness the power of client data",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.2340502738952637,
     "relevance": -2.2340502738952637,
     "stance": "related"
    },
@@ -1821,6 +2070,7 @@
     "id": "bytedance-profit",
     "title": "EXCLUSIVE: Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say",
     "gold": "irrelevant",
+    "direct": -0.9968516230583191,
     "relevance": -0.9968516230583191,
     "stance": "related"
    },
@@ -1828,20 +2078,23 @@
     "id": "bytedance-profit",
     "title": "ByteDance’s First-Half Profit Drops to $20 Billion, Weighed Down by AI Spending",
     "gold": "support",
-    "relevance": 0.2664012908935547,
+    "direct": 0.2664012908935547,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "bytedance-profit",
     "title": "ByteDance’s first-half net profit reportedly fell to $20 billion amid higher AI spending",
     "gold": "support",
-    "relevance": 1.194328784942627,
+    "direct": 1.194328784942627,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "amazon-forest",
     "title": "Deforestation in Brazil’s Amazon and Cerrado savanna at lowest rate ever recorded",
     "gold": "contradict",
+    "direct": 3.5001587867736816,
     "relevance": 3.5001587867736816,
     "stance": "related"
    },
@@ -1849,6 +2102,7 @@
     "id": "amazon-forest",
     "title": "Deforestation in Brazil's Amazon falls to all-time low",
     "gold": "contradict",
+    "direct": 4.127483367919922,
     "relevance": 4.127483367919922,
     "stance": "related"
    },
@@ -1856,6 +2110,7 @@
     "id": "amazon-forest",
     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
     "gold": "contradict",
+    "direct": 3.9584057331085205,
     "relevance": 3.9584057331085205,
     "stance": "related"
    },
@@ -1863,6 +2118,7 @@
     "id": "amazon-forest",
     "title": "Brazil sees record fall in Amazon deforestation as key election looms",
     "gold": "contradict",
+    "direct": 2.482435941696167,
     "relevance": 2.482435941696167,
     "stance": "related"
    },
@@ -1871,6 +2127,7 @@
     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -3.3267550468444824,
     "relevance": -3.3267550468444824,
     "stance": "related"
    },
@@ -1879,6 +2136,7 @@
     "title": "Amazon cuts hundreds more corporate jobs",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.810699701309204,
     "relevance": -2.810699701309204,
     "stance": "related"
    },
@@ -1886,6 +2144,7 @@
     "id": "amazon-jobs",
     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
     "gold": "support",
+    "direct": 4.760224342346191,
     "relevance": 4.760224342346191,
     "stance": "related"
    },
@@ -1893,6 +2152,7 @@
     "id": "amazon-jobs",
     "title": "New Layoff Data Show Job Cuts Down 41% So Far This Year",
     "gold": "irrelevant",
+    "direct": -3.2183167934417725,
     "relevance": -3.2183167934417725,
     "stance": "related"
    },
@@ -1900,6 +2160,7 @@
     "id": "amazon-jobs",
     "title": "Amazon cuts hundreds more corporate jobs",
     "gold": "support",
+    "direct": 4.406683921813965,
     "relevance": 4.406683921813965,
     "stance": "related"
    },
@@ -1907,6 +2168,7 @@
     "id": "amazon-jobs",
     "title": "Amazon job cuts hit HR, books and Kindle units in latest layoffs",
     "gold": "support",
+    "direct": 2.0672249794006348,
     "relevance": 2.0672249794006348,
     "stance": "related"
    },
@@ -1915,6 +2177,7 @@
     "title": "Deforestation in Brazil's Amazon falls to all-time low",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -2.2270405292510986,
     "relevance": -2.2270405292510986,
     "stance": "related"
    },
@@ -1923,6 +2186,7 @@
     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -1.6860709190368652,
     "relevance": -1.6860709190368652,
     "stance": "related"
    },
@@ -1930,6 +2194,7 @@
     "id": "mercury-storms",
     "title": "Mercury - Atmosphere, Temperature, Radiation",
     "gold": "irrelevant",
+    "direct": -0.8818456530570984,
     "relevance": -0.8818456530570984,
     "stance": "related"
    },
@@ -1937,6 +2202,7 @@
     "id": "mercury-storms",
     "title": "A 'StormWall' Could Shield Earth From Devastating Solar Storms",
     "gold": "irrelevant",
+    "direct": -3.529633045196533,
     "relevance": -3.529633045196533,
     "stance": "related"
    },
@@ -1944,6 +2210,7 @@
     "id": "mercury-storms",
     "title": "UAF researcher part of team that proves Mercury has magnetic storms",
     "gold": "support",
+    "direct": 5.0826263427734375,
     "relevance": 5.0826263427734375,
     "stance": "related"
    },
@@ -1951,6 +2218,7 @@
     "id": "mercury-storms",
     "title": "Planet Mercury Has Magnetic Storms, New Research Shows",
     "gold": "support",
+    "direct": 4.660443305969238,
     "relevance": 4.660443305969238,
     "stance": "related"
    },
@@ -1958,6 +2226,7 @@
     "id": "mercury-storms",
     "title": "Even Mercury has Geomagnetic Storms",
     "gold": "support",
+    "direct": 3.566115140914917,
     "relevance": 3.566115140914917,
     "stance": "related"
    },
@@ -1965,6 +2234,7 @@
     "id": "mercury-storms",
     "title": "A significant solar storm disrupted GPS operations on Earth",
     "gold": "irrelevant",
+    "direct": -3.560398578643799,
     "relevance": -3.560398578643799,
     "stance": "related"
    },
@@ -1972,6 +2242,7 @@
     "id": "jordan-quake",
     "title": "VIDEO: Live reaction to Alaska earthquake",
     "gold": "irrelevant",
+    "direct": -3.6435372829437256,
     "relevance": -3.6435372829437256,
     "stance": "related"
    },
@@ -1979,6 +2250,7 @@
     "id": "jordan-quake",
     "title": "M4.7 earthquake strikes Jordan, tremors felt in Israel",
     "gold": "support",
+    "direct": -0.700623631477356,
     "relevance": -0.700623631477356,
     "stance": "related"
    },
@@ -1986,6 +2258,7 @@
     "id": "jordan-quake",
     "title": "Magnitude 4.7 earthquake strikes Gulf of Aqaba, briefly halts flights at Israel’s Ramon Airport",
     "gold": "support",
+    "direct": -3.494476795196533,
     "relevance": -3.494476795196533,
     "stance": "related"
    },
@@ -1993,6 +2266,7 @@
     "id": "jordan-quake",
     "title": "Jordan evacuates 21 individuals from earthquake-hit Venezuela",
     "gold": "irrelevant",
+    "direct": -1.0070164203643799,
     "relevance": -1.0070164203643799,
     "stance": "related"
    },
@@ -2000,6 +2274,7 @@
     "id": "jordan-quake",
     "title": "Two-year-old rescued and taken to hospital six days after Venezuela quake",
     "gold": "irrelevant",
+    "direct": -3.5234198570251465,
     "relevance": -3.5234198570251465,
     "stance": "related"
    },
@@ -2007,6 +2282,7 @@
     "id": "jordan-quake",
     "title": "Jordan offers condolences to Japan following deadly earthquake",
     "gold": "irrelevant",
+    "direct": -1.590287685394287,
     "relevance": -1.590287685394287,
     "stance": "related"
    },
@@ -2014,6 +2290,7 @@
     "id": "lixiang-recall",
     "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
     "gold": "contradict",
+    "direct": 5.065251350402832,
     "relevance": 5.065251350402832,
     "stance": "related"
    },
@@ -2021,6 +2298,7 @@
     "id": "lixiang-recall",
     "title": "警惕“汽车召回”诈骗！大众、理想、宝马、丰田、奔驰、问界、比亚迪紧急提醒",
     "gold": "contradict",
+    "direct": 1.396804690361023,
     "relevance": 1.396804690361023,
     "stance": "related"
    },
@@ -2028,6 +2306,7 @@
     "id": "lixiang-recall",
     "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
     "gold": "contradict",
+    "direct": 5.27959680557251,
     "relevance": 5.27959680557251,
     "stance": "related"
    },
@@ -2035,6 +2314,7 @@
     "id": "lixiang-recall",
     "title": "理想汽车：不存在短信所称的“气囊召回”事项，该“召回事项”纯属虚构",
     "gold": "irrelevant",
+    "direct": 2.9031996726989746,
     "relevance": 2.9031996726989746,
     "stance": "related"
    },
@@ -2042,6 +2322,7 @@
     "id": "lixiang-recall",
     "title": "理想MEGA24款二手跌到31万值得抄底吗？3个维度说清行情与召回避坑+FAQ",
     "gold": "irrelevant",
+    "direct": 0.77675461769104,
     "relevance": 0.77675461769104,
     "stance": "related"
    },
@@ -2049,6 +2330,7 @@
     "id": "lixiang-recall",
     "title": "汽车早报｜理想汽车辟谣“动力电池召回” 丰田Robotaxi业务进入示范运营阶段",
     "gold": "contradict",
+    "direct": 4.010852813720703,
     "relevance": 4.010852813720703,
     "stance": "related"
    },
@@ -2056,6 +2338,7 @@
     "id": "oracle-cuts",
     "title": "Oracle’s workforce could shrink by more than 41,000 under internal target",
     "gold": "support",
+    "direct": 6.429906845092773,
     "relevance": 6.429906845092773,
     "stance": "related"
    },
@@ -2063,6 +2346,7 @@
     "id": "oracle-cuts",
     "title": "Tech layoffs tracker 2026: All the job losses across Spotify, Qualcomm, Amazon, Intel, Apple, Meta and others",
     "gold": "irrelevant",
+    "direct": -4.370258331298828,
     "relevance": -4.370258331298828,
     "stance": "related"
    },
@@ -2070,6 +2354,7 @@
     "id": "oracle-cuts",
     "title": "Oracle layoffs soon? Larry Ellison's $263 billion AI bet sparks fears of 41,000 more job cuts as employees",
     "gold": "support",
+    "direct": 5.0319366455078125,
     "relevance": 5.0319366455078125,
     "stance": "related"
    },
@@ -2077,6 +2362,7 @@
     "id": "oracle-cuts",
     "title": "Oracle Layoffs 2026: 2,516 Jobs in Official Notices So Far",
     "gold": "irrelevant",
+    "direct": 2.1766316890716553,
     "relevance": 2.1766316890716553,
     "stance": "related"
    },
@@ -2084,6 +2370,7 @@
     "id": "oracle-cuts",
     "title": "Meta, Oracle and more: Silicon Valley's biggest layoffs of 2026",
     "gold": "irrelevant",
+    "direct": -0.9058083891868591,
     "relevance": -0.9058083891868591,
     "stance": "related"
    },
@@ -2091,6 +2378,7 @@
     "id": "oracle-cuts",
     "title": "Oracle weighs cutting over 41,000 jobs to shrink workforce below 100,000 amid $95 billion AI bet: Report",
     "gold": "support",
+    "direct": 6.63418436050415,
     "relevance": 6.63418436050415,
     "stance": "related"
    },
@@ -2098,6 +2386,7 @@
     "id": "coffee-dementia",
     "title": "痴呆症发病率迅速上升——5 个意想不到的保护大脑的方法",
     "gold": "irrelevant",
+    "direct": 1.1852903366088867,
     "relevance": 1.1852903366088867,
     "stance": "related"
    },
@@ -2105,6 +2394,7 @@
     "id": "coffee-dementia",
     "title": "每天喝两到三杯咖啡可能降低患失智症风险",
     "gold": "support",
+    "direct": 6.4321980476379395,
     "relevance": 6.4321980476379395,
     "stance": "related"
    },
@@ -2112,6 +2402,7 @@
     "id": "coffee-dementia",
     "title": "健康时间 - 日饮三杯咖啡或茶可降低患痴呆症的风险？",
     "gold": "irrelevant",
+    "direct": 6.205557823181152,
     "relevance": 6.205557823181152,
     "stance": "related"
    },
@@ -2119,6 +2410,7 @@
     "id": "coffee-dementia",
     "title": "研究发现适量饮用咖啡和茶或有助于降低痴呆症风险- 科技与健康",
     "gold": "support",
+    "direct": 4.931654930114746,
     "relevance": 4.931654930114746,
     "stance": "related"
    },
@@ -2126,6 +2418,7 @@
     "id": "coffee-dementia",
     "title": "茶和咖啡还敢一起喝？这样做的后果你可能想不到",
     "gold": "irrelevant",
+    "direct": -0.05416026711463928,
     "relevance": -0.05416026711463928,
     "stance": "related"
    },
@@ -2133,6 +2426,7 @@
     "id": "coffee-dementia",
     "title": "寿命和“饮咖啡”有关？研究表明，每天3到4杯咖啡，死亡风险降低41%，肝癌风险下降35%",
     "gold": "irrelevant",
+    "direct": 4.854574203491211,
     "relevance": 4.854574203491211,
     "stance": "related"
    },
@@ -2140,6 +2434,7 @@
     "id": "coffee-dementia",
     "title": "Drinking 2–3 cups of coffee a day linked to dramatically lower dementia risk",
     "gold": "support",
+    "direct": 5.835768699645996,
     "relevance": 5.835768699645996,
     "stance": "related"
    },
@@ -2147,20 +2442,23 @@
     "id": "vision-pro",
     "title": "Apple may stop selling the Vision Pro for good, report says.",
     "gold": "contradict",
-    "relevance": 1.5266039371490479,
+    "direct": 1.5266039371490479,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "vision-pro",
     "title": "Is Apple Vision Pro being discontinued? What existing owners need to know",
     "gold": "irrelevant",
-    "relevance": 0.8699758052825928,
+    "direct": 0.8699758052825928,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "vision-pro",
     "title": "Apple Scales Back Vision Pro Sales, Raising Doubts About Headset’s Future",
     "gold": "contradict",
+    "direct": 2.650202751159668,
     "relevance": 2.650202751159668,
     "stance": "related"
    },
@@ -2168,13 +2466,15 @@
     "id": "vision-pro",
     "title": "Apple Did Not Just Cancel the Cheap Vision Pro. It Canceled the Display That Made One Possible.",
     "gold": "contradict",
-    "relevance": 0.47857826948165894,
+    "direct": 0.47857826948165894,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "vision-pro",
     "title": "Report: Apple's Incoming CEO Cancels Vision Pro 2, Vision Air",
     "gold": "contradict",
+    "direct": 1.7855870723724365,
     "relevance": 1.7855870723724365,
     "stance": "related"
    },
@@ -2182,6 +2482,7 @@
     "id": "vision-pro",
     "title": "Apple Has Given Up on the Vision Pro After M5 Refresh Flop",
     "gold": "contradict",
+    "direct": 2.1975839138031006,
     "relevance": 2.1975839138031006,
     "stance": "related"
    },
@@ -2189,6 +2490,7 @@
     "id": "millet-price",
     "title": "2026年10月，大多数监测市场的高粱和小米价格延续季节性上涨趋势，面粉价格则连续第二个月上涨",
     "gold": "support",
+    "direct": 6.805215835571289,
     "relevance": 6.805215835571289,
     "stance": "related"
    },
@@ -2196,6 +2498,7 @@
     "id": "millet-price",
     "title": "丹格朗辣椒和木薯淀粉涨价 国粮署拟核查生产端价格",
     "gold": "irrelevant",
+    "direct": -1.2600067853927612,
     "relevance": -1.2600067853927612,
     "stance": "related"
    },
@@ -2204,6 +2507,7 @@
     "title": "早报｜Slack粗暴切断大中华区服务引发用户不满/小米手机涨价，卢伟冰：内存涨价远超预期/三大外卖平台被约谈，6月落实食品安全新规",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -1.1909195184707642,
     "relevance": -1.1909195184707642,
     "stance": "related"
    },
@@ -2211,6 +2515,7 @@
     "id": "millet-price",
     "title": "普陀区主副食品价格监测情况（2026年12月11日）",
     "gold": "irrelevant",
+    "direct": -0.481538325548172,
     "relevance": -0.481538325548172,
     "stance": "related"
    },
@@ -2219,6 +2524,7 @@
     "title": "小米汽车11月交付量超过5万台，连续两个月单月交付突破5万辆",
     "gold": "irrelevant",
     "same_name": true,
+    "direct": -1.2168176174163818,
     "relevance": -1.2168176174163818,
     "stance": "related"
    },
@@ -2226,6 +2532,7 @@
     "id": "pfizer-infertility",
     "title": "You asked, we answered: Can mRNA vaccines cause infertility?",
     "gold": "irrelevant",
+    "direct": 0.37195155024528503,
     "relevance": 0.37195155024528503,
     "stance": "related"
    },
@@ -2233,6 +2540,7 @@
     "id": "pfizer-infertility",
     "title": "Do COVID-19 vaccines affect fertility? A look at data from the Czech Republic",
     "gold": "irrelevant",
+    "direct": -1.9372678995132446,
     "relevance": -1.9372678995132446,
     "stance": "related"
    },
@@ -2240,6 +2548,7 @@
     "id": "pfizer-infertility",
     "title": "No, there isn’t evidence that Pfizer’s vaccine causes infertility. (Published 2020)",
     "gold": "contradict",
+    "direct": 5.613645076751709,
     "relevance": 5.613645076751709,
     "stance": "related"
    },
@@ -2247,6 +2556,7 @@
     "id": "pfizer-infertility",
     "title": "COVID-19 Vaccine: Effects on Fertility and When to See a Doctor",
     "gold": "irrelevant",
+    "direct": -2.4630093574523926,
     "relevance": -2.4630093574523926,
     "stance": "related"
    },
@@ -2254,6 +2564,7 @@
     "id": "pfizer-infertility",
     "title": "COVID-19 could cause male infertility and sexual dysfunction – but vaccines do not",
     "gold": "contradict",
+    "direct": -0.38813963532447815,
     "relevance": -0.38813963532447815,
     "stance": "related"
    },
@@ -2261,6 +2572,7 @@
     "id": "pfizer-infertility",
     "title": "Covid: Claims vaccinations harm fertility unfounded",
     "gold": "contradict",
+    "direct": -3.039773464202881,
     "relevance": -3.039773464202881,
     "stance": "related"
    },
@@ -2268,6 +2580,7 @@
     "id": "python-github",
     "title": "Stack Overflow 2026: JavaScript Leads Usage, Python Tops Wish Lists",
     "gold": "irrelevant",
+    "direct": -2.315751075744629,
     "relevance": -2.315751075744629,
     "stance": "related"
    },
@@ -2275,6 +2588,7 @@
     "id": "python-github",
     "title": "What the fastest-growing tools reveal about how software is being built",
     "gold": "irrelevant",
+    "direct": -4.501970291137695,
     "relevance": -4.501970291137695,
     "stance": "related"
    },
@@ -2282,6 +2596,7 @@
     "id": "python-github",
     "title": "Roberto Stagi: TypeScript Is Overtaking Python as AI's Default Language, and Coding Agents Are the Reason",
     "gold": "irrelevant",
+    "direct": -2.211256742477417,
     "relevance": -2.211256742477417,
     "stance": "related"
    },
@@ -2289,6 +2604,7 @@
     "id": "python-github",
     "title": "Python has overtaken JavaScript on GitHub",
     "gold": "support",
+    "direct": 3.369079113006592,
     "relevance": 3.369079113006592,
     "stance": "related"
    },
@@ -2296,6 +2612,7 @@
     "id": "python-github",
     "title": "Python just brushed past JavaScript to become the most popular programming language on GitHub – and a key factor is that AI developers love it",
     "gold": "support",
+    "direct": 4.831949234008789,
     "relevance": 4.831949234008789,
     "stance": "related"
    },
@@ -2303,6 +2620,7 @@
     "id": "python-github",
     "title": "Programming language popularity: Python overtakes Java – as Rust reaches top 20",
     "gold": "irrelevant",
+    "direct": -2.4443745613098145,
     "relevance": -2.4443745613098145,
     "stance": "related"
    }

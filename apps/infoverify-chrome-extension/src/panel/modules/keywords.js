@@ -1,0 +1,136 @@
+// ---------- Search queries for an English claim or post ----------
+const MAX_QUERY_TOKENS = 8;
+const MAX_NAMES = 3;
+const MAX_TOPIC_WORDS = 3;
+
+// English function words dropped from queries. The claim has already been
+// translated to English when possible (see prepareEnglishAnalysisInput).
+const STOPWORDS = new Set((
+  "the and for are was were been being has have had does did not but with from that this these those " +
+  "than then into onto over under about after before while when where which who whom whose what why how " +
+  "its it's his her hers their theirs our ours your yours they them she him you can could will would " +
+  "shall should may might must also just only very more most such some any each every all both other " +
+  "said says say according reported reports reportedly report there here out off per via upon amid"
+).split(" "));
+
+// Too general to describe a topic, however often they are repeated.
+const GENERIC_WORDS = new Set((
+  "one two three first second third last next new old many much few several people everyone someone thing " +
+  "things time times day days week weeks month months year years hour hours ago now still even again already " +
+  "ever never always make makes made take takes taken took get gets got give given come came see seen show " +
+  "shows like well good best big small long same because until during between around through against being"
+).split(" "));
+
+const DATE_WORDS = new Set((
+  "january february march april may june july august september october november december " +
+  "monday tuesday wednesday thursday friday saturday sunday"
+).split(" "));
+
+const isStopword = (token) => STOPWORDS.has(token.toLowerCase());
+
+// Sentences end at a paragraph break or at punctuation followed by a new start,
+// so "U.S. government" stays together.
+export function splitSentences(text) {
+  return String(text || "")
+    .split(/\n+|(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\p{N}])|(?<=[。！？])/u)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+export function cleanQueryTokens(value) {
+  const normalized = String(value || "")
+    .normalize("NFKC")
+    .replace(/["'`]/g, " ")
+    .replace(/[^\p{L}\p{N}%&\-. ]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const seen = new Set();
+  const tokens = [];
+  for (const rawToken of normalized.split(" ")) {
+    const token = rawToken.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9%]+$/g, "").trim();
+    if (!token) continue;
+    const numericToken = /^\d+(?:[.,]\d+)?%?$/.test(token);
+    // Keep short all-caps acronyms (AI, EU, UN, US) although they are under the
+    // 3-character minimum.
+    const upperAcronym = /^[A-Z]{2,5}$/.test(token);
+    if (token.length < 3 && !numericToken && !upperAcronym) continue;
+    const key = token.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tokens.push(token);
+  }
+  return tokens;
+}
+
+// Runs of capitalized words, with a number that belongs to them ("Apollo 8"),
+// most frequent first. A capital that only starts a sentence does not count.
+export function findNames(text) {
+  const lowercaseWords = new Set(text.match(/\b\p{Ll}[\p{L}-]+/gu) || []);
+  const isCapitalized = (token) => /^\p{Lu}[\p{L}\p{N}.’-]*$/u.test(token);
+  const counts = new Map();
+  for (const sentence of splitSentences(text)) {
+    let run = [];
+    const endRun = () => {
+      if (run.length > 0) counts.set(run.join(" "), (counts.get(run.join(" ")) || 0) + 1);
+      run = [];
+    };
+    const words = sentence.split(/\s+/).map((raw) => ({
+      token: raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, ""),
+      endsRun: /[,;:.!?)"”]$/.test(raw)
+    })).filter(({ token }) => token);
+    words.forEach(({ token, endsRun }, index) => {
+      const startsSentence = index === 0 && !/^\p{Lu}{2,}/u.test(token) &&
+        (lowercaseWords.has(token.toLowerCase()) || !isCapitalized(words[1]?.token || ""));
+      if (isCapitalized(token) && !isStopword(token) && !DATE_WORDS.has(token.toLowerCase()) && !startsSentence) {
+        run.push(token);
+      } else {
+        if (run.length > 0 && /^\d{1,3}(?:\.\d+)?$/.test(token)) run.push(token);
+        endRun();
+      }
+      if (endsRun) endRun();
+    });
+    endRun();
+  }
+  // "Anders" is counted as another mention of "William Anders".
+  const names = [...counts].map(([name, count]) => ({ name, count }));
+  for (const short of names) {
+    const full = names.find((other) => other !== short && other.count > 0 && ` ${other.name} `.includes(` ${short.name} `));
+    if (!full) continue;
+    full.count += short.count;
+    short.count = 0;
+  }
+  return names.filter(({ count }) => count > 0).sort((left, right) => right.count - left.count).map(({ name }) => name);
+}
+
+// Lowercase words used more than once, most frequent first.
+function repeatedWords(text) {
+  const counts = new Map();
+  for (const word of text.match(/\b\p{Ll}[\p{L}-]{2,}/gu) || []) {
+    if (!isStopword(word) && !GENERIC_WORDS.has(word)) counts.set(word, (counts.get(word) || 0) + 1);
+  }
+  return [...counts].filter(([, count]) => count > 1).sort((left, right) => right[1] - left[1]).map(([word]) => word);
+}
+
+// Up to three queries, as different ways into the same story:
+// - `opening`: the first content words, which cover a short claim completely.
+// - `topic`: the names and words a long text keeps coming back to.
+// - `detail`: the later sentence with the most names. Posts often open with a
+//   hook and name the people and things only further down.
+// All are empty for text that is not in a Latin script.
+export function buildEnglishQueries(text) {
+  const normalized = String(text || "").normalize("NFKC");
+  if (/[^\p{Script=Latin}\p{N}\p{P}\p{S}\s]/u.test(normalized)) return { opening: "", topic: "", detail: "" };
+  const contentWords = (value) => cleanQueryTokens(value).filter((token) => !isStopword(token));
+  const toQuery = (value) => contentWords(value).slice(0, MAX_QUERY_TOKENS).join(" ");
+  const opening = toQuery(normalized);
+  if (contentWords(normalized).length <= MAX_QUERY_TOKENS) return { opening, topic: "", detail: "" };
+
+  const names = findNames(normalized);
+  const topic = toQuery([...names.slice(0, MAX_NAMES), ...repeatedWords(normalized).slice(0, MAX_TOPIC_WORDS)].join(" "));
+  const detail = splitSentences(normalized).slice(1)
+    .map((sentence) => ({ sentence, count: names.filter((name) => sentence.includes(name)).length }))
+    .sort((left, right) => right.count - left.count)[0]?.sentence;
+  // A single long sentence has no later one: continue where `opening` stopped.
+  const rest = contentWords(normalized).slice(MAX_QUERY_TOKENS, MAX_QUERY_TOKENS * 2).join(" ");
+  return { opening, topic, detail: detail ? toQuery(detail) : rest };
+}

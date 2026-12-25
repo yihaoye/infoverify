@@ -2,6 +2,7 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { resolveOutputLanguage, translateText } from "./language.js";
+import { buildEnglishQueries } from "./keywords.js";
 import { normalizeHostname } from "./mbfc.js";
 import { formatDateOnly, safeReadText } from "./utils.js";
 
@@ -31,10 +32,13 @@ export async function searchGoogleNews(input, signal, outputLanguage = "en") {
 }
 
 async function fetchGoogleNewsBundle(input, anchorDate, signal) {
-  const englishQueries = buildEnglishNewsQueries(input);
+  // The selection is the claim to verify; page text is intentionally not used.
+  const claim = String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
+  const { opening, topic, detail } = buildEnglishQueries(claim);
+  const englishQueries = [...new Set([opening, topic, detail].filter(Boolean))];
   const localLanguage = detectClaimLanguage(input);
   const localQueries = localLanguage
-    ? await buildLocalNewsQueries(input, englishQueries[0], localLanguage, signal)
+    ? await buildLocalNewsQueries(input, topic || opening, localLanguage, signal)
     : [];
   const query = joinQueries([...englishQueries, ...localQueries]);
   if (!query) return emptyNewsBundle("");
@@ -52,7 +56,7 @@ async function fetchGoogleNewsBundle(input, anchorDate, signal) {
     ...localQueries.map((text, index) => search(text, index, localLanguage)),
     ...englishQueries.map((text, index) => search(text, index, "en"))
   ]);
-  const items = mergeNewsItems(results.map((result) => result.items));
+  const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
   const bundle = {
     query,
     items,
@@ -87,7 +91,9 @@ const NEWS_EDITIONS = {
 };
 // Articles taken from the main search of an edition and from the extra ones.
 const FIRST_QUERY_ITEMS = 8;
-const EXTRA_QUERY_ITEMS = 5;
+const EXTRA_QUERY_ITEMS = 6;
+// Each candidate costs time in the relevance filter.
+const MAX_CANDIDATES = 20;
 const MAX_LOCAL_QUERY_CHARS = 40;
 
 // Language of the original claim: the detector's result when it ran, otherwise
@@ -373,71 +379,4 @@ export function getItemDate(item) {
   const value = Date.parse(item?.retrieved_at || "");
   if (Number.isFinite(value)) return value;
   return 0;
-}
-
-// Max tokens kept in a search query (also enforced by cleanGoogleNewsQuery).
-const MAX_QUERY_TOKENS = 8;
-const MIN_EXTRA_QUERY_TOKENS = 4;
-
-// English function words dropped from rule-based queries. The claim has already
-// been translated to English when possible (see prepareEnglishAnalysisInput).
-const QUERY_STOPWORDS = new Set((
-  "the and for are was were been being has have had does did not but with from that this these those " +
-  "than then into onto over under about after before while when where which who whom whose what why how " +
-  "its it's his her hers their theirs our ours your yours they them she him you can could will would " +
-  "shall should may might must also just only very more most such some any each every all both other " +
-  "said says say according reported reports reportedly report there here out off per via upon amid"
-).split(" "));
-
-// Content words of `text` in order, deduplicated, or null when the text is not
-// in a Latin script (e.g. untranslated Chinese has no spaces to split on).
-function contentTokens(text) {
-  const normalized = String(text || "").normalize("NFKC");
-  if (/[^\p{Script=Latin}\p{N}\p{P}\p{S}\s]/u.test(normalized)) return null;
-  const tokens = cleanGoogleNewsQuery(normalized, Infinity).split(" ").filter(Boolean);
-  return tokens.filter((token) => !QUERY_STOPWORDS.has(token.toLowerCase()));
-}
-
-// The user's selection is the claim to verify. Page text is intentionally not
-// captured or used, so the query stays focused on the chosen statement.
-function claimText(input) {
-  return String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
-}
-
-// The first content words of the claim, and the next ones when it is longer:
-// long claims often open with boilerplate ("a new study published in...").
-function buildEnglishNewsQueries(input) {
-  const tokens = contentTokens(claimText(input)) || [];
-  const main = tokens.slice(0, MAX_QUERY_TOKENS);
-  const next = tokens.slice(MAX_QUERY_TOKENS, MAX_QUERY_TOKENS * 2);
-  return [main, next.length >= MIN_EXTRA_QUERY_TOKENS ? next : []].map((list) => list.join(" ")).filter(Boolean);
-}
-
-export function cleanGoogleNewsQuery(value, maxTokens = MAX_QUERY_TOKENS) {
-  const normalized = String(value || "")
-    .normalize("NFKC")
-    .replace(/["'`]/g, " ")
-    .replace(/[^\p{L}\p{N}%&\-. ]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!normalized) return "";
-
-  const seen = new Set();
-  const tokens = [];
-  for (const rawToken of normalized.split(" ")) {
-    const token = rawToken.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9%]+$/g, "").trim();
-    if (!token) continue;
-    const shortToken = token.length < 3;
-    const numericToken = /^\d+(?:[.,]\d+)?%?$/.test(token);
-    // Keep short all-caps acronyms (AI, EU, UN, US, NASA) — they are meaningful
-    // search terms even though they fall under the 3-char minimum.
-    const upperAcronym = /^[A-Z]{2,5}$/.test(token);
-    if (shortToken && !numericToken && !upperAcronym) continue;
-    const key = token.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    tokens.push(token);
-    if (tokens.length >= maxTokens) break;
-  }
-  return tokens.join(" ").trim();
 }
