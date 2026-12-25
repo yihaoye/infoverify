@@ -1,4 +1,6 @@
 // ---------- Evidence list construction and merging ----------
+import { formatDateOnly, UNKNOWN_DATE } from "./utils.js";
+
 export function buildFallbackEvidence(input) {
   return [
     {
@@ -24,6 +26,14 @@ function canonicalUrl(value) {
   }
 }
 
+// "Reuters · 2026-12-19" for news articles, whose title no longer names the
+// publisher. Other evidence already has it in the title.
+function newsByline(item) {
+  if (item?.source_type !== "google_news") return "";
+  const date = formatDateOnly(item.retrieved_at);
+  return [item.source, date === UNKNOWN_DATE ? "" : date].filter(Boolean).join(" · ");
+}
+
 export function mergeEvidenceLists(primary, secondary, input) {
   // Cross-validation evidence is independent corroboration only, so exclude the
   // page being verified — it is the subject, not a corroborating source. (It is
@@ -39,6 +49,7 @@ export function mergeEvidenceLists(primary, secondary, input) {
     const quote = String(item?.quote || "").trim();
     if (!title && !url && !quote) continue;
     if (subject && url && canonicalUrl(url) === subject) continue;
+    const byline = newsByline(item);
     const key = `${title}|${url}|${quote}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -48,6 +59,7 @@ export function mergeEvidenceLists(primary, secondary, input) {
       quote,
       retrieved_at: String(item?.retrieved_at || ""),
       source_type: String(item?.source_type || item?.type || "evidence"),
+      ...(byline ? { byline } : {}),
       ...(item?.stance ? { stance: String(item.stance) } : {})
     });
   }

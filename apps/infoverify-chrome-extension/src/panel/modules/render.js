@@ -256,7 +256,7 @@ export function renderEvidence(evidence) {
 
     const quote = document.createElement("div");
     quote.className = "evidenceQuote";
-    quote.textContent = item.quote || "";
+    quote.textContent = [item.byline, item.quote].filter(Boolean).join("\n");
 
     wrap.appendChild(title);
     wrap.appendChild(quote);
