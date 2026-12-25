@@ -65,6 +65,7 @@ export function setLoading(loading, mode = "local") {
 }
 
 const STAGE_LABELS = {
+  sourcesShown: "First sources shown after",
   session: "Load model",
   inputTranslation: "Translate input",
   searchQuery: "AI search terms",
@@ -123,6 +124,16 @@ export function renderVerification(payload) {
   renderResultCards(payload);
 }
 
+// News articles found so far, before the AI has compared them with the claim. The
+// verdict and scores stay blank: they depend on the AI's reading, and a number
+// that later flips would mislead.
+export function renderSources(sources) {
+  summaryEl.textContent = sources.summary || "…";
+  renderEvidence(sources.evidence);
+  googleNewsQueryEl.textContent = sources.news_query || "—";
+  googleNewsSummaryEl.textContent = sources.news_summary || "—";
+}
+
 // Provisional result while the model is still writing the summary. The loading
 // banner and live clock keep running until renderVerification.
 // `summaryPending`: no summary text has streamed in yet.
@@ -153,7 +164,8 @@ function renderResultCards(payload) {
 }
 
 export function renderRuleScores(ruleScores, ruleNotes, extraContext = {}) {
-  const scores = normalizeRuleScores(ruleScores);
+  // No scores yet (run in progress): show "—", not a misleading 0%.
+  const scores = ruleScores ? normalizeRuleScores(ruleScores) : {};
   reproScoreEl.textContent = formatScore(scores.reproducibility);
   crossScoreEl.textContent = formatScore(scores.cross_validation);
   detailScoreEl.textContent = formatScore(scores.detail_richness);
@@ -187,9 +199,11 @@ export function setVerdict(verdict, confidence) {
 const STANCE_TAGS = {
   support: { label: "Supports", tone: "good" },
   contradict: { label: "Contradicts", tone: "bad" },
+  // Found by the first quick search but not given to the AI, nor scored.
+  unchecked: { label: "Not AI-checked", tone: "" },
   irrelevant: { label: "Off-topic", tone: "" }
 };
-const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, irrelevant: 3 };
+const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, unchecked: 3, irrelevant: 4 };
 
 // Evidence URLs come from model / API output, so only web links are clickable.
 function safeHref(url) {
@@ -201,7 +215,15 @@ function safeHref(url) {
   }
 }
 
+let renderedEvidenceKey = "";
+
 export function renderEvidence(evidence) {
+  // Previews re-render on every streamed chunk. Leave an unchanged list alone, so
+  // a link being clicked or text being selected is not replaced mid-action.
+  const key = JSON.stringify(evidence || []);
+  if (key === renderedEvidenceKey) return;
+  renderedEvidenceKey = key;
+
   evidenceEl.innerHTML = "";
   if (!Array.isArray(evidence) || evidence.length === 0) {
     evidenceEl.textContent = "—";
