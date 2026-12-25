@@ -1,7 +1,15 @@
 // ---------- Panel entry point: wires UI events and Chrome messaging ----------
 import { DEBUG_PREFIX } from "./modules/constants.js";
 import { state } from "./modules/state.js";
-import { rerunButtonEl, settingsButtonEl, downloadModelButtonEl } from "./modules/dom.js";
+import {
+  rerunButtonEl,
+  settingsButtonEl,
+  downloadModelButtonEl,
+  localAiNoticeEl,
+  localAiNoticeTitleEl,
+  localAiNoticeTextEl,
+  localAiNoticeActionEl
+} from "./modules/dom.js";
 import { updateModePill, renderVerification } from "./modules/render.js";
 import {
   requestRun,
@@ -10,66 +18,94 @@ import {
   getPreferredAnalysisMode
 } from "./modules/verification.js";
 import { getModelAvailability, downloadModel } from "./modules/model.js";
+import { getPreferredOutputLanguage } from "./modules/language.js";
+import { localAiCopy } from "./modules/local_ai_copy.js";
 import { reportError, setStatus } from "./modules/logging.js";
 
 // ---------- UI events ----------
-// Re-checks the current selection with the mode chosen in Settings. The click
-// is the user gesture that a first-time local model download requires.
+// Re-checks the current selection with the mode chosen in Settings.
 rerunButtonEl.addEventListener("click", async () => {
   const started = await requestRun(await getPreferredAnalysisMode());
   if (!started) {
     setStatus("Select text on a page, then right-click “Fact Check the Info”.");
     return;
   }
-  refreshModelButton().catch(() => {});
+  refreshModelStatus().catch(() => {});
 });
 
 settingsButtonEl.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
-// Reflects the local model's download state on the dedicated button: hidden when
-// the model is ready, disabled when unsupported, actionable when a download is
-// needed.
-async function refreshModelButton() {
-  if (!downloadModelButtonEl) return;
-  const availability = await getModelAvailability();
-  if (availability === "available") {
-    downloadModelButtonEl.hidden = true;
-    return;
-  }
-  downloadModelButtonEl.hidden = false;
-  if (availability === "unavailable") {
-    downloadModelButtonEl.disabled = true;
-    downloadModelButtonEl.textContent = "Local AI unavailable";
-  } else {
-    downloadModelButtonEl.disabled = false;
-    downloadModelButtonEl.textContent =
-      availability === "downloading" ? "Resume model download" : "Download local AI";
-  }
+localAiNoticeActionEl.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
+});
+
+let modelDownloadRunning = false;
+let modelDownloadFailed = false;
+
+const NOTICE_BY_AVAILABILITY = {
+  unavailable: "unsupported",
+  downloadable: "needsDownload",
+  downloading: "downloading"
+};
+
+// Shows the local AI's state on the download button and the notice card. Both
+// are hidden when the model is ready or Cloud AI is selected.
+async function refreshModelStatus() {
+  const [mode, outputLanguage, availability] = await Promise.all([
+    getPreferredAnalysisMode(),
+    getPreferredOutputLanguage(),
+    getModelAvailability()
+  ]);
+  const copy = localAiCopy(outputLanguage);
+  let noticeId = mode === "cloud" ? undefined : NOTICE_BY_AVAILABILITY[availability];
+  if (noticeId && modelDownloadRunning) noticeId = "downloading";
+  else if (noticeId === "needsDownload" && modelDownloadFailed) noticeId = "failed";
+
+  const notice = copy.notice[noticeId];
+  localAiNoticeEl.hidden = !notice;
+  localAiNoticeTitleEl.textContent = notice?.title || "";
+  localAiNoticeTextEl.textContent = notice?.text || "";
+  localAiNoticeActionEl.hidden = noticeId !== "unsupported";
+  localAiNoticeActionEl.textContent = copy.openSettings;
+
+  downloadModelButtonEl.hidden = !notice || noticeId === "unsupported";
+  // The running download updates its own percentage on the button.
+  if (modelDownloadRunning) return;
+  downloadModelButtonEl.disabled = false;
+  downloadModelButtonEl.textContent = {
+    downloading: "Resume model download",
+    failed: "Download failed — retry"
+  }[noticeId] || "Download local AI";
 }
 
-downloadModelButtonEl?.addEventListener("click", async () => {
+downloadModelButtonEl.addEventListener("click", async () => {
+  modelDownloadRunning = true;
+  modelDownloadFailed = false;
   downloadModelButtonEl.disabled = true;
+  downloadModelButtonEl.textContent = "Downloading…";
+  refreshModelStatus().catch(() => {});
   try {
     await downloadModel({
       onProgress: (percent) => {
         downloadModelButtonEl.textContent = `Downloading… ${percent}%`;
       }
     });
-    downloadModelButtonEl.textContent = "Model ready";
-    downloadModelButtonEl.hidden = true;
+    const copy = localAiCopy(await getPreferredOutputLanguage());
+    setStatus(state.currentVerification?.input ? copy.readyRecheck : copy.ready);
   } catch (err) {
     reportError("downloadModel", err);
-    downloadModelButtonEl.disabled = false;
-    downloadModelButtonEl.textContent = "Download failed — retry";
+    modelDownloadFailed = true;
   }
+  modelDownloadRunning = false;
+  await refreshModelStatus();
 });
 
 // Settings apply to the next run; point at ⟳ when a result is already shown.
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "sync" || !(changes.outputLanguage || changes.analysisMode)) return;
-  if (changes.outputLanguage) refreshModelButton().catch(() => {});
+  refreshModelStatus().catch(() => {});
   if (state.currentVerification?.input) {
     setStatus("Settings changed. Click ⟳ to re-check with the new settings.");
   } else if (changes.analysisMode) {
@@ -120,4 +156,4 @@ chrome.runtime.onMessage.addListener((message) => {
 });
 
 hydrateInitialState().catch(() => {});
-refreshModelButton().catch(() => {});
+refreshModelStatus().catch(() => {});

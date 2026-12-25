@@ -40,8 +40,7 @@ export function startProgress(mode = "local") {
     currentIndex: 0,
     stageStartedAt: performance.now(),
     startedAt: performance.now(),
-    percent: 0,
-    override: null
+    percent: 0
   };
   render();
   state.progressTimer = window.setInterval(render, TICK_MS);
@@ -55,7 +54,6 @@ export function setProgressStage(id) {
   for (let i = run.currentIndex + 1; i < index; i += 1) run.stages[i].skipped = true;
   run.currentIndex = index;
   run.stageStartedAt = performance.now();
-  run.override = null;
   render();
 }
 
@@ -64,13 +62,6 @@ export function setProgressStage(id) {
 export function skipProgressStage(id) {
   const stage = run?.stages.find((item) => item.id === id);
   if (stage) stage.skipped = true;
-}
-
-// Real progress for the current step, e.g. the one-time model download.
-export function setProgressDetail(label, percent) {
-  if (!run) return;
-  run.override = { label, percent };
-  render();
 }
 
 export function finishProgress() {
@@ -100,15 +91,12 @@ function render() {
   const within = current.expectedMs * Math.min(STAGE_FILL_CAP, 1 - Math.exp(-(now - run.stageStartedAt) / tau));
 
   // Monotonic: skipping stages can shrink the total, never move the bar back.
-  // A detail override (model download) shows its own percentage and does not
-  // count toward the stage estimate.
   run.percent = Math.max(run.percent, ((before + within) / total) * 100);
-  const shown = run.override ? run.override.percent : run.percent;
 
   const step = active.indexOf(current) + 1;
   thinkingStepEl.textContent = active.length > 1 ? `Step ${step} of ${active.length}` : "";
-  thinkingTextEl.textContent = run.override?.label || current.label;
+  thinkingTextEl.textContent = current.label;
   thinkingElapsedEl.textContent = `${((now - run.startedAt) / 1000).toFixed(1)}s`;
-  progressFillEl.style.width = `${shown.toFixed(1)}%`;
-  progressTrackEl.setAttribute("aria-valuenow", String(Math.round(shown)));
+  progressFillEl.style.width = `${run.percent.toFixed(1)}%`;
+  progressTrackEl.setAttribute("aria-valuenow", String(Math.round(run.percent)));
 }

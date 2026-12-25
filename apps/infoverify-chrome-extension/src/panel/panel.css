@@ -660,3 +660,24 @@ body {
 .evidenceItem.irrelevant {
   opacity: 0.55;
 }
+
+/* Shown while the local AI is unsupported, not downloaded, or downloading. */
+.localAiNotice {
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.localAiNoticeTitle {
+  font-weight: 700;
+}
+
+.localAiNoticeText {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: pre-line;
+}
+
+.localAiNotice .modeButton {
+  margin-top: 10px;
+  color: var(--text);
+}

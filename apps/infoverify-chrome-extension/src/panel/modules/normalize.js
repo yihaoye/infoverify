@@ -12,6 +12,7 @@ export function normalizeResult(payload, mode, input) {
     rule_notes: normalizeRuleNotes(payload?.rule_notes),
     evidence: normalizeEvidence(payload?.evidence, input),
     mode,
+    rules_only: Boolean(payload?.rules_only),
     news_query: String(payload?.news_query || ""),
     news_summary: String(payload?.news_summary || ""),
     reproducibility_summary: String(payload?.reproducibility_summary || ""),

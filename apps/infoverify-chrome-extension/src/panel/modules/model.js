@@ -28,50 +28,48 @@ export async function getModelAvailability() {
   }
 }
 
-// Creates a ready-to-use local AI session.
-//
-// When the model has not been downloaded yet (availability "downloadable" /
-// "downloading"), Chrome only allows triggering the download in response to a
-// user gesture (transient activation). Callers that aren't running inside a
-// gesture get a clear message pointing at the "Download local AI" button rather
-// than the opaque "Requires a user gesture" error. `onDownloadProgress` receives
-// an integer percentage (0–100) while a download is in progress.
-export async function createLanguageModelSession(modelOutputLanguage, signal, { onDownloadProgress } = {}) {
+// Thrown when no session can be created. `localAiState` tells the UI why:
+// "unsupported" | "needsDownload" | "downloading".
+function localAiNotReady(localAiState, message) {
+  return Object.assign(new Error(message), { localAiState });
+}
+
+// Creates a ready-to-use local AI session. Never starts the model download:
+// that takes minutes, and an analysis run can return rule-based results right
+// away instead of waiting for it.
+export async function createLanguageModelSession(modelOutputLanguage, signal) {
   const api = globalThis.LanguageModel;
-  if (!api) {
-    throw new Error("Chrome built-in AI is unavailable; please try again later");
-  }
+  if (!api) throw localAiNotReady("unsupported", "Chrome built-in AI is not available in this browser.");
 
   const capabilities = modelCapabilities(modelOutputLanguage);
   const availability = await api.availability(capabilities);
   if (availability === "unavailable") {
-    throw new Error("Chrome built-in AI is unavailable on this device.");
+    throw localAiNotReady("unsupported", "Chrome built-in AI is unavailable on this device.");
   }
-
-  const options = { ...capabilities, signal };
+  if (availability === "downloading") {
+    throw localAiNotReady("downloading", "The local AI model is still downloading.");
+  }
   if (availability !== "available") {
-    if (!navigator.userActivation?.isActive) {
-      throw new Error(
-        "The local AI model needs a one-time download. Click \"Download local AI\" in this panel to start it."
-      );
-    }
-    options.monitor = (monitor) => {
-      monitor.addEventListener("downloadprogress", (event) => {
-        onDownloadProgress?.(Math.round((Number(event.loaded) || 0) * 100));
-      });
-    };
+    throw localAiNotReady("needsDownload", "The local AI model has not been downloaded.");
   }
-
-  return await api.create(options);
+  return await api.create({ ...capabilities, signal });
 }
 
-// Forces the one-time model download from a user gesture, reporting progress via
-// `onProgress`. The session is only used to drive the download, so it is released
-// afterwards; the next analysis run creates its own (now instant) session.
+// Runs (or joins) the one-time model download. Chrome only allows this in
+// response to a user gesture, so call it from a click handler. `onProgress`
+// receives an integer percentage (0–100). The session is only used to drive the
+// download, so it is released afterwards; the next analysis run creates its own.
 export async function downloadModel({ onProgress } = {}) {
-  const modelOutputLanguage = await getPreferredModelLanguage();
-  const session = await createLanguageModelSession(modelOutputLanguage, undefined, {
-    onDownloadProgress: onProgress
+  const api = globalThis.LanguageModel;
+  if (!api) throw localAiNotReady("unsupported", "Chrome built-in AI is not available in this browser.");
+
+  const session = await api.create({
+    ...modelCapabilities(await getPreferredModelLanguage()),
+    monitor: (monitor) => {
+      monitor.addEventListener("downloadprogress", (event) => {
+        onProgress?.(Math.round((Number(event.loaded) || 0) * 100));
+      });
+    }
   });
   session.destroy?.();
 }

@@ -2,7 +2,7 @@
 import { USE_LOCAL_RESPONSE_CONSTRAINT } from "./constants.js";
 import { googleNewsSummaryEl } from "./dom.js";
 import { reportError } from "./logging.js";
-import { setProgressStage, skipProgressStage, setProgressDetail } from "./progress.js";
+import { setProgressStage, skipProgressStage } from "./progress.js";
 import { sanitizeModelText } from "./utils.js";
 import {
   getPreferredOutputLanguage,
@@ -12,6 +12,7 @@ import {
   fallbackLanguageText
 } from "./language.js";
 import { createLanguageModelSession } from "./model.js";
+import { buildRulesOnlySummary, buildRulesOnlyReason } from "./local_ai_copy.js";
 import { fetchGoogleNewsBundle, extractAnchorDate, summarizeGoogleNewsBundle } from "./google_news.js";
 import { lookupMbfcEntry, annotateSourceCredibility } from "./mbfc.js";
 import {
@@ -108,27 +109,19 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
   const timer = createStageTimer();
   if (outputLanguage !== "zh") skipProgressStage("translatingOutput");
 
-  // Create the model session up front. If "Analyze" was clicked before the
-  // model finished downloading, this also drives the (gesture-authorized)
-  // download — doing it before the slower translation and Google News steps keeps the
-  // click's user gesture valid. The dedicated "Download local AI" button is the
-  // primary way to perform the one-time download.
-  //
   // A failure here must NOT discard the run: the three rule scores are derived
-  // from Google News / MBFC / specificity, not from the AI verdict, so when the model
-  // is unavailable we still return rule-based scores (with a clear reason)
-  // instead of an empty 0% result.
+  // from Google News / MBFC / specificity, not from the AI verdict, so when the
+  // model is unsupported or not downloaded yet we still return rule-based
+  // scores (with a clear reason) instead of an empty 0% result.
   let session = null;
   let sessionError = null;
   try {
-    session = await createLanguageModelSession(modelOutputLanguage, signal, {
-      onDownloadProgress: (percent) => {
-        setProgressDetail(`Downloading the local AI model (one-time setup): ${percent}%`, percent);
-      }
-    });
+    session = await createLanguageModelSession(modelOutputLanguage, signal);
   } catch (err) {
     sessionError = err;
     reportError("createLanguageModelSession", err, { outputLanguage, modelOutputLanguage });
+    skipProgressStage("writing");
+    skipProgressStage("translatingOutput");
   }
   timer.mark("session");
 
@@ -186,10 +179,10 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
 
   // AI session unavailable: keep the rule-based scores and surface the reason.
   if (!session) {
-    const reason = String(sessionError?.message || "Local AI is unavailable");
     const fallback = buildDeterministicLocalAssessment(preparedInput, newsBundle, mbfcEntry, "", outputLanguage);
-    fallback.summary = reason;
-    fallback.rationale = reason;
+    fallback.summary = buildRulesOnlySummary(newsBundle, outputLanguage);
+    fallback.rationale = buildRulesOnlyReason(sessionError, outputLanguage);
+    fallback.rules_only = true;
     fallback.timings = timer.report();
     return fallback;
   }

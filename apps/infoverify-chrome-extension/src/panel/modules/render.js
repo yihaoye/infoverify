@@ -30,8 +30,9 @@ import { setStatus } from "./logging.js";
 import { normalizeRuleScores, formatScore } from "./normalize.js";
 import { startProgress, finishProgress } from "./progress.js";
 
-export function updateModePill(mode = "local") {
-  modePillEl.textContent = mode === "cloud" ? "Cloud AI" : "Local AI";
+// `rulesOnly`: the shown result was produced without the local AI.
+export function updateModePill(mode = "local", rulesOnly = false) {
+  modePillEl.textContent = mode === "cloud" ? "Cloud AI" : rulesOnly ? "Rules only" : "Local AI";
 }
 
 // While loading, the "Thinking" banner shows the step, elapsed time, and a
@@ -132,7 +133,7 @@ export function renderPreview(payload, summaryPending = false) {
 
 function renderResultCards(payload) {
   const mode = payload?.mode === "cloud" ? "cloud" : "local";
-  updateModePill(mode);
+  updateModePill(mode, payload?.rules_only);
   setVerdict(payload.verdict, payload.confidence);
   summaryEl.textContent = payload.summary || "—";
   const rationale = String(payload.rationale || "").trim();
