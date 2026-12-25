@@ -26,6 +26,7 @@
 - 首发版无需后端，也不需要配置 API Key
 - Google News RSS 检索会自动在本地 AI 分析前执行，不需要 API Key
 - MBFC 数据文件预留在 `src/data/mbfc.json`，后续只需把静态域名信誉表打包进去即可
-- 本地 AI 需要 Chrome 138+，第一次使用可能会先下载模型
+- 本地 AI 需要 Chrome 138+ 和满足[硬件要求](https://developer.chrome.com/docs/ai/get-started)的设备，首次使用前需在侧边栏点击「Download local AI」下载模型
+- 设备不支持、模型未下载或下载失败时，仍会给出规则评分和 Google News 结果，侧边栏会说明原因
 - 不配置 Gemini API key 时，云端 AI 不会运行；Google News RSS 和本地 AI 仍可独立使用
 - 本地 AI 的提示词和模型输入统一使用英文；中文输出由本地翻译层补齐
