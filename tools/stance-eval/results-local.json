@@ -1,0 +1,1641 @@
+{
+ "environment": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "cores": 4,
+  "memoryGB": 16,
+  "webgpu": true,
+  "wasmThreads": 2
+ },
+ "results": [
+  {
+   "name": "重排（只分相关 / 无关）",
+   "device": "CPU",
+   "loadMs": 8244.820000000065,
+   "fitted": {
+    "threshold": 1.5581614971160889
+   },
+   "caseMs": [
+    1017.1450000000186,
+    669.8050000001676,
+    400.7949999999255,
+    262.66500000003725,
+    287.84499999997206,
+    331.63999999989755,
+    544.0250000001397,
+    522.3649999999907,
+    639.9850000001024,
+    406.14999999990687,
+    361.7849999999162,
+    887.3249999999534,
+    880.1299999998882,
+    485.9099999999162,
+    630.7199999999721,
+    527.7649999998976
+   ],
+   "msPerCase": 525.0649999999441,
+   "score": {
+    "n": 101,
+    "correct": 85,
+    "accuracy": 0.8415841584158416,
+    "macroF1": 0.8729764858797117,
+    "flips": 0,
+    "falseEvidence": 7,
+    "missing": 0,
+    "perLabel": {
+     "support": {
+      "precision": 1,
+      "recall": 0.8571428571428571,
+      "f1": 0.9230769230769231
+     },
+     "contradict": {
+      "precision": 1,
+      "recall": 0.7222222222222222,
+      "f1": 0.8387096774193549
+     },
+     "irrelevant": {
+      "precision": 0.8421052631578947,
+      "recall": 0.8727272727272727,
+      "f1": 0.8571428571428571
+     }
+    }
+   },
+   "sameNameExcluded": 12,
+   "sameNameTotal": 12,
+   "predictions": [
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -0.972723126411438,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.095224380493164,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 7.375844955444336,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -3.6255762577056885,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -4.959051609039307,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -0.7137715816497803,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -1.3140878677368164,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -5.585984230041504,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -5.937550067901611,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 0.5998226404190063,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 0.5558900833129883,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 6.727821350097656,
+     "pred": "contradict"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.2232658863067627,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 4.273899078369141,
+     "pred": "relevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.2840546369552612,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -0.3533170819282532,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.905855178833008,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -6.245841979980469,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 4.022069931030273,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 4.626611709594727,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 4.56912899017334,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 3.779183864593506,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -5.634726047515869,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -5.2430419921875,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.940901756286621,
+     "pred": "support"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -4.60598087310791,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.326066017150879,
+     "pred": "support"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 1.2575273513793945,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -5.0927839279174805,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -4.169837474822998,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.182732343673706,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -2.937593698501587,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.161585807800293,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.111021041870117,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 3.9020464420318604,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -3.6344151496887207,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -6.573209762573242,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 2.417084217071533,
+     "pred": "support"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": -3.5329158306121826,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.0731837749481201,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -5.65081262588501,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.9374737739562988,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 6.442465782165527,
+     "pred": "contradict"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 0.8072800636291504,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 7.04486083984375,
+     "pred": "contradict"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 2.978487491607666,
+     "pred": "relevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.0630192756652832,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 4.434064865112305,
+     "pred": "contradict"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.517966270446777,
+     "pred": "support"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -5.421307563781738,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.571861267089844,
+     "pred": "support"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 2.1811187267303467,
+     "pred": "relevant"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.5445709228515625,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.646618366241455,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.4995243549346924,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.543727874755859,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 6.419314861297607,
+     "pred": "relevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.053290367126465,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -3.179931640625,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 4.087651252746582,
+     "pred": "relevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.652849197387695,
+     "pred": "support"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 1.7599127292633057,
+     "pred": "contradict"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -0.18484221398830414,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 2.9337925910949707,
+     "pred": "contradict"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 0.24054670333862305,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 1.3384544849395752,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 2.381892681121826,
+     "pred": "contradict"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 4.213521480560303,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.784689903259277,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 7.1251726150512695,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.6675190925598145,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 0.27623361349105835,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 4.187677383422852,
+     "pred": "relevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -2.460143804550171,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.9419355392456055,
+     "pred": "support"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.465134859085083,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.378846168518066,
+     "pred": "support"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 1.002509355545044,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -2.014478921890259,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 7.174928665161133,
+     "pred": "support"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -2.5866236686706543,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -2.70554780960083,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.9552311897277832,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "relevance": -2.6925466060638428,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 0.3301391005516052,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -2.1668834686279297,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 5.527589797973633,
+     "pred": "contradict"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -3.571639060974121,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": -0.9579363465309143,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": -3.8537135124206543,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -3.396528959274292,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -6.723553657531738,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.7383149862289429,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 4.387594699859619,
+     "pred": "support"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 6.339707374572754,
+     "pred": "support"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -0.9481778144836426,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 1.7098973989486694,
+     "pred": "relevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "relevance": 5.335821151733398,
+     "pred": "support"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": 1.0220086574554443,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "relevance": -1.956764578819275,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "relevance": 5.694482803344727,
+     "pred": "contradict"
+    }
+   ]
+  },
+  {
+   "name": "重排 + NLI（支持 / 反对 / 无关）",
+   "device": "CPU",
+   "loadMs": 16332.685000000056,
+   "fitted": {
+    "threshold": 1.5581614971160889,
+    "offset": -0.75
+   },
+   "caseMs": [
+    1546.5750000001863,
+    1099.7349999998696,
+    908.1550000000279,
+    440.57500000018626,
+    548.5949999999721,
+    489.27499999990687,
+    1053.6899999999441,
+    1007.2900000000373,
+    1529.219999999972,
+    680.9449999998324,
+    750.3199999998324,
+    956.7049999998417,
+    780.4699999999721,
+    457.29000000003725,
+    669.5149999998976,
+    802.6750000000466
+   ],
+   "msPerCase": 791.5725000000093,
+   "score": {
+    "n": 101,
+    "correct": 79,
+    "accuracy": 0.7821782178217822,
+    "macroF1": 0.7307359307359307,
+    "flips": 6,
+    "falseEvidence": 7,
+    "missing": 0,
+    "perLabel": {
+     "support": {
+      "precision": 0.7777777777777778,
+      "recall": 0.75,
+      "f1": 0.7636363636363637
+     },
+     "contradict": {
+      "precision": 0.5882352941176471,
+      "recall": 0.5555555555555556,
+      "f1": 0.5714285714285714
+     },
+     "irrelevant": {
+      "precision": 0.8421052631578947,
+      "recall": 0.8727272727272727,
+      "f1": 0.8571428571428571
+     }
+    }
+   },
+   "sameNameExcluded": 12,
+   "sameNameTotal": 12,
+   "predictions": [
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-profit",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "bytedance-meta",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-forest",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "amazon-jobs",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "mercury-storms",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "jordan-quake",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "lixiang-recall",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "oracle-cuts",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "coffee-dementia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "vision-pro",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "typhoon-hongxia",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "xiaomi-cars",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "millet-price",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": true,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "pfizer-infertility",
+     "lang": "en",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "support",
+     "sameName": false,
+     "pred": "support"
+    },
+    {
+     "id": "python-github",
+     "lang": "en",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "support",
+     "sameName": false,
+     "pred": "contradict"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "irrelevant",
+     "sameName": false,
+     "pred": "irrelevant"
+    },
+    {
+     "id": "baiji",
+     "lang": "zh",
+     "gold": "contradict",
+     "sameName": false,
+     "pred": "contradict"
+    }
+   ]
+  }
+ ]
+}

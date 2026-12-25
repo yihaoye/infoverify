@@ -8,7 +8,7 @@ const dist = here("dist/");
 
 await rm(dist, { recursive: true, force: true });
 await cp(here("extension/"), dist, { recursive: true });
-await cp(here("dataset.json"), `${dist}dataset.json`);
+for (const name of ["dataset.json", "dataset-news.json"]) await cp(here(name), dist + name);
 await cp(here("../../apps/infoverify-chrome-extension/src/panel/modules/"), `${dist}app/`, { recursive: true });
 
 await mkdir(`${dist}vendor`);

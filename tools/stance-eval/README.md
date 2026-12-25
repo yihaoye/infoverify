@@ -28,17 +28,50 @@
 
 不压缩（fp32，Node 里逐条运行）的准确率：MiniLM 48.9% / 52.1%（原文 / 英文），mDeBERTa 58.5% / 59.6%，xsmall 51.1%（英文），fever-anli 64.9%（英文，739 MB）。前三个模型用 Python 的 onnxruntime + tokenizers 复算，结果一致。
 
+## 第二轮：不用云端也不用 Nano 的办法
+
+`dataset-news.json`：16 条说法，101 条真实 Google News RSS 标题（2026-12-25 抓取）。支持 28，反对 18，无关 55，其中 12 条是同名干扰（如 Bytes Technology Group 对字节跳动，小米手机对小米粮食）。标注同样由 Claude 在跑模型之前写好，没有人工复核。
+
+所有阈值只在旧的 `dataset.json` 上定，下面的成绩都来自新集。101 条样本下，几个百分点的差别说明不了什么。
+
+### 只分“相关 / 无关”（全部猜“无关”是 54.5%）
+
+| 模型 | 准确率 | 保留相关 | 排除无关 | 排除同名 | 模型文件（q8） | 许可证 |
+|---|---|---|---|---|---|---|
+| **multilingual-reranker-small** | **84.2%** | 37/46 | 48/55 | 12/12 | 268 MB | Apache-2.0 |
+| embeddinggemma-300m | 80.2% | 42/46 | 39/55 | 12/12 | 309 MB | Gemma |
+| multilingual-e5-small | 64.4% | 19/46 | 46/55 | 12/12 | 118 MB | MIT |
+| bge-reranker-v2-m3 | 59.4% | 37/46 | 23/55 | 7/12 | 571 MB | Apache-2.0 |
+
+重排模型在浏览器里每条说法约 0.5 秒（4 核 CPU，2 个 WASM 线程，5–8 条标题）。词表另需 34 MB。
+
+### 分“支持 / 反对 / 无关”（全部猜“无关”是 54.5%）
+
+| 方案 | 准确率 | 调阈值后 | 支持/反对弄反（调后） | 下载 | 许可证 |
+|---|---|---|---|---|---|
+| 重排 + mDeBERTa NLI（浏览器，CPU） | – | 78.2% | 6 | 约 660 MB | Apache-2.0 + MIT |
+| Qwen3.5 0.8B | 31.7% | 70.3% | 4 | 约 600 MB | Apache-2.0 |
+| LFM2.5 1.2B | 24.8% | 47.5% | 8 | 约 760 MB | LFM 1.0 |
+| LFM3 1.7B | 41.6% | 80.2% | 1 | 约 1.1 GB | LFM 1.0 |
+| Qwen3.5 2B | 80.2% | 74.3% | 7 | 约 1.4 GB | Apache-2.0 |
+| Gemma 4 E2B | 86.1% | 88.1% | 1 | 约 3.1 GB | Apache-2.0 |
+
+生成模型不生成文字，只在一次前向计算后比较 A / B / C 三个字母的分数。准确率在 Node 里用 q4 权重测得（`results-generators.json`）；下载大小是显卡用的 q4f16 文件。没有显卡，所以没有可用的耗时。
+
 ## 重新运行
 
 ```sh
 npm install
 npm run eval   # 需要能找到 playwright；结果写入 results-nli.json
+node run-local.mjs   # 重排 + NLI；结果写入 results-local.json
 ```
 
-## 在自己的 Chrome 里跑 Gemini Nano
+## 在自己的 Chrome 里跑
 
 1. `npm run build`
 2. 打开 `chrome://extensions`，开启开发者模式，点“加载已解压的扩展程序”，选 `dist/`
-3. 在自动打开的页面点“运行 Gemini Nano”，完成后点“复制结果”
+3. 自动打开的页面用来测重排、NLI 和生成模型（生成模型需要显卡）。跑完点“复制结果”
 
-页面直接使用插件现有的 `prompt.js` 和输出格式。与真实插件的区别：没有新闻日期和网页来源评级，也不经过 Chrome 的翻译。
+Gemini Nano 的测试在同一扩展的 `eval.html`。
+
+它直接使用插件现有的 `prompt.js` 和输出格式。与真实插件的区别：没有新闻日期和网页来源评级，也不经过 Chrome 的翻译。
