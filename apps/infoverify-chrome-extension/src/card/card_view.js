@@ -1,6 +1,9 @@
 // ---------- What the card next to the selected text says ----------
 // Turns a check into plain data; card.js only draws it.
 import { resolveOutputLanguage } from "../panel/modules/language.js";
+import { localCopy } from "../panel/modules/local_copy.js";
+import { OVERALL_WEIGHTS } from "../panel/modules/weights.js";
+import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../panel/modules/stance.js";
 import { safeHref } from "../panel/modules/utils.js";
 
@@ -119,11 +122,15 @@ const CARD_COPY = {
   }
 };
 
-function describeLocal({ related, publishers, filtered, reason, translationPending }, copy) {
+function describeLocal({ related, publishers, filtered, labeled, denials, reason, translationPending }, copy, language) {
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
   const pending = translationPending ? copy.translationPending : "";
   if (related === 0) return { title: copy.none, notes: [copy.noneNote, pending] };
-  if (filtered) return { title: copy.found(related, publishers), notes: [copy.foundNote, pending] };
+  if (filtered) {
+    const { denials: describeDenials, stanceUnknown } = localCopy(language);
+    const note = denials > 0 ? describeDenials(denials) : labeled ? copy.foundNote : stanceUnknown;
+    return { title: copy.found(related, publishers), notes: [note, pending] };
+  }
   return {
     title: copy.unfiltered(related, publishers),
     notes: [copy.unfilteredNote[reason], pending],
@@ -137,6 +144,28 @@ function describeCloud(items, summary, copy) {
   if (items.length === 0) return { title: copy.cloudNone, notes: [summary] };
   const stances = support + contradict > 0 ? ` · ${copy.cloudStances(support, contradict)}` : "";
   return { title: copy.cloudFound(items.length) + stances, notes: [summary] };
+}
+
+const toPoints = (score) => Math.round(score * 100);
+
+// The overall score and the three rules, each with the reasons it is made of.
+function describeScores({ overall_score: overall, rule_scores: scores, score_details: details }, copy) {
+  if (overall == null) return { insufficient: copy.insufficient };
+  return {
+    value: toPoints(overall),
+    label: copy.overall,
+    note: copy.overallNote,
+    rules: Object.keys(OVERALL_WEIGHTS).map((id) => ({
+      id,
+      label: copy.rules[id],
+      about: copy.about[id],
+      value: toPoints(scores[id]),
+      // What the text lacks is worth knowing; for the news rules it is only noise.
+      reasons: details[id]
+        .filter(({ points }) => points !== 0 || id === "detail_richness")
+        .map((reason) => ({ text: copy.reasons[reason.id](reason.count), points: reason.points }))
+    }))
+  };
 }
 
 export function buildCardView(verification, outputLanguage) {
@@ -167,6 +196,7 @@ export function buildCardView(verification, outputLanguage) {
     // Local labels come from a small model, so they are hedged.
     tag: (mode === "cloud" ? copy.tag : copy.likelyTag)[item.stance] || ""
   }));
-  const text = mode === "cloud" ? describeCloud(evidence, result.summary, copy) : describeLocal(result.coverage, copy);
-  return { ...base, ...text, notes: text.notes.filter(Boolean), items };
+  const text = mode === "cloud" ? describeCloud(evidence, result.summary, copy) : describeLocal(result.coverage, copy, language);
+  const score = evidence.length > 0 ? describeScores(result, SCORE_COPY[language]) : null;
+  return { ...base, ...text, notes: text.notes.filter(Boolean), items, score };
 }
