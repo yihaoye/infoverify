@@ -4,7 +4,7 @@ import { reportError } from "./logging.js";
 import { setProgressStage, skipProgressStage } from "./progress.js";
 import { getPreferredOutputLanguage, prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
-import { scoreRelevance, splitByRelevance, labelStances } from "./judgement.js";
+import { scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { localCopy } from "./local_copy.js";
 import { searchGoogleNews, summarizeNews } from "./google_news.js";
 import { lookupMbfcEntry, annotateSourceCredibility } from "./mbfc.js";
@@ -59,7 +59,8 @@ async function filterArticles(claim, items, signal) {
   const unfiltered = { related: items.slice(0, MAX_UNFILTERED), offTopic: [], filtered: false };
   if (!(await isModelReady("relevance"))) return { ...unfiltered, reason: "needsDownload" };
   try {
-    const { related, offTopic } = splitByRelevance(items, await scoreRelevance(claim, items, signal));
+    const scores = await addSameStory(claim, items, await scoreRelevance(claim, items, signal), signal);
+    const { related, offTopic } = splitByRelevance(items, scores);
     return { related: related.slice(0, MAX_RELATED), offTopic, filtered: true };
   } catch (err) {
     if (signal?.aborted) throw err;

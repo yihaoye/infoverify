@@ -32,12 +32,13 @@ const evaluate = (cases) => page.evaluate(async (cases) => {
   for (const { id, claim: original, items } of cases) {
     const claim = { original, english: "" };
     let from = performance.now();
-    const relevance = await judgement.scoreRelevance(claim, items);
+    const direct = await judgement.scoreRelevance(claim, items);
+    const relevance = await judgement.addSameStory(claim, items, direct);
     ms.relevance.push(performance.now() - from);
     from = performance.now();
     const labeled = await judgement.labelStances(claim, items);
     ms.stance.push(performance.now() - from);
-    items.forEach((item, i) => rows.push({ id, title: item.title, gold: item.label, same_name: item.same_name, relevance: relevance[i], stance: labeled[i].stance }));
+    items.forEach((item, i) => rows.push({ id, title: item.title, gold: item.label, same_name: item.same_name, direct: direct[i], relevance: relevance[i], stance: labeled[i].stance }));
   }
   const mean = (values) => Math.round(values.reduce((a, b) => a + b, 0) / values.length);
   return { rows, msPerClaim: { relevance: mean(ms.relevance), stance: mean(ms.stance) }, threads: crossOriginIsolated ? Math.min(4, Math.ceil(navigator.hardwareConcurrency / 2)) : 1, shipped: judgement.RELEVANCE_THRESHOLD };
@@ -53,7 +54,7 @@ const devLong = await evaluate(await withLongClaims("dataset.json", long.dev));
 const newsLong = await evaluate(await withLongClaims("dataset-news.json", long.test));
 await context.close();
 
-const threshold = fitRelevance(dev.rows);
+const threshold = fitRelevance(dev.rows.map((row) => ({ ...row, relevance: row.direct })));
 function summarize({ rows, msPerClaim }) {
   const relevant = rows.filter((row) => row.gold !== "irrelevant");
   const other = rows.filter((row) => row.gold === "irrelevant");

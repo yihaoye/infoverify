@@ -1,4 +1,5 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
+import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
 
 // Fitted on tools/stance-eval/dataset.json and checked on dataset-news.json with
@@ -45,8 +46,7 @@ function clauseRuns(sentence) {
 }
 
 export function claimParts(text) {
-  const sentences = text.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\p{N}])|(?<=[。！？])/u);
-  const parts = sentences.flatMap((sentence) =>
+  const parts = splitSentences(text).flatMap((sentence) =>
     textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence]);
   const unique = [...new Set(parts.map((part) => part.trim()))].filter((part) => textUnits(part) >= 3);
   return unique.length > 0 ? unique.slice(0, MAX_CLAIM_PARTS) : [text];
@@ -63,6 +63,41 @@ export async function scoreRelevance(claim, items, signal) {
     scores[index] = Math.max(scores[index], logits[i][0]);
   });
   return scores;
+}
+
+// A long post matches few headlines directly, although several may report its event.
+// The best matches are therefore compared with the headlines just missed, and a
+// close match counts as related too. Short claims are left alone: they match
+// directly, and this would only add other news on the same subject.
+const SEED_THRESHOLD = 0.8;
+const MAX_SEEDS = 3;
+const SAME_STORY_THRESHOLD = 2;
+// The second round compares the rest with the headlines the first one added.
+const SAME_STORY_ROUNDS = 2;
+
+export async function addSameStory(claim, items, scores, signal) {
+  if (claimParts(claim.original || claim.english).length === 1) return scores;
+  const result = [...scores];
+  let seeds = scores
+    .map((score, index) => ({ score, index }))
+    .filter(({ score }) => score >= SEED_THRESHOLD)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, MAX_SEEDS)
+    .map(({ index }) => index);
+  for (let round = 0; round < SAME_STORY_ROUNDS && seeds.length > 0; round += 1) {
+    const pairs = items.flatMap((item, index) => result[index] >= RELEVANCE_THRESHOLD
+      ? []
+      : seeds.filter((seed) => seed !== index).map((seed) => ({ index, pair: [items[seed].title, item.title] })));
+    const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
+    const matches = pairs
+      .map(({ index }, i) => ({ index, score: logits[i][0] }))
+      .filter(({ score }) => score >= SAME_STORY_THRESHOLD)
+      .sort((left, right) => right.score - left.score);
+    // Ranked below everything that matched the claim itself.
+    for (const { index } of matches) result[index] = RELEVANCE_THRESHOLD;
+    seeds = [...new Set(matches.map(({ index }) => index))].slice(0, MAX_SEEDS);
+  }
+  return result;
 }
 
 // Splits articles into `related` and `offTopic`, best match first.

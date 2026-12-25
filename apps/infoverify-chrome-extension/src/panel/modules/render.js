@@ -225,7 +225,8 @@ export function renderEvidence(evidence, tentative = false) {
 
     const title = document.createElement("div");
     title.className = "evidenceTitle";
-    const tag = STANCE_TAGS[item.stance];
+    // Tentative off-topic items are already under "Probably unrelated".
+    const tag = tentative && item.stance === "irrelevant" ? null : STANCE_TAGS[item.stance];
     if (tag) {
       const pill = document.createElement("span");
       pill.className = tag.tone ? `pill stancePill ${tag.tone}` : "pill stancePill";

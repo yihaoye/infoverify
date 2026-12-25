@@ -17,7 +17,7 @@ When you use the extension, we may process:
 - Google News results are compared with the selected text by small AI models that run in your browser. The selected text is not uploaded for this.
 - When you click the download button, the model files are fetched from Hugging Face (`huggingface.co`) and stored on this device. The request contains no selected text, page address, cookies, or referrer; like any download, it reveals your IP address to Hugging Face.
 - For text that is not in English, Chrome's built-in language detection and translation may be used on this device.
-- Google News RSS access is requested only when you first use the verification action. If you grant it, up to four short search queries derived from the selected text may be sent to Google. The RSS request does not send Google account cookies or a page referrer.
+- Google News RSS access is requested only when you first use the verification action. If you grant it, up to five short search queries derived from the selected text may be sent to Google. The RSS request does not send Google account cookies or a page referrer.
 - We do not require an account for the extension itself.
 
 ### Optional Cloud AI (bring your own key)
