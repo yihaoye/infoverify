@@ -33,5 +33,4 @@ export const settingsButtonEl = document.getElementById("settingsButton");
 export const localAiNoticeEl = document.getElementById("localAiNotice");
 export const localAiNoticeTitleEl = document.getElementById("localAiNoticeTitle");
 export const localAiNoticeTextEl = document.getElementById("localAiNoticeText");
-export const localAiNoticeActionEl = document.getElementById("localAiNoticeAction");
 export const downloadModelButtonEl = document.getElementById("downloadModelButton");

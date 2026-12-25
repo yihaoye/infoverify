@@ -1,9 +1,7 @@
 // ---------- Language resolution, detection, and translation ----------
 import {
   SUPPORTED_OUTPUT_LANGUAGES,
-  SUPPORTED_MODEL_OUTPUT_LANGUAGES,
-  OUTPUT_LANGUAGE_LABELS,
-  FALLBACK_TEXT
+  OUTPUT_LANGUAGE_LABELS
 } from "./constants.js";
 import { state } from "./state.js";
 
@@ -24,19 +22,8 @@ export function resolveOutputLanguage(value) {
   return "en";
 }
 
-export function resolveModelOutputLanguage(value) {
-  const language = resolveOutputLanguage(value);
-  if (SUPPORTED_MODEL_OUTPUT_LANGUAGES.has(language)) return language;
-  return "en";
-}
-
 export function getLanguageLabel(value) {
   return OUTPUT_LANGUAGE_LABELS[resolveOutputLanguage(value)] || "English";
-}
-
-export function fallbackLanguageText(value, key) {
-  const language = resolveOutputLanguage(value);
-  return FALLBACK_TEXT[language]?.[key] || FALLBACK_TEXT.en[key] || "";
 }
 
 export async function detectLanguage(text, signal) {
@@ -147,51 +134,4 @@ export async function prepareEnglishAnalysisInput(input, signal) {
     sourcePageText: "",
     inputWasTranslated: true
   };
-}
-
-export async function localizeAssessmentResult(result, targetLanguage, signal) {
-  if (!result || targetLanguage !== "zh") return result;
-  const sourceLanguage = "en";
-  const localized = {
-    ...result,
-    summary: await shouldTranslateText(result.summary, sourceLanguage, targetLanguage, signal),
-    rationale: await shouldTranslateText(result.rationale, sourceLanguage, targetLanguage, signal),
-    news_summary: await shouldTranslateText(result.news_summary, sourceLanguage, targetLanguage, signal),
-    reproducibility_summary: await shouldTranslateText(result.reproducibility_summary, sourceLanguage, targetLanguage, signal),
-    cross_validation_summary: await shouldTranslateText(result.cross_validation_summary, sourceLanguage, targetLanguage, signal),
-    specificity_summary: await shouldTranslateText(result.specificity_summary, sourceLanguage, targetLanguage, signal),
-    evidence: Array.isArray(result.evidence)
-      ? await Promise.all(result.evidence.map(async (item) => ({
-          ...item,
-          title: await shouldTranslateText(item?.title, sourceLanguage, targetLanguage, signal),
-          quote: await shouldTranslateText(item?.quote, sourceLanguage, targetLanguage, signal)
-        })))
-      : result.evidence
-  };
-
-  if (localized.rule_notes) {
-    localized.rule_notes = {
-      reproducibility: await shouldTranslateText(result.rule_notes?.reproducibility || "", sourceLanguage, targetLanguage, signal),
-      cross_validation: await shouldTranslateText(result.rule_notes?.cross_validation || "", sourceLanguage, targetLanguage, signal),
-      detail_richness: await shouldTranslateText(result.rule_notes?.detail_richness || "", sourceLanguage, targetLanguage, signal)
-    };
-  }
-
-  return localized;
-}
-
-export function isLikelyLocalized(text, targetLanguage) {
-  const value = String(text || "");
-  if (!value) return false;
-  if (targetLanguage === "zh") return /[一-鿿]/.test(value);
-  if (targetLanguage === "ja") return /[぀-ヿ一-鿿]/.test(value);
-  if (targetLanguage === "es") return /[áéíóúñ¿¡]/i.test(value);
-  return false;
-}
-
-export async function shouldTranslateText(value, sourceLanguage, targetLanguage, signal) {
-  const text = String(value || "");
-  if (!text) return text;
-  if (isLikelyLocalized(text, targetLanguage)) return text;
-  return await translateText(text, sourceLanguage, targetLanguage, signal);
 }

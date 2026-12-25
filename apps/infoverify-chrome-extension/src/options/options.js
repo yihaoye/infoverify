@@ -1,3 +1,5 @@
+import { deleteModel } from "../panel/modules/local_models.js";
+
 const GEMINI_ORIGIN = "https://generativelanguage.googleapis.com/*";
 const analysisModeEl = document.getElementById("analysisMode");
 const outputLanguageEl = document.getElementById("outputLanguage");
@@ -5,20 +7,25 @@ const cloudApiKeyEl = document.getElementById("cloudApiKey");
 const cloudModelEl = document.getElementById("cloudModel");
 const saveStatusEl = document.getElementById("saveStatus");
 const cloudFieldsEl = document.getElementById("cloudFields");
+const localFieldsEl = document.getElementById("localFields");
+const stanceLabelsEl = document.getElementById("stanceLabels");
 
-// The Gemini key and model fields are only editable in Cloud AI mode.
-function syncCloudFields() {
+// Settings of the mode that is not selected cannot be edited.
+function syncModeFields() {
+  localFieldsEl.disabled = analysisModeEl.value === "cloud";
   cloudFieldsEl.disabled = analysisModeEl.value !== "cloud";
 }
 
 async function loadSettings() {
   // Mode and output language are non-secret preferences: keep them in sync storage.
-  const { analysisMode = "local", outputLanguage = "auto" } = await chrome.storage.sync.get({
+  const { analysisMode = "local", outputLanguage = "auto", stanceLabels = false } = await chrome.storage.sync.get({
     analysisMode: "local",
-    outputLanguage: "auto"
+    outputLanguage: "auto",
+    stanceLabels: false
   });
+  stanceLabelsEl.checked = stanceLabels === true;
   analysisModeEl.value = analysisMode === "cloud" ? "cloud" : "local";
-  syncCloudFields();
+  syncModeFields();
   outputLanguageEl.value = String(outputLanguage || "auto");
 
   // The API key is a secret: keep it in local storage only (never synced).
@@ -45,13 +52,13 @@ function flashSaved() {
 async function saveAnalysisMode() {
   const wantsCloud = analysisModeEl.value === "cloud";
   // Enable the key field right away rather than after the permission prompt.
-  syncCloudFields();
+  syncModeFields();
   const granted = wantsCloud
     ? await chrome.permissions.request({ origins: [GEMINI_ORIGIN] }).catch(() => false)
     : true;
   const analysisMode = wantsCloud && granted ? "cloud" : "local";
   analysisModeEl.value = analysisMode;
-  syncCloudFields();
+  syncModeFields();
   await chrome.storage.sync.set({ analysisMode });
 
   if (!granted) {
@@ -70,6 +77,18 @@ async function saveLanguage() {
   flashSaved();
 }
 
+// The model itself is downloaded from the side panel, which shows the progress.
+async function saveStanceLabels() {
+  const stanceLabels = stanceLabelsEl.checked;
+  await chrome.storage.sync.set({ stanceLabels });
+  if (stanceLabels) {
+    saveStatusEl.textContent = "Saved. Open the side panel to download the model if it asks for it.";
+    return;
+  }
+  await deleteModel("stance");
+  flashSaved();
+}
+
 async function saveCloud() {
   await chrome.storage.local.set({
     cloudApiKey: cloudApiKeyEl.value.trim(),
@@ -84,6 +103,9 @@ analysisModeEl.addEventListener("change", () => {
 outputLanguageEl.addEventListener("change", () => {
   void saveLanguage();
 });
+stanceLabelsEl.addEventListener("change", () => {
+  void saveStanceLabels();
+});
 cloudApiKeyEl.addEventListener("change", () => {
   void saveCloud();
 });
@@ -92,7 +114,7 @@ cloudModelEl.addEventListener("change", () => {
 });
 
 // Local mode is the default, so start disabled until settings load.
-syncCloudFields();
+syncModeFields();
 loadSettings().catch(() => {
   saveStatusEl.textContent = "Failed to load settings";
 });

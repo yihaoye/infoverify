@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>InfoVerify 立场判断对比</title>
+<link rel="stylesheet" href="eval.css">
+<h1>立场判断对比</h1>
+<p><a href="local.html">打开本地模型对比（重排模型、小型生成模型）</a></p>
+<p>同一批“说法 + 新闻标题”，交给 NLI 小模型判断。全部在本机运行；NLI 模型第一次运行时会从 Hugging Face 下载。</p>
+<p>
+  <button id="nli">1. 运行 NLI 小模型</button>
+  <button id="copy">2. 复制结果</button>
+</p>
+<p id="status">准备就绪。</p>
+<table>
+  <thead><tr><th>模型</th><th>输入</th><th>准确率</th><th>支持/反对弄反</th><th>每条说法耗时（中位数）</th><th>载入</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<textarea id="json" readonly aria-label="结果 JSON"></textarea>
+<script type="module" src="eval.js"></script>
+</html>

@@ -1,18 +1,10 @@
 // ---------- News item stance labels and per-stance statistics ----------
 import { countDistinctValues, formatDateOnly, UNKNOWN_DATE } from "./utils.js";
 
-// News item stance toward the claim. "unknown" means no model labeled it (the
-// rule-only fallback, or cloud grounding sources), so it is only a weak signal.
+// News item stance toward the claim. "unknown" covers everything no
+// model took a side on: local mode's related articles and unlabeled cloud sources.
+// It is only a weak signal.
 export const STANCES = ["support", "contradict", "irrelevant"];
-
-export function applyStances(items, stances) {
-  const list = Array.isArray(items) ? items : [];
-  const labels = Array.isArray(stances) ? stances : [];
-  return list.map((item, index) => {
-    const stance = String(labels[index] || "").toLowerCase();
-    return { ...item, stance: STANCES.includes(stance) ? stance : "unknown" };
-  });
-}
 
 function itemStance(item) {
   return STANCES.includes(item?.stance) ? item.stance : "unknown";

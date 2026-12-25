@@ -3,79 +3,65 @@ import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { resolveOutputLanguage, translateText } from "./language.js";
 import { normalizeHostname } from "./mbfc.js";
-import { formatDateOnly, safeReadText, sanitizeModelText } from "./utils.js";
+import { formatDateOnly, safeReadText } from "./utils.js";
 
-function emptyNewsBundle(query, errorMessage, anchorDate, outputLanguage) {
-  return {
-    query,
-    items: [],
-    anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
-    errorMessage,
-    summary: summarizeGoogleNewsBundle(query, [], errorMessage, anchorDate, outputLanguage)
-  };
+function emptyNewsBundle(errorMessage) {
+  return { query: "", items: [], anchorDate: "", errorMessage };
 }
 
-// Searches Google News for an English query (plus the claim's own language
-// edition). Failures are returned as `errorMessage`, never thrown, so one failed
-// search cannot discard another; only an aborted run throws.
-export async function searchGoogleNews(input, englishQuery, signal, outputLanguage = "en") {
+// Collects candidate articles for the claim: English searches plus the claim's
+// own language edition. More are returned than are shown, because unrelated ones
+// are filtered out afterwards. Failures are returned as `errorMessage`, never
+// thrown; only an aborted run throws.
+export async function searchGoogleNews(input, signal, outputLanguage = "en") {
   const anchorDate = extractAnchorDate(input);
   try {
     if (!(await hasGoogleNewsPermission(input))) {
-      return emptyNewsBundle("", "Google News access was not granted.", anchorDate, outputLanguage);
+      return emptyNewsBundle("Google News access was not granted.");
     }
-    return await fetchGoogleNewsBundle(input, englishQuery, anchorDate, signal, outputLanguage);
+    return await fetchGoogleNewsBundle(input, anchorDate, signal);
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("searchGoogleNews", err, {
       input: { url: input.url, title: input.title },
       outputLanguage
     });
-    const errorMessage = `Google News fetch failed: ${String(err?.message || err)}`;
-    return emptyNewsBundle("", errorMessage, anchorDate, outputLanguage);
+    return emptyNewsBundle(`Google News fetch failed: ${String(err?.message || err)}`);
   }
 }
 
-async function fetchGoogleNewsBundle(input, englishQuery, anchorDate, signal, outputLanguage) {
+async function fetchGoogleNewsBundle(input, anchorDate, signal) {
+  const englishQueries = buildEnglishNewsQueries(input);
   const localLanguage = detectClaimLanguage(input);
-  const localQuery = localLanguage ? await buildLocalNewsQuery(input, englishQuery, localLanguage, signal) : "";
-  const query = joinQueries([englishQuery, localQuery]);
-  if (!query) return emptyNewsBundle("", "", anchorDate, outputLanguage);
+  const localQueries = localLanguage
+    ? await buildLocalNewsQueries(input, englishQueries[0], localLanguage, signal)
+    : [];
+  const query = joinQueries([...englishQueries, ...localQueries]);
+  if (!query) return emptyNewsBundle("");
 
   const cacheKey = buildGoogleNewsCacheKey(input, query, anchorDate);
   const cached = await getGoogleNewsCachedBundle(cacheKey);
-  if (cached) {
-    return {
-      ...cached,
-      summary: summarizeGoogleNewsBundle(query, cached.items || [], cached.errorMessage || "", anchorDate, outputLanguage)
-    };
-  }
+  if (cached) return cached;
 
-  const noResults = { items: [], errorMessage: "" };
-  const [english, local] = await Promise.all([
-    englishQuery ? fetchGoogleNewsItems(englishQuery, signal) : noResults,
-    localQuery ? fetchGoogleNewsItems(localQuery, signal, NEWS_EDITIONS[localLanguage]) : noResults
+  const search = async (searchQuery, index, language) => {
+    const { items, errorMessage } = await fetchGoogleNewsItems(searchQuery, signal, NEWS_EDITIONS[language]);
+    const kept = rankGoogleNewsItems(items, anchorDate).slice(0, index === 0 ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS);
+    return { items: kept.map((item) => ({ ...item, language })), errorMessage };
+  };
+  const results = await Promise.all([
+    ...localQueries.map((text, index) => search(text, index, localLanguage)),
+    ...englishQueries.map((text, index) => search(text, index, "en"))
   ]);
-  const localItems = await addEnglishTitles(
-    rankGoogleNewsItems(local.items, anchorDate).slice(0, MAX_LOCAL_ITEMS),
-    localLanguage,
-    signal
-  );
-  const englishItems = rankGoogleNewsItems(english.items, anchorDate);
-  const topItems = mergeNewsItems(localItems, englishItems, localItems.length > 0 ? MAX_ITEMS_WITH_LOCAL : MAX_ITEMS);
-  // Report a failure only when nothing came back from either edition.
-  const errorMessage = topItems.length === 0 ? (english.errorMessage || local.errorMessage || "") : "";
+  const items = mergeNewsItems(results.map((result) => result.items));
   const bundle = {
     query,
-    items: topItems,
+    items,
     anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
-    errorMessage,
-    summary: summarizeGoogleNewsBundle(query, topItems, errorMessage, anchorDate, outputLanguage)
+    // Report a failure only when nothing came back from any search.
+    errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : ""
   };
   // Only cache successful results so transient RSS errors do not become stuck.
-  if (!bundle.errorMessage) {
-    await setGoogleNewsCachedBundle(cacheKey, bundle);
-  }
+  if (!bundle.errorMessage) await setGoogleNewsCachedBundle(cacheKey, bundle);
   return bundle;
 }
 
@@ -83,39 +69,12 @@ function joinQueries(queries) {
   return [...new Set(queries.filter(Boolean))].join(" · ");
 }
 
-// Combines the first search (rule-based query, already on screen) with the
-// refined one (model-written query).
-//
-// - `bundle` is what the model reads and the rules score: the refined results,
-//   topped up from the first search only when there is room, so its size and the
-//   model's reading time stay the same as with a single search.
-// - `displayItems` keeps every source already on screen in its place and appends
-//   the new ones, so nothing moves or disappears while the user is reading.
-export function combineNewsSearches(first, refined, input, outputLanguage = "en") {
-  if (refined.items.length === 0) {
-    return { bundle: first.items.length > 0 || !refined.query ? first : refined, displayItems: first.items };
-  }
-  const items = mergeNewsItems(refined.items, first.items, Math.max(MAX_ITEMS, refined.items.length));
-  const refinedKeys = new Set(refined.items.map(newsItemKey));
-  const toppedUp = items.some((item) => !refinedKeys.has(newsItemKey(item)));
-  const query = toppedUp ? joinQueries([refined.query, first.query]) : refined.query;
-  return {
-    bundle: {
-      ...refined,
-      query,
-      items,
-      summary: summarizeGoogleNewsBundle(query, items, "", extractAnchorDate(input), outputLanguage)
-    },
-    displayItems: mergeNewsItems(first.items, refined.items, Infinity)
-  };
-}
-
 // ------------ Local-language Google News edition ------------
 // The English (US) edition is always searched. 
 // A claim written in one of these languages also searches that language's edition,
 // since local stories are often missing from the English one.
-const ENGLISH_EDITION = { hl: "en-US", gl: "US", ceid: "US:en" };
 const NEWS_EDITIONS = {
+  en: { hl: "en-US", gl: "US", ceid: "US:en" },
   zh: { hl: "zh-CN", gl: "CN", ceid: "CN:zh-Hans" },
   ja: { hl: "ja", gl: "JP", ceid: "JP:ja" },
   ko: { hl: "ko", gl: "KR", ceid: "KR:ko" },
@@ -126,17 +85,16 @@ const NEWS_EDITIONS = {
   it: { hl: "it", gl: "IT", ceid: "IT:it" },
   ru: { hl: "ru", gl: "RU", ceid: "RU:ru" }
 };
-const MAX_ITEMS = 5;
-// With a local edition: up to 3 local results, the rest from the english one.
-const MAX_ITEMS_WITH_LOCAL = 6;
-const MAX_LOCAL_ITEMS = 3;
-// Fallback local query when there is no english query to translate.
+// Articles taken from the main search of an edition and from the extra ones.
+const FIRST_QUERY_ITEMS = 8;
+const EXTRA_QUERY_ITEMS = 5;
 const MAX_LOCAL_QUERY_CHARS = 40;
 
 // Language of the original claim: the detector's result when it ran, otherwise
 // a script guess (short selections are not sent to the detector).
 export function detectClaimLanguage(input) {
   const detected = String(input?.analysisLanguage || "").toLowerCase().split("-")[0];
+  if (detected === "en") return "";
   if (NEWS_EDITIONS[detected]) return detected;
   if (detected && detected !== "unknown") return "";
   const text = String(input?.sourceSelectionText || input?.selectionText || "");
@@ -146,15 +104,13 @@ export function detectClaimLanguage(input) {
   return "";
 }
 
-// The english query translated into the claim's language; without an english
-// query (no local model), the start of the original claim itself.
-async function buildLocalNewsQuery(input, englishQuery, language, signal) {
-  if (englishQuery) {
-    const translated = await translateText(englishQuery, "en", language, signal);
-    return translated && translated !== englishQuery ? cleanLocalQuery(translated) : "";
-  }
-  const original = String(input?.sourceSelectionText || input?.selectionText || "");
-  return cleanLocalQuery(original).slice(0, MAX_LOCAL_QUERY_CHARS);
+// The English query translated into the claim's language, and the start of the
+// original claim, which keeps names the translation may have garbled.
+async function buildLocalNewsQueries(input, englishQuery, language, signal) {
+  const translated = englishQuery ? await translateText(englishQuery, "en", language, signal) : "";
+  const original = cleanLocalQuery(input?.sourceSelectionText || input?.selectionText).slice(0, MAX_LOCAL_QUERY_CHARS);
+  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), original];
+  return [...new Set(queries.filter(Boolean))];
 }
 
 function cleanLocalQuery(value) {
@@ -166,31 +122,17 @@ function cleanLocalQuery(value) {
     .trim();
 }
 
-// Local-edition items keep their original title for display; `title_en` /
-// `quote_en` are what the english-input model reads.
-async function addEnglishTitles(items, language, signal) {
-  return await Promise.all(items.map(async (item) => ({
-    ...item,
-    title_en: await translateText(item.title, language, "en", signal),
-    quote_en: item.quote ? await translateText(item.quote, language, "en", signal) : ""
-  })));
-}
-
-export function newsItemKey(item) {
-  return item.url || `${item.domain}|${item.title}`;
-}
-
-function mergeNewsItems(firstItems, secondItems, limit) {
+// Takes the best result of each search in turn, so that no search crowds out the
+// others, and drops articles that came back more than once.
+function mergeNewsItems(lists) {
   const seen = new Set();
-  const merged = [];
-  for (const item of [...firstItems, ...secondItems]) {
-    const key = newsItemKey(item);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    merged.push(item);
-    if (merged.length >= limit) break;
-  }
-  return merged;
+  const ranked = lists.flatMap((items) => items.map((item, rank) => ({ item, rank })));
+  return ranked.sort((left, right) => left.rank - right.rank).map(({ item }) => item).filter((item) => {
+    const keys = [item.url, `${item.domain}|${item.title}`].filter(Boolean);
+    if (keys.some((key) => seen.has(key))) return false;
+    keys.forEach((key) => seen.add(key));
+    return true;
+  });
 }
 
 export async function hasGoogleNewsPermission(input) {
@@ -232,7 +174,7 @@ export async function setGoogleNewsCachedBundle(cacheKey, bundle) {
   });
 }
 
-export async function fetchGoogleNewsItems(query, signal, edition = ENGLISH_EDITION) {
+export async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITIONS.en) {
   const endpoint = new URL("https://news.google.com/rss/search");
   endpoint.searchParams.set("q", query);
   endpoint.searchParams.set("hl", edition.hl);
@@ -303,14 +245,15 @@ export function normalizeGoogleNewsItem(item) {
 }
 
 // Google News descriptions are normally just the headline plus the publisher.
-// Such a snippet adds nothing, but would be translated and read by the model.
+// Such a snippet adds nothing.
 function repeatsHeadline(snippet, headline, source) {
   const compact = (value) => value.normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
   const text = compact(snippet);
   return text === compact(headline) || text === compact(`${headline}${source}`);
 }
 
-export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate, outputLanguage = "en") {
+// `items`: the articles to report, which may be fewer than the search found.
+export function summarizeNews({ query, errorMessage, anchorDate }, items, outputLanguage = "en") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = {
     en: {
@@ -361,7 +304,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
   });
   const queryLine = query ? `${copy.query}: ${query}\n` : "";
   const anchorLine = anchorDate
-    ? `${copy.anchor}: ${anchorDate.toISOString().slice(0, 10)}\n`
+    ? `${copy.anchor}: ${anchorDate}\n`
     : "";
   return `${queryLine}${anchorLine}${copy.hits}: ${items.length}; ${copy.top}:\n${lines.join("\n")}`;
 }
@@ -434,8 +377,7 @@ export function getItemDate(item) {
 
 // Max tokens kept in a search query (also enforced by cleanGoogleNewsQuery).
 const MAX_QUERY_TOKENS = 8;
-// Model input cap for query generation; longer claims are not left in context.
-const MAX_QUERY_PROMPT_CHARS = 2000;
+const MIN_EXTRA_QUERY_TOKENS = 4;
 
 // English function words dropped from rule-based queries. The claim has already
 // been translated to English when possible (see prepareEnglishAnalysisInput).
@@ -462,50 +404,13 @@ function claimText(input) {
   return String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
 }
 
-// Search terms available immediately, without the model: the first content words
-// of the claim. `complete` means they cover the whole claim, so a model-written
-// query would cost seconds for no gain; a longer claim needs the model to pick
-// out its main statement.
-export function buildRuleNewsQuery(input) {
-  const claim = claimText(input);
-  if (!claim) return { query: "", complete: true };
-  const tokens = contentTokens(claim) || [];
-  return {
-    query: tokens.slice(0, MAX_QUERY_TOKENS).join(" "),
-    complete: tokens.length > 0 && tokens.length <= MAX_QUERY_TOKENS
-  };
-}
-
-// Runs on the shared analysis session (not a throwaway one): the claim text
-// sent here stays in the session context, so the analysis prompt can refer to
-// it instead of sending it again. `claimInContext` is only true when the whole
-// claim fit, so the analysis never judges a truncated claim.
-export async function buildModelNewsQuery(input, signal, session) {
-  const claim = claimText(input);
-  const title = String(input?.title || "").trim();
-  const fullText = [claim, title].filter(Boolean).join("\n\n").trim();
-  const text = fullText.slice(0, MAX_QUERY_PROMPT_CHARS);
-
-  const queryPrompt = [
-    "You are creating a news search query to fact-check a specific claim.",
-    "From the text below, identify the SINGLE main claim it is making — usually the first or most prominent statement — and ignore secondary, background, or example details mentioned later.",
-    "Output one short English search query (4 to 8 words) using only the key searchable terms of that main claim: its core subject, organizations, products, locations, dates, numbers, and the main action.",
-    "If the main subject is unnamed (for example 'an unnamed company'), do NOT switch to a different, named topic from a later sentence; instead use the other concrete terms of the main claim, such as the product, the amount, or the reporting outlet.",
-    "Return only the query string: no explanation, no markdown, no quotes, and no bullets.",
-    "Avoid filler words and avoid tokens shorter than 3 characters.",
-    "Claim text:",
-    text
-  ].join("\n");
-
-  try {
-    const raw = sanitizeModelText(await session.prompt(queryPrompt, { signal }));
-    const query = cleanGoogleNewsQuery(raw);
-    return { query, claimInContext: Boolean(query) && fullText.length <= MAX_QUERY_PROMPT_CHARS };
-  } catch (err) {
-    if (signal?.aborted || err?.name === "AbortError") throw err;
-    reportError("Google News query generation", err);
-    return { query: "", claimInContext: false };
-  }
+// The first content words of the claim, and the next ones when it is longer:
+// long claims often open with boilerplate ("a new study published in...").
+function buildEnglishNewsQueries(input) {
+  const tokens = contentTokens(claimText(input)) || [];
+  const main = tokens.slice(0, MAX_QUERY_TOKENS);
+  const next = tokens.slice(MAX_QUERY_TOKENS, MAX_QUERY_TOKENS * 2);
+  return [main, next.length >= MIN_EXTRA_QUERY_TOKENS ? next : []].map((list) => list.join(" ")).filter(Boolean);
 }
 
 export function cleanGoogleNewsQuery(value, maxTokens = MAX_QUERY_TOKENS) {

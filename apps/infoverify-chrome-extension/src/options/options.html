@@ -68,7 +68,11 @@
         min-width: 0;
       }
 
-      /* Cloud AI key and model only matter in Cloud AI mode. */
+      .checkbox input {
+        margin-right: 6px;
+      }
+
+      /* Each group only matters in its own analysis mode. */
       .cloudFields:disabled {
         opacity: 0.45;
       }
@@ -99,12 +103,12 @@
     <div class="card">
       <div class="tag">Local AI by default</div>
       <p class="muted">
-        This version uses Chrome built-in local AI by default and automatically cross-validates with recent Google News.
-        Prompts and model inputs use English; model output language can be selected below.
+        By default InfoVerify searches Google News for the selected claim and uses a small model on this device
+        to filter out unrelated articles. It lists what was reported; it does not decide whether a claim is true.
       </p>
       <ul class="list">
         <li>Select text on a page, then use the right-click menu to verify that selection.</li>
-        <li>Local AI output is scored by repeatability, cross-validation, and detail.</li>
+        <li>Results are scored by repeatability, cross-validation, and detail.</li>
       </ul>
       <div class="field">
         <label for="outputLanguage">Output language</label>
@@ -115,17 +119,27 @@
           <option value="ja">Japanese</option>
           <option value="zh">Chinese</option>
         </select>
-        <div class="help">Local AI still uses English prompts; Chinese output is generated through a local translation layer.</div>
+        <div class="help">Language of the conclusion and the score explanations. Headlines stay in their original language.</div>
       </div>
 
       <div class="field">
         <label for="analysisMode">Analysis mode</label>
         <select id="analysisMode">
-          <option value="local">Local AI (Chrome built-in, on this device)</option>
+          <option value="local">Local AI (Google News + a small model on this device)</option>
           <option value="cloud">Cloud AI (Gemini + Google Search, needs an API key)</option>
         </select>
         <div class="help">Used for every “Fact Check the Info” run. Click ⟳ in the side panel to re-check the current selection after changing settings.</div>
       </div>
+
+      <fieldset class="cloudFields" id="localFields">
+      <div class="field">
+        <label class="checkbox"><input id="stanceLabels" type="checkbox" /> Local AI: mark headlines that likely support or contradict the claim</label>
+        <div class="help">
+          Experimental, off by default. Needs a second model (355 MB), which you download from the side panel.
+          It reads headlines only, leaves most of them unmarked, and can be wrong. Turning it off deletes that model.
+        </div>
+      </div>
+      </fieldset>
 
       <fieldset class="cloudFields" id="cloudFields">
       <div class="field">
@@ -151,6 +165,6 @@
       </fieldset>
       <div class="status" id="saveStatus" aria-live="polite"></div>
     </div>
-    <script src="./options.js"></script>
+    <script type="module" src="./options.js"></script>
   </body>
 </html>

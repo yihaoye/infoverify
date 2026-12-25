@@ -8,17 +8,14 @@ import {
   progressFillEl
 } from "./dom.js";
 
-// Expected durations (ms) are weights, roughly measured on a MacBook Air M4
-// with the GPU model. They only shape the bar; stages end when the pipeline
+// Expected durations (ms) are weights, roughly measured. They only shape the bar; stages end when the pipeline
 // reports the next one, never by timer.
 const STAGE_PLANS = {
   local: [
-    { id: "prepare", label: "Preparing the claim", expectedMs: 800 },
+    { id: "prepare", label: "Preparing the claim", expectedMs: 500 },
     { id: "news", label: "Searching Google News", expectedMs: 1000 },
-    { id: "searchQuery", label: "Refining the search with AI", expectedMs: 7000 },
-    { id: "reading", label: "Reading the evidence", expectedMs: 4500 },
-    { id: "writing", label: "Writing the conclusion", expectedMs: 9000 },
-    { id: "translatingOutput", label: "Translating the result", expectedMs: 1500 }
+    { id: "filtering", label: "Filtering out unrelated articles", expectedMs: 1500 },
+    { id: "labeling", label: "Comparing headlines with the claim", expectedMs: 1000 }
   ],
   cloud: [
     { id: "cloud", label: "Asking Gemini with Google Search", expectedMs: 10000 }
@@ -57,8 +54,7 @@ export function setProgressStage(id) {
   render();
 }
 
-// Drops a stage that will not run (e.g. search terms that need no refining, no
-// output translation), so its share of the bar goes to the remaining stages.
+// Drops a stage that will not run (e.g. labels that are turned off), so its share of the bar goes to the remaining stages.
 export function skipProgressStage(id) {
   const stage = run?.stages.find((item) => item.id === id);
   if (stage) stage.skipped = true;

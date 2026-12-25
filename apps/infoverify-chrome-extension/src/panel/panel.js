@@ -7,8 +7,7 @@ import {
   downloadModelButtonEl,
   localAiNoticeEl,
   localAiNoticeTitleEl,
-  localAiNoticeTextEl,
-  localAiNoticeActionEl
+  localAiNoticeTextEl
 } from "./modules/dom.js";
 import { updateModePill, renderVerification } from "./modules/render.js";
 import {
@@ -17,9 +16,10 @@ import {
   hydrateInitialState,
   getPreferredAnalysisMode
 } from "./modules/verification.js";
-import { getModelAvailability, downloadModel } from "./modules/model.js";
+import { isModelReady, downloadModels, modelSizeMB } from "./modules/local_models.js";
+import { stanceLabelsEnabled } from "./modules/analysis.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
-import { localAiCopy } from "./modules/local_ai_copy.js";
+import { localCopy } from "./modules/local_copy.js";
 import { reportError, setStatus } from "./modules/logging.js";
 
 // ---------- UI events ----------
@@ -37,47 +37,36 @@ settingsButtonEl.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
-localAiNoticeActionEl.addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
-});
-
 let modelDownloadRunning = false;
 let modelDownloadFailed = false;
 
-const NOTICE_BY_AVAILABILITY = {
-  unavailable: "unsupported",
-  downloadable: "needsDownload",
-  downloading: "downloading"
-};
+// Models the current settings need and that are not on this device yet.
+async function missingModels() {
+  if (await getPreferredAnalysisMode() === "cloud") return [];
+  const needed = await stanceLabelsEnabled() ? ["relevance", "stance"] : ["relevance"];
+  const ready = await Promise.all(needed.map(isModelReady));
+  return needed.filter((_, index) => !ready[index]);
+}
 
-// Shows the local AI's state on the download button and the notice card. Both
-// are hidden when the model is ready or Cloud AI is selected.
+// Shows the download button and the notice card while a model is missing.
 async function refreshModelStatus() {
-  const [mode, outputLanguage, availability] = await Promise.all([
-    getPreferredAnalysisMode(),
-    getPreferredOutputLanguage(),
-    getModelAvailability()
-  ]);
-  const copy = localAiCopy(outputLanguage);
-  let noticeId = mode === "cloud" ? undefined : NOTICE_BY_AVAILABILITY[availability];
-  if (noticeId && modelDownloadRunning) noticeId = "downloading";
-  else if (noticeId === "needsDownload" && modelDownloadFailed) noticeId = "failed";
+  const [missing, outputLanguage] = await Promise.all([missingModels(), getPreferredOutputLanguage()]);
+  const visible = missing.length > 0;
+  localAiNoticeEl.hidden = !visible;
+  downloadModelButtonEl.hidden = !visible;
+  if (!visible) return;
 
-  const notice = copy.notice[noticeId];
-  localAiNoticeEl.hidden = !notice;
-  localAiNoticeTitleEl.textContent = notice?.title || "";
-  localAiNoticeTextEl.textContent = notice?.text || "";
-  localAiNoticeActionEl.hidden = noticeId !== "unsupported";
-  localAiNoticeActionEl.textContent = copy.openSettings;
-
-  downloadModelButtonEl.hidden = !notice || noticeId === "unsupported";
+  const noticeId = modelDownloadRunning ? "downloading"
+    : modelDownloadFailed ? "failed"
+      : missing.includes("relevance") ? "needsDownload" : "needsLabels";
+  const notice = localCopy(outputLanguage).notice[noticeId];
+  const size = modelSizeMB(missing);
+  localAiNoticeTitleEl.textContent = notice.title;
+  localAiNoticeTextEl.textContent = notice.text(size);
   // The running download updates its own percentage on the button.
   if (modelDownloadRunning) return;
   downloadModelButtonEl.disabled = false;
-  downloadModelButtonEl.textContent = {
-    downloading: "Resume model download",
-    failed: "Download failed — retry"
-  }[noticeId] || "Download local AI";
+  downloadModelButtonEl.textContent = modelDownloadFailed ? "Download failed, retry" : `Download model (${size} MB)`;
 }
 
 downloadModelButtonEl.addEventListener("click", async () => {
@@ -87,15 +76,15 @@ downloadModelButtonEl.addEventListener("click", async () => {
   downloadModelButtonEl.textContent = "Downloading…";
   refreshModelStatus().catch(() => {});
   try {
-    await downloadModel({
+    await downloadModels(await missingModels(), {
       onProgress: (percent) => {
         downloadModelButtonEl.textContent = `Downloading… ${percent}%`;
       }
     });
-    const copy = localAiCopy(await getPreferredOutputLanguage());
+    const copy = localCopy(await getPreferredOutputLanguage());
     setStatus(state.currentVerification?.input ? copy.readyRecheck : copy.ready);
   } catch (err) {
-    reportError("downloadModel", err);
+    reportError("downloadModels", err);
     modelDownloadFailed = true;
   }
   modelDownloadRunning = false;
@@ -104,7 +93,7 @@ downloadModelButtonEl.addEventListener("click", async () => {
 
 // Settings apply to the next run; point at ⟳ when a result is already shown.
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName !== "sync" || !(changes.outputLanguage || changes.analysisMode)) return;
+  if (areaName !== "sync" || !(changes.outputLanguage || changes.analysisMode || changes.stanceLabels)) return;
   refreshModelStatus().catch(() => {});
   if (state.currentVerification?.input) {
     setStatus("Settings changed. Click ⟳ to re-check with the new settings.");

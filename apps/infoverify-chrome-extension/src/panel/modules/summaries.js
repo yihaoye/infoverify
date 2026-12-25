@@ -88,25 +88,25 @@ const CROSS_VALIDATION_COPY = {
 const SPECIFICITY_COPY = {
   en: {
     dikwText: "DIKW cue: judge whether the claim stays at the data / information / knowledge / wisdom level expected for a verifiable statement, and reward explicit facts, clear structure, and falsifiable detail.",
-    fiveW1HText: "5W1H cue: let the model judge whether the claim provides enough who / what / when / where / why / how context, rather than relying on rigid keyword checks.",
+    fiveW1HText: "5W1H cue: judge whether the claim provides enough who / what / when / where / why / how context, rather than relying on rigid keyword checks.",
     relation: "Data-to-conclusion relevance: if numbers are merely nearby, do not support the conclusion, or key variables are missing, specificity should be scored lower.",
     bayes: "Bayesian heuristic: more precise details, more concrete numbers, and more complete conditions mean lower entropy and easier verification."
   },
   es: {
     dikwText: "Pista DIKW: evalúa si la afirmación se mantiene al nivel de datos / información / conocimiento / sabiduría esperado para una declaración verificable, y premia hechos explícitos, estructura clara y detalle falsable.",
-    fiveW1HText: "Pista 5W1H: deja que el modelo juzgue si la afirmación aporta suficiente contexto de quién / qué / cuándo / dónde / por qué / cómo, en lugar de depender de comprobaciones rígidas de palabras clave.",
+    fiveW1HText: "Pista 5W1H: evalúa si la afirmación aporta suficiente contexto de quién / qué / cuándo / dónde / por qué / cómo, en lugar de depender de comprobaciones rígidas de palabras clave.",
     relation: "Relevancia entre datos y conclusión: si los números solo están cerca, no respaldan la conclusión o faltan variables clave, la especificidad debe puntuarse más bajo.",
     bayes: "Heurística bayesiana: detalles más precisos, números más concretos y condiciones más completas significan menor entropía y verificación más fácil."
   },
   ja: {
     dikwText: "DIKW の目安: 検証可能な主張として求められるデータ / 情報 / 知識 / 知恵の段階に沿っているかを判断し、明示的な事実、明確な構造、反証可能な詳細を高く評価します。",
-    fiveW1HText: "5W1H の目安: 厳密なキーワード判定ではなく、誰 / 何 / いつ / どこ / なぜ / どうやって の文脈が十分かをモデルに判断させます。",
+    fiveW1HText: "5W1H の目安: 厳密なキーワード判定ではなく、誰 / 何 / いつ / どこ / なぜ / どうやって の文脈が十分かを判断します。",
     relation: "データと結論の関連性: 数値が周辺にあるだけで結論を裏付けない、または重要な変数が欠けている場合、具体性のスコアは低くすべきです。",
     bayes: "ベイズ的ヒューリスティック: より正確な詳細、より具体的な数値、より完全な条件ほどエントロピーは低くなり、検証しやすくなります。"
   },
   zh: {
     dikwText: "DIKW 提示：判断这条主张是否停留在适合可验证陈述的数据 / 信息 / 知识 / 智慧层级，并奖励明确事实、清晰结构和可证伪细节。",
-    fiveW1HText: "5W1H 提示：让模型判断这个主张是否提供了足够的谁 / 什么 / 何时 / 何地 / 为什么 / 如何 上下文，而不是依赖僵硬的关键词命中。",
+    fiveW1HText: "5W1H 提示：判断这个主张是否提供了足够的谁 / 什么 / 何时 / 何地 / 为什么 / 如何 上下文，而不是依赖僵硬的关键词命中。",
     relation: "数据与结论相关性：如果数字只是顺带出现、没有支撑结论，或者缺少关键变量，具体性应降低评分。",
     bayes: "贝叶斯启发：细节越精确、数字越具体、条件越完整，熵越低，越容易验证。"
   }
@@ -155,7 +155,7 @@ export function buildReproducibilitySummary(newsBundle, mbfcEntry, outputLanguag
   return lines.join("\n");
 }
 
-export function buildCrossValidationSummary(newsBundle, outputLanguage = "en", { source = "news" } = {}) {
+export function buildCrossValidationSummary(newsBundle, outputLanguage = "en", { source = "news", showStances = true } = {}) {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = withSource(CROSS_VALIDATION_COPY[language] || CROSS_VALIDATION_COPY.en, language, source);
   const items = Array.isArray(newsBundle?.items) ? newsBundle.items : [];
@@ -168,13 +168,13 @@ export function buildCrossValidationSummary(newsBundle, outputLanguage = "en", {
   const timeline = `${formatDateOnly(first)} → ${formatDateOnly(last)}`;
   return [
     `${copy.prefix}: ${items.length} ${copy.hitsLabel}, ${domains} ${copy.domainsLabel}`,
-    copy.stances(stanceStats(items)),
+    showStances ? copy.stances(stanceStats(items)) : "",
     `${copy.span}: ${timeline}`,
     copy.cue
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
-// `_input` is intentionally unused: specificity is judged by the model from these
+// `_input` is intentionally unused: the copy only lists
 // static cues. The parameter keeps this builder's call signature aligned with the
 // other two so callers can pass their primary subject uniformly.
 export function buildSpecificitySummary(_input, outputLanguage = "en") {

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>InfoVerify 本地模型对比</title>
+<link rel="stylesheet" href="eval.css">
+<h1>本地模型对比</h1>
+<p>用 101 条真实 Google News 标题测试，另外 94 条只用来定阈值。全部在本机运行，不调用云端。模型第一次运行时从 Hugging Face 下载，之后走缓存。</p>
+<p>
+  <button data-run="pipeline">1. 重排 + NLI（约 660 MB）</button>
+  <button data-run="qwen08">2. Qwen3.5 0.8B（约 600 MB，显卡）</button>
+  <button data-run="qwen2">3. Qwen3.5 2B（约 1.4 GB，显卡）</button>
+  <button data-run="lfm3">4. LFM3 1.7B（约 1.1 GB，显卡）</button>
+  <button data-run="gemma4">5. Gemma 4 E2B（约 3.1 GB，显卡）</button>
+  <button id="copy">复制结果</button>
+</p>
+<p id="status">准备就绪。建议先点 1。</p>
+<table>
+  <thead><tr><th>方案</th><th>运行位置</th><th>准确率</th><th>同名干扰排除</th><th>支持/反对弄反</th><th>每条说法耗时（中位数）</th><th>载入（含首次下载）</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<textarea id="json" readonly aria-label="结果 JSON"></textarea>
+<script type="module" src="local.js"></script>
+</html>

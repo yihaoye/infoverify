@@ -5,12 +5,15 @@ import { buildFallbackEvidence } from "./evidence.js";
 export function normalizeResult(payload, mode, input) {
   const result = {
     verdict: normalizeVerdict(payload?.verdict),
+    // Local mode reports what was found instead of a verdict.
+    verdict_label: String(payload?.verdict_label || ""),
     confidence: normalizeConfidence(payload?.confidence),
     summary: sanitizeModelText(payload?.summary || payload?.rationale || "—") || "—",
     rationale: sanitizeModelText(payload?.rationale || payload?.summary || "—") || "—",
     rule_scores: normalizeRuleScores(payload?.rule_scores),
     rule_notes: normalizeRuleNotes(payload?.rule_notes),
-    evidence: normalizeEvidence(payload?.evidence, input),
+    // "No related news" must not list the checked page itself as evidence.
+    evidence: mode === "local" && payload?.evidence?.length === 0 ? [] : normalizeEvidence(payload?.evidence, input),
     mode,
     rules_only: Boolean(payload?.rules_only),
     news_query: String(payload?.news_query || ""),
@@ -126,40 +129,4 @@ export function parseAssessmentJson(raw) {
   } catch {
     return null;
   }
-}
-
-// Reads the fields that are already complete in a partially streamed model
-// response. The prompt orders them stances → specificity → verdict → summary,
-// so `ready` (everything except the summary is known) becomes true before the
-// summary text starts, and `summary` then grows chunk by chunk.
-export function extractStreamingAssessment(text) {
-  const raw = String(text || "");
-  const stancesMatch = raw.match(/"stances"\s*:\s*\[([^\]]*)\]/);
-  const specificityMatch = raw.match(/"specificity"\s*:\s*(-?\d+(?:\.\d+)?)\s*[,}]/);
-  const verdictMatch = raw.match(/"verdict"\s*:\s*"([a-z]+)"/i);
-  const summaryMatch = raw.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)/);
-
-  const stances = stancesMatch
-    ? [...stancesMatch[1].matchAll(/"([a-z]+)"/gi)].map((match) => match[1].toLowerCase())
-    : null;
-  return {
-    ready: Boolean(stancesMatch && specificityMatch && verdictMatch),
-    stances,
-    specificity: specificityMatch ? Number(specificityMatch[1]) : null,
-    verdict: verdictMatch ? verdictMatch[1].toLowerCase() : "",
-    summary: summaryMatch ? decodePartialJsonString(summaryMatch[1]) : ""
-  };
-}
-
-// Decodes a JSON string body that may be cut mid-escape (e.g. ends with "\").
-function decodePartialJsonString(body) {
-  let value = body;
-  while (value) {
-    try {
-      return JSON.parse(`"${value}"`);
-    } catch {
-      value = value.slice(0, -1);
-    }
-  }
-  return "";
 }
