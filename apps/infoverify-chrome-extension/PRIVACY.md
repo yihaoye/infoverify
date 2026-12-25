@@ -15,7 +15,7 @@ When you use the extension, we may process:
 ## Where data is processed
 
 - Local AI features run in your browser using Chrome built-in AI APIs when available.
-- Google News RSS access is requested only when you first use the verification action. If you grant it, a short search query derived from the selected text and page title may be sent to Google. The RSS request does not send Google account cookies or a page referrer.
+- Google News RSS access is requested only when you first use the verification action. If you grant it, one or two short search queries derived from the selected text and page title may be sent to Google. The RSS request does not send Google account cookies or a page referrer.
 - We do not require an account for the extension itself.
 
 ### Optional Cloud AI (bring your own key)

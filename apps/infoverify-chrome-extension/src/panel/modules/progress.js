@@ -14,8 +14,8 @@ import {
 const STAGE_PLANS = {
   local: [
     { id: "prepare", label: "Preparing the claim", expectedMs: 800 },
-    { id: "searchQuery", label: "Generating search terms", expectedMs: 6000 },
     { id: "news", label: "Searching Google News", expectedMs: 1000 },
+    { id: "searchQuery", label: "Refining the search with AI", expectedMs: 7000 },
     { id: "reading", label: "Reading the evidence", expectedMs: 4500 },
     { id: "writing", label: "Writing the conclusion", expectedMs: 9000 },
     { id: "translatingOutput", label: "Translating the result", expectedMs: 1500 }
@@ -57,8 +57,8 @@ export function setProgressStage(id) {
   render();
 }
 
-// Drops a stage that will not run (e.g. rule-based search terms, no output
-// translation), so its share of the bar goes to the remaining stages.
+// Drops a stage that will not run (e.g. search terms that need no refining, no
+// output translation), so its share of the bar goes to the remaining stages.
 export function skipProgressStage(id) {
   const stage = run?.stages.find((item) => item.id === id);
   if (stage) stage.skipped = true;

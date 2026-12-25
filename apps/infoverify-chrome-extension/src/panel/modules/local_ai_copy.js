@@ -5,10 +5,14 @@ import { distinctDomains } from "./stance.js";
 // Device requirements as published by Chrome:
 // https://developer.chrome.com/docs/ai/get-started
 //
+// `pending` is shown while sources are listed but the AI has not judged them yet.
 // `notice` describes the device right now. `reason` explains a finished result,
 // so it is written in the past tense and stays true after a later download.
 const LOCAL_AI_COPY = {
   en: {
+    pending: (count, searching) => count > 0
+      ? `Found ${count} possibly related article(s), listed below. ${searching ? "AI is refining the search and will then compare them with the claim." : "AI is comparing them with the claim."}`
+      : searching ? "No articles from the quick search. AI is refining the search terms." : "No related articles found. AI is finishing the check.",
     found: (hits, domains) => `Checked with rules only: Google News returned ${hits} possibly related article(s) from ${domains} publisher(s). Without AI, nothing judged whether they support or contradict the claim, so the verdict stays "unclear". Open the evidence below to compare.`,
     empty: "Checked with rules only: Google News returned no related articles, so the verdict stays \"unclear\".",
     newsFailed: "Checked with rules only: Google News could not be checked, so the verdict stays \"unclear\". See the cross-validation card for details.",
@@ -41,6 +45,9 @@ const LOCAL_AI_COPY = {
     openSettings: "Set up Cloud AI"
   },
   es: {
+    pending: (count, searching) => count > 0
+      ? `Se encontraron ${count} artículo(s) posiblemente relacionado(s), en la lista de abajo. ${searching ? "La IA está afinando la búsqueda y luego los comparará con la afirmación." : "La IA los está comparando con la afirmación."}`
+      : searching ? "La búsqueda rápida no encontró artículos. La IA está afinando los términos de búsqueda." : "No se encontraron artículos relacionados. La IA está terminando la comprobación.",
     found: (hits, domains) => `Comprobado solo con reglas: Google News devolvió ${hits} artículo(s) posiblemente relacionado(s) de ${domains} medio(s). Sin IA no se evaluó si apoyan o contradicen la afirmación, así que el veredicto queda como "unclear" (no concluyente). Abre las evidencias de abajo para comparar.`,
     empty: "Comprobado solo con reglas: Google News no devolvió artículos relacionados, así que el veredicto queda como \"unclear\" (no concluyente).",
     newsFailed: "Comprobado solo con reglas: no se pudo consultar Google News, así que el veredicto queda como \"unclear\" (no concluyente). Consulta los detalles en la tarjeta de validación cruzada.",
@@ -73,6 +80,9 @@ const LOCAL_AI_COPY = {
     openSettings: "Configurar Cloud AI"
   },
   ja: {
+    pending: (count, searching) => count > 0
+      ? `関連する可能性のある記事が ${count} 件見つかりました（下に表示）。${searching ? "AI が検索語を調整しており、その後に主張と照合します。" : "AI が主張と照合しています。"}`
+      : searching ? "最初の検索では記事が見つかりませんでした。AI が検索語を調整しています。" : "関連記事は見つかりませんでした。AI が確認を仕上げています。",
     found: (hits, domains) => `ルールのみで確認しました。Google News で関連する可能性のある記事が ${hits} 件（${domains} 媒体）見つかりました。AI がないため、記事が主張を支持するか反論するかは判定しておらず、結論は「unclear」（不明）のままです。下のエビデンスを開いて比較してください。`,
     empty: "ルールのみで確認しました。Google News で関連記事が見つからなかったため、結論は「unclear」（不明）のままです。",
     newsFailed: "ルールのみで確認しました。Google News を確認できなかったため、結論は「unclear」（不明）のままです。詳細はクロス検証のカードをご覧ください。",
@@ -105,6 +115,9 @@ const LOCAL_AI_COPY = {
     openSettings: "Cloud AI を設定"
   },
   zh: {
+    pending: (count, searching) => count > 0
+      ? `找到 ${count} 条可能相关的报道，见下方。${searching ? "AI 正在优化搜索词，之后会对照这条说法。" : "AI 正在对照这条说法。"}`
+      : searching ? "快速搜索没有找到报道，AI 正在优化搜索词。" : "没有找到相关报道，AI 正在完成核查。",
     found: (hits, domains) => `本次仅用规则核查：Google News 找到 ${hits} 条可能相关的报道，来自 ${domains} 家媒体。没有 AI 判断这些报道是支持还是反驳该说法，因此结论保持“unclear”（不明确）。可以打开下方证据自行对照。`,
     empty: "本次仅用规则核查：Google News 没有找到相关报道，因此结论保持“unclear”（不明确）。",
     newsFailed: "本次仅用规则核查：未能查询 Google News，因此结论保持“unclear”（不明确）。原因见交叉验证卡片。",

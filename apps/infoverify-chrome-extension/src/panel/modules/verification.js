@@ -7,6 +7,7 @@ import {
   setLoading,
   resetResultsView,
   renderVerification,
+  renderSources,
   renderPreview
 } from "./render.js";
 import { runLocalAnalysis } from "./analysis.js";
@@ -98,6 +99,10 @@ export async function startVerification(verification) {
     const payload = mode === "cloud"
       ? await runCloudAnalysis(state.currentVerification.input, controller.signal)
       : await runLocalAnalysis(state.currentVerification.input, controller.signal, {
+          onSources: (sources) => {
+            if (controller.signal.aborted || state.activeRun.id !== state.currentVerification.runId) return;
+            renderSources(sources);
+          },
           onPreview: (preview) => {
             if (controller.signal.aborted || state.activeRun.id !== state.currentVerification.runId) return;
             renderPreview(normalizeResult(preview, mode, state.currentVerification.input), !preview.summary);
