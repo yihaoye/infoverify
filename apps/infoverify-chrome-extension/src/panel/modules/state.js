@@ -1,4 +1,4 @@
-// ---------- Mutable runtime state shared across panel modules ----------
+// ---------- Mutable runtime state shared across modules ----------
 // ES module bindings are read-only for importers, so mutable state lives on a
 // single shared object whose properties can be reassigned from any module.
 export const state = {
@@ -6,7 +6,6 @@ export const state = {
   loadingStartAt: 0,
   loadingHideTimer: 0,
   progressTimer: 0,
-  activeRun: { id: "", mode: "", controller: null },
   mbfcDatasetPromise: null,
   languageDetectorCache: null,
   translatorCache: new Map()

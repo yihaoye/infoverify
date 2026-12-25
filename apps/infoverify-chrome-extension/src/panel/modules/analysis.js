@@ -1,8 +1,6 @@
 // ---------- Local mode: find news about the claim, on this device ----------
-import { googleNewsSummaryEl } from "./dom.js";
 import { reportError } from "./logging.js";
-import { setProgressStage, skipProgressStage } from "./progress.js";
-import { getPreferredOutputLanguage, prepareEnglishAnalysisInput } from "./language.js";
+import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { localCopy } from "./local_copy.js";
@@ -22,12 +20,6 @@ import {
 const MAX_RELATED = 8;
 // Without the filter only Google's own top results are listed.
 const MAX_UNFILTERED = 6;
-
-// Support / contradict labels are off by default (Settings).
-export async function stanceLabelsEnabled() {
-  const { stanceLabels } = await chrome.storage.sync.get({ stanceLabels: false });
-  return stanceLabels === true;
-}
 
 // Wall-clock per pipeline step, shown as the tooltip of the total time to find
 // the slow one. Steps overlap, so they do not add up to the total.
@@ -71,10 +63,9 @@ async function filterArticles(claim, items, signal) {
 
 // `labeled` is false when labels are off, not downloaded, or failed. Losing them
 // never discards the articles.
-async function labelArticles(claim, articles, signal) {
-  if (!articles.filtered || articles.related.length === 0) return { ...articles, labeled: false };
-  if (!(await stanceLabelsEnabled()) || !(await isModelReady("stance"))) return { ...articles, labeled: false };
-  setProgressStage("labeling");
+async function labelArticles(claim, articles, canLabel, signal, onUpdate) {
+  if (!canLabel || !articles.filtered || articles.related.length === 0) return { ...articles, labeled: false };
+  onUpdate({ stage: "labeling" });
   try {
     return { ...articles, related: await labelStances(claim, articles.related, signal), labeled: true };
   } catch (err) {
@@ -85,7 +76,8 @@ async function labelArticles(claim, articles, signal) {
 }
 
 // Says what was found, never whether the claim is true.
-function describeCoverage(articles, errorMessage, copy) {
+function describeCoverage(articles, news, translationPending, copy) {
+  const { errorMessage } = news;
   const { related, offTopic, filtered, labeled, reason } = articles;
   const found = related.length > 0;
   const lines = [];
@@ -100,47 +92,55 @@ function describeCoverage(articles, errorMessage, copy) {
   return {
     verdict_label: found ? (filtered ? copy.pill.related : copy.pill.unfiltered) : errorMessage ? copy.pill.failed : copy.pill.none,
     summary: lines.join("\n"),
-    rationale: filtered ? "" : copy.reason[reason] || ""
+    rationale: [filtered ? "" : copy.reason[reason], translationPending ? copy.reason.translationPending : ""].filter(Boolean).join("\n"),
+    coverage: {
+      related: related.length,
+      publishers: distinctDomains(related),
+      filtered,
+      reason: news.denied ? "newsDenied" : !found && errorMessage ? "newsFailed" : filtered ? "" : reason,
+      translationPending: Boolean(translationPending)
+    }
   };
 }
 
-// `onSources(sources)` shows articles as soon as they are found, and again once
-// the unrelated ones are filtered out.
-export async function runLocalAnalysis(input, signal, { onSources } = {}) {
-  const outputLanguage = await getPreferredOutputLanguage();
+// `onUpdate` receives the stage that starts, stages that will not run, and the
+// articles: as soon as they are found, and again once unrelated ones are filtered
+// out.
+export async function runLocalAnalysis(input, settings, signal, onUpdate) {
+  const { outputLanguage } = settings;
   const copy = localCopy(outputLanguage);
   const timer = createStageTimer();
   // Loading takes seconds after a pause; do it while Google News is searched.
   void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
-  if (!(await stanceLabelsEnabled()) || !(await isModelReady("stance"))) skipProgressStage("labeling");
+  const canLabel = settings.stanceLabels && await isModelReady("stance");
+  if (!canLabel) onUpdate({ skippedStages: ["labeling"] });
 
   const preparedInput = await timer.time("inputTranslation", prepareEnglishAnalysisInput(input, signal));
   signal?.throwIfAborted();
-  setProgressStage("news");
-  googleNewsSummaryEl.textContent = "Searching Google News...";
-  const news = await timer.time("newsFetch", searchGoogleNews(preparedInput, signal, outputLanguage));
+  onUpdate({ stage: "news" });
+  const news = await timer.time("newsFetch", searchGoogleNews(preparedInput, signal, settings));
 
   const showSources = (items, summary) => {
     if (items.length === 0) return;
     timer.markSourcesShown();
-    onSources?.({ evidence: mergeEvidenceLists([], items, preparedInput), news_query: news.query, summary });
+    onUpdate({ sources: { evidence: mergeEvidenceLists([], items, preparedInput), news_query: news.query, summary } });
   };
   showSources(news.items.slice(0, MAX_UNFILTERED), copy.filtering);
 
-  setProgressStage("filtering");
+  onUpdate({ stage: "filtering" });
   const claim = { original: preparedInput.sourceSelectionText, english: preparedInput.selectionText };
   const filtered = await timer.time("filtering", filterArticles(claim, news.items, signal));
   showSources([...filtered.related, ...filtered.offTopic], copy.filtered(filtered.related.length));
 
   const [articles, mbfcEntry] = await Promise.all([
-    timer.time("labeling", labelArticles(claim, filtered, signal)),
+    timer.time("labeling", labelArticles(claim, filtered, canLabel, signal, onUpdate)),
     lookupMbfcEntry(preparedInput.url || "")
   ]);
   const related = await annotateSourceCredibility(articles.related);
   // Only related articles count towards the scores.
   const bundle = { items: related };
   return {
-    ...describeCoverage(articles, news.errorMessage, copy),
+    ...describeCoverage(articles, news, preparedInput.translationPending, copy),
     rule_scores: buildDeterministicRuleScores(preparedInput, bundle, mbfcEntry),
     rule_notes: null,
     evidence: mergeEvidenceLists([], [...related, ...articles.offTopic], preparedInput),

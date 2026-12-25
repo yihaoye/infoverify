@@ -1,0 +1,225 @@
+// ---------- Card next to the selected text ----------
+// Injected into the page on right-click only. It reads where the selection is and
+// nothing else, and lives in a closed shadow root, so the page can neither style
+// it nor read the results.
+(() => {
+  // Chosen again on the same page: start over at the new selection.
+  globalThis.infoverifyCard?.close();
+
+  const GAP = 8;
+  const MARGIN = 12;
+  // Room for a finished result, so the card does not jump sides when it arrives.
+  const EXPECTED_HEIGHT = 300;
+
+  const STYLES = `
+    * { box-sizing: border-box; margin: 0; }
+    .card {
+      color-scheme: light dark;
+      --text: light-dark(#0f172a, #e8ecff);
+      --muted: light-dark(#55617a, #a8b0d6);
+      --line: light-dark(#e2e8f0, #2a3560);
+      --accent: light-dark(#0f766e, #2dd4bf);
+      --bad: light-dark(#be123c, #fb7185);
+      width: min(360px, calc(100vw - ${2 * MARGIN}px));
+      max-height: calc(100vh - ${2 * MARGIN}px);
+      overflow: auto;
+      padding: 12px 14px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: light-dark(#ffffff, #121a33);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      color: var(--text);
+      font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-align: left;
+    }
+    header { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .close { width: 28px; height: 28px; margin: -4px -6px -4px 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; }
+    .close:hover { color: var(--text); }
+    .title { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
+    .spinner { flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+    .note { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+    ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
+    li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    a:not([href]) { pointer-events: none; }
+    a:hover { color: var(--accent); text-decoration: underline; }
+    .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+    .tag { color: var(--accent); font-weight: 600; }
+    .tag.contradict { color: var(--bad); }
+    footer { display: flex; gap: 8px; margin-top: 12px; }
+    footer button { padding: 7px 12px; background: none; color: var(--accent); border: 1px solid var(--line); font-weight: 600; }
+    footer button:hover { border-color: var(--accent); }
+    footer button.primary { background: var(--accent); border-color: var(--accent); color: light-dark(#ffffff, #0b1020); }
+  `;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // ---------- Position ----------
+  const selection = getSelection();
+  // Cloned, because the selection itself goes away with the next click.
+  const range = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null;
+  // Text fields, PDFs and embedded frames keep their selection to themselves.
+  const focused = document.activeElement === document.body ? null : document.activeElement;
+
+  function anchorRect() {
+    for (const target of [range, focused]) {
+      const rect = target?.getBoundingClientRect();
+      if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+    }
+    return null;
+  }
+
+  const host = element("div");
+  // Inline and important, so that no style of the page applies.
+  host.style.cssText = "all: initial !important; display: block !important; position: fixed !important; z-index: 2147483647 !important;";
+  const setPosition = (left, top) => {
+    host.style.setProperty("left", `${left}px`, "important");
+    host.style.setProperty("top", `${top}px`, "important");
+  };
+  const clamp = (value, max) => Math.max(MARGIN, Math.min(value, max));
+
+  let offset = null;
+
+  // Below the text, or above it when there is more room, and always on screen.
+  function place() {
+    const { width, height } = host.getBoundingClientRect();
+    const viewWidth = document.documentElement.clientWidth || innerWidth;
+    const rect = anchorRect();
+    if (!rect) {
+      offset = null;
+      setPosition(viewWidth - width - MARGIN, MARGIN);
+      return;
+    }
+    const needed = Math.max(height, EXPECTED_HEIGHT) + GAP + MARGIN;
+    const below = innerHeight - rect.bottom >= needed || rect.top < needed;
+    const left = clamp(rect.left, viewWidth - width - MARGIN);
+    const top = clamp(below ? rect.bottom + GAP : rect.top - GAP - height, innerHeight - height - MARGIN);
+    offset = { left: left - rect.left, top: top - rect.top };
+    setPosition(left, top);
+  }
+
+  // Scrolls along with the text.
+  function follow() {
+    const rect = offset && anchorRect();
+    if (rect) setPosition(rect.left + offset.left, rect.top + offset.top);
+  }
+
+  // ---------- Content ----------
+  const root = host.attachShadow({ mode: "closed" });
+  // Unlike a <style> element, this is not subject to the page's security policy.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(STYLES);
+  root.adoptedStyleSheets = [sheet];
+  const card = element("div", "card");
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-label", "InfoVerify");
+  const closeButton = element("button", "close", "×");
+  closeButton.addEventListener("click", close);
+  const header = element("header");
+  header.append(element("span", "", "InfoVerify"), closeButton);
+  const body = element("div");
+  body.setAttribute("aria-live", "polite");
+  card.append(header, body);
+  root.append(card);
+
+  function act(action) {
+    // Fails only when the extension was updated or removed after the card opened.
+    try {
+      chrome.runtime.sendMessage({ type: "CARD_ACTION", action }).catch(() => {});
+    } catch {}
+    close();
+  }
+
+  function actionButton(label, action, primary) {
+    const button = element("button", primary ? "primary" : "", label);
+    button.addEventListener("click", () => act(action));
+    return button;
+  }
+
+  let finished = false;
+
+  function render(view) {
+    finished = !view.loading;
+    card.lang = view.language;
+    closeButton.setAttribute("aria-label", view.closeLabel);
+    const title = element("div", "title");
+    if (view.loading) title.append(element("span", "spinner"));
+    title.append(element("span", "", view.title));
+    const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
+    if (view.items?.length) {
+      const list = element("ul");
+      for (const item of view.items) {
+        const link = element("a", "", item.title);
+        // A source without a usable address stays plain text.
+        if (item.url) link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        const byline = element("div", "byline");
+        if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
+        byline.append(item.byline);
+        const row = element("li");
+        row.append(link, byline);
+        list.append(row);
+      }
+      parts.push(list);
+    }
+    if (finished) {
+      const footer = element("footer");
+      if (view.action) footer.append(actionButton(view.action.label, view.action.id, true));
+      footer.append(actionButton(view.viewAllLabel, "panel", !view.action));
+      parts.push(footer);
+    }
+    body.replaceChildren(...parts);
+    place();
+  }
+
+  // ---------- Events ----------
+  const events = new AbortController();
+  const { signal } = events;
+
+  function close() {
+    events.abort();
+    chrome.runtime?.onMessage?.removeListener(onMessage);
+    host.remove();
+    delete globalThis.infoverifyCard;
+  }
+
+  function onMessage(message) {
+    if (message?.type === "CARD_VIEW") render(message.view);
+    if (message?.type === "CARD_CLOSE") close();
+  }
+
+  chrome.runtime.onMessage.addListener(onMessage);
+  addEventListener("scroll", follow, { capture: true, passive: true, signal });
+  addEventListener("resize", place, { signal });
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    close();
+  }, { capture: true, signal });
+  // A click elsewhere dismisses a result, but not a check that is still running.
+  addEventListener("pointerdown", (event) => {
+    if (finished && event.target !== host) close();
+  }, { capture: true, signal });
+  // Keeps clicks and typing in the card from triggering the page's own handlers.
+  for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup"]) {
+    host.addEventListener(type, (event) => event.stopPropagation());
+  }
+
+  // The top layer is above everything on the page. While a modal dialog is open,
+  // only its own content can be clicked.
+  const dialog = (range?.commonAncestorContainer.parentElement || focused)?.closest("dialog:modal");
+  (dialog || document.documentElement).append(host);
+  host.popover = "manual";
+  host.showPopover();
+  globalThis.infoverifyCard = { close };
+})();

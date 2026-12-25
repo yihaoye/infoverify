@@ -96,17 +96,42 @@ export async function translateText(value, sourceLanguage, targetLanguage, signa
   }
 }
 
+// True when Chrome can translate this language but first has to download it, which
+// it only does after a click on an extension page.
+export async function translationNeedsClick(sourceLanguage, targetLanguage) {
+  try {
+    const availability = await globalThis.Translator?.availability({ sourceLanguage, targetLanguage });
+    return availability === "downloadable" || availability === "downloading";
+  } catch {
+    return false;
+  }
+}
+
+function needsEnglishTranslation({ language, confidence }) {
+  // TODO: Tune this threshold after we have a few real-world examples.
+  return language !== "unknown" && language !== "en" && confidence >= 0.45;
+}
+
+function languageSample(input) {
+  return [input?.selectionText, input?.title].filter(Boolean).join(" ").slice(0, 2400);
+}
+
+// Call from a click in the panel: checks run in a page the user never clicks, so
+// they can only use languages that are already downloaded.
+export async function downloadTranslationFor(input) {
+  const detected = await detectLanguage(languageSample(input));
+  const language = detected.language.toLowerCase();
+  if (needsEnglishTranslation({ ...detected, language })) await getTranslator(language, "en");
+}
+
 export async function prepareEnglishAnalysisInput(input, signal) {
   const selectionText = String(input?.selectionText || "");
   const title = String(input?.title || "");
-  const sampleText = [selectionText, title].filter(Boolean).join(" ").slice(0, 2400);
 
-  const detected = await detectLanguage(sampleText, signal);
+  const detected = await detectLanguage(languageSample(input), signal);
   const detectedLanguage = String(detected.language || "unknown").toLowerCase();
-  // TODO: Tune this threshold after we have a few real-world examples.
-  const needsTranslation = detectedLanguage !== "unknown" && detectedLanguage !== "en" && detected.confidence >= 0.45;
 
-  if (!needsTranslation) {
+  if (!needsEnglishTranslation({ language: detectedLanguage, confidence: detected.confidence })) {
     return {
       ...input,
       analysisLanguage: detectedLanguage,
@@ -132,6 +157,7 @@ export async function prepareEnglishAnalysisInput(input, signal) {
     sourceSelectionText: selectionText,
     sourceTitle: title,
     sourcePageText: "",
-    inputWasTranslated: true
+    inputWasTranslated: true,
+    translationPending: translatedSelectionText === selectionText && await translationNeedsClick(detectedLanguage, "en")
   };
 }

@@ -2,6 +2,7 @@
 import { minLoadingMs } from "./constants.js";
 import { state } from "./state.js";
 import {
+  statusEl,
   elapsedEl,
   thinkingBannerEl,
   thinkingHintEl,
@@ -26,9 +27,14 @@ import {
   newsSummaryLabelEl,
   modePillEl
 } from "./dom.js";
-import { setStatus } from "./logging.js";
 import { normalizeRuleScores, formatScore } from "./normalize.js";
 import { startProgress, finishProgress } from "./progress.js";
+import { sortByStance } from "./stance.js";
+import { safeHref } from "./utils.js";
+
+export function setStatus(text) {
+  statusEl.textContent = text;
+}
 
 // `rulesOnly`: the shown result was produced without the relevance filter.
 export function updateModePill(mode = "local", rulesOnly = false) {
@@ -36,15 +42,16 @@ export function updateModePill(mode = "local", rulesOnly = false) {
 }
 
 // While loading, the "Thinking" banner shows the step, elapsed time, and a
-// progress bar; the status line stays empty until the run ends.
-export function setLoading(loading, mode = "local") {
+// progress bar; the status line stays empty until the run ends. `elapsedMs`: how
+// long the check had been running when the panel opened.
+export function setLoading(loading, mode = "local", elapsedMs = 0) {
   if (loading) {
     if (state.loadingHideTimer) {
       window.clearTimeout(state.loadingHideTimer);
       state.loadingHideTimer = 0;
     }
     state.loadingStartAt = performance.now();
-    startProgress(mode);
+    startProgress(mode, elapsedMs);
     // Cold-start note applies to the on-device model only.
     thinkingHintEl.hidden = mode === "cloud";
     thinkingBannerEl.classList.add("active");
@@ -107,6 +114,10 @@ export function renderVerification(payload) {
   setStatus("Done");
   renderTimings(payload);
   renderResultCards(payload);
+}
+
+export function renderSearching() {
+  googleNewsSummaryEl.textContent = "Searching Google News...";
 }
 
 // Articles found so far, before the unrelated ones are filtered out. The scores
@@ -179,17 +190,6 @@ const STANCE_TAGS = {
   contradict: { label: "Contradicts", tone: "bad" },
   irrelevant: { label: "Off-topic", tone: "" }
 };
-const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, related: 2, irrelevant: 3 };
-
-// Evidence URLs come from model / API output, so only web links are clickable.
-function safeHref(url) {
-  try {
-    const parsed = new URL(String(url || ""));
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "#";
-  } catch {
-    return "#";
-  }
-}
 
 let renderedEvidenceKey = "";
 
@@ -207,10 +207,7 @@ export function renderEvidence(evidence, tentative = false) {
     return;
   }
 
-  // Contradicting evidence first (most decision-relevant), off-topic hits last.
-  const ordered = [...evidence].sort(
-    (left, right) => (STANCE_ORDER[left.stance] ?? 2) - (STANCE_ORDER[right.stance] ?? 2)
-  );
+  const ordered = sortByStance(evidence);
   // The filter can be wrong, so what it removed stays reachable.
   const folded = document.createElement("details");
   folded.className = "evidenceFolded";

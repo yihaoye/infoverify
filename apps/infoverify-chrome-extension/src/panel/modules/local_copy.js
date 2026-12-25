@@ -16,7 +16,8 @@ const LOCAL_COPY = {
     noLabels: "No headline clearly takes a side, judging by headlines only.",
     reason: {
       needsDownload: "The relevance filter had not been downloaded when this check ran.",
-      failed: "The relevance filter could not run this time. Click ⟳ to try again."
+      failed: "The relevance filter could not run this time. Click ⟳ to try again.",
+      translationPending: "Only the original wording was searched, because Chrome has not downloaded the translation to English yet. Click ⟳ to download it and check again."
     },
     notice: {
       needsDownload: {
@@ -46,7 +47,8 @@ const LOCAL_COPY = {
     noLabels: "Solo por los titulares, ninguno toma partido con claridad.",
     reason: {
       needsDownload: "El filtro de relevancia no se había descargado cuando se hizo esta comprobación.",
-      failed: "El filtro de relevancia no pudo ejecutarse esta vez. Haz clic en ⟳ para reintentarlo."
+      failed: "El filtro de relevancia no pudo ejecutarse esta vez. Haz clic en ⟳ para reintentarlo.",
+      translationPending: "Solo se buscó con el texto original, porque Chrome aún no ha descargado la traducción al inglés. Haz clic en ⟳ para descargarla y repetir la comprobación."
     },
     notice: {
       needsDownload: {
@@ -76,7 +78,8 @@ const LOCAL_COPY = {
     noLabels: "見出しだけでは、明らかに支持または反論している記事はありませんでした。",
     reason: {
       needsDownload: "この確認の時点では、関連性フィルターがダウンロードされていませんでした。",
-      failed: "今回は関連性フィルターを実行できませんでした。⟳ をクリックして再試行してください。"
+      failed: "今回は関連性フィルターを実行できませんでした。⟳ をクリックして再試行してください。",
+      translationPending: "Chrome が英語への翻訳データをまだダウンロードしていないため、原文だけで検索しました。⟳ をクリックするとダウンロードして再確認します。"
     },
     notice: {
       needsDownload: {
@@ -106,7 +109,8 @@ const LOCAL_COPY = {
     noLabels: "只看标题，没有报道明显支持或反对这条说法。",
     reason: {
       needsDownload: "核查时，相关性筛选模型还没有下载。",
-      failed: "这次未能运行相关性筛选，可以点击 ⟳ 重试。"
+      failed: "这次未能运行相关性筛选，可以点击 ⟳ 重试。",
+      translationPending: "Chrome 还没有下载英文翻译，所以这次只用原文搜索。点击 ⟳ 会下载翻译并重新核查。"
     },
     notice: {
       needsDownload: {

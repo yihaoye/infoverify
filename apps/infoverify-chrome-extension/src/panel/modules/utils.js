@@ -1,4 +1,14 @@
 // ---------- Generic helpers with no panel-specific dependencies ----------
+// Evidence URLs come from model / API output, so only web links are clickable.
+export function safeHref(url) {
+  try {
+    const parsed = new URL(String(url || ""));
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
 export function getAnalysisText(input) {
   const analysisText = String(input?.analysisText || "").trim();
   if (analysisText) return analysisText;

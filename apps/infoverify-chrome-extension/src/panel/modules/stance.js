@@ -6,6 +6,13 @@ import { countDistinctValues, formatDateOnly, UNKNOWN_DATE } from "./utils.js";
 // It is only a weak signal.
 export const STANCES = ["support", "contradict", "irrelevant"];
 
+// Contradicting evidence first (most decision-relevant), off-topic hits last.
+const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, related: 2, irrelevant: 3 };
+
+export function sortByStance(items) {
+  return [...items].sort((left, right) => (STANCE_ORDER[left.stance] ?? 2) - (STANCE_ORDER[right.stance] ?? 2));
+}
+
 function itemStance(item) {
   return STANCES.includes(item?.stance) ? item.stance : "unknown";
 }
