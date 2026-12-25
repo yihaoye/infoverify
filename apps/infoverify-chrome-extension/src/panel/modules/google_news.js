@@ -5,37 +5,42 @@ import { resolveOutputLanguage, translateText } from "./language.js";
 import { normalizeHostname } from "./mbfc.js";
 import { formatDateOnly, safeReadText, sanitizeModelText } from "./utils.js";
 
-// `session` is the run's local AI session, reused for query generation so the
-// claim is already in its context for the later analysis prompt.
-// `onQueryReady({ source, claimInContext })` fires once the query exists, so
-// callers can time query generation separately from the RSS fetch.
-export async function fetchGoogleNewsBundle(input, signal, outputLanguage = "en", { session = null, onQueryReady } = {}) {
-  if (!(await hasGoogleNewsPermission(input))) {
-    const errorMessage = "Google News access was not granted.";
-    const anchorDate = extractAnchorDate(input);
-    return {
-      query: "",
-      items: [],
-      anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
-      errorMessage,
-      summary: summarizeGoogleNewsBundle("", [], errorMessage, anchorDate, outputLanguage)
-    };
-  }
+function emptyNewsBundle(query, errorMessage, anchorDate, outputLanguage) {
+  return {
+    query,
+    items: [],
+    anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
+    errorMessage,
+    summary: summarizeGoogleNewsBundle(query, [], errorMessage, anchorDate, outputLanguage)
+  };
+}
 
-  const { query: englishQuery, source, claimInContext } = await buildGoogleNewsQuery(input, signal, session);
-  onQueryReady?.({ source, claimInContext });
+// Searches Google News for an English query (plus the claim's own language
+// edition). Failures are returned as `errorMessage`, never thrown, so one failed
+// search cannot discard another; only an aborted run throws.
+export async function searchGoogleNews(input, englishQuery, signal, outputLanguage = "en") {
   const anchorDate = extractAnchorDate(input);
+  try {
+    if (!(await hasGoogleNewsPermission(input))) {
+      return emptyNewsBundle("", "Google News access was not granted.", anchorDate, outputLanguage);
+    }
+    return await fetchGoogleNewsBundle(input, englishQuery, anchorDate, signal, outputLanguage);
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    reportError("searchGoogleNews", err, {
+      input: { url: input.url, title: input.title },
+      outputLanguage
+    });
+    const errorMessage = `Google News fetch failed: ${String(err?.message || err)}`;
+    return emptyNewsBundle("", errorMessage, anchorDate, outputLanguage);
+  }
+}
+
+async function fetchGoogleNewsBundle(input, englishQuery, anchorDate, signal, outputLanguage) {
   const localLanguage = detectClaimLanguage(input);
   const localQuery = localLanguage ? await buildLocalNewsQuery(input, englishQuery, localLanguage, signal) : "";
-  const query = [englishQuery, localQuery].filter(Boolean).join(" · ");
-  if (!query) {
-    return {
-      query: "",
-      items: [],
-      anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
-      summary: summarizeGoogleNewsBundle("", [], "", anchorDate, outputLanguage)
-    };
-  }
+  const query = joinQueries([englishQuery, localQuery]);
+  if (!query) return emptyNewsBundle("", "", anchorDate, outputLanguage);
 
   const cacheKey = buildGoogleNewsCacheKey(input, query, anchorDate);
   const cached = await getGoogleNewsCachedBundle(cacheKey);
@@ -52,11 +57,11 @@ export async function fetchGoogleNewsBundle(input, signal, outputLanguage = "en"
     localQuery ? fetchGoogleNewsItems(localQuery, signal, NEWS_EDITIONS[localLanguage]) : noResults
   ]);
   const localItems = await addEnglishTitles(
-    sortGoogleNewsItems(local.items, anchorDate).slice(0, MAX_LOCAL_ITEMS),
+    rankGoogleNewsItems(local.items, anchorDate).slice(0, MAX_LOCAL_ITEMS),
     localLanguage,
     signal
   );
-  const englishItems = sortGoogleNewsItems(english.items, anchorDate);
+  const englishItems = rankGoogleNewsItems(english.items, anchorDate);
   const topItems = mergeNewsItems(localItems, englishItems, localItems.length > 0 ? MAX_ITEMS_WITH_LOCAL : MAX_ITEMS);
   // Report a failure only when nothing came back from either edition.
   const errorMessage = topItems.length === 0 ? (english.errorMessage || local.errorMessage || "") : "";
@@ -72,6 +77,37 @@ export async function fetchGoogleNewsBundle(input, signal, outputLanguage = "en"
     await setGoogleNewsCachedBundle(cacheKey, bundle);
   }
   return bundle;
+}
+
+function joinQueries(queries) {
+  return [...new Set(queries.filter(Boolean))].join(" · ");
+}
+
+// Combines the first search (rule-based query, already on screen) with the
+// refined one (model-written query).
+//
+// - `bundle` is what the model reads and the rules score: the refined results,
+//   topped up from the first search only when there is room, so its size and the
+//   model's reading time stay the same as with a single search.
+// - `displayItems` keeps every source already on screen in its place and appends
+//   the new ones, so nothing moves or disappears while the user is reading.
+export function combineNewsSearches(first, refined, input, outputLanguage = "en") {
+  if (refined.items.length === 0) {
+    return { bundle: first.items.length > 0 || !refined.query ? first : refined, displayItems: first.items };
+  }
+  const items = mergeNewsItems(refined.items, first.items, Math.max(MAX_ITEMS, refined.items.length));
+  const refinedKeys = new Set(refined.items.map(newsItemKey));
+  const toppedUp = items.some((item) => !refinedKeys.has(newsItemKey(item)));
+  const query = toppedUp ? joinQueries([refined.query, first.query]) : refined.query;
+  return {
+    bundle: {
+      ...refined,
+      query,
+      items,
+      summary: summarizeGoogleNewsBundle(query, items, "", extractAnchorDate(input), outputLanguage)
+    },
+    displayItems: mergeNewsItems(first.items, refined.items, Infinity)
+  };
 }
 
 // ------------ Local-language Google News edition ------------
@@ -140,11 +176,15 @@ async function addEnglishTitles(items, language, signal) {
   })));
 }
 
-function mergeNewsItems(localItems, englishItems, limit) {
+export function newsItemKey(item) {
+  return item.url || `${item.domain}|${item.title}`;
+}
+
+function mergeNewsItems(firstItems, secondItems, limit) {
   const seen = new Set();
   const merged = [];
-  for (const item of [...localItems, ...englishItems]) {
-    const key = item.url || `${item.domain}|${item.title}`;
+  for (const item of [...firstItems, ...secondItems]) {
+    const key = newsItemKey(item);
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push(item);
@@ -153,7 +193,7 @@ function mergeNewsItems(localItems, englishItems, limit) {
   return merged;
 }
 
-async function hasGoogleNewsPermission(input) {
+export async function hasGoogleNewsPermission(input) {
   if (input?.googleNewsPermissionGranted) return true;
   return await chrome.permissions.contains({ origins: ["https://news.google.com/*"] });
 }
@@ -248,9 +288,11 @@ export function normalizeGoogleNewsItem(item) {
   const suffix = titleParts.length > 1 ? titleParts[titleParts.length - 1].trim() : "";
   if (suffix && (!sourceName || suffix.toLowerCase() === sourceName.toLowerCase())) titleParts.pop();
   const source = sourceName || suffix || "Google News";
-  const quote = description ? new DOMParser().parseFromString(description, "text/html").body?.textContent?.trim() || "" : "";
+  const snippet = description ? new DOMParser().parseFromString(description, "text/html").body?.textContent?.trim() || "" : "";
+  const headline = titleParts.join(" - ").trim();
+  const quote = repeatsHeadline(snippet, headline, source) ? "" : snippet;
   return {
-    title: titleParts.join(" - ").trim() || title || url || "Google News hit",
+    title: headline || title || url || "Google News hit",
     url,
     quote: quote ? quote.slice(0, 240) : "",
     retrieved_at: publishedAt || new Date().toISOString(),
@@ -258,6 +300,14 @@ export function normalizeGoogleNewsItem(item) {
     source,
     domain: normalizeHostname(sourceURL) || normalizeHostname(url)
   };
+}
+
+// Google News descriptions are normally just the headline plus the publisher.
+// Such a snippet adds nothing, but would be translated and read by the model.
+function repeatsHeadline(snippet, headline, source) {
+  const compact = (value) => value.normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
+  const text = compact(snippet);
+  return text === compact(headline) || text === compact(`${headline}${source}`);
 }
 
 export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate, outputLanguage = "en") {
@@ -269,7 +319,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
       query: "Google News query",
       anchor: "News anchor date",
       hits: "Google News results",
-      recent: "Recent events"
+      top: "Top results"
     },
     es: {
       failed: (message) => `La búsqueda en Google News falló: ${message}`,
@@ -277,7 +327,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
       query: "Consulta de Google News",
       anchor: "Fecha ancla de noticias",
       hits: "Resultados de Google News",
-      recent: "Eventos recientes"
+      top: "Primeros resultados"
     },
     ja: {
       failed: (message) => `Google News 検索に失敗しました: ${message}`,
@@ -285,7 +335,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
       query: "Google News クエリ",
       anchor: "ニュースのアンカーデート",
       hits: "Google News の結果",
-      recent: "最近のイベント"
+      top: "上位の結果"
     },
     zh: {
       failed: (message) => `Google News 搜索失败：${message}`,
@@ -293,7 +343,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
       query: "Google News 查询词",
       anchor: "新闻锚定日期",
       hits: "Google News 结果数",
-      recent: "最近事件"
+      top: "排在前面的结果"
     }
   }[language];
 
@@ -313,7 +363,7 @@ export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate
   const anchorLine = anchorDate
     ? `${copy.anchor}: ${anchorDate.toISOString().slice(0, 10)}\n`
     : "";
-  return `${queryLine}${anchorLine}${copy.hits}: ${items.length}; ${copy.recent}:\n${lines.join("\n")}`;
+  return `${queryLine}${anchorLine}${copy.hits}: ${items.length}; ${copy.top}:\n${lines.join("\n")}`;
 }
 
 export function extractAnchorDate(input) {
@@ -353,21 +403,27 @@ export function extractAnchorDate(input) {
   return null;
 }
 
-export function sortGoogleNewsItems(items, anchorDate) {
-  const normalizedItems = Array.isArray(items) ? [...items] : [];
-  if (!anchorDate) {
-    return normalizedItems.sort((left, right) => getItemDate(right) - getItemDate(left));
-  }
+// With a date in the claim, how far down Google's ranking to look, and how close
+// to that date an article must be to move ahead of the others.
+const ANCHOR_CANDIDATES = 20;
+const ANCHOR_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Keeps the order Google News returned, which is by relevance: re-sorting by date
+// and then keeping only a few drops the most relevant articles. When the claim
+// names a date, relevant articles published around it come first; both groups
+// stay in Google's order.
+export function rankGoogleNewsItems(items, anchorDate) {
+  const list = Array.isArray(items) ? items : [];
+  if (!anchorDate) return [...list];
 
   const anchorTime = anchorDate.getTime();
-  return normalizedItems.sort((left, right) => {
-    const leftTime = getItemDate(left);
-    const rightTime = getItemDate(right);
-    const leftDistance = Math.abs(leftTime - anchorTime);
-    const rightDistance = Math.abs(rightTime - anchorTime);
-    if (leftDistance !== rightDistance) return leftDistance - rightDistance;
-    return rightTime - leftTime;
-  });
+  const isNear = (item) => Math.abs(getItemDate(item) - anchorTime) <= ANCHOR_WINDOW_MS;
+  const candidates = list.slice(0, ANCHOR_CANDIDATES);
+  return [
+    ...candidates.filter(isNear),
+    ...candidates.filter((item) => !isNear(item)),
+    ...list.slice(ANCHOR_CANDIDATES)
+  ];
 }
 
 export function getItemDate(item) {
@@ -400,38 +456,32 @@ function contentTokens(text) {
   return tokens.filter((token) => !QUERY_STOPWORDS.has(token.toLowerCase()));
 }
 
-// Returns { query, source: "rule" | "model" | "none", claimInContext }.
-//
-// A selection that already fits in one query after dropping stopwords is used
-// as-is: summarizing it with the model would cost seconds for no gain. Longer
-// claims need the model to pick out the main statement. Without a model the
-// first content words are used rather than skipping the news search.
-export async function buildGoogleNewsQuery(input, signal, session) {
-  // The user's selection is the claim to verify. Page text is intentionally not
-  // captured or used, so the query stays focused on the chosen statement.
-  const claim = String(input?.selectionText || "").trim()
-    || String(input?.analysisText || "").trim();
-  if (!claim) return { query: "", source: "none", claimInContext: false };
+// The user's selection is the claim to verify. Page text is intentionally not
+// captured or used, so the query stays focused on the chosen statement.
+function claimText(input) {
+  return String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
+}
 
-  const tokens = contentTokens(claim);
-  if (tokens && tokens.length > 0 && tokens.length <= MAX_QUERY_TOKENS) {
-    return { query: tokens.join(" "), source: "rule", claimInContext: false };
-  }
-
-  if (session) {
-    const query = await buildPromptDrivenGoogleNewsQuery(input, claim, signal, session);
-    if (query.text) return { query: query.text, source: "model", claimInContext: query.claimInContext };
-  }
-
-  const fallback = (tokens || []).slice(0, MAX_QUERY_TOKENS).join(" ");
-  return { query: fallback, source: fallback ? "rule" : "none", claimInContext: false };
+// Search terms available immediately, without the model: the first content words
+// of the claim. `complete` means they cover the whole claim, so a model-written
+// query would cost seconds for no gain; a longer claim needs the model to pick
+// out its main statement.
+export function buildRuleNewsQuery(input) {
+  const claim = claimText(input);
+  if (!claim) return { query: "", complete: true };
+  const tokens = contentTokens(claim) || [];
+  return {
+    query: tokens.slice(0, MAX_QUERY_TOKENS).join(" "),
+    complete: tokens.length > 0 && tokens.length <= MAX_QUERY_TOKENS
+  };
 }
 
 // Runs on the shared analysis session (not a throwaway one): the claim text
 // sent here stays in the session context, so the analysis prompt can refer to
 // it instead of sending it again. `claimInContext` is only true when the whole
 // claim fit, so the analysis never judges a truncated claim.
-async function buildPromptDrivenGoogleNewsQuery(input, claim, signal, session) {
+export async function buildModelNewsQuery(input, signal, session) {
+  const claim = claimText(input);
   const title = String(input?.title || "").trim();
   const fullText = [claim, title].filter(Boolean).join("\n\n").trim();
   const text = fullText.slice(0, MAX_QUERY_PROMPT_CHARS);
@@ -449,11 +499,12 @@ async function buildPromptDrivenGoogleNewsQuery(input, claim, signal, session) {
 
   try {
     const raw = sanitizeModelText(await session.prompt(queryPrompt, { signal }));
-    return { text: cleanGoogleNewsQuery(raw), claimInContext: fullText.length <= MAX_QUERY_PROMPT_CHARS };
+    const query = cleanGoogleNewsQuery(raw);
+    return { query, claimInContext: Boolean(query) && fullText.length <= MAX_QUERY_PROMPT_CHARS };
   } catch (err) {
     if (signal?.aborted || err?.name === "AbortError") throw err;
     reportError("Google News query generation", err);
-    return { text: "", claimInContext: false };
+    return { query: "", claimInContext: false };
   }
 }
 

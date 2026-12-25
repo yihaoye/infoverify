@@ -74,8 +74,7 @@ async function callGemini({ apiKey, model }, prompt, signal) {
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
   const body = {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    tools: [{ google_search: {} }],
-    generationConfig: { temperature: 0.2 }
+    tools: [{ google_search: {} }]
   };
 
   const resp = await fetch(url, {
@@ -94,7 +93,7 @@ async function callGemini({ apiKey, model }, prompt, signal) {
       throw new Error(`Gemini rejected the API key (HTTP ${resp.status}). Check your key in Settings.`);
     }
     if (resp.status === 429) {
-      throw new Error("Gemini rate limit reached (HTTP 429). Please wait and try again.");
+      throw new Error("Gemini quota or rate limit reached (HTTP 429). Wait and try again, or check that your key's project has billing enabled: Google Search on Gemini 3 and newer models is not available on the free tier.");
     }
     throw new Error(`Gemini HTTP ${resp.status}${text ? ` - ${text.slice(0, 300)}` : ""}`);
   }

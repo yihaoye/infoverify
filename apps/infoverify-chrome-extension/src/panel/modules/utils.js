@@ -31,7 +31,7 @@ export function formatDateOnly(value) {
 }
 
 // Earliest and latest parsable `retrieved_at` among items, independent of list
-// other (news items are sorted by closeness to the anchor date, not by time).
+// order (news items are in relevance order, not by time).
 export function dateRange(items) {
   const times = (Array.isArray(items) ? items : [])
     .map((item) => Date.parse(item?.retrieved_at || ""))

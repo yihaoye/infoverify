@@ -90,6 +90,7 @@ export function normalizeEvidence(evidence, input) {
     quote: String(item?.quote || item?.excerpt || item?.rationale || "").trim(),
     retrieved_at: String(item?.retrieved_at || input.capturedAt || new Date().toISOString()),
     source_type: String(item?.source_type || item?.type || "evidence"),
+    ...(item?.byline ? { byline: String(item.byline) } : {}),
     ...(item?.stance ? { stance: String(item.stance) } : {})
   }));
 }

@@ -12,8 +12,15 @@ import {
   fallbackLanguageText
 } from "./language.js";
 import { createLanguageModelSession } from "./model.js";
-import { buildRulesOnlySummary, buildRulesOnlyReason } from "./local_ai_copy.js";
-import { fetchGoogleNewsBundle, extractAnchorDate, summarizeGoogleNewsBundle } from "./google_news.js";
+import { buildRulesOnlySummary, buildRulesOnlyReason, localAiCopy } from "./local_ai_copy.js";
+import {
+  buildRuleNewsQuery,
+  buildModelNewsQuery,
+  combineNewsSearches,
+  hasGoogleNewsPermission,
+  newsItemKey,
+  searchGoogleNews
+} from "./google_news.js";
 import { lookupMbfcEntry, annotateSourceCredibility } from "./mbfc.js";
 import {
   buildLocalPrompt,
@@ -83,27 +90,60 @@ function appendInstructions(session, instructions, signal) {
   );
 }
 
-// Wall-clock per pipeline stage, shown under the status line to find the slow step.
+// Wall-clock per pipeline step, shown as the tooltip of the total time to find
+// the slow one. Steps overlap, so each is timed on its own and they do not add up
+// to the total.
 function createStageTimer() {
   const startedAt = performance.now();
-  let last = startedAt;
   const stages = {};
+  const since = (from) => Math.round(performance.now() - from);
   return {
-    mark(name) {
-      const now = performance.now();
-      stages[name] = Math.round(now - last);
-      last = now;
+    async time(name, promise) {
+      const from = performance.now();
+      try {
+        return await promise;
+      } finally {
+        stages[name] = (stages[name] || 0) + since(from);
+      }
+    },
+    markSourcesShown() {
+      stages.sourcesShown ??= since(startedAt);
     },
     report() {
-      return { ...stages, total: Math.round(performance.now() - startedAt) };
+      return { ...stages, total: since(startedAt) };
     }
   };
 }
 
-// `onPreview(result)` receives provisional results while the model is still
-// writing: the verdict, scores, and evidence stances are final as soon as the
-// model has emitted them, and only the summary keeps growing.
-export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
+// Everything the model can do before the news results are in: load the session,
+// write a better query when the rule-based one does not cover the claim, and
+// read the fixed instructions. Never rejects except when the run is aborted.
+async function prepareModel({ sessionReady, inputReady, languages, signal, timer }) {
+  const { session, error } = await sessionReady;
+  if (!session) return { session: null, error, query: "", claimInContext: false };
+
+  const input = await inputReady;
+  let modelQuery = { query: "", claimInContext: false };
+  if (!buildRuleNewsQuery(input).complete && await hasGoogleNewsPermission(input)) {
+    modelQuery = await timer.time("searchQuery", buildModelNewsQuery(input, signal, session));
+  }
+  // Not awaited: it runs alongside the refined news search.
+  const instructionsAppended = appendInstructions(
+    session,
+    buildLocalInstructions(languages.model, languages.output),
+    signal
+  );
+  return { session, error: null, ...modelQuery, instructionsAppended };
+}
+
+// Results reach the panel in two steps, because the news search takes about a
+// second and the model many:
+// - `onSources(sources)`: the articles found, before the model has judged them.
+//   Called again if a refined search adds more; articles already shown stay put.
+// - `onPreview(result)`: provisional results while the model is still writing.
+//   The verdict, scores, and evidence stances are final as soon as the model has
+//   emitted them, and only the summary keeps growing.
+export async function runLocalAnalysis(input, signal, { onSources, onPreview } = {}) {
   const outputLanguage = await getPreferredOutputLanguage();
   const modelOutputLanguage = resolveModelOutputLanguage(outputLanguage);
   const timer = createStageTimer();
@@ -113,69 +153,78 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
   // from Google News / MBFC / specificity, not from the AI verdict, so when the
   // model is unsupported or not downloaded yet we still return rule-based
   // scores (with a clear reason) instead of an empty 0% result.
-  let session = null;
-  let sessionError = null;
-  try {
-    session = await createLanguageModelSession(modelOutputLanguage, signal);
-  } catch (err) {
-    sessionError = err;
-    reportError("createLanguageModelSession", err, { outputLanguage, modelOutputLanguage });
-    skipProgressStage("writing");
-    skipProgressStage("translatingOutput");
-  }
-  timer.mark("session");
-
-  const preparedInput = await prepareEnglishAnalysisInput(input, signal);
-  timer.mark("inputTranslation");
-  setProgressStage("searchQuery");
-
-  googleNewsSummaryEl.textContent = "Searching Google News...";
-  let newsBundle;
-  // True when query generation already sent the full claim on this session.
-  let claimInContext = false;
-  // Started once the search query exists (so it lands after the query turn in
-  // the session) and runs alongside the Google News fetch.
-  let instructionsAppended = null;
-  try {
-    newsBundle = await fetchGoogleNewsBundle(preparedInput, signal, outputLanguage, {
-      session,
-      onQueryReady: (query) => {
-        claimInContext = query.claimInContext;
-        timer.mark("searchQuery");
-        if (query.source !== "model") skipProgressStage("searchQuery");
-        setProgressStage("news");
-        if (session) {
-          instructionsAppended = appendInstructions(
-            session,
-            buildLocalInstructions(modelOutputLanguage, outputLanguage),
-            signal
-          );
-        }
+  const sessionReady = timer.time("session", createLanguageModelSession(modelOutputLanguage, signal)).then(
+    (session) => ({ session, error: null }),
+    (error) => {
+      if (!signal?.aborted) {
+        reportError("createLanguageModelSession", error, { outputLanguage, modelOutputLanguage });
+        for (const id of ["searchQuery", "writing", "translatingOutput"]) skipProgressStage(id);
       }
+      return { session: null, error };
+    }
+  );
+  const inputReady = timer.time("inputTranslation", prepareEnglishAnalysisInput(input, signal));
+  const modelReady = prepareModel({
+    sessionReady,
+    inputReady,
+    languages: { model: modelOutputLanguage, output: outputLanguage },
+    signal,
+    timer
+  });
+  // Awaited below; an abort before that point must not surface as unhandled.
+  modelReady.catch(() => {});
+
+  const preparedInput = await inputReady;
+  const ruleQuery = buildRuleNewsQuery(preparedInput);
+  if (ruleQuery.complete) skipProgressStage("searchQuery");
+  setProgressStage("news");
+  googleNewsSummaryEl.textContent = "Searching Google News...";
+
+  const showSources = (items, bundle, searching) => {
+    if (items.length > 0) timer.markSourcesShown();
+    onSources?.({
+      evidence: mergeEvidenceLists([], items, preparedInput),
+      news_query: bundle.query,
+      // "No results" is premature while a better query is still being written.
+      news_summary: items.length === 0 && searching ? "" : bundle.summary,
+      summary: localAiCopy(outputLanguage).pending(items.length, searching)
     });
-  } catch (err) {
-    reportError("fetchGoogleNewsBundle", err, {
-      input: { url: preparedInput.url, title: preparedInput.title },
-      outputLanguage
-    });
-    const anchorDate = extractAnchorDate(preparedInput);
-    const errorMessage = `Google News fetch failed: ${String(err?.message || err)}`;
-    newsBundle = {
-      query: "",
-      items: [],
-      anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
-      errorMessage,
-      summary: summarizeGoogleNewsBundle("", [], errorMessage, anchorDate, outputLanguage)
-    };
+  };
+
+  // First search: rule-based terms, so it does not wait for the model.
+  let newsBundle = await timer.time(
+    "newsFetch",
+    searchGoogleNews(preparedInput, ruleQuery.query, signal, outputLanguage)
+  );
+  let displayItems = newsBundle.items;
+  showSources(displayItems, newsBundle, !ruleQuery.complete);
+
+  // Refined search: only for longer claims, once the model has written a query.
+  setProgressStage(ruleQuery.complete ? "reading" : "searchQuery");
+  const { session, error: sessionError, query: modelQuery, claimInContext, instructionsAppended } = await modelReady;
+  if (modelQuery) {
+    const refined = await timer.time(
+      "newsFetch",
+      searchGoogleNews(preparedInput, modelQuery, signal, outputLanguage)
+    );
+    ({ bundle: newsBundle, displayItems } = combineNewsSearches(newsBundle, refined, preparedInput, outputLanguage));
   }
-  googleNewsSummaryEl.textContent = newsBundle.summary || "—";
-  timer.mark("newsFetch");
+  if (session && !ruleQuery.complete) showSources(displayItems, newsBundle, false);
+
   setProgressStage("reading");
   const [mbfcEntry, credibleItems] = await Promise.all([
     lookupMbfcEntry(preparedInput.url || ""),
     annotateSourceCredibility(newsBundle.items)
   ]);
   newsBundle = { ...newsBundle, items: credibleItems };
+
+  // Evidence in the order already on screen. `judgedItems` carry the model's
+  // stances; sources it was not given are marked instead of silently dropped.
+  const buildEvidence = (judgedItems) => {
+    const judged = new Map(judgedItems.map((item) => [newsItemKey(item), item]));
+    const items = displayItems.map((item) => judged.get(newsItemKey(item)) || { ...item, stance: "unchecked" });
+    return mergeEvidenceLists([], items, preparedInput);
+  };
 
   // AI session unavailable: keep the rule-based scores and surface the reason.
   if (!session) {
@@ -211,7 +260,7 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
       rationale: "",
       rule_scores: ruleScores,
       rule_notes: null,
-      evidence: mergeEvidenceLists([], stancedBundle.items, preparedInput),
+      evidence: buildEvidence(stancedBundle.items),
       news_query: newsBundle.query || "",
       news_summary: newsBundle.summary,
       reproducibility_summary: buildReproducibilitySummary(stancedBundle, mbfcEntry, outputLanguage),
@@ -244,7 +293,10 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
   let raw = "";
   const modelStats = {};
   try {
-    raw = await promptLocalAssessment(session, prompt, signal, modelStats, handleStreamText);
+    raw = await timer.time(
+      "modelPrompt",
+      promptLocalAssessment(session, prompt, signal, modelStats, handleStreamText)
+    );
   } catch (err) {
     reportError("local AI prompt", err, {
       outputLanguage,
@@ -252,11 +304,12 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
     });
     raw = "";
   }
-  timer.mark("modelPrompt");
   session.destroy?.();
   const parsed = parseAssessmentJson(raw);
   if (!parsed) {
     const fallback = buildDeterministicLocalAssessment(preparedInput, newsBundle, mbfcEntry, raw, outputLanguage);
+    // Nothing was judged, so every source on screen is equally unlabeled.
+    fallback.evidence = mergeEvidenceLists([], displayItems, preparedInput);
     // An empty `raw` was already reported by the prompt failure above.
     if (raw) {
       reportError("local AI parse fallback", new Error("model output did not parse as JSON"), {
@@ -272,8 +325,7 @@ export async function runLocalAnalysis(input, signal, { onPreview } = {}) {
 
   if (outputLanguage === "zh") setProgressStage("translatingOutput");
   const localizedResult = outputLanguage === "zh"
-    ? await localizeAssessmentResult(result, outputLanguage, signal)
+    ? await timer.time("outputTranslation", localizeAssessmentResult(result, outputLanguage, signal))
     : result;
-  timer.mark("outputTranslation");
   return { ...localizedResult, timings: { ...timer.report(), model: modelStats } };
 }
