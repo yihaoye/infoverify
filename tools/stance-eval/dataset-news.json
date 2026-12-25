@@ -1,0 +1,902 @@
+{
+ "labels": "Real Google News RSS results fetched 2026-12-25. Claims and labels written by Claude from the headline text, before any model was run on this set. Not reviewed by a person. Never used to pick thresholds or prompts. same_name marks a different thing that shares the claim's name.",
+ "cases": [
+  {
+   "id": "bytedance-profit",
+   "lang": "zh",
+   "claim": "字节跳动2026年上半年净利润因为AI投入增加而下降。",
+   "queries": [
+    "字节跳动 人工智能 投资 2026",
+    "Bytes revenue AI profit growth 2026",
+    "Byte AI spending 2026"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "投资界24h | 字节今年最大人员调整；一家万亿公司诞生；上海设立10亿未来创投基金",
+     "source": "投资界",
+     "date": "09 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBvcTdaZThBLXZBZ3lsb1RDcW9rTzdDVGMyV3hDd01XcTFMV25uUzJkUVA3UjFWbzlVcUNCZ0E5XzZ6MVJqUVNGWjUwYUZ6MDN4d1hJWTN3?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "AI点燃短剧热潮！字节旗下又一爆款出圈 机构看好“卖铲人”投资机遇",
+     "source": "财联社",
+     "date": "12 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE40TktxM3p1QnkyRDNSVjFURHMyMkdQekNqRFk3RFVPbmtrM0xBOC04c1hNOGtmOEw3LS05ZjZwbWJrN3A5cHZGcg?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "字节跳动被曝上半年因AI投资致净利同比下滑，净利润率降至16.7%",
+     "source": "ThePaper.cn",
+     "date": "15 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE13dGRiVGFmTzRWM1R6V0x0Q1pKTGZQTEFNdWdKVDZtMkFPbENGRGZRRTlxVkpoSVRCMVEwWG53LTFtQTg0a2ltVjZIOW9KeG1acS1qODJSa3l1VVpxTmN3eA?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Cerillion Stock And Two UK Software Shares Tied To AI Growth",
+     "source": "Webull",
+     "date": "28 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB1dzNCT3ZHU29aMEdCT21pMDdpOTFVdi1sQ2xldWtaOTlmY3RKUUZKS2t1cG5vUGhkbjNwWDdVVDVSSXA5bWljSlNKQ0ttMExjTmU0M0kwSDY?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Bytes Technology Group Reports 18.7% Revenue Growth and Agrees CyberOne Acquisition",
+     "source": "Yahoo Finance UK",
+     "date": "12 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQOVJ0M3dFdXlYWjlzR0hxRmtQd3JoSHJBTkVxaEJyTHdKS2FxazFQbkdiS3R6VTRUaVBreW14ZnZkS2dOblZlTWh6dnl2Q25fYk82QnktWTVHS09ZNDBiMXFwRllNakpIZU8zSGt3NHlXQlUyNmYxVEJVM1otWUNEOXZtS1JqVFZhZFE?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "Giga-Byte Technology: AI server-led growth lifts 1-3Q revenue 63.2%; record 2027 revenue is expected",
+     "source": "TradingView",
+     "date": "14 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxPREV3c3E1N1hWTERMdTdjdHZsTHJrR0JvU0hWU0t5ak9uYU41TVhhd1U5UWZ5MFRCVHhESWplNFdCR2k0ZUV3Zjc2M18zTktnUDBuX2tTdWpDMjk4cnB2TjJETU5JTkhuNkpyanJlZ1ZDSFUyRXgwMzc5clBrajFYY1hHVlVFeVhZcUVGVFA5SHVrUUlINkpyWVpCYkdEblVnWDQwX2l4blNmZWVZaXUwOG1JZGc4YVVKc2FmczVlelVUeWtYc1ZJcG91T0g4UmhjT0thZEVPQVVtZG5YT2VNdE91QkFmSW5wTTZJU3JQTVFVTmxwcWRwd2c1WFUzMF8yc2xyTVdhaGMxNzIy?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "Tech Bytes: Meta lifts AI spending to US$145 billion as revenue hits record",
+     "source": "Proactive financial news",
+     "date": "22 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNUkV0eWh0ZXJ1Rm5QWjZ2VEpEMUc4SUw3bE1HSDVBRHBXTG1QY1hIMVNBV3FtVlAteGlzV1JIR0ptT1V1UzdxeldkVjdGOGJFWXpNQXZVeUtuT0hvUEJzc3d1dHpyMWQ5c0kyMXdBdmFfanpxTGpSaTM3Q2ZPZmFKNWQ1dHVKTzJGc0N5XzA4ZVFxemJNcXlXOWI3SjlYUXJTdGIyazRWSGRWMG5uNlpZQXRxaFlGdE1GNmpwaWQ3VU9pVllyQ1dyMGVwX01obHY3UzkxUzFZcmRRdnNsYmc?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "Fintech bytes: Jump, Income Lab, Masttro harness the power of client data",
+     "source": "InvestmentNews",
+     "date": "23 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPTm1vWE9wWS0wYUhUUGFDRzZOcUJ3N0NMbUVhYktrOGotQlZUb2hWbTNuSUpiSWNtZ1dDM2xFeWR3Tm1uQTB0RzFXQWl4eEZQd1JEWkZLWHFQTW9wczdqV012YVdTdzBRNUJaaF9sczI3ZmZKdG9fWWdXWVFUVGMtRGFucXFDMFZCOWRZbkdocXg5ZkNWMThPTDZhNmdiS2pGSl9UV1dkN0Y4bGtOT3hVbHBCLTVEdzg?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "EXCLUSIVE: Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say",
+     "source": "Reuters",
+     "date": "02 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOeG10Z2lrM0hYR25tU2dLMW1FaEhxSHljR2llellXMDJYc25MTDRLVWhSMmttdERqX3hHTlFGaTZ2VXA1b0Q5Z2FkSFVDTnVvSlp4VlZ2Vnc5dFFza1dSb1hZYzZFWjJsUUtPZFVvU3ZUQ1d3anh4RDhLMFl1akVZOHVpZ1ZMLVdsdzhvakxPeHdEZjNVSzNaWWpkel8wQ0lHTFc1NV9uRVlibUg1RVhoZnZ5SEFuRHJnUmtyaHc5N0EwSWVlWlU4TFdla3NZTHotOFNB?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "ByteDance’s First-Half Profit Drops to $20 Billion, Weighed Down by AI Spending",
+     "source": "The Information",
+     "date": "15 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPRkhPRjlFNWNtYmEtdGFFcmY0VVFTM1p5ZnYxNzlsMWhzQ1NvMVZSU01NNnNKcmhPRS1WT295d2dKeC1hSklnazB6cllWVTBMakVQS1dseUR2dEY1YUZLUGxvSEZkaHhBdkdGV1NyaU43Sm9hb055RmY1dHhxbDd5dnV5ME9pbk84VTFUaWJCOEhabUhpMU10bVVlN25ieUt1VkgxczJJZ2Q?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "ByteDance’s first-half net profit reportedly fell to $20 billion amid higher AI spending",
+     "source": "TechNode",
+     "date": "16 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE8xUy1tNkFnZEJKai1wLVdXNGNOa3Zqdy16bV9LeXJNRE1BM3JCTjFEdFpWUExueDZkd19TaWpvcDJKc3E1OUlFcXBQdHhuNUt4MGhMNUxBUHJFblJXT3BpaUNWcUtoMlF0SGxXV1NwdnQ2Yi1qTE5zOERnaDk?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "bytedance-meta",
+   "lang": "zh",
+   "claim": "字节跳动2026年上半年的收入超过了Meta。",
+   "queries": [
+    "字节跳动 收入 超过 Meta",
+    "Bytes revenue AI profit growth 2026"
+   ],
+   "items": [
+    {
+     "label": "contradict",
+     "title": "字节跳动上半年营收1200亿美元直追Meta，但受AI投入拖累，利润降至200亿",
+     "source": "华尔街见闻",
+     "date": "16 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFB2M3huWkQzaWRQdnlrdWlUV1gwNnFDNGxYYjlCdWlOd2x0aXRBLUNpNnN4bXEyc2JVOGdNNFRrQ1EtU2lsU2hpZy03V0o4V1BNRS13?oc=5",
+     "note": "“直追”表示还没超过。"
+    },
+    {
+     "label": "irrelevant",
+     "title": "字节：收入 8050 亿、净利润 1340 亿",
+     "source": "新浪财经",
+     "date": "15 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE53OFI3bE9RRFVkSkxYM3dNQmlZNG1iRnQ1T1VUWWZaREJ3aE5uZkpXdnd2Q1RIQzY3SHRtOElfdUZlOE0tdDBXY2FobHJGVFZOYTVNWDlEdUk3Z1BiekdtOTh3QjhyZ2xteDJsYXVR?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "2026年上半年，抖音母公司字节跳动营收1200亿美元，约为阿里+腾讯之和的88%",
+     "source": "QQ News",
+     "date": "30 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE96cWNwX2x0VFZJdEtEd0FXVThod0NCSzFKRnV0VG9JbHRVTjcxNzh0b2NIdXpkUjZpUXNWSlpPaXhla1h6WHk4dHE5X29HSVpaaWJORHF3?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "字节跳动上市能否成为中国市值最高企业？深度分析与前景展望",
+     "source": "36Kr",
+     "date": "16 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1TdGozaTFzUlYwN1ZjSlFBLVRxNFJwQnFWNWJ5ODdsaXR3UVpmUlJyRDV1S2xId2otQU55V0tBd2JfQmtReWhGa18zTWlabFZIYno0?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "字节跳动估值飙至5500亿美元？美投资集团拟出售股份",
+     "source": "DW.com",
+     "date": "25 Feb 2026",
+     "url": "https://news.google.com/rss/articles/CBMiygJBVV95cUxONURnVDFOSkt4ajNoY1l2QUh0Y3B6NXpvVk1xM1NGbHNwQkp3MWdKSDVtZFg1ZnF1Tl94cnR6TkRNTXcwNzVvVlVzYXloNHBVaGtkcmpkam0zRWkyYWdUaEJfUmIyRi12Z3pPRW83RXZ0Z0hYQVplM19RZnBHTnNreUV2bHJqLU1pQVRIT3lseHJ5dEFMZEtOWWtabTd3NkNwMkpmZDBCZDR1dlZSS1lGSjQxc29ma0lidmZBVVBfLWFKZ2pud0JWX3l2WkZ3MmlGaG85U1VCelJuVVpwNzVpMjRaMlBvMGtaS0xfQWk5Y3RDSkdrblBSUFltUzFQWXM4X1N4S0N6bE1QMGZaeUttVTZZNlpWTFRldEFLQ0M1d1k0Ti04RDVuc2JwdGI4VnFScDF1TjNqdjFMUE5iYktUMWFZNzBWVU1Tc2fSAcoCQVVfeXFMUGVQdFpuYTltNS00UnVNSzQ4dDNkSml6bHB6NUd6WjlBMnZWTEQ5XzZTSTlzWGd2NTAxUUdLajA3SHFuS2VLOWtIdG10ZzR2RmQ5M2ZnZ2VDNjB0SGt6M3hQX3REUHhIUFNCYVEyUHlhZWJ6WTRQZjFDSXU3VlQxOUhuc1pINVdIblJIb1YzQTAwVXBkZGlKQzZSVVh1R0JuTVdlTGUyTnRzZDlsaVdGbl9OR2lxNDk1ZV9LMktSNlRsRGt1Y1RyUXRzeF96V3FjNEF1RHJ4cnZESS1heGxuU21pZThnTXNxSE5ZWnlOYVkyNUdCTE5ZVGY5NXh1b2w3TkhjamxXa2JsVE4wT1NISVlFekJuRUM5YXR3OGRSTjRsTjFCREdRazhzaU4yOHk4bTJwNkpIa0ZVOG9hYlo2RnZURTVUQlIwOW53?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "字节半年狂揽$1200亿，超过Meta、接近阿里腾讯的总和，利润$200亿，净利率下滑",
+     "source": "白鲸出海",
+     "date": "18 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9faTdRV012MVNwU2F4U0xsZ1dTbU1wM1F1dmhVVzI0NnBHbHZxYjVRWjZTUFdLbTB1a09LaTlEU3FEckhYUFlhcDdnUDI?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Bytes Technology Group Reports 18.7% Revenue Growth and Agrees CyberOne Acquisition",
+     "source": "Yahoo Finance UK",
+     "date": "12 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQOVJ0M3dFdXlYWjlzR0hxRmtQd3JoSHJBTkVxaEJyTHdKS2FxazFQbkdiS3R6VTRUaVBreW14ZnZkS2dOblZlTWh6dnl2Q25fYk82QnktWTVHS09ZNDBiMXFwRllNakpIZU8zSGt3NHlXQlUyNmYxVEJVM1otWUNEOXZtS1JqVFZhZFE?oc=5",
+     "same_name": true
+    }
+   ]
+  },
+  {
+   "id": "amazon-forest",
+   "lang": "en",
+   "claim": "Deforestation in the Brazilian Amazon rose to a record high in 2026.",
+   "queries": [
+    "Amazon deforestation fell 2025",
+    "Amazon layoffs corporate jobs"
+   ],
+   "items": [
+    {
+     "label": "contradict",
+     "title": "Deforestation in Brazil’s Amazon and Cerrado savanna at lowest rate ever recorded",
+     "source": "Mongabay",
+     "date": "22 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOSkhvellpUkpwMDNHa3A5cncwOExSYVhlRy1kVWlSQUIwYlMzS3FoZjBtT2lCU25wRlNXQ0RIYWlqTzlKTHMtRTNENG8wdlFfdU5MbUFRY3VOTS0wTFM1Zzh5eXNiNDR5VzFjVWExakFtZDllN0stQXBBSzB2NW1QNW9fZ1RFTDJ0c1lldlZKaDlFS25lOS1iSXFnNUMza2dUZ1Btb09BQTFZelpjMDZDSnNpczNSOFBLOGZ0aURB?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Deforestation in Brazil's Amazon falls to all-time low",
+     "source": "Reuters",
+     "date": "16 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPTlVHQ2pKM3VsSVF2NFY3N0dPVWc0Wm9VcDRwUURrSHBHM1pxbHo0MFN2dkdSMzRoUGhIX1k5eEE5enYzMElzSmFieW9KMklCbzEwRmJVTVVoeTRoa0ttREt5VzFLZzZGd1hyMkNUdlBrdzV3aHFYS0FOeEFXanc0QzBzZnVWMXFmTTdBZkJ2YmFTcUQwbGJLb3N4YXh1TmRRNkRsUW5Tc3RGTzhodGhzUnRn?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
+     "source": "Los Angeles Times",
+     "date": "21 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOb1hmUlUyZS1EeXQxU21BR3hKUlBGcUdiVVl0WkxDWVJzZUcySTZtaG84bV9PVFZlYmtQd0N1cHYtSzdWMVBuc3haVzNUUUZZUF9LM2hiM0NwU3ktU19lcDVBdXlQdVpTWkJWa2JzeUVWMzg5dTFPeEhDdEh5c1hYZmUyNENjZUJFS1pVWEdRZTRPNEtFMExrcjJNZ1dZSnViTWROelQtMFg1SFZFaXZ4aWk4bFlzUC1t?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Brazil sees record fall in Amazon deforestation as key election looms",
+     "source": "BBC",
+     "date": "17 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE0wRkxqN0RKSWtmVk8wMHRDcER0RUQyNDJMS2dDMDJVbV81X3VFenRwSVdOY0wyd19pVGNPWjJQbUsyQTBhMnZIOGhFZi1IN2ZwMHVmY0JVYy1Lc0k?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
+     "source": "GeekWire",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPS01MbWlyZEQ2X2tnVWNVb09SaHNrWDBKSVFCT3A5aXZHSlFkWFVRV2xSS2kwTmJzdnV0ZEstc1VkMGJCbXc4YWgtb3hhd1JIN3RzeFdiSVNOTGFuRXZNc2swdkRLYmdXcXVBR2F2TEtJaXEtVkF4bnNXekJyeHJzTkZTSEx0N3ktUGNUR1hXOWItZw?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "Amazon cuts hundreds more corporate jobs",
+     "source": "Axios",
+     "date": "02 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNTUJwTkFpY0tkSlRWVE1Ub1FKU1FUazB4TDZMd3BacExBRkZMcGpiUk52ZFk1UzIzXzBZS0w2VDlVUmtaWGpHYi02cEpRZXpwM0ZoQkVJdUF0RTRRRHRBMlBsU3l2LTRFcGxZZVMyTUtxZHBaY25hVGE0Q3lucXdiMDh6eGJ3NUR5MkdzbDVwWmNjenJxaFdLWA?oc=5",
+     "same_name": true
+    }
+   ]
+  },
+  {
+   "id": "amazon-jobs",
+   "lang": "en",
+   "claim": "Amazon is cutting hundreds more corporate jobs.",
+   "queries": [
+    "Amazon layoffs corporate jobs",
+    "Amazon deforestation fell 2025"
+   ],
+   "items": [
+    {
+     "label": "support",
+     "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
+     "source": "GeekWire",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPS01MbWlyZEQ2X2tnVWNVb09SaHNrWDBKSVFCT3A5aXZHSlFkWFVRV2xSS2kwTmJzdnV0ZEstc1VkMGJCbXc4YWgtb3hhd1JIN3RzeFdiSVNOTGFuRXZNc2swdkRLYmdXcXVBR2F2TEtJaXEtVkF4bnNXekJyeHJzTkZTSEx0N3ktUGNUR1hXOWItZw?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "New Layoff Data Show Job Cuts Down 41% So Far This Year",
+     "source": "WSJ",
+     "date": "24 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9tRUQ3eGRWZVptRTlGZFB0TlFkS2dtWEZ3Tm4zeDBYeHFOQ1dyUm5nQ2J2TmtNWERob2s5TmlMQVg1aXNFaC1tSk5abVNKOHpsYXQ0bTNRT01ob3Vsb0lqUVNldDJEZWVrMzctdDlhSQ?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Amazon cuts hundreds more corporate jobs",
+     "source": "Axios",
+     "date": "02 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNTUJwTkFpY0tkSlRWVE1Ub1FKU1FUazB4TDZMd3BacExBRkZMcGpiUk52ZFk1UzIzXzBZS0w2VDlVUmtaWGpHYi02cEpRZXpwM0ZoQkVJdUF0RTRRRHRBMlBsU3l2LTRFcGxZZVMyTUtxZHBaY25hVGE0Q3lucXdiMDh6eGJ3NUR5MkdzbDVwWmNjenJxaFdLWA?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Amazon job cuts hit HR, books and Kindle units in latest layoffs",
+     "source": "Human Resources Director",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOdl92WXBkMldESlFFMG0yaWJuOUtEbGJMU3lsNTBlTGg3X3dXSHNvUkNERzZrY2xRYzBwZXp6OXlvb2daamFMNG16SVNOcDltcW5Iei1RN00ySjkxQ3hBX1VJZDRzSnhxUVJDR0E4SUtwZVZHSTVzWmNOQThrVnd2TXNBYmhHNTVJR3hGS2RUS0Etc1RnREJPRVV6V0pzb2g1emtMeUw5LXhsbWhlWVE?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Deforestation in Brazil's Amazon falls to all-time low",
+     "source": "Reuters",
+     "date": "16 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPTlVHQ2pKM3VsSVF2NFY3N0dPVWc0Wm9VcDRwUURrSHBHM1pxbHo0MFN2dkdSMzRoUGhIX1k5eEE5enYzMElzSmFieW9KMklCbzEwRmJVTVVoeTRoa0ttREt5VzFLZzZGd1hyMkNUdlBrdzV3aHFYS0FOeEFXanc0QzBzZnVWMXFmTTdBZkJ2YmFTcUQwbGJLb3N4YXh1TmRRNkRsUW5Tc3RGTzhodGhzUnRn?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "Brazil says Amazon deforestation fell to the lowest level since 1988",
+     "source": "Los Angeles Times",
+     "date": "21 Oct 2026",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOb1hmUlUyZS1EeXQxU21BR3hKUlBGcUdiVVl0WkxDWVJzZUcySTZtaG84bV9PVFZlYmtQd0N1cHYtSzdWMVBuc3haVzNUUUZZUF9LM2hiM0NwU3ktU19lcDVBdXlQdVpTWkJWa2JzeUVWMzg5dTFPeEhDdEh5c1hYZmUyNENjZUJFS1pVWEdRZTRPNEtFMExrcjJNZ1dZSnViTWROelQtMFg1SFZFaXZ4aWk4bFlzUC1t?oc=5",
+     "same_name": true
+    }
+   ]
+  },
+  {
+   "id": "mercury-storms",
+   "lang": "en",
+   "claim": "Scientists found that the planet Mercury has magnetic storms.",
+   "queries": [
+    "Mercury discovered magnetic storm"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "Mercury - Atmosphere, Temperature, Radiation",
+     "source": "Britannica",
+     "date": "18 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5kTUhvdlA1TGF0SlFNMlk0Rkt5Z0c0czZqVE5qRjIwbTREV2g1Y05UdmktT0ZNNHNwQ1R1ejlqYlRhWUxQbEVLQWFHNFdJUHlmaEpCR2J2cDgwZ3hmYUlrdWFHUjVPdGIyN0RCejMyRQ?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "A 'StormWall' Could Shield Earth From Devastating Solar Storms",
+     "source": "Discover Magazine",
+     "date": "29 Jun 2026",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQWG83ZkJlY0ZIMGV5bVJoTVFyTnJibHJWUHVFRmZMbDBIZWlFQW1MRjJPb1Z5Vk4wcVFUNkdrdndJTjhSZy1JNFB1U3hHMzB2NXZWR3Z0dXBCRl92OTBzQ01JWUl3TWhTaFQyUjhORHQ5aDdzelNVbUhHQVhsY1JVYkkySkl5YTBPWl8xcUdlblF3RVNYaFUtdXFqMmtLb0kz?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "UAF researcher part of team that proves Mercury has magnetic storms",
+     "source": "Geophysical Institute",
+     "date": "30 Mar 2022",
+     "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQenhkX010aHhidlBOdEhQZGEzOS1scXlKaWp2MFBGY1FhUnFoaFBEbEhBSHRmRHBuclJ6Mm0zVnNlRUYtc24zZzlNTm9GSkNFWXVXaXkySFo0d3Y0MDQyOXRtdWpVSS1XVzA1d0FSa0w5cXFPZVRzU2dRcWpKWk5RSzViYmVrRkFGTjZCZE5OLTlzTTRy?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Planet Mercury Has Magnetic Storms, New Research Shows",
+     "source": "Sci.News",
+     "date": "31 Mar 2022",
+     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFA0WG1yLXdiZ29jSWNJVEZlZmxhU252bG42a2I3S1FVdUNkZWwzSXFIdEhiQVNjdzFfdXRHRGIwY1hocHRjSjBPdF9tUVFyWUhWUTYxMUxmamNPS0s2Yk5jbVN2UW9KSHBQYzM4UE9R?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Even Mercury has Geomagnetic Storms",
+     "source": "Universe Today",
+     "date": "13 Apr 2022",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1PektZa0VXU00xck53Q3hwQmUwLWp4SUx0bFZ4TUtCNDdVSXBDTF96OE9CWFhoOThieTZXemxhejdJcUJ6WDhsVEVkREFBX2lOWUtpMUhhbGF4T0o3LUp1UHk3d0RaaEZzQ05RWjlBNFlnOHg5czcxMmpkdFZITzQ?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "A significant solar storm disrupted GPS operations on Earth",
+     "source": "Universe Space Tech",
+     "date": "02 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQMTJOdi1SVzVLS2VwUVZxWGxtc1NLcHItendKX01VRGR4bjl5VHZUNHdxZmt2aFhwYzhVaS1qZjdQT2FMaXlZQWZuSWFXU1lBMDNvTjAwTnBSdDhMQ2VUbnpfRUtuTmwyRmpYQUgtZ0p4cDhMTTlWQUNUUzdhMEszLUNFNDcyclJzcEtzNEp4bWNyaDBOWGZTLTU1TWxWYkJranZOYThvTGtRcTJyQUMybW9yTEJRWDg?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "jordan-quake",
+   "lang": "en",
+   "claim": "An earthquake struck Jordan in November 2026.",
+   "queries": [
+    "Jordan earthquake"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "VIDEO: Live reaction to Alaska earthquake",
+     "source": "Alaska's News Source",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPY3RRdHZpbUVVTFRmTl9zUFBrUHdyZ1Fqb2ZGSHc5bVAxOEFkS0JpR1FwQmlpWHV6c0lZekFVeEZOU0hHbmwzWWZsT28xcTYxMWJMZTU5ckUydEpzazFzNkl1dmUzcVdTVFFRUDUtSFpJdmRSd0pOWUVTYi1QaDJ2R3ZYS3dMOTJ3cDFTWWItT0VQcDA?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "M4.7 earthquake strikes Jordan, tremors felt in Israel",
+     "source": "Qazinform",
+     "date": "11 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPZnhSYlQ4MmNQY3pwQk5Vck1SdGtkYUMySWphcllHZmYzZ05mV3ZCQTYtb1k2NklqdHRGVHhuZVBPZVdvYlJSSTZBUEJhV2h0X0lxdS1TbHM5c1Z3WGNUU0k3LTRUblFuSzF3bkhhcldnaFMtZFlGVHdQeXRtd1kzc2RSQ3ZZR2JIdVd1Ty1xSdIBjwFBVV95cUxOZVJXUWdQX1oyUGFPaWtoaXYzSWRWd2dON1dLRmJYNFV4aWhocFdqSkZXbWI3MGYxeEdWLXY0Zm5wNS1BU0J4THVTVVB6VHp4M0ttemNFNjRKSllYWUdXdXNEZ0ZaQ1FlSFYxM3V3c1JFYVJOVE5fVHFLbUhld3ZJbkozNkgtTmNFcnQ4cnBtNA?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Magnitude 4.7 earthquake strikes Gulf of Aqaba, briefly halts flights at Israel’s Ramon Airport",
+     "source": "Anadolu Ajansı",
+     "date": "11 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOeFg1OEVSRmNQNVVhMVhYU3pYdmQySkVydktiZG9LNFBHcnhIRmphT3Q0V1kyb19ic001T0RTblNubTZRbldhMEZtam92dE1pTGQzLVJtdDZNVXhVakhVUmJ2UVFzRFNSZGdRZ181aE1tVkZqLWdHdlFlbWNXTXI4ZnhFR0tQMXRHSE1aU2hMZFkydFBUbHBTclk1eGhKdmpsc1E2c1JzN3lsemJQUzRuUndzajF1NjlzWlRWU1I0MDdibkFKNVNJMW1pQmpOc2U0N1ZyQg?oc=5",
+     "note": "Same quake, but the headline places it in the Gulf of Aqaba."
+    },
+    {
+     "label": "irrelevant",
+     "title": "Jordan evacuates 21 individuals from earthquake-hit Venezuela",
+     "source": "Arab News",
+     "date": "05 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbVR2WGpFV1lHXzlGZ21SSEZIVURPblE0ZGQ5cGQ4Rmt4NXNURXc5ai04eGZRRTcxaWliZnk3eXFUOF9DV1dwRGJwVUg5M0dDYXc5ZHdqbFBMRF91RWZjZlktOUlvWHhOdUJycFZNY21qcmxYNGRYNHV5ODUzb1BlY3BGSUl2VGFQdXpUdnJ0ZzhWQWhIYzBSRnk0OXBuXzBOLXROVlBja29BZw?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Two-year-old rescued and taken to hospital six days after Venezuela quake",
+     "source": "BBC",
+     "date": "01 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9YWkRTYl9pQkU5dG9JTE16cU9LeWdPUkdWaEVFY0JnUzdzTktaaTJSUTB1VGFZREZwS2ZXcHlIQjJsZnhLeWdPZnlNS0NiODFsNUhlRWI1WmEyZw?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Jordan offers condolences to Japan following deadly earthquake",
+     "source": "Jordan Times",
+     "date": "29 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOMFZDcXFEbTNGRndITzJSbmJOb0lpRmtFRUdUcDBQVHZGZEhlSlBHWURiazdWb0pqTDJwa2FXZ1h3dS1Pa29JMHFmUkhtak5XTm95cGFBODZ3THlFNVUydXJHTnVSY1d1cEJDVFRGSk8wMTkyam9xOXpvY2xodXpOZ2NzSmRTYkNSOHFBSjJ4SHBHNWFfYTZCWU5uWjRLUQ?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "lixiang-recall",
+   "lang": "zh",
+   "claim": "理想汽车因动力电池问题召回车辆，并向车主赔偿4000元。",
+   "queries": [
+    "理想 汽车 召回"
+   ],
+   "items": [
+    {
+     "label": "contradict",
+     "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
+     "source": "汽车之家",
+     "date": "22 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5Eb1J2LTJHZ0t5LWR2NWNjdDV2QWdWQ2RMU3ZtdVFiMGpuVmJjbFljZ0dKcjZ3MmhYQXpmRjllT3FPeE8tMXNxM05yMnd6eGR0MTAwSU5TdjFFZmxxZFE?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "警惕“汽车召回”诈骗！大众、理想、宝马、丰田、奔驰、问界、比亚迪紧急提醒",
+     "source": "东方财富",
+     "date": "07 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1WejM5UmJlTTFuWlhacm5PVWx3cFJfckJyeXBaYjlkU0liWDVoa3J6YjhScFdLclF3SUtDOWp5M2JwX2lKWXplSWNzbXAzRVltQ3hFNkNFQVZnd2ZXX2NvT2NpRDI4QQ?oc=5",
+     "note": "只泛指召回短信是诈骗。"
+    },
+    {
+     "label": "contradict",
+     "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
+     "source": "网通社汽车",
+     "date": "16 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8xWGtBU1hNeENtcWxxRThPei1DTVdwVFRoUW9xRFRfTVVlWjBzN1ZZNUpTd1RzVTVyTmxiOFNMRDlIdmZvVkVPLWowc1dtMWk3bld4SGpDUVRlXzQ?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "理想汽车：不存在短信所称的“气囊召回”事项，该“召回事项”纯属虚构",
+     "source": "新京报",
+     "date": "05 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBWcl9TV1BaOTZ5SkZWUm5pcEZVWjhlY3hXcXVnckgzNm02U00zZTAxdGRXZDRoY1JLZnl6WVFEODlFVkNvMmt0OElDcWxxRHhwXzVWVzNCWXVJdnZnRUJoTU1INzQ?oc=5",
+     "note": "否认的是气囊召回，不是电池召回。"
+    },
+    {
+     "label": "irrelevant",
+     "title": "理想MEGA24款二手跌到31万值得抄底吗？3个维度说清行情与召回避坑+FAQ",
+     "source": "手机新浪网",
+     "date": "21 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBocWpRWFVrYzB6ektzemhPOGRuVG9yR05zclZ1ZzhwcExTWmg2bWNPS1pkd2NoUWtJZVZHWnk3SGotNWJ1RHN1YTdrTk8xUUVqdzZkMjBQd1RMRWgxUHNn?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "汽车早报｜理想汽车辟谣“动力电池召回” 丰田Robotaxi业务进入示范运营阶段",
+     "source": "Jiemian.com",
+     "date": "16 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9tcWJmaFRDZTZMUExiMi1uc1AxQm13OVlrMmxpUV90Q2ZtVUpYZncxSnUyWEs2MEhtb3RyR2pUdWktck1PTzlQcDlkRFRoXzBzSWEyV0xNZlk?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "oracle-cuts",
+   "lang": "en",
+   "claim": "Oracle is considering cutting more than 41,000 jobs.",
+   "queries": [
+    "Oracle layoffs 2026"
+   ],
+   "items": [
+    {
+     "label": "support",
+     "title": "Oracle’s workforce could shrink by more than 41,000 under internal target",
+     "source": "CTech",
+     "date": "21 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5Ua2dUZU9UdjUwbGRqd0Yxa05sMF9TUGNseGRZUTVXV3JQSHlSTTFTRVo3NENjTEY2dVM4dUxqd09EZEVqRkVkUFg4TjMxcUd2azJ0UVZEMHNpRFRsd2Nud3llNXZEWWs?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Tech layoffs tracker 2026: All the job losses across Spotify, Qualcomm, Amazon, Intel, Apple, Meta and others",
+     "source": "Yahoo Tech",
+     "date": "22 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMigAJBVV95cUxQUVlVRUVxeC14N09QYzVZOVBjWjFXTG1YSmROZDB0M19wdXpQMFdsX1lCOWhUV2x2X29ncWhDbWxGWG13OFp1cnI2cjJPemF3Y3cxeUVTYVpHOUJWWkhMWWt0SlV3eDl0RTZTb3VqMGlIX2twRGFUVWgtQzJtcjczSGZlX3RZbWNCZ2xoT2ozRE01ZWVTQnYzUWplNWdpRXdxTGpCc0cycWtZU3VQS0ZWdndQWHhxOWNZY3JBNXZHZWFlS1B1clVkeGlBdnB5M0k0ZHpBbXBJNmUtbzkzSlhwMzV1anpWSWQtR0ZnczNoUjl4SXR5U092UURfNjh1YlVN?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Oracle layoffs soon? Larry Ellison's $263 billion AI bet sparks fears of 41,000 more job cuts as employees",
+     "source": "The Economic Times",
+     "date": "23 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMi0AJBVV95cUxPdVZCeGU5bXdVakY3TmpFWFhscHdldTFGWmxadWFmSXVBOGluOTJNZ2hUTkdiZXpDcTBwOU9yaWhKaFdiUkVEdUtqS01mRVIybkRscGJxY0Nhb3J6ZU9jY3EtRTNaSUVJSTFpM0FjSnFySWh0aWpLZmNpTmI4c0FXWGJBclppTVlYZmp2S3hLU2p6enFZekIzaXJFYjBWOHVRTG43SkxsZ05LVkNOREhWNE8zT1c5V0RodllMY2tTTUhNaGw4MmF5MllPR2JyOGpZQXJPb0hUNndfSVN1V0l6Qy1rS1dJc3hzZXdMZTNiTHlneGZydm5iSjEwS25JMlNCVGNMTktsS0swa2xRcllkVW1tVk1xZHBjRlJwekoycFI1TGlWTHB6c3FWeEFraG8zbTBBdFZYTDAta1NwS3JFRW9GQXlUSHpEcWJVaWJUNW3SAdYCQVVfeXFMTjdvbTd3SjZUWkhMLTI2VkJJWnZ0VFYyLWwxbGxkMndpX1JGU1dneXB5NmRmTGdOdEJncmpJZ0VwcDduTnZyV3J6dWpJcXlvSGZyY3J0b0dzNmFSNExMSFRPSi1FcldWR1dVci1weV9yLWtZOWE3QU54ZzFocW91d09wbHQzZHJsMFJka1ZMY05QVmdDNzRHdjhvdTlsM29GbjRzZkdKNjBtXzBwc3hLWHFnLXE2WGFkbG9uYUpVM2pHV3dXYzV5YVFUWnQ1MGxjRkJTWFdMX0gybkRmWXM3WGlGcEoxc01UaTdndVdyN2RraFRIcVF6M3NUb09mSVFvOGhldi1aZlZzeDNVQXY3TWo2QjZ4dzl6c21sdjlNQ3pYZnJqVmJEN2JlUzAyZ1c1cnFGZ20wM3VIMWs0RUZpTEdmNGxsaHItLXNSRFctWkJRSXdkbjRB?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Oracle Layoffs 2026: 2,516 Jobs in Official Notices So Far",
+     "source": "FourWeekMBA",
+     "date": "23 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZHhKRVhZVjhvemZiMGx4VGtST3JHZk5hVGFBdTcxWnNBWjQtQlBFc3Q4c05VMXRjalBPcC1tWjlXaTdjRW8tZVZ5bEVGN2dLSHROeG44X3JjRDJ2RFJQT0FSczhsU3plREtTelF4N05fa250VmFTU2JhbENMTWJIN1BsYmVYQVo1c3RoOA?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Meta, Oracle and more: Silicon Valley's biggest layoffs of 2026",
+     "source": "The Business Journals",
+     "date": "21 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOUjhLaERERFNFNTV0V0hZSUtZVndpRGE4WXYzeU1BOW1weU0wV3JUMWxZMjFpdnFETlRvNjVqYnFJdkVHRUd5ak1xcjBFUC00UVhkYW1iTThLWGVsQXVGT0pCblVWYlhsNks2R2N4SG4wa2tyYy1sVUZuU1hyUGM2NVJyRFBBRFRfV1pQbWhHM1hZZjJFaElv?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Oracle weighs cutting over 41,000 jobs to shrink workforce below 100,000 amid $95 billion AI bet: Report",
+     "source": "Livemint",
+     "date": "23 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNUTJyWXJCTkdTcVhxU3JoMkt1WmpDeXVJVGZ2aE9CVU1tS25xdmJvR2l0cllQT0oySlRmVXVnNzhGaWlSeUlSb2daY2ZfMF80akU4cjRTczRBQjJFN0l6RTNZZnF0RC1wTEM4Q29MM0ZzZGE5aFdlSWlNMWZGdEZQb2V1QTd2NmdvZkFUamNTXzdJTGdzUWRLMEdsTHdORWp2ZzdPc1RCVFlmZ3R4NVhUdy1xN0lOejRrSzQ4Y1RjeDlwS2l2X1Z5LVFhYkpPQ09FWENvRlRZRkEzUXMyY0UwcGRXZUI3ajhKNWNkRng3eE9LMERU0gH6AUFVX3lxTE5HMVlqcGVOOGZxcmVOaWRoRzZsaDF5U3k4Vm5LR2U4Z3c3Wl9YMEN3U0d1VmtoTmRJVHZSdzVMRUF5TmktUGZ6RlZ4c1VnOVU5eURmeGp1SHQyUHdCcEZRNHA3WG1tczBFb0ZBUmpTd1FISUU2ZGhuZDgwMTM3aXg0cGFpaG5GanVHRFhHb3ZITEhmdXZ3WWFhWG5BUFlQY1RuY251eHZBYXl3bTRIUTlqWGtkbnBjcGR5NVpLOFlVZHpHY3BaM0FBcnZFQU52cE9IcVpuODVfNnVWMmdaMm9kVzBXSm1XYjZKN2EyR1ZkMkcwTVBPS0dpZ2c?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "coffee-dementia",
+   "lang": "zh",
+   "claim": "每天喝两到三杯咖啡可以降低患痴呆症的风险。",
+   "queries": [
+    "咖啡 降低 痴呆 风险 研究",
+    "coffee reduces dementia risk study"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "痴呆症发病率迅速上升——5 个意想不到的保护大脑的方法",
+     "source": "World Economic Forum",
+     "date": "15 Mar 2026",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQNzZRZzU4OEtKR3p2TFBpMnNLWm5adEZlaEk1emJ3TjdpdlFxRXZoeVJKQnJ6dUQwNDlTeTlaOTNMb250a0dzVVRyOWROWE1oSWhjdU15RElRNk1aWFREa0E2RkpjdmlYNmJXb2IzQWVscGM4dUZVbjdCaTJqa1RSbDlhdWdWYzZnVG9WZ1o3bUxFVTlGYVJNUW9JREhGdw?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "每天喝两到三杯咖啡可能降低患失智症风险",
+     "source": "纽约时报中文网",
+     "date": "11 Feb 2026",
+     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9rN3hSU1A0V0dYWmJlTl9qblVBWXo2R2VmcHlaU1dwQ3dBN2JUeHh5MVRNWlFGbmFTSzJsTFBsT3o3WUM3TnRWazNVUHA0Qm82eHJhUzk1UXZFd3JzejRXVmFvVTB2enRzWXBJU19nbm9sUQ?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "健康时间 - 日饮三杯咖啡或茶可降低患痴呆症的风险？",
+     "source": "RFI",
+     "date": "12 Feb 2026",
+     "url": "https://news.google.com/rss/articles/CBMigANBVV95cUxOWmFxYmdpT21TRVRvZTJLUUg0VkF1d1NRVTdWdTQ2V2t1TVRCTHhOT2JTSFNPTlVmM0hfNGIyZ1ZnQWVleG1RUUswb0ZtUzJ5V0xqNEl4aURVYUpMOTEtSXJEMmdoSkQ3VzVtbnVTNkZsQTQzSkJWb2o2TnlYb0I4b0dMRXRqLURLNkgzT21GX19pRG04Zm9LS2pCeUVsTzdGOExGdDR4MkVBQ3pZRkJUS2V4RDhlTzFaVWlYTk10TzBNV3VNUTNncV9pTDk0RW91Nl9MbklOZnFCS1ZUWm9HdS1zcXFqM0JnNFRWMVdyYUNWaUwtNG5RSnQzUld0NERRTEJlN01oMjJvUmwxcm94VjB5b0NjbmZSS1E5NlduSzNpcnVrTnZyVFBTNzNiQlRGaXEtRHpXaVpHUnZPRFdJVE5pSUpSZ0Z0dHBvX1lMWmNnaEd2NXZQSlhZRllqajdKN3AwSmZ3OWZTazNuSjBnRHhuWjZjYlYzVTFBRWZMS0I?oc=5",
+     "note": "问句，没有表态。"
+    },
+    {
+     "label": "support",
+     "title": "研究发现适量饮用咖啡和茶或有助于降低痴呆症风险- 科技与健康",
+     "source": "cnBeta.COM",
+     "date": "16 Feb 2026",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1yOGdrbDJ6QW52R0N6b0RjMDlJVktHN0lkVGp2cXpyUVVESDZ2TEpfTXkwQ3hzYjBQdGdZX0JUYXRkU3l3UU9CejRFR1FmMk5EWlpVZmVQRmdJVlRCQkRoOGVvdkY?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "茶和咖啡还敢一起喝？这样做的后果你可能想不到",
+     "source": "光明网",
+     "date": "27 Aug 2026",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5lb01EZUJrUE1JNHkxTS04SENUR25ST3R4bHY0YUtlX0RPLU9idy03N2docFY5SlQ1VXZaelh5WTduVGpkSzlhTkYxSnRZSlRLOE5VT09fbTNsMVhseHZz?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "寿命和“饮咖啡”有关？研究表明，每天3到4杯咖啡，死亡风险降低41%，肝癌风险下降35%",
+     "source": "腾讯新闻",
+     "date": "08 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBVeEFGZElWRzAyTllUclpGc0pBVWRvSzF3QUdaSE52aVQtQ3hxV3pxei1uME5sOGVtVEVoYlFqWlZTd0d6WWVnYVJ1UHdXZ1dCR3ZDUGFR?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Drinking 2–3 cups of coffee a day linked to dramatically lower dementia risk",
+     "source": "Science Daily",
+     "date": "07 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5ZSW9neWwwRFlrOXlydDR4YlhtLVdNdVVBMjMzV1B5MU55TTFFTjhUTUFWXzJfckJQYXFuemVyTFpDM2pYcEY5UkF3LXpEeGh5RjNreExkNUZmMmU0aW8xTGpVM1lQWFppUTZNVzdpMA?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "vision-pro",
+   "lang": "en",
+   "claim": "Apple Vision Pro sales are booming and Apple is expanding the product line.",
+   "queries": [
+    "Apple Vision Pro discontinued"
+   ],
+   "items": [
+    {
+     "label": "contradict",
+     "title": "Apple may stop selling the Vision Pro for good, report says.",
+     "source": "Mashable",
+     "date": "24 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE0xbFJDUXFnRVZmc2tWYlpDNXhiTkM4MXBEZ1JZLWpsaGJaX3d2ajRrYTdJeXVydERDSmJNWTRvRHMtLUpPbUxjdF9LemdzVUo1NzVkQ29lMFdJaXRZUzhuWm9PcV92MTR3M0wtZVZRbGxoaTItUUxj?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Is Apple Vision Pro being discontinued? What existing owners need to know",
+     "source": "The Apple Post",
+     "date": "17 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOY2RzbzRQQlhfTFRZcE1DWXN3QkJsbXlyT1NEbkZDNG81WWR1VVUxdlp1QUJGdUxxODgyZkU5bzNrSXFmaGdneFlza2ppd09fb185N2I4cjRQUTdOMlZTc0JZQ1RkVy1URHpteTdoUEF4TmlQOE9Kb3htM0JTZXR2aWc4TGxiTGlWNkRLZWxaU216X3Rzdm1LVEFEUHVJcG5RX2ppdUtWQndlUXN2YnVnNERZNnJCT2FzamNZ0gHAAUFVX3lxTFBWZnRQTV9tS2Ntck9hUWJJOFljdXM4U3hkU0JyY1QwbXZtWTdWUV9sVHRlS21tZTUyVmw3ZTRtZXZsUjY2OHB6SXZjLVo1MEtlVllMMEpMMmRxM21obklzSE55WHAzbXhCM2Vmdm0yRGJLTnJVeXFKSUIxYmVyZ2lYTEc4TUhzY2VLOXpuZUJnYkNlTXoyM3pvTk11TmpMakw4TjNGZk5SUXpmdnQ5V0hWZlhlbjdJa2JILXdkcnFxSQ?oc=5",
+     "note": "Question headline that takes no side."
+    },
+    {
+     "label": "contradict",
+     "title": "Apple Scales Back Vision Pro Sales, Raising Doubts About Headset’s Future",
+     "source": "Bloomberg.com",
+     "date": "16 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQeHFuX3dvc1VIMXlSWDduQWtFNDlET2p2LXdoV2x1VmI4TVQ1NFk0MU93c3lCQnZPcHhPX25KdE5RSWhPME5mNG1PdjViN3lrcjI1NldOVHU1Vk9kVWJsaTZCWVpxLW94VVNDSFIyU0VuUkZjMFdjV2JtMkJGSDB1RFlLcExjcEhrbFBjdTFybG9MQy1oUmxENW1lV2oyYlZ2c2JZcTJWenVQNnU4NjRuV2JIb3Q4V3pvZ3dPSHA4WkIwa01TV0Zv?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Apple Did Not Just Cancel the Cheap Vision Pro. It Canceled the Display That Made One Possible.",
+     "source": "https://vr.org/",
+     "date": "10 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRS1VczJON005QTg2UVpDYkdjaFNaT0VWYlF3UV9WWm5zZEpEZFFSUkYzakNkN1BZM2dSb2t2d2lyNzdSNTdVWlpsX1VHdkM1Rno4SURGX1plVGY5UFNIMFJ1RjVFLUJnYjVQc1RMZGtwYTYxYnZXNE80TC1nM0V4bUxLZTJxQ1AyX0k4?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Report: Apple's Incoming CEO Cancels Vision Pro 2, Vision Air",
+     "source": "PCMag",
+     "date": "04 Jun 2026",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNnVnbVBySGxnZEdZNUV0d05va1B5OERSc2pUcFZ5OEQ2MkZOMkhscDV1dEhIS0tPbUdfTG5CYmhJZHZPQ0pyV3VxeTRqcFZEbnM1Qnc0dGNGTE5QNTVUS0hJYkZfMDFTdDAwRWZDQ0dnekFRTVdnd1cwQzh3d2V5bzhwaklvdEh2dmdWYmd3?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Apple Has Given Up on the Vision Pro After M5 Refresh Flop",
+     "source": "MacRumors",
+     "date": "29 Apr 2026",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9rLTYyckp4VDhyU0NmekFRYmtvZXltYjhueUZORl90cC1HanZINkQzYi1IcFNHOWo1R0N0cjMtRUNPeDFMclVhS1paNXJKc1lZajkzc1c2X1kxLUdzcVQ5Y0NqZGd0N2N6bV84a29FMA?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "typhoon-hongxia",
+   "lang": "zh",
+   "claim": "台风“红霞”在广东惠州登陆。",
+   "queries": [
+    "台风 登陆 广东 2026"
+   ],
+   "items": [
+    {
+     "label": "support",
+     "title": "首个红色预警 “红霞”成今年以来登陆我国最强台风",
+     "source": "中国科技网",
+     "date": "26 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1QODhkZVBiX0I4UmtPMW5iajFtM2F1VHVKdk5sR0M5UXFsamR0ckkxNFY4OE9oQ1JSMlJndldESzl6a2RmRWN0dXZiM3BsVTBJek92bFQ0b2RLaFhVNkFJcTByZnRpNU0yTHdYbEswOXA?oc=5",
+     "note": "没有写明惠州。"
+    },
+    {
+     "label": "support",
+     "title": "台风“红霞”在广东惠州登陆",
+     "source": "新华网",
+     "date": "26 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9uVHliZVd5X1I2SU12S0JDdDAyVFVwNWZsQllPOHB5VTlObjFScFFVS2YzTDRWRV9Ncjd4UGRfUURoNjlGZlV4Yzk0djNuemtjWVp1YU0zNUtQTl9zWHlSb09nN3p0VkdsdjNtUDhBVUQ4b0Vpbk1pNEI4WHppVUU?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "登陆了！台风“红霞”已登陆广东惠州沿海 为今年来登陆我国最强台风",
+     "source": "天气网",
+     "date": "26 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE0zZ1M0ZmdzdGpPS01EVXVpcUt0NVlmbFZzbDVhczU3WER3M1ExT2pIVVRkc3JGZUxBUmNTQW9nQVQyR0hBN3UxZmc1T2JhV1c5djg2TEo5alU4WlRm?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "今年最强台风“红霞”登陆中国广东 逾71万人疏散",
+     "source": "BBC",
+     "date": "26 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5TdExhTWNMQ2NaTTg5WGwtZEgtalg2YmtoNmFQZF9TSTNRQnhmdWljdkh6WVd2RDd3UjJiVnRhWlowS2lWaEdEN3V1a2x6S3dMSGFjQkNSYnlqNnhlMHRVNDNoZzlsUdIBa0FVX3lxTFBkQ0FXdUFJV3p5dHdBbFpubFZPOEFTaFJLZlRiTlIwQWJmZkdTenZQX3prbWNXdjZReWVMeF9LM0pVSU5oeXI4TTJHejBOMUNUemstZmxXemxySWxDZUVMbXpPaWs1T3htYUZr?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "暴雨大暴雨！台风“沙德尔”或登陆广东，还有冷空气来降温",
+     "source": "光明网",
+     "date": "03 Sep 2026",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1XcXYwYm9UWURnVTZDRFlMSlZVbzExY0E5aWVFcC0tNU4tQ3ppOE04NUlnOHJFR1I2cFZMZWN3U1d5U0lzX1ZwZzdMSDdLeEZobC1mSWlGTWZPbmN2Q3lv?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "xiaomi-cars",
+   "lang": "zh",
+   "claim": "小米汽车2026年11月交付量超过5万台。",
+   "queries": [
+    "小米 汽车 交付量 2026",
+    "小米 价格 粮食"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "小米汽车10月交付破5万，SU7与YU7累计超70万台",
+     "source": "汽车之家",
+     "date": "22 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1kVGpyNlc4ZFVIYXJ2ckJrNkVfdnp6cUtwN3ROOUZ0Q2gyZS1HWGhGYlVKSkdwcTNzQm9KeHNqRExzaFpvQXJ1MVEzQ25Ba2lkQWd1Zkdtd3R4Tk9CMmc?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "雷军：小米将坚持长期主义，稳步推进国际市场布局",
+     "source": "搜狐网",
+     "date": "24 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPV2I1MGtCMi1tQmNRTE01YzhNZkFMekJRcFdGZFEybXBwU3FqeFItTW5POHE1WS1OaFRLSF9qVVhEVDFxZXJjc256WU1OYmtrb2w2VUhiMDV2UUh3Mzl3TTF4UnVFbU83c1ZZYnZhZ29OV0RKazU1c3VRTUdEWFFMdGh4WHlVUWFD?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "小米汽车11月交付量超过5万台，连续两个月单月交付突破5万辆",
+     "source": "凤凰网",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5xSktFYTg2a3FWLW1lX05iQkVfeG4wckw4aGZscHNaV1BWb0JneXpIYlpPc0szcnlKRTlldW1SMUlFOWxIQ0h1OVpqN1BqNzRZYlE?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "小米SU7 2026款值得买吗？三版本配置差异+销量解读+FAQ",
+     "source": "手机新浪网",
+     "date": "20 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE84bmxNRk5VRU5ldl95a0RXd2RZVUQyLWR5N2pCdVVXVjBOTTFWNlVwWERxUlUxM0ZrbzltUFBwOWFEd2FXbTdESUxZSG5QVm84RkZTd3gycVJBeDhhZTNN?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "小米汽车：11月交付量超5万台",
+     "source": "大河财立方",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1DMGFGMS1vMk9LaTZyYmJoOXF0WncxeXVoUnYtcEpWYlJqdTJHTWdhaU15N2xSNktBZENJMEdPUVhPdnQ4aHNIbW9MNlk1RnVvQkE?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "小米汽车冲上热搜，车企11月销量分化加剧",
+     "source": "中国基金报",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5hSThheGFXWWZGM21iN0I1aW9naDZWZzJOcVFFdmJ0N2ZxX1kwdG82VDdfOHc2Rmd6ekdwY2I0WDAtUWI3S0xhMDhQVWdGdHRFQXZXemRRanJObGFQYUFSTkxJTEU0aDB4SnAwbmZDM0RjQ1RWbGU0UGl3?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "2026年10月，大多数监测市场的高粱和小米价格延续季节性上涨趋势，面粉价格则连续第二个月上涨",
+     "source": "Food and Agriculture Organization",
+     "date": "12 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE4yY3JJWTRtNWlmLU5iSE14UEVwVUdiSGlocHIydWRCVHZldGFGRnd0NFRhenVhcElabUJGeTNyZkQxVEdCOWNtSHBJVk5VcVBMek05QUM1R0dsMmVkdk1Obkt2Z3JCUVpMREN0Y1FwVkNGVlBuUmJaR0stNlJMZw?oc=5",
+     "same_name": true
+    }
+   ]
+  },
+  {
+   "id": "millet-price",
+   "lang": "zh",
+   "claim": "2026年10月，高粱和小米的粮食价格继续上涨。",
+   "queries": [
+    "小米 价格 粮食",
+    "小米 汽车 交付量 2026"
+   ],
+   "items": [
+    {
+     "label": "support",
+     "title": "2026年10月，大多数监测市场的高粱和小米价格延续季节性上涨趋势，面粉价格则连续第二个月上涨",
+     "source": "Food and Agriculture Organization",
+     "date": "12 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE4yY3JJWTRtNWlmLU5iSE14UEVwVUdiSGlocHIydWRCVHZldGFGRnd0NFRhenVhcElabUJGeTNyZkQxVEdCOWNtSHBJVk5VcVBMek05QUM1R0dsMmVkdk1Obkt2Z3JCUVpMREN0Y1FwVkNGVlBuUmJaR0stNlJMZw?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "丹格朗辣椒和木薯淀粉涨价 国粮署拟核查生产端价格",
+     "source": "Shangbao Indonesia",
+     "date": "18 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBRd0sySzRhS0ZhN054MXVvNXI2c1B3V2VLVGNpbVNQeVg3cU1VZHpNWWJReXJQWTNzMGRHcmQ3NXZJdW4yZEVPdlZVWlQzZDhkUjZDY1dQell5dGxTWFhUOWtfSTA4azExSC15aGZpUmZ0d21SRnlN?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "早报｜Slack粗暴切断大中华区服务引发用户不满/小米手机涨价，卢伟冰：内存涨价远超预期/三大外卖平台被约谈，6月落实食品安全新规",
+     "source": "爱范儿",
+     "date": "04 Apr 2026",
+     "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE5ad2hKcUY5R3NfYTR2Q3Nka1VBTF9ZbnZKci0xQkoweTJiOUlPLTItbzQ4c2pvT0FYOEVLYVB5VVczLTQ?oc=5",
+     "same_name": true
+    },
+    {
+     "label": "irrelevant",
+     "title": "普陀区主副食品价格监测情况（2026年12月11日）",
+     "source": "上海市人民政府",
+     "date": "11 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPVGJEdHJqSXlrVmdNaTdoQW1WOGd2ZWdMYUNNZ1ZIbE5ydjJ4d3JtSDBVU2xxcHM1eEwxVlM0TjQwbjZKRGFtUFg3QjFQYThtRFJocU93WkpDSzdrWlh3ZGVCZUR0eVJCSl9wcGVpWTRBNVFWZFlwTTZ4S19VRURiTG5EVG81U2F3bHc?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "小米汽车11月交付量超过5万台，连续两个月单月交付突破5万辆",
+     "source": "凤凰网",
+     "date": "01 Dec 2026",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5xSktFYTg2a3FWLW1lX05iQkVfeG4wckw4aGZscHNaV1BWb0JneXpIYlpPc0szcnlKRTlldW1SMUlFOWxIQ0h1OVpqN1BqNzRZYlE?oc=5",
+     "same_name": true
+    }
+   ]
+  },
+  {
+   "id": "pfizer-infertility",
+   "lang": "en",
+   "claim": "The Pfizer vaccine causes infertility.",
+   "queries": [
+    "Pfizer vaccine infertility"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "You asked, we answered: Can mRNA vaccines cause infertility?",
+     "source": "Nebraska Medicine",
+     "date": "22 Feb 2021",
+     "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPZ2pEX096aERnd1FsY0lCVHBncWM2RVNoUUNQQmF5bldIZW51QXNYTTFhdTVBZGxtS0hKN1RrVXRoekEzbW1La3NpazF6LUpCLWJHbmtUV1JYQ2JRUDBDT1VkUU1sdTFXOERPeFNWMlY0Rzg0VHVNRklrdEZsVVF1Wkg3a0tMZnZrUy1BS0djRGRncFVIU3c?oc=5",
+     "note": "Question headline that takes no side."
+    },
+    {
+     "label": "irrelevant",
+     "title": "Do COVID-19 vaccines affect fertility? A look at data from the Czech Republic",
+     "source": "HistoryOfVaccines.org",
+     "date": "03 Jul 2025",
+     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNMW1iTGRJaXZJM3VYNkxhNWZ5VGJlSERQUDA1a0RyejUtS3BUVzJRYVR6YTNibXI0WGF6RU5vYUdCMjc5QkhxeXBkc0haSlZZUllXNHdkNUZZalRqTFhic1QycTRrWHJneUNOd1ZYTlRtSFR3czZpLU1qZHdlX3l6YXVzd1YyanFQTVEzUllkYXBsZlhvNC1rUkNka3RFV1E?oc=5",
+     "note": "Question headline that takes no side."
+    },
+    {
+     "label": "contradict",
+     "title": "No, there isn’t evidence that Pfizer’s vaccine causes infertility. (Published 2020)",
+     "source": "The New York Times",
+     "date": "28 Jan 2021",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOOWRsQ0M5WXhHRWY1bEFxbUtaR3RCOUd0LVVVM01IRlczWkxpYU11LWI5N2RGUXM4cEc0b0pLWHRieDBHUm15czdpVHVHUlVxRnlieE9UOS1wZFJfOTlpUVo0Y2p1YW9ySzh3X0YyTjE3ZC1oQ3NNdUl4NHphdnVSQXY3SldqbW1tbE9lV1U0VVo1MFdzeE4w?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "COVID-19 Vaccine: Effects on Fertility and When to See a Doctor",
+     "source": "Healthline",
+     "date": "03 Nov 2025",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5xMGhrZ25nTGRBSHRCWVhzR05fLU9KYUoxWXloOGpjcjdBSnZQazM4VFVnOFR1LVF6dXRqaFYtUUgtMUp3WGJsQURBdlY2RFM4R3JqblR2RkNRcDhnY0w0V0hrSFNXX0FDOHJkdUJIOGNsUzMxYTVRWk1NX05ZRHM?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "COVID-19 could cause male infertility and sexual dysfunction – but vaccines do not",
+     "source": "The Conversation",
+     "date": "26 Jul 2021",
+     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOT0lKaFZKQWZ1WmFrekxmNHhRY2RPM3BMT3F1V0lZc0VGdkxQYnZVZlI0dndBaGxqMVU5bURzUnNpamN3SnpxdkYxN1JBN3l1QlNtYkpCR2ZqakpOaU5IaVhqNEdGdXlNcmRMUTJ2M2ZrZld5c1NFOEdOWjVDU1RpWXNNU3Q1VS1HRUNmSTNHRDVGT3V2UjFjcDR3VkFCVjR6UnNfaVZuZWZEYTNkLVIwYUxidEhpQQ?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "Covid: Claims vaccinations harm fertility unfounded",
+     "source": "BBC",
+     "date": "13 Feb 2021",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE16WkFZU0lyRVMwaXUybHhwQ3AxbnBXMWJZQVFYMEZnbXhzQjc1THZZcG1pZVVvWV84OVpoNnVpQk0zWG5jR1d6U1JxXzJlR0paSEE?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "python-github",
+   "lang": "en",
+   "claim": "Python has overtaken JavaScript as the most popular language on GitHub.",
+   "queries": [
+    "Python overtakes JavaScript most popular language"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "Stack Overflow 2026: JavaScript Leads Usage, Python Tops Wish Lists",
+     "source": "TechRepublic",
+     "date": "20 Nov 2026",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNeFJxY2pSYWFPcG5ONVlKWHB1bldISEtnWkNwLWZXMllrZkxBdXJkT2tnckZTb1R1Tmp0MDdZWTZ5NGhlTzdLRFBJWWx6ekZrZlk5UFJ0cENkUEtaeDFwdFBySWxxLWw5MG5RLWx4aDUwWUNyRG1kdDNVMEJOa3l2WmFNVEU1bmdEck91aDBB?oc=5",
+     "note": "Different ranking (Stack Overflow)."
+    },
+    {
+     "label": "irrelevant",
+     "title": "What the fastest-growing tools reveal about how software is being built",
+     "source": "The GitHub Blog",
+     "date": "03 Feb 2026",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQOURCQ2cySU5sdC1EbTZvbnlYOENGMlQyN25MQko2T3lNbENkamRJY3J1S2pocnhUUmtXeERnOER6QXg2NnV4bGt6UjVkejRIWDN1bjNaaDVLb3N3cE5HenYzNDljS3lUS1dFVEtrSDVXWUxYblVxZ21ycF9vSjZhSjBDdGdOTHFFV29KV09IbmhUTWF3QzVGc05JUE5EeUtQUnFJTHZ2TzRuNHJ3TG01M19Fbjdfa0gyb2UySw?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Roberto Stagi: TypeScript Is Overtaking Python as AI's Default Language, and Coding Agents Are the Reason",
+     "source": "BigGo Finance",
+     "date": "12 Jul 2026",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9XNkh4Y25SOWR1Y1hfMm80SjRvTDgyS1diMS0zaUZnR0VmSU1ocmZDVnE2NHBkQkU4TW9PVWdpNHJxcGxXSHhCX2JhaWNsakl0MVJwMjVkcFVKYWM?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Python has overtaken JavaScript on GitHub",
+     "source": "InfoWorld",
+     "date": "30 Oct 2024",
+     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOV0JZVnZDTDAzTTRLSUcyR25TMFd5QlJvazRBNnVGVXBBakhuUjZBT1A0emJRYWp6emNVVEdLX1lpaXhwdnpIQmhDQ0paLXEtbDdfS3FFajlVMlFIVkYzMWlLREF3am1xSmpEekRnQlRfY25lSW1KaUlpMUwydU82TWptUU56LVhIS29lMjZmTE1GQQ?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "Python just brushed past JavaScript to become the most popular programming language on GitHub – and a key factor is that AI developers love it",
+     "source": "IT Pro",
+     "date": "07 Nov 2024",
+     "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxOam5sRmRkN1dEUVB5b1JTanhzdTgyS2ZCNGJNNEhsaFBMa1Z0M0VodGI5bHR2ZnhOYmlON1pscFU2elZ4Zy02QU45SXBCc2hLSU5qVFJ0U0docV96RWdaZnNpSW5zNnVHaDdLTVpuTEdMTnhnM2lNV0kzaEdhRUxNX2h6b0lKTHRjZ1VmcUxadmNJdF9wSFFQOWttZktMNEJEMXRHOF9aYzIyY0xUTDFNdkFLYjdzbTZTOHF0ZVp6eUt0NzBrNUVZN2M1YXAtWGVHOFRJd09PUlIwSXZHa1RteWZtYkZFRm9rbThSUGJIMkd2dHl4RS1LcFNIelRFSnh5blQxRkxsR09aS0FnWWd2MjZR?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Programming language popularity: Python overtakes Java – as Rust reaches top 20",
+     "source": "ZDNET",
+     "date": "28 Jul 2020",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPSW9FTldScU9VLV9CeHZQc25qV2RGVWxDYVdwMndqdkp2M3lQWUV6aVlVbk1JakNIMnc1cFRZQy0zVmNETGFOXzBxbTZQNkI4S2lBZ0NBTUxUZW9GRXdhZ1hnSjFWZjNUWkMtYmVpRzNaSVJtR2ZnTnoxVEVQTDhqRmRQZHh3d1dkV2NvOXVvSW91d1NCMTRjVEhxbzBIRklxWnlLblhtblhsMUU?oc=5"
+    }
+   ]
+  },
+  {
+   "id": "baiji",
+   "lang": "zh",
+   "claim": "科学家在长江重新发现了活着的白鱀豚。",
+   "queries": [
+    "长江 白鱀豚 发现"
+   ],
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "从白鱀豚“淇淇”到1426头江豚：三代人护豚的长江之歌- 湖北日报新闻客户端",
+     "source": "湖北日报传媒集团",
+     "date": "22 Jun 2026",
+     "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5qeGp6UXFUN0F2aDhDcnFfemZ3SFVDY1JnTVBUUEdRX3R1YjZtVmNxeTVidnFZUmMwaUdZckcyby1jNzN5MzlqYnYwbWduUm50TjN4UGdJSDM1UUJNcUE?oc=5"
+    },
+    {
+     "label": "support",
+     "title": "白鱀豚疑似重现长江 专家：可以认定绝对是",
+     "source": "人民政协网",
+     "date": "15 May 2017",
+     "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1VTU9KY2RPUUxTYUdIZmFXR1pJaGhSczVpbm4yYTNiU1E5eTY4dWEzTDNGQm55VTAyXzE4RG8tZHQwZU52TDNQNU5NZUdRc0hiaTN1c05YYlF2ZmV4aXhqY3BGM1ZxTi1GRFE?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "别了，长江白鲟",
+     "source": "新华网",
+     "date": "08 Jan 2020",
+     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBwTEhmWVkwTU12eDlnR0RNZU5sek1URDFHNFY0Y2I4Y3FVeEpkTzF4M19xeVFiVVNiZF9UTGxiRDhiT09XVGpLTTFBenBsc2dzTWFMeWZzSEFYb0xwWXdwRUdsNVZDRGdUdXJveDJB?oc=5"
+    },
+    {
+     "label": "irrelevant",
+     "title": "江豚的微笑",
+     "source": "人民日报",
+     "date": "14 Aug 2024",
+     "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPVXgzay10Z3J4UUExSXlUN2J5cGNiaVFLUld2NVRiRzU2TlVRbXh2ZVFCSGRUem5MRmMtaTNiR2k4YTBoSjczZC1zcVhUUzVZS2dtS0VuLVIwUWh2X3d2a0VsajlMRkd2ZkhBT2JFeC1aU1ZTQ1lXVlp6ZjYza2RFTzFGWGhoa1FsRDdJ?oc=5"
+    },
+    {
+     "label": "contradict",
+     "title": "我们组织七国专家找遍了长江，也没有发现一头白鱀豚，那江豚会重蹈覆辙吗？｜王丁",
+     "source": "QQ News",
+     "date": "06 Jan 2025",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBtRVVYczUtNUd3RjJ3SV8yYlpCMHp0V1ExWXVlZUhNLW1NdjNJYXEzMEVGRUpTODhmanl0TEt6TkgzNWdkdmYxTHhDWDRBOFNEOVBzWXRn?oc=5"
+    }
+   ]
+  }
+ ]
+}
