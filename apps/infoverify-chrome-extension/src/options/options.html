@@ -133,8 +133,9 @@
         <input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
         <div class="help">
           Don’t have a key?
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Create one for free in Google AI Studio</a>,
-          then paste it here.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Create one in Google AI Studio</a>,
+          then paste it here. Google Search on Gemini 3 and newer models, including the default,
+          requires a key from a project with billing enabled.
         </div>
         <div class="help">
           Required for the Cloud AI analysis mode. Cloud AI sends the selected text and page URL/title
@@ -144,8 +145,8 @@
       </div>
       <div class="field">
         <label for="cloudModel">Cloud AI — model</label>
-        <input id="cloudModel" type="text" autocomplete="off" spellcheck="false" placeholder="gemini-2.5-flash" />
-        <div class="help">Any Gemini model id your key can access. Defaults to gemini-2.5-flash.</div>
+        <input id="cloudModel" type="text" autocomplete="off" spellcheck="false" placeholder="gemini-3.5-flash-lite" />
+        <div class="help">Any Gemini model id your key can access. Defaults to gemini-3.5-flash-lite.</div>
       </div>
       </fieldset>
       <div class="status" id="saveStatus" aria-live="polite"></div>
