@@ -1,13 +1,13 @@
 # InfoVerify — Chrome 扩展骨架
 
 ## 功能
-- 在网页上右键 -> `核实选中文本或当前页面`
+- 选中网页文字后右键 -> `Fact Check the Info`，结果以小卡片显示在选中文字旁边：找到几篇相关报道、来自几家媒体、前 3 条标题
 - 默认搜索 Google News，并用在本机运行的小模型筛掉与说法无关的报道
 - 本地模式只列出找到了哪些报道，不判断说法真假；按可重复性、交叉验证、内容具体性三原则给出规则评分
 - 可选：给看起来支持或反对说法的标题加标签（默认关闭，需另外下载模型）
 - 可重复性会结合打包在插件里的 MBFC 静态数据与 Google News 时间线
 - 可选的云端 AI 使用用户自己的 Gemini API key；默认关闭，key 仅保存在本机本地存储中
-- 自动打开 Side Panel 展示核验结果
+- 在卡片上点「查看全部」打开 Side Panel，查看全部报道和评分
 - 设置页可选择输出语言；当前支持英文、西班牙语、日语和中文
 
 ## 安装（开发者模式）
@@ -19,11 +19,13 @@
 
 ## 使用
 1. 打开任意网页
-2. 右键 -> `核实选中文本或当前页面`
-3. 如果你已选中文本：会核实选中文本；否则会使用当前页面正文
-4. 在右侧 Side Panel 查看“结论/三原则评分/Google News 交叉验证/AI 评估”
+2. 选中一段文字，右键 -> `Fact Check the Info`（首次使用时允许访问 Google News）
+3. 在文字旁边的小卡片里看结果；按 Esc、点 × 或点卡片外面即可关闭
+4. 点「查看全部」，在右侧 Side Panel 查看结论、三原则评分和全部报道
 
 ## 说明
+- 小卡片不需要“读取所有网站数据”的权限：右键时 Chrome 只临时授予当前页面的访问权（`activeTab` + `scripting`）。Chrome 自带页面和 Chrome 商店不能插入卡片，会直接打开 Side Panel；在 PDF 里卡片显示在右上角
+- 核查在后台的 offscreen document（`src/offscreen/`）里运行，状态存在 `chrome.storage.session`；卡片（`src/card/`）和 Side Panel 只负责显示
 - 首发版无需后端，也不需要配置 API Key
 - Google News RSS 检索不需要 API Key
 - MBFC 数据文件预留在 `src/data/mbfc.json`，后续只需把静态域名信誉表打包进去即可

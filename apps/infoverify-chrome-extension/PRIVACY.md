@@ -6,6 +6,8 @@ InfoVerify is a Chrome extension that analyzes only text you explicitly select.
 
 InfoVerify does not automatically read page content or run on every website. Its verification action appears only after you select text and invoke the **Fact Check the Info** context-menu action.
 
+The result appears in a small card next to the selected text. To place it, the extension gets temporary access to that one page when you invoke the action. It reads only the position of the selection there, and the page cannot read what the card shows.
+
 ## Data we process
 
 When you use the extension, we may process:

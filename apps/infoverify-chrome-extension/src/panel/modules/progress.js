@@ -29,14 +29,14 @@ const STAGE_FILL_CAP = 0.95;
 
 let run = null;
 
-export function startProgress(mode = "local") {
+export function startProgress(mode = "local", elapsedMs = 0) {
   stopTicker();
   const stages = (STAGE_PLANS[mode] || STAGE_PLANS.local).map((stage) => ({ ...stage, skipped: false }));
   run = {
     stages,
     currentIndex: 0,
     stageStartedAt: performance.now(),
-    startedAt: performance.now(),
+    startedAt: performance.now() - elapsedMs,
     percent: 0
   };
   render();
@@ -47,7 +47,7 @@ export function startProgress(mode = "local") {
 export function setProgressStage(id) {
   if (!run) return;
   const index = run.stages.findIndex((stage) => stage.id === id);
-  if (index < 0 || index < run.currentIndex) return;
+  if (index <= run.currentIndex) return;
   for (let i = run.currentIndex + 1; i < index; i += 1) run.stages[i].skipped = true;
   run.currentIndex = index;
   run.stageStartedAt = performance.now();

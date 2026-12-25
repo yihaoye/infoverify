@@ -21,6 +21,7 @@ export function normalizeResult(payload, mode, input) {
     reproducibility_summary: String(payload?.reproducibility_summary || ""),
     cross_validation_summary: String(payload?.cross_validation_summary || ""),
     specificity_summary: String(payload?.specificity_summary || ""),
+    coverage: payload?.coverage || null,
     timings: payload?.timings && typeof payload.timings === "object" ? payload.timings : null,
     elapsed_ms: Number(payload?.elapsed_ms) || 0
   };
@@ -28,7 +29,7 @@ export function normalizeResult(payload, mode, input) {
   return result;
 }
 
-export function errorResult({ input, mode, message }) {
+export function errorResult({ input, mode, message, needsSettings = false }) {
   return {
     verdict: "unclear",
     summary: message,
@@ -44,7 +45,9 @@ export function errorResult({ input, mode, message }) {
       }
     ],
     mode,
-    news_summary: ""
+    news_summary: "",
+    failed: true,
+    needs_settings: needsSettings
   };
 }
 

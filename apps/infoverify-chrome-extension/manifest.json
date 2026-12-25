@@ -2,13 +2,15 @@
   "manifest_version": 3,
   "name": "InfoVerify",
   "version": "0.2.8",
-  "description": "Finds Google News coverage of a selected claim and filters out unrelated articles on your device, in a side panel.",
+  "description": "Finds Google News coverage of a selected claim and filters out unrelated articles on your device, right next to the text.",
   "minimum_chrome_version": "138",
   "permissions": [
     "contextMenus",
     "storage",
     "sidePanel",
-    "activeTab"
+    "activeTab",
+    "scripting",
+    "offscreen"
   ],
   "optional_host_permissions": [
     "https://news.google.com/*",

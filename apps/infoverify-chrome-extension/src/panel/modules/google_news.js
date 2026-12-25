@@ -14,11 +14,11 @@ function emptyNewsBundle(errorMessage) {
 // own language edition. More are returned than are shown, because unrelated ones
 // are filtered out afterwards. Failures are returned as `errorMessage`, never
 // thrown; only an aborted run throws.
-export async function searchGoogleNews(input, signal, outputLanguage = "en") {
+export async function searchGoogleNews(input, signal, { googleNewsAllowed, outputLanguage }) {
   const anchorDate = extractAnchorDate(input);
   try {
-    if (!(await hasGoogleNewsPermission(input))) {
-      return emptyNewsBundle("Google News access was not granted.");
+    if (!googleNewsAllowed) {
+      return { ...emptyNewsBundle("Google News access was not granted."), denied: true };
     }
     return await fetchGoogleNewsBundle(input, anchorDate, signal);
   } catch (err) {
@@ -44,7 +44,7 @@ async function fetchGoogleNewsBundle(input, anchorDate, signal) {
   if (!query) return emptyNewsBundle("");
 
   const cacheKey = buildGoogleNewsCacheKey(input, query, anchorDate);
-  const cached = await getGoogleNewsCachedBundle(cacheKey);
+  const cached = getGoogleNewsCachedBundle(cacheKey);
   if (cached) return cached;
 
   const search = async (searchQuery, index, language) => {
@@ -65,7 +65,7 @@ async function fetchGoogleNewsBundle(input, anchorDate, signal) {
     errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : ""
   };
   // Only cache successful results so transient RSS errors do not become stuck.
-  if (!bundle.errorMessage) await setGoogleNewsCachedBundle(cacheKey, bundle);
+  if (!bundle.errorMessage) setGoogleNewsCachedBundle(cacheKey, bundle);
   return bundle;
 }
 
@@ -141,11 +141,6 @@ function mergeNewsItems(lists) {
   });
 }
 
-export async function hasGoogleNewsPermission(input) {
-  if (input?.googleNewsPermissionGranted) return true;
-  return await chrome.permissions.contains({ origins: ["https://news.google.com/*"] });
-}
-
 export function buildGoogleNewsCacheKey(input, query, anchorDate) {
   return [
     normalizeHostname(input?.url || ""),
@@ -156,28 +151,18 @@ export function buildGoogleNewsCacheKey(input, query, anchorDate) {
   ].join("::");
 }
 
-export async function getGoogleNewsCachedBundle(cacheKey) {
-  const key = `googleNewsCache:${cacheKey}`;
-  const { [key]: cached } = await chrome.storage.session.get({ [key]: null });
-  if (!cached || typeof cached !== "object") return null;
+// Kept in memory: the offscreen document outlives a check but has no storage API.
+const newsCache = new Map();
 
-  const createdAt = Number(cached.createdAt || 0);
-  if (!Number.isFinite(createdAt) || Date.now() - createdAt > googleNewsCacheTtlMs) {
-    await chrome.storage.session.remove(key);
-    return null;
+function getGoogleNewsCachedBundle(cacheKey) {
+  for (const [key, { createdAt }] of newsCache) {
+    if (Date.now() - createdAt > googleNewsCacheTtlMs) newsCache.delete(key);
   }
-
-  return cached.bundle || null;
+  return newsCache.get(cacheKey)?.bundle || null;
 }
 
-export async function setGoogleNewsCachedBundle(cacheKey, bundle) {
-  const key = `googleNewsCache:${cacheKey}`;
-  await chrome.storage.session.set({
-    [key]: {
-      createdAt: Date.now(),
-      bundle
-    }
-  });
+function setGoogleNewsCachedBundle(cacheKey, bundle) {
+  newsCache.set(cacheKey, { createdAt: Date.now(), bundle });
 }
 
 export async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITIONS.en) {

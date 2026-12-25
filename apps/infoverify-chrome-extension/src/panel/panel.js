@@ -1,4 +1,4 @@
-// ---------- Panel entry point: wires UI events and Chrome messaging ----------
+// ---------- Panel entry point: wires UI events and storage changes ----------
 import { DEBUG_PREFIX } from "./modules/constants.js";
 import { state } from "./modules/state.js";
 import {
@@ -9,23 +9,23 @@ import {
   localAiNoticeTitleEl,
   localAiNoticeTextEl
 } from "./modules/dom.js";
-import { updateModePill, renderVerification } from "./modules/render.js";
-import {
-  requestRun,
-  startVerification,
-  hydrateInitialState,
-  getPreferredAnalysisMode
-} from "./modules/verification.js";
+import { updateModePill, setStatus } from "./modules/render.js";
+import { requestRun, showVerification, hydrateInitialState } from "./modules/verification.js";
+import { getPreferredAnalysisMode, stanceLabelsEnabled } from "./modules/settings.js";
 import { isModelReady, downloadModels, modelSizeMB } from "./modules/local_models.js";
-import { stanceLabelsEnabled } from "./modules/analysis.js";
-import { getPreferredOutputLanguage } from "./modules/language.js";
+import { getPreferredOutputLanguage, downloadTranslationFor } from "./modules/language.js";
 import { localCopy } from "./modules/local_copy.js";
-import { reportError, setStatus } from "./modules/logging.js";
+import { reportError } from "./modules/logging.js";
 
 // ---------- UI events ----------
 // Re-checks the current selection with the mode chosen in Settings.
 rerunButtonEl.addEventListener("click", async () => {
-  const started = await requestRun(await getPreferredAnalysisMode());
+  const input = state.currentVerification?.input;
+  if (input && await getPreferredAnalysisMode() === "local") {
+    setStatus("Preparing…");
+    await downloadTranslationFor(input);
+  }
+  const started = await requestRun();
   if (!started) {
     setStatus("Select text on a page, then right-click “Fact Check the Info”.");
     return;
@@ -75,6 +75,8 @@ downloadModelButtonEl.addEventListener("click", async () => {
   downloadModelButtonEl.disabled = true;
   downloadModelButtonEl.textContent = "Downloading…";
   refreshModelStatus().catch(() => {});
+  // Uses the same click; a failure only means the original wording is searched.
+  if (state.currentVerification?.input) downloadTranslationFor(state.currentVerification.input).catch(() => {});
   try {
     await downloadModels(await missingModels(), {
       onProgress: (percent) => {
@@ -93,6 +95,10 @@ downloadModelButtonEl.addEventListener("click", async () => {
 
 // Settings apply to the next run; point at ⟳ when a result is already shown.
 chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "session" && changes.currentVerification?.newValue) {
+    showVerification(changes.currentVerification.newValue);
+    return;
+  }
   if (areaName !== "sync" || !(changes.outputLanguage || changes.analysisMode || changes.stanceLabels)) return;
   refreshModelStatus().catch(() => {});
   if (state.currentVerification?.input) {
@@ -118,30 +124,6 @@ window.addEventListener("unhandledrejection", (event) => {
     reason: event.reason,
     stack: event.reason?.stack || ""
   });
-});
-
-// ---------- Background -> panel messaging ----------
-chrome.runtime.onMessage.addListener((message) => {
-  if (!message || typeof message !== "object") return;
-
-  if (message.type === "VERIFY_STARTED") {
-    const payload = message.payload || {};
-    state.currentVerification = payload;
-    updateModePill(payload.mode);
-    if (payload.state === "loading" && payload.input) {
-      void startVerification(payload);
-    }
-  }
-
-  if (message.type === "VERIFY_RESULT") {
-    const payload = message.payload || {};
-    state.currentVerification = {
-      ...state.currentVerification,
-      state: "done",
-      result: payload
-    };
-    renderVerification(payload);
-  }
 });
 
 hydrateInitialState().catch(() => {});

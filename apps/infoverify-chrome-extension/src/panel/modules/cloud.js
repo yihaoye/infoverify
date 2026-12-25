@@ -1,8 +1,8 @@
 // ---------- Cloud AI (BYOK) orchestration: Google Gemini + Google Search grounding ----------
-import { GEMINI_ORIGIN, GEMINI_API_BASE, GEMINI_DEFAULT_MODEL } from "./constants.js";
+import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
 import { getAnalysisText, sanitizeModelText, safeReadText } from "./utils.js";
-import { getPreferredOutputLanguage, getLanguageLabel, resolveOutputLanguage } from "./language.js";
+import { getLanguageLabel, resolveOutputLanguage } from "./language.js";
 import { lookupMbfcEntry, normalizeHostname, annotateSourceCredibility } from "./mbfc.js";
 import {
   buildReproducibilitySummary,
@@ -12,19 +12,6 @@ import {
 import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
 import { mergeEvidenceLists } from "./evidence.js";
 import { normalizeRuleNotes, parseAssessmentJson } from "./normalize.js";
-
-// The API key and model are stored in chrome.storage.local (never sync) so the
-// secret stays on this device. See the Options page and PRIVACY.md.
-export async function getCloudConfig() {
-  const { cloudApiKey = "", cloudModel = "" } = await chrome.storage.local.get({
-    cloudApiKey: "",
-    cloudModel: ""
-  });
-  return {
-    apiKey: String(cloudApiKey || "").trim(),
-    model: String(cloudModel || "").trim() || GEMINI_DEFAULT_MODEL
-  };
-}
 
 // Gemini writes in the same output language as the rule summaries: the one
 // chosen in Settings, or the browser language for "auto" (as in local mode).
@@ -90,7 +77,7 @@ async function callGemini({ apiKey, model }, prompt, signal) {
   if (!resp.ok) {
     const text = await safeReadText(resp);
     if (resp.status === 401 || resp.status === 403) {
-      throw new Error(`Gemini rejected the API key (HTTP ${resp.status}). Check your key in Settings.`);
+      throw setupError(`Gemini rejected the API key (HTTP ${resp.status}). Check your key in Settings.`);
     }
     if (resp.status === 429) {
       throw new Error("Gemini quota or rate limit reached (HTTP 429). Wait and try again, or check that your key's project has billing enabled: Google Search on Gemini 3 and newer models is not available on the free tier.");
@@ -170,18 +157,21 @@ function buildCloudSearchSummary(grounded, searchQueries, outputLanguage) {
   return lines.join("\n");
 }
 
-export async function runCloudAnalysis(input, signal) {
-  const config = await getCloudConfig();
+// An error the user fixes in Settings.
+function setupError(message) {
+  return Object.assign(new Error(message), { needsSettings: true });
+}
+
+export async function runCloudAnalysis(input, { cloud: config, outputLanguage }, signal) {
   if (!config.apiKey) {
-    throw new Error("Add your Gemini API key in Settings to use Cloud AI.");
+    throw setupError("Add your Gemini API key in Settings to use Cloud AI.");
   }
-  if (!(await chrome.permissions.contains({ origins: [GEMINI_ORIGIN] }))) {
-    throw new Error("Cloud AI needs permission to connect to the Gemini API. Select Cloud AI again in Settings to grant it.");
+  if (!config.allowed) {
+    throw setupError("Cloud AI needs permission to connect to the Gemini API. Select Cloud AI again in Settings to grant it.");
   }
 
   // Gemini handles the source language natively, so the text is sent verbatim
   // (no local detection/translation).
-  const outputLanguage = await getPreferredOutputLanguage();
   const analysisText = getAnalysisText(input);
   const prompt = buildCloudPrompt(input, analysisText, cloudLanguageInstruction(outputLanguage));
 
