@@ -288,9 +288,11 @@ export function normalizeGoogleNewsItem(item) {
   const suffix = titleParts.length > 1 ? titleParts[titleParts.length - 1].trim() : "";
   if (suffix && (!sourceName || suffix.toLowerCase() === sourceName.toLowerCase())) titleParts.pop();
   const source = sourceName || suffix || "Google News";
-  const quote = description ? new DOMParser().parseFromString(description, "text/html").body?.textContent?.trim() || "" : "";
+  const snippet = description ? new DOMParser().parseFromString(description, "text/html").body?.textContent?.trim() || "" : "";
+  const headline = titleParts.join(" - ").trim();
+  const quote = repeatsHeadline(snippet, headline, source) ? "" : snippet;
   return {
-    title: titleParts.join(" - ").trim() || title || url || "Google News hit",
+    title: headline || title || url || "Google News hit",
     url,
     quote: quote ? quote.slice(0, 240) : "",
     retrieved_at: publishedAt || new Date().toISOString(),
@@ -298,6 +300,14 @@ export function normalizeGoogleNewsItem(item) {
     source,
     domain: normalizeHostname(sourceURL) || normalizeHostname(url)
   };
+}
+
+// Google News descriptions are normally just the headline plus the publisher.
+// Such a snippet adds nothing, but would be translated and read by the model.
+function repeatsHeadline(snippet, headline, source) {
+  const compact = (value) => value.normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
+  const text = compact(snippet);
+  return text === compact(headline) || text === compact(`${headline}${source}`);
 }
 
 export function summarizeGoogleNewsBundle(query, items, errorMessage, anchorDate, outputLanguage = "en") {
