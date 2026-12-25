@@ -1,5 +1,5 @@
-// Assembles the unpacked test extension in dist/ from extension/, the dataset,
-// transformers.js, and the shipped panel modules that build Nano's prompt.
+// Assembles the unpacked test extension in dist/ from extension/, the datasets,
+// and transformers.js.
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -9,7 +9,6 @@ const dist = here("dist/");
 await rm(dist, { recursive: true, force: true });
 await cp(here("extension/"), dist, { recursive: true });
 for (const name of ["dataset.json", "dataset-news.json"]) await cp(here(name), dist + name);
-await cp(here("../../apps/infoverify-chrome-extension/src/panel/modules/"), `${dist}app/`, { recursive: true });
 
 await mkdir(`${dist}vendor`);
 await cp(here("node_modules/@huggingface/transformers/dist/transformers.min.js"), `${dist}vendor/transformers.min.js`);

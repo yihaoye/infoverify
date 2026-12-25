@@ -661,7 +661,7 @@ body {
   opacity: 0.55;
 }
 
-/* Shown while the local AI is unsupported, not downloaded, or downloading. */
+/* Shown while a local model is missing or downloading. */
 .localAiNotice {
   border-color: rgba(251, 191, 36, 0.3);
 }
@@ -677,7 +677,9 @@ body {
   white-space: pre-line;
 }
 
-.localAiNotice .modeButton {
-  margin-top: 10px;
-  color: var(--text);
+.evidenceFolded > summary {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
 }

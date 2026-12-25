@@ -13,15 +13,15 @@
           <div class="title">InfoVerify</div>
           <span class="headerPill" id="modePill">Local AI</span>
         </div>
-        <div class="subtitle">Local AI with Google News cross-validation, or apply Cloud AI by settings.</div>
+        <div class="subtitle">Finds related Google News articles on this device, or use Cloud AI from Settings.</div>
       </div>
 
       <div class="modeSwitcher" role="group" aria-label="Panel actions">
-        <button class="modeButton" id="downloadModelButton" type="button" hidden>Download local AI</button>
+        <button class="modeButton" id="downloadModelButton" type="button" hidden>Download model</button>
         <button class="modeButton iconButton" id="rerunButton" type="button" aria-label="Re-check selection" title="Re-check the current selection with the current settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
         </button>
-        <button class="modeButton iconButton" id="settingsButton" type="button" aria-label="Settings" title="Settings: analysis mode, output language, Cloud AI key">
+        <button class="modeButton iconButton" id="settingsButton" type="button" aria-label="Settings" title="Settings: analysis mode, labels, output language, Cloud AI key">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -40,14 +40,13 @@
           <div class="progressTrack" id="progressTrack" role="progressbar" aria-label="Verification progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="progressFill" id="progressFill"></div>
           </div>
-          <div class="thinkingHint" id="thinkingHint">May take longer if the local AI model hasn't been used recently.</div>
+          <div class="thinkingHint" id="thinkingHint">May take longer if the local model hasn't been used recently.</div>
         </div>
       </section>
 
       <section class="card localAiNotice" id="localAiNotice" aria-live="polite" hidden>
         <div class="localAiNoticeTitle" id="localAiNoticeTitle"></div>
         <div class="localAiNoticeText" id="localAiNoticeText"></div>
-        <button class="modeButton" id="localAiNoticeAction" type="button" hidden></button>
       </section>
 
       <div class="statusRow" aria-live="polite">

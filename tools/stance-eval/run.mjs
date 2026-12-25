@@ -1,5 +1,4 @@
 // Runs the NLI models inside the test extension in Playwright's Chromium.
-// Gemini Nano is not in Chromium: run it from the extension in real Chrome.
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";

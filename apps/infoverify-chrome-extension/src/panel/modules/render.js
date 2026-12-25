@@ -30,7 +30,7 @@ import { setStatus } from "./logging.js";
 import { normalizeRuleScores, formatScore } from "./normalize.js";
 import { startProgress, finishProgress } from "./progress.js";
 
-// `rulesOnly`: the shown result was produced without the local AI.
+// `rulesOnly`: the shown result was produced without the relevance filter.
 export function updateModePill(mode = "local", rulesOnly = false) {
   modePillEl.textContent = mode === "cloud" ? "Cloud AI" : rulesOnly ? "Rules only" : "Local AI";
 }
@@ -66,26 +66,14 @@ export function setLoading(loading, mode = "local") {
 
 const STAGE_LABELS = {
   sourcesShown: "First sources shown after",
-  session: "Load model",
   inputTranslation: "Translate input",
-  searchQuery: "AI search terms",
   newsFetch: "Google News",
-  modelPrompt: "AI analysis",
-  outputTranslation: "Translate output"
+  filtering: "Relevance filter (incl. loading)",
+  labeling: "Support / contradict labels"
 };
 
 function formatSeconds(ms) {
   return `${(ms / 1000).toFixed(1)}s`;
-}
-
-// e.g. " (first token 3.1s · 1240 chars out)": separates prompt
-// processing (time to first token) from output generation.
-function formatModelStats(stats) {
-  if (!stats) return "";
-  const parts = [];
-  if (Number.isFinite(stats.firstTokenMs)) parts.push(`first token ${formatSeconds(stats.firstTokenMs)}`);
-  if (Number.isFinite(stats.outputChars)) parts.push(`${stats.outputChars} chars out`);
-  return parts.length ? ` (${parts.join(" · ")})` : "";
 }
 
 // Total run time next to "Done"; the per-stage breakdown (local mode only) is
@@ -95,10 +83,7 @@ function renderTimings(payload) {
   const timings = payload.timings || {};
   const stages = Object.entries(timings)
     .filter(([name, ms]) => STAGE_LABELS[name] && ms >= 50)
-    .map(([name, ms]) => {
-      const label = `${STAGE_LABELS[name]} ${formatSeconds(ms)}`;
-      return name === "modelPrompt" ? `${label}${formatModelStats(timings.model)}` : label;
-    });
+    .map(([name, ms]) => `${STAGE_LABELS[name]} ${formatSeconds(ms)}`);
   if (stages.length) elapsedEl.title = stages.join("\n");
   else elapsedEl.removeAttribute("title");
 }
@@ -124,28 +109,21 @@ export function renderVerification(payload) {
   renderResultCards(payload);
 }
 
-// News articles found so far, before the AI has compared them with the claim. The
-// verdict and scores stay blank: they depend on the AI's reading, and a number
-// that later flips would mislead.
+// Articles found so far, before the unrelated ones are filtered out. The scores
+// stay blank: a number that later flips would mislead.
 export function renderSources(sources) {
   summaryEl.textContent = sources.summary || "…";
-  renderEvidence(sources.evidence);
+  renderEvidence(sources.evidence, true);
   googleNewsQueryEl.textContent = sources.news_query || "—";
   googleNewsSummaryEl.textContent = sources.news_summary || "—";
-}
-
-// Provisional result while the model is still writing the summary. The loading
-// banner and live clock keep running until renderVerification.
-// `summaryPending`: no summary text has streamed in yet.
-export function renderPreview(payload, summaryPending = false) {
-  renderResultCards(payload);
-  if (summaryPending) summaryEl.textContent = "…";
 }
 
 function renderResultCards(payload) {
   const mode = payload?.mode === "cloud" ? "cloud" : "local";
   updateModePill(mode, payload?.rules_only);
-  setVerdict(payload.verdict, payload.confidence);
+  // Local mode only says what was found, so it shows no verdict or credibility.
+  setVerdict(payload.verdict_label || payload.verdict, payload.confidence);
+  if (mode === "local") confidenceEl.textContent = "";
   summaryEl.textContent = payload.summary || "—";
   const rationale = String(payload.rationale || "").trim();
   const summary = String(payload.summary || "").trim();
@@ -156,7 +134,7 @@ function renderResultCards(payload) {
     cross_validation: payload.cross_validation_summary || "",
     reproducibility: payload.reproducibility_summary || ""
   });
-  renderEvidence(payload.evidence);
+  renderEvidence(payload.evidence, mode === "local");
   newsQueryLabelEl.textContent = mode === "cloud" ? "Google Search queries" : "Google News query";
   newsSummaryLabelEl.textContent = mode === "cloud" ? "Google Search grounding" : "Google News cross-validation";
   googleNewsQueryEl.textContent = payload.news_query || "—";
@@ -199,11 +177,9 @@ export function setVerdict(verdict, confidence) {
 const STANCE_TAGS = {
   support: { label: "Supports", tone: "good" },
   contradict: { label: "Contradicts", tone: "bad" },
-  // Found by the first quick search but not given to the AI, nor scored.
-  unchecked: { label: "Not AI-checked", tone: "" },
   irrelevant: { label: "Off-topic", tone: "" }
 };
-const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, unchecked: 3, irrelevant: 4 };
+const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, related: 2, irrelevant: 3 };
 
 // Evidence URLs come from model / API output, so only web links are clickable.
 function safeHref(url) {
@@ -217,8 +193,9 @@ function safeHref(url) {
 
 let renderedEvidenceKey = "";
 
-export function renderEvidence(evidence) {
-  // Previews re-render on every streamed chunk. Leave an unchanged list alone, so
+// `tentative`: labels come from the small local model, so they are hedged.
+export function renderEvidence(evidence, tentative = false) {
+  // Leave an unchanged list alone, so
   // a link being clicked or text being selected is not replaced mid-action.
   const key = JSON.stringify(evidence || []);
   if (key === renderedEvidenceKey) return;
@@ -234,6 +211,14 @@ export function renderEvidence(evidence) {
   const ordered = [...evidence].sort(
     (left, right) => (STANCE_ORDER[left.stance] ?? 2) - (STANCE_ORDER[right.stance] ?? 2)
   );
+  // The filter can be wrong, so what it removed stays reachable.
+  const folded = document.createElement("details");
+  folded.className = "evidenceFolded";
+  // Nothing passed the filter: show the closest results rather than an empty list.
+  folded.open = ordered.every((item) => item.stance === "irrelevant");
+  const foldedTitle = document.createElement("summary");
+  foldedTitle.textContent = `Probably unrelated (${ordered.filter((item) => item.stance === "irrelevant").length})`;
+  folded.appendChild(foldedTitle);
   for (const item of ordered) {
     const wrap = document.createElement("div");
     wrap.className = item.stance === "irrelevant" ? "evidenceItem irrelevant" : "evidenceItem";
@@ -244,7 +229,7 @@ export function renderEvidence(evidence) {
     if (tag) {
       const pill = document.createElement("span");
       pill.className = tag.tone ? `pill stancePill ${tag.tone}` : "pill stancePill";
-      pill.textContent = tag.label;
+      pill.textContent = tentative && tag.tone ? `Likely ${tag.label.toLowerCase()}` : tag.label;
       title.appendChild(pill);
     }
     const a = document.createElement("a");
@@ -260,6 +245,7 @@ export function renderEvidence(evidence) {
 
     wrap.appendChild(title);
     wrap.appendChild(quote);
-    evidenceEl.appendChild(wrap);
+    (tentative && item.stance === "irrelevant" ? folded : evidenceEl).appendChild(wrap);
   }
+  if (folded.children.length > 1) evidenceEl.appendChild(folded);
 }

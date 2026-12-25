@@ -1,0 +1,29 @@
+{
+ "about": "Longer wordings of claims in dataset.json and dataset-news.json, as people paste them from posts and articles. The headline labels of the original claims still apply. Written by Claude before scoring any of them.",
+ "dev": {
+  "eiffel-fire": "Videos that have been viewed millions of times on TikTok since the weekend appear to show thick smoke and flames around one of the most famous landmarks in Paris. According to the people sharing them, the Eiffel Tower caught fire in January 2024 and tourists had to be evacuated.",
+  "nvidia-5t": "In a sign of how much money investors are pouring into artificial intelligence, the chip designer led by Jensen Huang has just passed another milestone on Wall Street, with Nvidia becoming the first company to reach a $5 trillion market value only months after it crossed $4 trillion.",
+  "nvidia-h20": "After weeks of lobbying in Washington and a meeting between its chief executive and the president, Nvidia says it has been cleared by the US government to resume selling its H20 artificial intelligence chips to customers in China, which had been blocked since April.",
+  "louvre-price-cut": "Good news for anyone planning a trip to Paris this winter: a friend who works in tourism told me that the Louvre has cut its ticket prices for visitors from outside Europe since January 2026, because the museum wants to bring back tourists from America and Asia.",
+  "fed-hike": "Mortgage rates are about to become even more expensive for American families. At its last meeting of the year, in December 2025, the US Federal Reserve raised interest rates again, and its chair warned that more increases may follow if inflation does not slow down.",
+  "japan-quake-en": "Many people cancelled their flights to Tokyo because of an old comic book whose author claims to see the future in her dreams, and they were right to do so: a devastating earthquake hit Japan on July 5, 2025, exactly as the manga had predicted.",
+  "sz20-delay": "据中国载人航天工程办公室介绍，原定于11月5日实施的返回任务有所调整。神舟二十号载人飞船疑似遭到空间微小碎片撞击，目前正在进行影响分析和风险评估，为确保航天员生命健康安全和任务圆满成功，飞船将推迟返回地球。",
+  "byd-tesla": "新能源汽车行业的竞争格局在过去一年里发生了明显变化。根据两家公司公布的全年数据，比亚迪2025年的纯电动汽车销量首次超过特斯拉，成为全球第一，而特斯拉的交付量则连续第二年出现下滑，欧洲市场的表现尤其疲软。",
+  "taipo-fire": "网上关于香港大埔宏福苑火灾的说法很多，大家不要轻信谣言。我有亲戚就住在附近，据他说消防员到场非常及时，所有居民都已经疏散到安全的地方，这场大火没有造成任何人员死亡，只是外墙的棚架烧坏了。",
+  "nobel-canxue": "多年来一直被外界看好的中国作家终于等到了这一天。瑞典学院在斯德哥尔摩宣布，以先锋小说闻名的中国作家残雪获得2025年诺贝尔文学奖，她也成为继莫言之后第二位获得这一奖项的中国籍作家。"
+ },
+ "test": {
+  "bytedance-profit": "作为短视频平台抖音和TikTok的母公司，字节跳动近年来一直保持高速增长。不过有知情人士透露，由于在数据中心、芯片和大模型方面的人工智能投入大幅增加，公司2026年上半年的净利润同比出现了下降。",
+  "amazon-forest": "Environmental groups gathered outside the ministry in Brasilia this week to protest against what they call years of broken promises. They say that satellite images show deforestation in the Brazilian Amazon rose to a record high in 2026, with cattle ranchers and illegal miners responsible for most of the loss.",
+  "amazon-jobs": "It has been a difficult year for people who work in the technology industry, and it does not seem to be over yet. Employees were told by email this morning that Amazon is cutting hundreds more corporate jobs, on top of the tens of thousands of positions it has already eliminated.",
+  "mercury-storms": "The smallest planet in our solar system has almost no atmosphere and was long thought to be a quiet place. Using data from a European and Japanese spacecraft, scientists have now found that Mercury has magnetic storms, similar to the ones that cause the northern lights on Earth.",
+  "jordan-quake": "Residents of several cities said they ran out of their homes in the middle of the night when the walls started shaking, and schools stayed closed the next morning as a precaution after an earthquake struck Jordan in November 2026, according to messages shared in local WhatsApp groups.",
+  "lixiang-recall": "最近不少车主群里都在讨论这件事。理想汽车因为动力电池存在安全隐患，决定召回一批已经售出的车辆，除了免费更换电池以外，公司还会向每位受影响的车主赔偿4000元，客服会在一周内逐一打电话联系。",
+  "oracle-cuts": "The race to build data centers is expensive, and somebody has to pay for it. According to people familiar with the discussions, Oracle is considering cutting more than 41,000 jobs, or about a quarter of its workforce, in order to free up cash for its contracts with AI companies.",
+  "coffee-dementia": "很多人担心咖啡喝多了会影响睡眠和心脏，但也有好消息。一项追踪了十几万人、持续时间长达四十年的研究发现，每天喝两到三杯含咖啡因的咖啡，可以降低患痴呆症的风险，而喝不含咖啡因的咖啡则没有同样的效果。",
+  "vision-pro": "Critics laughed when a headset that costs as much as a used car went on sale, but they have been proven wrong. Apple Vision Pro sales are booming around the world, and Apple is now expanding the product line with several new models that will be released over the next two years.",
+  "millet-price": "今年秋收以来，北方几个主产区的农民朋友普遍反映收入比去年要好。受天气和种植面积减少的影响，2026年10月高粱和小米等杂粮的收购价格继续上涨，有的地方一斤比去年同期贵了好几毛钱，贸易商也在抢着收粮。",
+  "pfizer-infertility": "My sister in law is a nurse and she has been telling everyone in the family to think twice before going to the clinic. She says that doctors are hiding the real side effects from young women, and that the Pfizer vaccine causes infertility, which is why birth rates have been falling everywhere since 2021.",
+  "python-github": "If you are thinking about learning to program this year, the choice has become much easier. The annual report of the world's largest code hosting site shows that Python has overtaken JavaScript as the most popular language on GitHub, mainly because of the boom in data science and machine learning."
+ }
+}

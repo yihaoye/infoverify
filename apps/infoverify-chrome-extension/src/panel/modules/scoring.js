@@ -1,6 +1,5 @@
-// ---------- Deterministic scoring used by both the model and fallback paths ----------
+// ---------- Deterministic rule scores (both modes) and the cloud verdict ----------
 import { clamp, countDistinctValues, getAnalysisText } from "./utils.js";
-import { fallbackLanguageText } from "./language.js";
 import { normalizeVerdict, averageRuleScores } from "./normalize.js";
 import { mbfcFactualWeight } from "./mbfc.js";
 import {
@@ -10,38 +9,9 @@ import {
   VERDICT_THRESHOLDS as VT,
   capped
 } from "./weights.js";
-import { mergeEvidenceLists, buildFallbackEvidence } from "./evidence.js";
 import { stanceStats, distinctDomains, distinctDates } from "./stance.js";
-import {
-  buildReproducibilitySummary,
-  buildCrossValidationSummary,
-  buildSpecificitySummary
-} from "./summaries.js";
 
-export function buildDeterministicLocalAssessment(input, newsBundle, mbfcEntry, raw, outputLanguage) {
-  const rule_scores = buildDeterministicRuleScores(input, newsBundle, mbfcEntry);
-  const { verdict, confidence } = assessVerdict({ modelVerdict: "", ruleScores: rule_scores, items: newsBundle.items });
-  const rationale = raw
-    ? fallbackLanguageText(outputLanguage, "jsonFallback")
-    : fallbackLanguageText(outputLanguage, "noOutput");
-  return {
-    verdict,
-    confidence,
-    summary: rationale,
-    rationale,
-    rule_scores,
-    // The same rule summaries are already shown in each card; no separate note.
-    rule_notes: null,
-    evidence: mergeEvidenceLists(buildFallbackEvidence(input), newsBundle.items, input),
-    news_query: newsBundle.query || "",
-    news_summary: newsBundle.summary,
-    reproducibility_summary: buildReproducibilitySummary(newsBundle, mbfcEntry, outputLanguage),
-    cross_validation_summary: buildCrossValidationSummary(newsBundle, outputLanguage),
-    specificity_summary: buildSpecificitySummary(input, outputLanguage)
-  };
-}
-
-// `modelSpecificity` is the model's own 0-1 specificity judgement; when present
+// `modelSpecificity` (cloud mode) is the model's own 0-1 specificity judgement; when present
 // it is averaged with the regex heuristic so neither one dominates.
 export function buildDeterministicRuleScores(input, newsBundle, mbfcEntry, { modelSpecificity } = {}) {
   const heuristic = scoreSpecificity(input);

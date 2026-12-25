@@ -10,10 +10,10 @@
 Chrome 插件（开发者模式加载）在这里：
 `apps/infoverify-chrome-extension`
 
-首发版默认只用 Chrome 内置本地 AI，并自动用 Google News RSS 最近新闻做交叉验证；本地模式会按可重复性、交叉验证、内容具体性三原则评分并给出结论。可重复性会进一步结合插件内静态 MBFC 域名信誉表与 Google News 时间线。云端 AI 暂时仅保留计划入口。
+默认搜索 Google News RSS，并用在本机运行的小模型筛掉无关报道；本地模式只列出相关报道和规则评分（可重复性、交叉验证、内容具体性），不判断真假。可重复性会进一步结合插件内静态 MBFC 域名信誉表与 Google News 时间线。云端 AI（可选）使用用户自己的 Gemini API key。
 
 插件首发版不需要后端、不需要 API Key，也不需要额外配置。
-插件设置页可选择模型输出语言；本地 AI 的提示词和模型输入统一使用英文，当前支持英文、西班牙语、日语和中文输出（中文通过本地翻译层生成）。  
+插件设置页可选择输出语言，当前支持英文、西班牙语、日语和中文。  
 
 打开 Chrome 浏览器扩展管理界面，点击 load unpacked，选择 `apps/infoverify-chrome-extension` 目录即可加载插件。  
 
