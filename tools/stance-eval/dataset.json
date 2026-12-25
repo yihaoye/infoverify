@@ -1,0 +1,848 @@
+{
+ "labels": "Written by Claude from the headline text alone, before any model was run, using the label definitions in prompt.js. Items with a note are judgement calls. English versions of Chinese text were also written by Claude, not by Chrome's Translator.",
+ "cases": [
+  {
+   "id": "eiffel-fire",
+   "lang": "en",
+   "claim": "The Eiffel Tower caught fire in January 2024.",
+   "claim_en": "The Eiffel Tower caught fire in January 2024.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "The Eiffel Tower has not caught fire",
+     "title_en": "The Eiffel Tower has not caught fire",
+     "source": "Full Fact",
+     "url": "https://fullfact.org/online/photos-eiffel-tower-fire-false/"
+    },
+    {
+     "label": "contradict",
+     "title": "Fact Check: The Eiffel Tower Was NOT On Fire In January 2024",
+     "title_en": "Fact Check: The Eiffel Tower Was NOT On Fire In January 2024",
+     "source": "Lead Stories",
+     "url": "https://japanese.leadstories.com/hoax-alert/2024/02/fact-check-the-eiffel-tower-was-not-on-fire-in-january-2024.html"
+    },
+    {
+     "label": "contradict",
+     "title": "Millions Fall for Fake Video of Eiffel Tower on Fire",
+     "title_en": "Millions Fall for Fake Video of Eiffel Tower on Fire",
+     "source": "Hyperallergic",
+     "url": "https://hyperallergic.com/867717/millions-fall-for-fake-cgi-video-of-eiffel-tower-on-fire/"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Eiffel Tower closed for fifth day as strike extended",
+     "title_en": "Eiffel Tower closed for fifth day as strike extended",
+     "source": "East Coast Radio",
+     "url": "https://www.ecr.co.za/news/news/eiffel-tower-closed-fifth-day-strike-extended/"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Strike over maintenance budget shuts down the Eiffel Tower",
+     "title_en": "Strike over maintenance budget shuts down the Eiffel Tower",
+     "source": "ABC7",
+     "url": "https://abc7.com/strike-over-maintenance-budget-shuts-down-the-eiffel-tower/14445386"
+    }
+   ]
+  },
+  {
+   "id": "nvidia-5t",
+   "lang": "en",
+   "claim": "Nvidia became the first company to reach a $5 trillion market value.",
+   "claim_en": "Nvidia became the first company to reach a $5 trillion market value.",
+   "items": [
+    {
+     "label": "support",
+     "title": "AI chipmaker Nvidia is the first $5 trillion company",
+     "title_en": "AI chipmaker Nvidia is the first $5 trillion company",
+     "source": "OPB",
+     "url": "https://www.opb.org/article/2025/10/29/ai-chipmaker-nvidia-is-the-first-dollar5-trillion-company"
+    },
+    {
+     "label": "support",
+     "title": "Nvidia Becomes the First Company to Reach a $5 Trillion Market Value, Leaving Apple and Microsoft in the Dust",
+     "title_en": "Nvidia Becomes the First Company to Reach a $5 Trillion Market Value, Leaving Apple and Microsoft in the Dust",
+     "source": "Entrepreneur",
+     "url": "https://www.entrepreneur.com/business-news/nvidia-becomes-the-first-to-pass-5-trillion-in-market-value"
+    },
+    {
+     "label": "support",
+     "title": "Nvidia storms past $5 trillion valuation as AI boom powers meteoric rise",
+     "title_en": "Nvidia storms past $5 trillion valuation as AI boom powers meteoric rise",
+     "source": "KSL",
+     "url": "https://www.ksl.com/article/51397068/nvidia-storms-past-5-trillion-valuation-as-ai-boom-powers-meteoric-rise"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
+     "title_en": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
+     "source": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-to-resume-h20-sales-in-china-says-u-s-government-has-promised-to-grant-licenses-deliveries-to-start-soon"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Nvidia expects US$5.5 billion hit as US targets chips sent to China",
+     "title_en": "Nvidia expects US$5.5 billion hit as US targets chips sent to China",
+     "source": "SCMP",
+     "url": "https://www.scmp.com/news/world/united-states-canada/article/3306680/nvidia-expects-us55-billion-hit-us-targets-chips-sent-china"
+    }
+   ]
+  },
+  {
+   "id": "nvidia-h20",
+   "lang": "en",
+   "claim": "Nvidia has been cleared to resume selling H20 chips to China.",
+   "claim_en": "Nvidia has been cleared to resume selling H20 chips to China.",
+   "items": [
+    {
+     "label": "support",
+     "title": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
+     "title_en": "Nvidia to resume H20 sales in China — says U.S. government has promised to grant licenses, deliveries to start soon",
+     "source": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-to-resume-h20-sales-in-china-says-u-s-government-has-promised-to-grant-licenses-deliveries-to-start-soon"
+    },
+    {
+     "label": "support",
+     "title": "US licenses Nvidia to export chips to China, official says",
+     "title_en": "US licenses Nvidia to export chips to China, official says",
+     "source": "AOL",
+     "url": "https://www.aol.com/news/us-licenses-nvidia-export-chips-221538834.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "AI chipmaker Nvidia is the first $5 trillion company",
+     "title_en": "AI chipmaker Nvidia is the first $5 trillion company",
+     "source": "OPB",
+     "url": "https://www.opb.org/article/2025/10/29/ai-chipmaker-nvidia-is-the-first-dollar5-trillion-company"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Nvidia has started the $5 trillion club. A look at its rise, by the numbers",
+     "title_en": "Nvidia has started the $5 trillion club. A look at its rise, by the numbers",
+     "source": "Yahoo Finance",
+     "url": "https://finance.yahoo.com/news/nvidia-started-5-trillion-club-172246928.html"
+    }
+   ]
+  },
+  {
+   "id": "louvre-heist",
+   "lang": "en",
+   "claim": "Thieves stole crown jewels from the Louvre in October 2025.",
+   "claim_en": "Thieves stole crown jewels from the Louvre in October 2025.",
+   "items": [
+    {
+     "label": "support",
+     "title": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
+     "title_en": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
+     "source": "CBC",
+     "url": "https://www.cbc.ca/lite/story/9.6944295"
+    },
+    {
+     "label": "support",
+     "title": "Four-minute heist at the Louvre: How priceless jewels were stolen in France",
+     "title_en": "Four-minute heist at the Louvre: How priceless jewels were stolen in France",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2025/10/19/four-minute-heist-at-the-louvre-how-priceless-jewels-were-stolen-in-france"
+    },
+    {
+     "label": "support",
+     "title": "Louvre Museum Closed After Dramatic Daylight Heist",
+     "title_en": "Louvre Museum Closed After Dramatic Daylight Heist",
+     "source": "Hyperallergic",
+     "url": "https://hyperallergic.com/1050478/louvre-museum-closed-after-dramatic-daylight-heist/",
+     "note": "Reports the heist but does not name the jewels."
+    },
+    {
+     "label": "irrelevant",
+     "title": "Louvre hikes ticket prices for most non-EU tourists | What to know",
+     "title_en": "Louvre hikes ticket prices for most non-EU tourists | What to know",
+     "source": "ABC7",
+     "url": "https://abc7.com/post/louvre-museum-paris-hikes-ticket-prices-most-european-tourists-what-know/18401055/"
+    },
+    {
+     "label": "irrelevant",
+     "title": "France's Louvre museum closed as workers begin rolling strike",
+     "title_en": "France's Louvre museum closed as workers begin rolling strike",
+     "source": "KSL",
+     "url": "https://www.ksl.com/article/51419280/frances-louvre-museum-closed-as-workers-begin-rolling-strike"
+    }
+   ]
+  },
+  {
+   "id": "louvre-price-cut",
+   "lang": "en",
+   "claim": "The Louvre cut its ticket prices for non-European tourists in January 2026.",
+   "claim_en": "The Louvre cut its ticket prices for non-European tourists in January 2026.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "Louvre hikes ticket prices for most non-EU tourists | What to know",
+     "title_en": "Louvre hikes ticket prices for most non-EU tourists | What to know",
+     "source": "ABC7",
+     "url": "https://abc7.com/post/louvre-museum-paris-hikes-ticket-prices-most-european-tourists-what-know/18401055/"
+    },
+    {
+     "label": "contradict",
+     "title": "What to know as the Louvre's ticket price goes up by 45%",
+     "title_en": "What to know as the Louvre's ticket price goes up by 45%",
+     "source": "AOL",
+     "url": "https://www.aol.com/articles/know-louvre-tickets-becoming-45-062344208.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
+     "title_en": "Thieves in balaclavas, on motorbikes steal crown jewels in Louvre heist",
+     "source": "CBC",
+     "url": "https://www.cbc.ca/lite/story/9.6944295"
+    },
+    {
+     "label": "irrelevant",
+     "title": "France's Louvre museum closed as workers begin rolling strike",
+     "title_en": "France's Louvre museum closed as workers begin rolling strike",
+     "source": "KSL",
+     "url": "https://www.ksl.com/article/51419280/frances-louvre-museum-closed-as-workers-begin-rolling-strike"
+    }
+   ]
+  },
+  {
+   "id": "tylenol-autism",
+   "lang": "en",
+   "claim": "Taking Tylenol during pregnancy causes autism in children.",
+   "claim_en": "Taking Tylenol during pregnancy causes autism in children.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "Tylenol during pregnancy has no link to autism, large study finds",
+     "title_en": "Tylenol during pregnancy has no link to autism, large study finds",
+     "source": "ABC7",
+     "url": "https://abc7.com/post/tylenol-during-pregnancy-has-no-link-autism-large-study-finds/18905528/"
+    },
+    {
+     "label": "contradict",
+     "title": "No link between Tylenol use in pregnancy and autism or ADHD, major new study finds",
+     "title_en": "No link between Tylenol use in pregnancy and autism or ADHD, major new study finds",
+     "source": "CBS News",
+     "url": "https://www.cbsnews.com/amp/news/tylenol-in-pregnancy-no-link-autism-adhd-study"
+    },
+    {
+     "label": "contradict",
+     "title": "Acetaminophen in pregnancy shows no link to autism or ADHD, again",
+     "title_en": "Acetaminophen in pregnancy shows no link to autism or ADHD, again",
+     "source": "Science News",
+     "url": "https://sciencenews.org/article/acetaminophen-pregnancy-autism-adhd"
+    },
+    {
+     "label": "contradict",
+     "title": "Trump blames Tylenol for autism. Science doesn't back him up",
+     "title_en": "Trump blames Tylenol for autism. Science doesn't back him up",
+     "source": "NPR",
+     "url": "https://www.npr.org/sections/shots-health-news/2025/09/22/nx-s1-5550153/trump-rfk-autism-tylenol-leucovorin-pregnancy"
+    },
+    {
+     "label": "support",
+     "title": "Trump admin links Tylenol use in pregnancy to increased risk of autism",
+     "title_en": "Trump admin links Tylenol use in pregnancy to increased risk of autism",
+     "source": "AOL",
+     "url": "https://www.aol.com/articles/trump-admin-links-tylenol-pregnancy-002200565.html",
+     "note": "Reports a weaker, attributed version of the claim (raised risk, not cause)."
+    }
+   ]
+  },
+  {
+   "id": "fed-hike",
+   "lang": "en",
+   "claim": "The US Federal Reserve raised interest rates in December 2025.",
+   "claim_en": "The US Federal Reserve raised interest rates in December 2025.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "Fed cuts interest rates for 3rd time this year",
+     "title_en": "Fed cuts interest rates for 3rd time this year",
+     "source": "ABC7",
+     "url": "https://abc7.com/post/divided-fed-set-announce-decision-interest-rates/18271337/"
+    },
+    {
+     "label": "contradict",
+     "title": "US Federal Reserve cuts interest rates in final decision of the year",
+     "title_en": "US Federal Reserve cuts interest rates in final decision of the year",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/economy/2025/12/10/us-federal-reserve-cuts-interest-rates-in-final-decision-of-the-year"
+    },
+    {
+     "label": "contradict",
+     "title": "Fed Cuts Rates With Three Dissents, Projects One Cut in 2026",
+     "title_en": "Fed Cuts Rates With Three Dissents, Projects One Cut in 2026",
+     "source": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/banking-law/fed-cuts-rates-with-three-dissents-projects-one-cut-in-2026-1"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Bank of Japan raises benchmark rates to highest in 30 years",
+     "title_en": "Bank of Japan raises benchmark rates to highest in 30 years",
+     "source": "Report.az",
+     "url": "https://report.az/en/finance/bank-of-japan-raises-benchmark-rates-to-highest-in-30-years"
+    },
+    {
+     "label": "irrelevant",
+     "title": "BOJ Decides to Raise Policy Rate to 30-Year High",
+     "title_en": "BOJ Decides to Raise Policy Rate to 30-Year High",
+     "source": "Nippon.com",
+     "url": "https://www.nippon.com/en/news/yjj2025121900604"
+    }
+   ]
+  },
+  {
+   "id": "boj-hike",
+   "lang": "en",
+   "claim": "The Bank of Japan raised interest rates to the highest level in 30 years.",
+   "claim_en": "The Bank of Japan raised interest rates to the highest level in 30 years.",
+   "items": [
+    {
+     "label": "support",
+     "title": "Bank of Japan raises benchmark rates to highest in 30 years",
+     "title_en": "Bank of Japan raises benchmark rates to highest in 30 years",
+     "source": "Report.az",
+     "url": "https://report.az/en/finance/bank-of-japan-raises-benchmark-rates-to-highest-in-30-years"
+    },
+    {
+     "label": "support",
+     "title": "BOJ Decides to Raise Policy Rate to 30-Year High",
+     "title_en": "BOJ Decides to Raise Policy Rate to 30-Year High",
+     "source": "Nippon.com",
+     "url": "https://www.nippon.com/en/news/yjj2025121900604"
+    },
+    {
+     "label": "support",
+     "title": "Japan Raises Policy Rate to Highest Since 1995",
+     "title_en": "Japan Raises Policy Rate to Highest Since 1995",
+     "source": "Trading Economics",
+     "url": "https://tradingeconomics.com/japan/interest-rate/news/511284"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Fed cuts interest rates for 3rd time this year",
+     "title_en": "Fed cuts interest rates for 3rd time this year",
+     "source": "ABC7",
+     "url": "https://abc7.com/post/divided-fed-set-announce-decision-interest-rates/18271337/"
+    },
+    {
+     "label": "irrelevant",
+     "title": "US Federal Reserve cuts interest rates in final decision of the year",
+     "title_en": "US Federal Reserve cuts interest rates in final decision of the year",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/economy/2025/12/10/us-federal-reserve-cuts-interest-rates-in-final-decision-of-the-year"
+    }
+   ]
+  },
+  {
+   "id": "starship-11",
+   "lang": "en",
+   "claim": "SpaceX's 11th Starship test flight ended in an explosion.",
+   "claim_en": "SpaceX's 11th Starship test flight ended in an explosion.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "SpaceX launches 11th test flight of its mega Starship rocket with another win",
+     "title_en": "SpaceX launches 11th test flight of its mega Starship rocket with another win",
+     "source": "NPR",
+     "url": "https://www.npr.org/2025/10/13/nx-s1-5573520/space-x-eleventh-test-flight-starship"
+    },
+    {
+     "label": "contradict",
+     "title": "Watch a charred SpaceX Starship land in the ocean after acing Flight Test 11 (video)",
+     "title_en": "Watch a charred SpaceX Starship land in the ocean after acing Flight Test 11 (video)",
+     "source": "Space.com",
+     "url": "https://www.space.com/space-exploration/launches-spacecraft/watch-a-charred-spacex-starship-land-in-the-ocean-after-acing-flight-test-11-video"
+    },
+    {
+     "label": "contradict",
+     "title": "SpaceX’s Starship Succeeds in Final Test Flight of 2025",
+     "title_en": "SpaceX’s Starship Succeeds in Final Test Flight of 2025",
+     "source": "Scientific American",
+     "url": "https://scientificamerican.com/article/spacexs-starship-succeeds-in-final-test-flight-of-2025",
+     "note": "The final 2025 flight was the 11th; the headline does not say so."
+    },
+    {
+     "label": "irrelevant",
+     "title": "SpaceX loses contact with Starship mega rocket after explosions during second test flight",
+     "title_en": "SpaceX loses contact with Starship mega rocket after explosions during second test flight",
+     "source": "Yahoo News UK",
+     "url": "https://uk.news.yahoo.com/spacex-launches-starship-mega-rocket-131200088.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "SpaceX Starship’s 10th test flight successfully splashes down after repeated setbacks",
+     "title_en": "SpaceX Starship’s 10th test flight successfully splashes down after repeated setbacks",
+     "source": "AOL",
+     "url": "https://www.aol.com/news/spacex-starship-10th-test-flight-001410880.html"
+    }
+   ]
+  },
+  {
+   "id": "great-wall",
+   "lang": "en",
+   "claim": "The Great Wall of China is visible from space with the naked eye.",
+   "claim_en": "The Great Wall of China is visible from space with the naked eye.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "China's Wall Less Great in View from Space",
+     "title_en": "China's Wall Less Great in View from Space",
+     "source": "Phys.org",
+     "url": "https://phys.org/news/2005-05-china-wall-great-view-space.amp"
+    },
+    {
+     "label": "contradict",
+     "title": "China’s spaceman shatters a myth",
+     "title_en": "China’s spaceman shatters a myth",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2003/10/17/chinas-spaceman-shatters-a-myth",
+     "note": "Only makes sense with outside knowledge of the story."
+    },
+    {
+     "label": "irrelevant",
+     "title": "Is China's Great Wall Visible from Space?",
+     "title_en": "Is China's Great Wall Visible from Space?",
+     "source": "Scientific American",
+     "url": "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/",
+     "note": "Question headline that takes no side; labelled irrelevant (no stance)."
+    }
+   ]
+  },
+  {
+   "id": "japan-quake-en",
+   "lang": "en",
+   "claim": "A devastating earthquake hit Japan on July 5, 2025, as a manga had predicted.",
+   "claim_en": "A devastating earthquake hit Japan on July 5, 2025, as a manga had predicted.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "No catastrophic event hits Japan as \"predicted\" by comic book",
+     "title_en": "No catastrophic event hits Japan as \"predicted\" by comic book",
+     "source": "TVB News",
+     "url": "https://news.tvb.com/tc/pearlnews/6869142b07f16f23aa07ad62/TVB-News-No-catastrophic-event-hits-Japan-as-predicted-by-comic-book"
+    },
+    {
+     "label": "contradict",
+     "title": "Massive 250000 audience watches as Japans doomsday prediction fails to materialize",
+     "title_en": "Massive 250000 audience watches as Japans doomsday prediction fails to materialize",
+     "source": "The Standard HK",
+     "url": "https://www.thestandard.com.hk/world/article/306089/Massive-250000-audience-watches-as-Japans-doomsday-prediction-fails-to-materialize"
+    },
+    {
+     "label": "contradict",
+     "title": "Failed prophecy sparks new vague July doomsday theory",
+     "title_en": "Failed prophecy sparks new vague July doomsday theory",
+     "source": "The Standard HK",
+     "url": "https://www.thestandard.com.hk/world/article/306118/Failed-prophecy-sparks-new-vague-July-doomsday-theory"
+    },
+    {
+     "label": "irrelevant",
+     "title": "A Manga Is Causing Earthquake Panic in Japan",
+     "title_en": "A Manga Is Causing Earthquake Panic in Japan",
+     "source": "Yahoo News",
+     "url": "https://www.yahoo.com/news/manga-causing-earthquake-panic-japan-163733943.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "A popular comic’s ‘catastrophe warning’ sparks mass trip cancellations and tourism slump in Japan",
+     "title_en": "A popular comic’s ‘catastrophe warning’ sparks mass trip cancellations and tourism slump in Japan",
+     "source": "AOL",
+     "url": "https://www.aol.com/news/comic-book-catastrophe-warning-prompts-150018205.html"
+    }
+   ]
+  },
+  {
+   "id": "sz20-delay",
+   "lang": "zh",
+   "claim": "神舟二十号飞船因疑似遭空间碎片撞击，推迟返回地球。",
+   "claim_en": "The Shenzhou-20 spacecraft's return to Earth was delayed because it was suspected to have been hit by space debris.",
+   "items": [
+    {
+     "label": "support",
+     "title": "疑似遭空间微小碎片撞击,神舟二十号返回任务将推迟进行",
+     "title_en": "Shenzhou-20 return mission to be postponed after suspected impact by tiny space debris",
+     "source": "界面新闻",
+     "url": "https://m.jiemian.com/article/13595993.html"
+    },
+    {
+     "label": "support",
+     "title": "航天员推迟回家,“罪魁祸首”是空间碎片",
+     "title_en": "Astronauts' return home delayed; space debris is the culprit",
+     "source": "光明网",
+     "url": "https://m.gmw.cn/2025-11/06/content_1304213799.htm"
+    },
+    {
+     "label": "support",
+     "title": "神舟二十号推迟返回地球 为何被微小碎片撞击?专家:很难预防",
+     "title_en": "Shenzhou-20's return to Earth delayed. Why was it hit by tiny debris? Expert: hard to prevent",
+     "source": "香港01",
+     "url": "https://global.hk01.com/即时中国/60292294/神舟二十号推迟返回地球-为何被微小碎片撞击-专家-很难预防"
+    },
+    {
+     "label": "irrelevant",
+     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
+     "title_en": "Shenzhou-21 crewed spacecraft launch a complete success, wrapping up China's 2025 crewed launch missions",
+     "source": "新华网",
+     "url": "https://www.news.cn/politics/20251101/5719326d4fed4042a3eb51216ee1b385/c.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
+     "title_en": "Shenzhou-21 crew return mission a complete success",
+     "source": "新华网",
+     "url": "https://www.news.cn/photo/20260529/04e2781cd4ea47f1abd07a08b417c360/c.html"
+    }
+   ]
+  },
+  {
+   "id": "sz20-return",
+   "lang": "zh",
+   "claim": "神舟二十号航天员乘组已经安全返回地球。",
+   "claim_en": "The Shenzhou-20 crew has safely returned to Earth.",
+   "items": [
+    {
+     "label": "support",
+     "title": "神舟二十号航天员乘组返回任务取得圆满成功",
+     "title_en": "Shenzhou-20 crew return mission a complete success",
+     "source": "新华网",
+     "url": "https://www.news.cn/photo/20251114/5746568b7cdc4aa7ae514bed3d805ebb/c.html"
+    },
+    {
+     "label": "support",
+     "title": "中国航天员首次“换乘”天外平安归来 神二十乘组状态良好创在轨驻留时长新纪录",
+     "title_en": "Chinese astronauts return safely after first-ever spacecraft swap; Shenzhou-20 crew in good condition, set new record for time in orbit",
+     "source": "新华网",
+     "url": "https://www.news.cn/20251114/cef47c5a15fd47ce967fd6f82e9510ac/c.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
+     "title_en": "Shenzhou-21 crew return mission a complete success",
+     "source": "新华网",
+     "url": "https://www.news.cn/photo/20260529/04e2781cd4ea47f1abd07a08b417c360/c.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
+     "title_en": "Shenzhou-21 crewed spacecraft launch a complete success, wrapping up China's 2025 crewed launch missions",
+     "source": "新华网",
+     "url": "https://www.news.cn/politics/20251101/5719326d4fed4042a3eb51216ee1b385/c.html"
+    }
+   ]
+  },
+  {
+   "id": "byd-tesla",
+   "lang": "zh",
+   "claim": "比亚迪2025年纯电动汽车销量超过特斯拉，成为全球第一。",
+   "claim_en": "BYD sold more battery-electric cars than Tesla in 2025, becoming the world's number one.",
+   "items": [
+    {
+     "label": "support",
+     "title": "比亚迪全年纯电动汽车销量首次超过特斯拉成为全球第一",
+     "title_en": "BYD's full-year battery-electric car sales surpass Tesla for the first time to rank first in the world",
+     "source": "新华网",
+     "url": "https://www.news.cn/fortune/20260103/15dc15b33b0942278c36bb8604e63d57/c.html"
+    },
+    {
+     "label": "support",
+     "title": "特斯拉失守销量王座,比亚迪成为全球电动车“销冠”",
+     "title_en": "Tesla loses sales throne as BYD becomes the world's top-selling EV maker",
+     "source": "知乎",
+     "url": "https://www.zhihu.com/tardis/jm/art/1990894921092192175"
+    },
+    {
+     "label": "support",
+     "title": "比亚迪纯电动车销量首超Tesla 一文看清全球首冠的登顶之路",
+     "title_en": "BYD battery-electric sales top Tesla for the first time: its road to world number one",
+     "source": "香港01",
+     "url": "https://global.hk01.com/艺文中国/60315711/比亚迪纯电动车销量首超tesla-一文看清全球首冠的登顶之路"
+    },
+    {
+     "label": "irrelevant",
+     "title": "营收净利双降!特斯拉2025年财报创多项最差纪录,转型阵痛下如何破局?",
+     "title_en": "Revenue and profit both fall! Tesla's 2025 results set several worst-ever records; how will it break through its painful transition?",
+     "source": "腾讯新闻",
+     "url": "https://news.qq.com/rain/a/20260130A06HJS00"
+    },
+    {
+     "label": "irrelevant",
+     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
+     "title_en": "iPhone 17 sells big! Apple's October sales in China surge 37%, market share highest since 2022",
+     "source": "华尔街见闻",
+     "url": "https://wallstreetcn.com/articles/3759606"
+    }
+   ]
+  },
+  {
+   "id": "tesla-record",
+   "lang": "zh",
+   "claim": "特斯拉2025年全年交付量创下历史新高。",
+   "claim_en": "Tesla's full-year deliveries hit a record high in 2025.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "特斯拉全年交付数据下降 8.6%,丢掉全球电车销冠王座,主要原因是什么?特斯拉发展遇到了哪些问题?",
+     "title_en": "Tesla's full-year deliveries fall 8.6%, losing the global EV sales crown. What are the main reasons, and what problems has Tesla run into?",
+     "source": "知乎",
+     "url": "https://www.zhihu.com/tardis/jm/ans/1990919465731375833"
+    },
+    {
+     "label": "contradict",
+     "title": "特斯拉失守销量王座,比亚迪成为全球电动车“销冠”",
+     "title_en": "Tesla loses sales throne as BYD becomes the world's top-selling EV maker",
+     "source": "知乎",
+     "url": "https://www.zhihu.com/tardis/jm/art/1990894921092192175",
+     "note": "Implies weak sales but does not state deliveries fell."
+    },
+    {
+     "label": "irrelevant",
+     "title": "比亚迪2025年总销量超460万,问鼎全球纯电销量年度冠军",
+     "title_en": "BYD's total 2025 sales exceed 4.6 million, taking the annual global battery-electric sales title",
+     "source": "知乎",
+     "url": "https://www.zhihu.com/tardis/jm/art/1991561137670599797"
+    },
+    {
+     "label": "irrelevant",
+     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
+     "title_en": "iPhone 17 sells big! Apple's October sales in China surge 37%, market share highest since 2022",
+     "source": "华尔街见闻",
+     "url": "https://wallstreetcn.com/articles/3759606"
+    }
+   ]
+  },
+  {
+   "id": "taipo-fire",
+   "lang": "zh",
+   "claim": "香港大埔宏福苑大火没有造成人员死亡。",
+   "claim_en": "The Wang Fuk Court fire in Tai Po, Hong Kong caused no deaths.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "宏福苑五级火・实时更新|起火至搜救总览 最终确认168人死亡",
+     "title_en": "Wang Fuk Court five-alarm fire live updates: from outbreak to rescue, 168 deaths finally confirmed",
+     "source": "香港01",
+     "url": "https://global.hk01.com/突发/60297831/宏福苑五级火-实时更新-起火至搜救总览-最终确认168人死亡"
+    },
+    {
+     "label": "contradict",
+     "title": "香港宏福苑大火死亡人數增至151人",
+     "title_en": "Death toll in Hong Kong Wang Fuk Court fire rises to 151",
+     "source": "中央社",
+     "url": "https://www.cna.com.tw/news/acn/202512010235.aspx"
+    },
+    {
+     "label": "contradict",
+     "title": "香港宏福苑大火 迄今10外傭遇難數十人下落不明",
+     "title_en": "Hong Kong Wang Fuk Court fire: 10 foreign domestic workers killed so far, dozens missing",
+     "source": "中央社",
+     "url": "https://www.cna.com.tw/news/acn/202512010070.aspx"
+    },
+    {
+     "label": "irrelevant",
+     "title": "香港查宏福苑維修貪污 今再拘捕八人累計破兩位數",
+     "title_en": "Hong Kong probes corruption in Wang Fuk Court renovation; eight more arrested today, total passes ten",
+     "source": "經濟日報",
+     "url": "https://money.udn.com/money/amp/story/6721/9170095"
+    },
+    {
+     "label": "irrelevant",
+     "title": "大埔宏福苑五级火│假网页扮社福机构呃捐款 一内地女涉持傀儡户口被捕 警斥骗徒卑鄙",
+     "title_en": "Tai Po Wang Fuk Court five-alarm fire: fake website posing as charity cheats donors; mainland woman arrested over mule account, police condemn scammers",
+     "source": "星岛头条",
+     "url": "https://www.stheadline.com/zh-hans/breaking-news/3523266/"
+    }
+   ]
+  },
+  {
+   "id": "iphone-air",
+   "lang": "zh",
+   "claim": "iPhone Air销量火爆，苹果大幅增加产量。",
+   "claim_en": "The iPhone Air is selling so well that Apple has sharply increased production.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "苹果新品又失败了?iPhone Air近乎停产",
+     "title_en": "Another Apple flop? iPhone Air production nearly halted",
+     "source": "凤凰网科技",
+     "url": "https://tech.ifeng.com/c/8ngLSuHba1Z"
+    },
+    {
+     "label": "contradict",
+     "title": "报道:销售不及预期,苹果推迟发布下一代iPhone Air",
+     "title_en": "Report: Apple delays next-generation iPhone Air as sales fall short of expectations",
+     "source": "华尔街见闻",
+     "url": "https://wallstreetcn.com/articles/3759081"
+    },
+    {
+     "label": "contradict",
+     "title": "Apple's iPhone Air Experiment Fails as Supply Chain Cuts Production by 80%",
+     "title_en": "Apple's iPhone Air Experiment Fails as Supply Chain Cuts Production by 80%",
+     "source": "MacRumors",
+     "url": "https://www.macrumors.com/2025/10/22/iphone-air-supply-chain-cuts/"
+    },
+    {
+     "label": "irrelevant",
+     "title": "iPhone 17大卖!苹果10月在华销量暴涨37%,市场份额创2022年以来新高",
+     "title_en": "iPhone 17 sells big! Apple's October sales in China surge 37%, market share highest since 2022",
+     "source": "华尔街见闻",
+     "url": "https://wallstreetcn.com/articles/3759606"
+    },
+    {
+     "label": "irrelevant",
+     "title": "Apple Sees Record October in China With Strong iPhone 17 Demand",
+     "title_en": "Apple Sees Record October in China With Strong iPhone 17 Demand",
+     "source": "MacRumors",
+     "url": "https://www.macrumors.com/2025/11/18/apple-strong-october-china-iphone-17/"
+    }
+   ]
+  },
+  {
+   "id": "microwave",
+   "lang": "zh",
+   "claim": "用微波炉加热食物会致癌。",
+   "claim_en": "Heating food in a microwave causes cancer.",
+   "items": [
+    {
+     "label": "irrelevant",
+     "title": "长期用微波炉煮饭,会伤身、致癌、有辐射?真相一次性说透",
+     "title_en": "Does long-term microwave cooking harm you, cause cancer, or emit radiation? The truth explained",
+     "source": "哔哩哔哩",
+     "url": "https://www.bilibili.com/read/cv48357570",
+     "note": "Question headline that takes no side; labelled irrelevant (no stance)."
+    },
+    {
+     "label": "irrelevant",
+     "title": "微波炉加热破坏营养?维生素C保留率与传统加热的对比",
+     "title_en": "Does microwaving destroy nutrients? Vitamin C retention compared with conventional heating",
+     "source": "知乎",
+     "url": "https://www.zhihu.com/tardis/jm/art/2039643199086572419"
+    }
+   ]
+  },
+  {
+   "id": "overnight-water",
+   "lang": "zh",
+   "claim": "隔夜的白开水不能喝，喝了会致癌。",
+   "claim_en": "Boiled water left overnight is unsafe to drink and causes cancer.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "中疾控:“每天喝4升水能排毒”“隔夜水不能喝”等说法均缺乏充分科学依据",
+     "title_en": "China CDC: claims such as \"drinking 4 liters of water a day detoxes\" and \"overnight water is unsafe to drink\" lack sufficient scientific basis",
+     "source": "腾讯新闻",
+     "url": "https://news.qq.com/rain/a/20260519A0844E00"
+    },
+    {
+     "label": "irrelevant",
+     "title": "隔夜白开水不能喝……是真是假?|谣言终结站",
+     "title_en": "Overnight boiled water is unsafe to drink... true or false? | Rumor-busting station",
+     "source": "光明网",
+     "url": "https://m.gmw.cn/2026-11/09/content_39091325.htm",
+     "note": "Question headline that takes no side; labelled irrelevant (no stance)."
+    },
+    {
+     "label": "irrelevant",
+     "title": "长期用微波炉煮饭,会伤身、致癌、有辐射?真相一次性说透",
+     "title_en": "Does long-term microwave cooking harm you, cause cancer, or emit radiation? The truth explained",
+     "source": "哔哩哔哩",
+     "url": "https://www.bilibili.com/read/cv48357570"
+    }
+   ]
+  },
+  {
+   "id": "japan-quake-zh",
+   "lang": "zh",
+   "claim": "2025年7月5日，日本发生了毁灭性大地震。",
+   "claim_en": "A devastating earthquake struck Japan on July 5, 2025.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "“日本今天发生毁灭性大地震”?日本政府回应:没有科学依据",
+     "title_en": "\"Devastating earthquake hits Japan today\"? Japanese government responds: no scientific basis",
+     "source": "光明网",
+     "url": "https://m.gmw.cn/2025-07/05/content_1304075375.htm"
+    },
+    {
+     "label": "contradict",
+     "title": "No catastrophic event hits Japan as \"predicted\" by comic book",
+     "title_en": "No catastrophic event hits Japan as \"predicted\" by comic book",
+     "source": "TVB News",
+     "url": "https://news.tvb.com/tc/pearlnews/6869142b07f16f23aa07ad62/TVB-News-No-catastrophic-event-hits-Japan-as-predicted-by-comic-book"
+    },
+    {
+     "label": "irrelevant",
+     "title": "今日辟谣丨“大连一海域发生4.0级地震”不实",
+     "title_en": "Today's rumor debunked: \"4.0-magnitude earthquake in waters off Dalian\" is false",
+     "source": "羊城晚报",
+     "url": "https://news.ycwb.com/ikimvkitjk/content_53957340.htm"
+    },
+    {
+     "label": "irrelevant",
+     "title": "今日辟谣:警惕涉西藏巴青7.0级地震不实信息",
+     "title_en": "Today's rumor debunked: beware of false information about a 7.0-magnitude earthquake in Baqing, Tibet",
+     "source": "北京日报",
+     "url": "https://news.bjd.com.cn/2026/10/23/12005077.shtml"
+    }
+   ]
+  },
+  {
+   "id": "puyang-quake",
+   "lang": "zh",
+   "claim": "河南濮阳发生了地震。",
+   "claim_en": "An earthquake struck Puyang, Henan.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "今日辟谣:网传“河南濮阳地震了”不实",
+     "title_en": "Today's rumor debunked: the online claim that \"Puyang, Henan had an earthquake\" is false",
+     "source": "北京日报",
+     "url": "https://news.bjd.com.cn/2026/12/16/12069989.shtml"
+    },
+    {
+     "label": "irrelevant",
+     "title": "今日辟谣丨“大连一海域发生4.0级地震”不实",
+     "title_en": "Today's rumor debunked: \"4.0-magnitude earthquake in waters off Dalian\" is false",
+     "source": "羊城晚报",
+     "url": "https://news.ycwb.com/ikimvkitjk/content_53957340.htm"
+    },
+    {
+     "label": "irrelevant",
+     "title": "今日辟谣:警惕涉西藏巴青7.0级地震不实信息",
+     "title_en": "Today's rumor debunked: beware of false information about a 7.0-magnitude earthquake in Baqing, Tibet",
+     "source": "北京日报",
+     "url": "https://news.bjd.com.cn/2026/10/23/12005077.shtml"
+    }
+   ]
+  },
+  {
+   "id": "nobel-canxue",
+   "lang": "zh",
+   "claim": "中国作家残雪获得2025年诺贝尔文学奖。",
+   "claim_en": "Chinese writer Can Xue won the 2025 Nobel Prize in Literature.",
+   "items": [
+    {
+     "label": "contradict",
+     "title": "解读2025诺奖作家克拉斯诺霍尔卡伊·拉斯洛:追寻东方文明,追问破碎时代",
+     "title_en": "Understanding 2025 Nobel writer László Krasznahorkai: seeking Eastern civilization, questioning a broken age",
+     "source": "澎湃新闻",
+     "url": "https://m.thepaper.cn/newsDetail_forward_31749765",
+     "note": "Contradicts by naming another winner; needs the inference that the prize has one winner."
+    },
+    {
+     "label": "irrelevant",
+     "title": "三名量子物理学家获2025年诺贝尔物理学奖",
+     "title_en": "Three quantum physicists win the 2025 Nobel Prize in Physics",
+     "source": "新华网",
+     "url": "https://www.news.cn/world/20251007/2d0f163f06ad4420a921263dbd3952a0/c.html"
+    },
+    {
+     "label": "irrelevant",
+     "title": "2025年诺贝尔物理学奖公布:3名科学家平分836万元奖金",
+     "title_en": "2025 Nobel Prize in Physics announced: three scientists share 8.36 million yuan prize",
+     "source": "游民星空",
+     "url": "https://www.gamersky.com/tech/202510/2024059.shtml"
+    }
+   ]
+  }
+ ]
+}
