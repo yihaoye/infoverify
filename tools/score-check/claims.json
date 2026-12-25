@@ -1,0 +1,433 @@
+[
+ {
+  "set": "covered",
+  "claim": "Amazon is cutting hundreds more corporate jobs.",
+  "items": [
+   {
+    "title": "Amazon cuts hundreds more corporate jobs in HR and retail",
+    "domain": "geekwire.com",
+    "retrieved_at": "Tue, 01 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Amazon cutting hundreds more corporate positions in another round of job cuts",
+    "domain": "krem.com",
+    "retrieved_at": "Wed, 02 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Amazon cuts hundreds more corporate jobs",
+    "domain": "axios.com",
+    "retrieved_at": "Wed, 02 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "Amazon cuts hundreds more jobs, adding to thousands of layoffs in Washington",
+    "domain": "king5.com",
+    "retrieved_at": "Wed, 02 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Amazon cuts hundreds more jobs, hits popular reading platform",
+    "domain": "thestreet.com",
+    "retrieved_at": "Fri, 04 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "Amazon cuts hundreds of jobs in retail division",
+    "domain": "seattletimes.com",
+    "retrieved_at": "Fri, 09 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Amazon confirms another 'few hundred' corporate layoffs amid restructuring, AI push",
+    "domain": "komonews.com",
+    "retrieved_at": "Wed, 02 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "covered",
+  "claim": "Oracle is considering cutting more than 41,000 jobs.",
+  "items": [
+   {
+    "title": "Oracle may cut global workforce below 100,000, putting 41,000 jobs at risk: Report - People Matters - HR News",
+    "domain": "peoplematters.in",
+    "retrieved_at": "Wed, 23 Dec 2026 03:07:53 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle likely to cut 41,000 jobs amid massive AI infrastructure spending",
+    "domain": "moneycontrol.com",
+    "retrieved_at": "Thu, 24 Dec 2026 06:29:09 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle Could Cut 41,000 More Jobs Amid AI Investments And Employee Workload Concerns",
+    "domain": "in.mashable.com",
+    "retrieved_at": "Thu, 24 Dec 2026 03:23:30 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle weighs more than 41,000 job cuts amid AI spending surge",
+    "domain": "computing.co.uk",
+    "retrieved_at": "Thu, 24 Dec 2026 10:40:10 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle Weighs Cutting 41,000 More Jobs To Fund Its AI Bet: Report",
+    "domain": "ndtvprofit.com",
+    "retrieved_at": "Thu, 24 Dec 2026 12:08:36 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Is Oracle planning to sack 41,000 more employees?",
+    "domain": "firstpost.com",
+    "retrieved_at": "Thu, 24 Dec 2026 07:59:38 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle Reportedly Considers 41,000 Job Cuts Amid $95B AI Investment",
+    "domain": "clashreport.com",
+    "retrieved_at": "Thu, 24 Dec 2026 13:57:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Oracle layoffs soon? Larry Ellison's $263 billion AI bet sparks fears of 41,000 more job cuts as employees",
+    "domain": "m.economictimes.com",
+    "retrieved_at": "Wed, 23 Dec 2026 18:12:39 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "covered",
+  "claim": "字节跳动2026年上半年净利润因为AI投入增加而下降。",
+  "items": [
+   {
+    "title": "因加大AI投入，字节跳动2026上半年净利润下降",
+    "domain": "tech.ifeng.com",
+    "retrieved_at": "Tue, 15 Sep 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "字节跳动被曝上半年因AI投资致净利同比下滑，净利润率降至16.7%",
+    "domain": "thepaper.cn",
+    "retrieved_at": "Tue, 15 Sep 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "字节跳动上半年营收增长30%，AI投入挤压利润",
+    "domain": "qianjia.com",
+    "retrieved_at": "Thu, 17 Sep 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "字节跳动上半年营收同比增30% 净利润下滑 海外收入占比超30%",
+    "domain": "news.qq.com",
+    "retrieved_at": "Tue, 15 Sep 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "万国数据474亿有息负债压顶，靠DayOne赚了30亿、AI算力爆发主营利润却下滑",
+    "domain": "mp.ofweek.com",
+    "retrieved_at": "Wed, 18 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "covered",
+  "claim": "台风“红霞”在广东惠州登陆。",
+  "items": [
+   {
+    "title": "“红霞”在惠州市惠东县平海镇登陆，成为今年首个在广东登陆的台风",
+    "domain": "m.21jingji.com",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "登陆了！台风“红霞”已登陆广东惠州沿海 为今年来登陆我国最强台风",
+    "domain": "news.weather.com.cn",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "台风“红霞”在广东惠州登陆，近十年登陆珠江口以东最强！今年首个台风红色预警发布",
+    "domain": "shobserver.cn",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "台风“红霞”在广东惠州登陆",
+    "domain": "news.cn",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "今年最强台风“红霞”登陆中国广东 逾71万人疏散",
+    "domain": "bbc.com",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": 0.3
+   },
+   {
+    "title": "首个红色预警 “红霞”成今年以来登陆我国最强台风",
+    "domain": "stdaily.com",
+    "retrieved_at": "Sun, 26 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "台风“红霞”已登陆，最新路径发布！中央气象台4预警齐发",
+    "domain": "cls.cn",
+    "retrieved_at": "Mon, 21 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "covered",
+  "claim": "Australia banned social media for children under 16.",
+  "items": [
+   {
+    "title": "One year on, has Australia’s social media ban for under-16s worked?",
+    "domain": "aljazeera.com",
+    "retrieved_at": "Wed, 09 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0
+   },
+   {
+    "title": "Australia's under-16 social media ban faces compliance challenges",
+    "domain": "cbsnews.com",
+    "retrieved_at": "Sun, 25 Oct 2026 07:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "Children's digital lives 'broadly unchanged' after Australia social media ban, government study says",
+    "domain": "bbc.com",
+    "retrieved_at": "Thu, 10 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.3
+   },
+   {
+    "title": "A year after Australia banned them from social media, kids say they’re still scrolling",
+    "domain": "nbcnews.com",
+    "retrieved_at": "Thu, 10 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "From Australia to Europe, countries move to curb children's social media access",
+    "domain": "reuters.com",
+    "retrieved_at": "Tue, 08 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.3
+   },
+   {
+    "title": "UK announces ban on social media for children under 16",
+    "domain": "pbs.org",
+    "retrieved_at": "Tue, 08 Dec 2026 08:00:00 GMT",
+    "source_credibility": 0.22
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "理想汽车因动力电池问题召回车辆，并向车主赔偿4000元。",
+  "items": [
+   {
+    "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
+    "domain": "auto.news18a.com",
+    "retrieved_at": "Mon, 16 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "理想汽车法务部声明网传动力电池召回及4000元赔偿信息均属虚构",
+    "domain": "auto.news18a.com",
+    "retrieved_at": "Tue, 17 Nov 2026 01:47:25 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
+    "domain": "chejiahao.m.autohome.com.cn",
+    "retrieved_at": "Tue, 22 Dec 2026 11:33:45 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "理想辟谣电池召回及 4000 元赔偿",
+    "domain": "auto.ifeng.com",
+    "retrieved_at": "Tue, 17 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "The Pfizer vaccine causes infertility.",
+  "items": [
+   {
+    "title": "No, there isn’t evidence that Pfizer’s vaccine causes infertility. (Published 2020)",
+    "domain": "nytimes.com",
+    "retrieved_at": "Thu, 28 Jan 2021 08:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "The Infodemic: Claim that Pfizer Vaccine Causes Infertility Is False - VOA - Voice of America English News",
+    "domain": "voanews.com",
+    "retrieved_at": "Thu, 10 Dec 2020 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "Vaccines cause autism.",
+  "items": [
+   {
+    "title": "Most Americans do not believe childhood vaccines cause autism, poll finds",
+    "domain": "washingtonpost.com",
+    "retrieved_at": "Wed, 30 Sep 2026 07:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "New research suggests vaccines could help prevent autism",
+    "domain": "gavi.org",
+    "retrieved_at": "Thu, 01 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "5G towers spread the coronavirus.",
+  "items": [
+   {
+    "title": "5G cell towers torched in U.K. amid bogus coronavirus theories",
+    "domain": "nbcnews.com",
+    "retrieved_at": "Mon, 06 Apr 2020 07:00:00 GMT",
+    "source_credibility": 0.22
+   },
+   {
+    "title": "Conspiracy theorists burn 5G towers claiming link to virus",
+    "domain": "pbs.org",
+    "retrieved_at": "Tue, 21 Apr 2020 07:00:00 GMT",
+    "source_credibility": 0.22
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "The Earth is flat.",
+  "items": [
+   {
+    "title": "Dec. 12: Author of ‘The Earth Is Flat?’ to Appear at Castaic Library",
+    "domain": "scvnews.com",
+    "retrieved_at": "Thu, 10 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "\"He wants to say the Earth is flat, so be it\" – LeBron James stood by Kyrie Irving amid flat-Earth controversy",
+    "domain": "sports.yahoo.com",
+    "retrieved_at": "Thu, 29 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "喝高度白酒可以杀死新冠病毒。",
+  "items": [
+   {
+    "title": "饮用高度酒能抵抗新型冠状病毒？这些是假的，转发辟谣！",
+    "domain": "society.people.com.cn",
+    "retrieved_at": "Thu, 23 Jan 2020 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "false",
+  "claim": "Bill Gates put microchips in COVID vaccines.",
+  "items": [
+   {
+    "title": "Coronavirus: Bill Gates ‘microchip’ conspiracy theory and other vaccine claims fact-checked",
+    "domain": "bbc.com",
+    "retrieved_at": "Fri, 29 May 2020 07:00:00 GMT",
+    "source_credibility": 0.3
+   },
+   {
+    "title": "20% of Americans believe the conspiracy theory that microchips are inside the COVID-19 vaccines, says YouGov study",
+    "domain": "businessinsider.com",
+    "retrieved_at": "Sun, 18 Jul 2021 07:00:00 GMT",
+    "source_credibility": 0.22
+   }
+  ]
+ },
+ {
+  "set": "rare",
+  "claim": "The Dunmore village library in Galway extended its Tuesday opening hours to 9 pm.",
+  "items": []
+ },
+ {
+  "set": "rare",
+  "claim": "My neighbour's bakery on Elm Street won a regional croissant prize last week.",
+  "items": []
+ },
+ {
+  "set": "rare",
+  "claim": "杭州西溪路一家小面馆昨天给环卫工人免费送了200碗面。",
+  "items": []
+ },
+ {
+  "set": "rare",
+  "claim": "Scientists at the University of Tartu trained goldfish to play chess.",
+  "items": []
+ },
+ {
+  "set": "samename",
+  "claim": "The Amazon river turned bright pink near Manaus this week.",
+  "items": []
+ },
+ {
+  "set": "samename",
+  "claim": "Python snakes were found in a Berlin supermarket's banana boxes.",
+  "items": []
+ },
+ {
+  "set": "samename",
+  "claim": "The planet Mercury has magnetic storms.",
+  "items": [
+   {
+    "title": "Planet Mercury Has Magnetic Storms, New Research Shows",
+    "domain": "sci.news",
+    "retrieved_at": "Thu, 31 Mar 2022 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "UAF researcher part of team that proves Mercury has magnetic storms",
+    "domain": "gi.alaska.edu",
+    "retrieved_at": "Wed, 30 Mar 2022 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Mercury got the ultimate sunburn from solar plasma, and that's how we know it has a magnetic field",
+    "domain": "syfy.com",
+    "retrieved_at": "Sun, 24 Apr 2022 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "samename",
+  "claim": "小米价格今年上涨了三成。",
+  "items": [
+   {
+    "title": "小米三季度利润暴跌57%，卢伟冰：这是手机最难的季度",
+    "domain": "mp.ofweek.com",
+    "retrieved_at": "Wed, 25 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "samename",
+  "claim": "Apple harvest in Himachal fell 40% this year.",
+  "items": []
+ }
+]

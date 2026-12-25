@@ -14,6 +14,8 @@ const LOCAL_COPY = {
     hidden: (count) => `${count} result(s) that look unrelated are listed separately below the evidence.`,
     labels: (support, contradict) => `Judging by headlines only, ${support} seem to support the claim and ${contradict} seem to contradict it. A small on-device model added these labels and can be wrong.`,
     noLabels: "No headline clearly takes a side, judging by headlines only.",
+    denials: (count) => `${count} headline(s) call it false or a rumor.`,
+    stanceUnknown: "Whether these articles agree with the claim was not checked.",
     reason: {
       needsDownload: "The relevance filter had not been downloaded when this check ran.",
       failed: "The relevance filter could not run this time. Click ⟳ to try again.",
@@ -45,6 +47,8 @@ const LOCAL_COPY = {
     hidden: (count) => `${count} resultado(s) que no parecen relacionados aparecen aparte, debajo de las evidencias.`,
     labels: (support, contradict) => `Solo por los titulares, ${support} parecen apoyar la afirmación y ${contradict} parecen contradecirla. Estas etiquetas las pone un modelo pequeño en tu dispositivo y pueden ser erróneas.`,
     noLabels: "Solo por los titulares, ninguno toma partido con claridad.",
+    denials: (count) => `${count} titular(es) lo desmienten o lo llaman rumor.`,
+    stanceUnknown: "No se comprobó si estos artículos coinciden con la afirmación.",
     reason: {
       needsDownload: "El filtro de relevancia no se había descargado cuando se hizo esta comprobación.",
       failed: "El filtro de relevancia no pudo ejecutarse esta vez. Haz clic en ⟳ para reintentarlo.",
@@ -76,6 +80,8 @@ const LOCAL_COPY = {
     hidden: (count) => `無関係と思われる結果 ${count} 件は、エビデンスの下に分けて表示しています。`,
     labels: (support, contradict) => `見出しだけで見ると、主張を支持していそうな記事が ${support} 件、反論していそうな記事が ${contradict} 件あります。このラベルは端末上の小さなモデルによるもので、誤る場合があります。`,
     noLabels: "見出しだけでは、明らかに支持または反論している記事はありませんでした。",
+    denials: (count) => `${count} 件の見出しが、誤りまたはデマだとしています。`,
+    stanceUnknown: "これらの記事が主張と一致しているかは確認していません。",
     reason: {
       needsDownload: "この確認の時点では、関連性フィルターがダウンロードされていませんでした。",
       failed: "今回は関連性フィルターを実行できませんでした。⟳ をクリックして再試行してください。",
@@ -107,6 +113,8 @@ const LOCAL_COPY = {
     hidden: (count) => `另有 ${count} 条看起来无关的结果，单独列在证据下方。`,
     labels: (support, contradict) => `只看标题，${support} 条看起来支持这条说法，${contradict} 条看起来反对。标签由本机的小模型判断，可能出错。`,
     noLabels: "只看标题，没有报道明显支持或反对这条说法。",
+    denials: (count) => `其中 ${count} 条标题在辟谣或否认。`,
+    stanceUnknown: "没有判断这些报道是支持还是反对。",
     reason: {
       needsDownload: "核查时，相关性筛选模型还没有下载。",
       failed: "这次未能运行相关性筛选，可以点击 ⟳ 重试。",

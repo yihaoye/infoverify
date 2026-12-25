@@ -120,6 +120,24 @@ export function stanceFromLogits([entailment, neutral, contradiction]) {
   return "related";
 }
 
+// Headlines that say outright that something is false. Checked without a model, so
+// that a debunked rumor does not score as well as a reported event. It misses
+// articles that simply report the opposite.
+const DENIAL = new RegExp([
+  String.raw`\b(?:fact[- ]?check\w*|debunk\w*|hoax\w*|bogus|unfounded|myths?|misinformation|disinformation|conspiracy theor\w+|falsely)\b`,
+  String.raw`\b(?:(?:is|are|was|were) (?:false|not true|untrue)|false (?:claims?|rumou?rs?)|den(?:y|ies|ied))\b`,
+  String.raw`\b(?:no (?:evidence|link)|no,? there (?:is|are)n[’']t)\b`,
+  "辟谣|闢謠|谣言|謠言|造谣|不实|不實|虚构|虛構|假的|假消息|假新闻|假新聞|事实核查|事實查核|否认|否認|(?:没有|缺乏)(?:充分)?科学依据",
+  "デマ|誤情報|偽情報|ファクトチェック|否定",
+  String.raw`\b(?:bulos?|desmiente\w*|es fals[oa]|no hay (?:evidencia|pruebas))\b`
+].join("|"), "iu");
+
+// A claim that is itself a denial would be supported by such headlines.
+export function markDenials(claim, items) {
+  if (DENIAL.test(`${claim.original} ${claim.english}`)) return items;
+  return items.map((item) => (item.stance === "related" && DENIAL.test(item.title) ? { ...item, stance: "contradict" } : item));
+}
+
 export async function labelStances(claim, items, signal) {
   // The headline is the premise, the claim the hypothesis.
   const logits = await scorePairs("stance", items.map((item) => [item.title, claimFor(claim, item)]), signal);

@@ -192,7 +192,7 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   ]);
   const bundle = { items, query: searchQueries.join("; "), summary: "" };
 
-  const ruleScores = buildDeterministicRuleScores(input, bundle, mbfcEntry, {
+  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, bundle, mbfcEntry, {
     modelSpecificity: parsed?.specificity
   });
   const { verdict, confidence } = assessVerdict({
@@ -210,6 +210,8 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
     summary,
     rationale: "",
     rule_scores: ruleScores,
+    score_details: details,
+    overall_score: items.length > 0 ? confidence : null,
     rule_notes: parsed ? normalizeRuleNotes(parsed.rule_notes) : null,
     evidence: mergeEvidenceLists([], items, input),
     news_query: searchQueries.join(", "),

@@ -2,11 +2,12 @@
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
-import { scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
+import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
 import { localCopy } from "./local_copy.js";
 import { searchGoogleNews, summarizeNews } from "./google_news.js";
 import { lookupMbfcEntry, annotateSourceCredibility } from "./mbfc.js";
-import { buildDeterministicRuleScores } from "./scoring.js";
+import { buildDeterministicRuleScores, overallScore } from "./scoring.js";
+import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidenceLists } from "./evidence.js";
 import {
@@ -88,6 +89,9 @@ function describeCoverage(articles, news, translationPending, copy) {
   if (labeled) {
     const { support, contradict } = stanceStats(related);
     lines.push(support + contradict > 0 ? copy.labels(support, contradict) : copy.noLabels);
+  } else if (filtered && found) {
+    const { contradict } = stanceStats(related);
+    lines.push(contradict > 0 ? copy.denials(contradict) : copy.stanceUnknown);
   }
   return {
     verdict_label: found ? (filtered ? copy.pill.related : copy.pill.unfiltered) : errorMessage ? copy.pill.failed : copy.pill.none,
@@ -97,6 +101,8 @@ function describeCoverage(articles, news, translationPending, copy) {
       related: related.length,
       publishers: distinctDomains(related),
       filtered,
+      labeled,
+      denials: labeled ? 0 : stanceStats(related).contradict,
       reason: news.denied ? "newsDenied" : !found && errorMessage ? "newsFailed" : filtered ? "" : reason,
       translationPending: Boolean(translationPending)
     }
@@ -136,12 +142,19 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     timer.time("labeling", labelArticles(claim, filtered, canLabel, signal, onUpdate)),
     lookupMbfcEntry(preparedInput.url || "")
   ]);
-  const related = await annotateSourceCredibility(articles.related);
+  articles.related = await annotateSourceCredibility(markDenials(claim, articles.related));
+  const { related } = articles;
   // Only related articles count towards the scores.
   const bundle = { items: related };
+  const { scores, details } = buildDeterministicRuleScores(preparedInput, bundle, mbfcEntry);
+  // Unfiltered articles may be about something else, and one publisher says too
+  // little: a low score would then read as "false".
+  const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;
   return {
     ...describeCoverage(articles, news, preparedInput.translationPending, copy),
-    rule_scores: buildDeterministicRuleScores(preparedInput, bundle, mbfcEntry),
+    rule_scores: scored ? scores : { ...scores, cross_validation: null, reproducibility: null },
+    score_details: details,
+    overall_score: scored ? overallScore(scores) : null,
     rule_notes: null,
     evidence: mergeEvidenceLists([], [...related, ...articles.offTopic], preparedInput),
     rules_only: !articles.filtered,

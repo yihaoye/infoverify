@@ -11,6 +11,9 @@ export function normalizeResult(payload, mode, input) {
     summary: sanitizeModelText(payload?.summary || payload?.rationale || "—") || "—",
     rationale: sanitizeModelText(payload?.rationale || payload?.summary || "—") || "—",
     rule_scores: normalizeRuleScores(payload?.rule_scores),
+    score_details: payload?.score_details || null,
+    // null when there was too little to score.
+    overall_score: normalizeRuleScore(payload?.overall_score),
     rule_notes: normalizeRuleNotes(payload?.rule_notes),
     // "No related news" must not list the checked page itself as evidence.
     evidence: mode === "local" && payload?.evidence?.length === 0 ? [] : normalizeEvidence(payload?.evidence, input),
@@ -54,10 +57,15 @@ export function errorResult({ input, mode, message, needsSettings = false }) {
 export function normalizeRuleScores(ruleScores) {
   const scores = ruleScores && typeof ruleScores === "object" ? ruleScores : {};
   return {
-    reproducibility: normalizeConfidence(scores.reproducibility ?? scores.repro ?? scores.repeatability),
-    cross_validation: normalizeConfidence(scores.cross_validation ?? scores.cross ?? scores.validation),
-    detail_richness: normalizeConfidence(scores.detail_richness ?? scores.detail ?? scores.dikw)
+    reproducibility: normalizeRuleScore(scores.reproducibility),
+    cross_validation: normalizeRuleScore(scores.cross_validation),
+    detail_richness: normalizeRuleScore(scores.detail_richness)
   };
+}
+
+// null means there was too little to score, which is not the same as 0.
+function normalizeRuleScore(value) {
+  return value == null ? null : normalizeConfidence(value);
 }
 
 export function normalizeRuleNotes(ruleNotes) {
@@ -69,20 +77,9 @@ export function normalizeRuleNotes(ruleNotes) {
   };
 }
 
-export function averageRuleScores(ruleScores) {
-  const values = [
-    ruleScores?.reproducibility,
-    ruleScores?.cross_validation,
-    ruleScores?.detail_richness
-  ].filter((value) => typeof value === "number" && Number.isFinite(value));
-
-  if (values.length === 0) return 0;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
 export function formatScore(score) {
   if (typeof score !== "number" || !Number.isFinite(score)) return "—";
-  return `${Math.round(score * 100)}%`;
+  return `${Math.round(score * 100)}/100`;
 }
 
 export function normalizeEvidence(evidence, input) {

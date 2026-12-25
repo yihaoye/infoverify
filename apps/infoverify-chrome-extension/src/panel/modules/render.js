@@ -132,9 +132,11 @@ export function renderSources(sources) {
 function renderResultCards(payload) {
   const mode = payload?.mode === "cloud" ? "cloud" : "local";
   updateModePill(mode, payload?.rules_only);
-  // Local mode only says what was found, so it shows no verdict or credibility.
+  // Local mode only says what was found, so it shows no verdict.
   setVerdict(payload.verdict_label || payload.verdict, payload.confidence);
-  if (mode === "local") confidenceEl.textContent = "";
+  if (mode === "local") {
+    confidenceEl.textContent = payload.overall_score == null ? "Not enough coverage to score" : `Evidence score ${formatScore(payload.overall_score)}`;
+  }
   summaryEl.textContent = payload.summary || "—";
   const rationale = String(payload.rationale || "").trim();
   const summary = String(payload.summary || "").trim();

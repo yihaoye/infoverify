@@ -50,6 +50,28 @@
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
     .tag { color: var(--accent); font-weight: 600; }
     .tag.contradict { color: var(--bad); }
+    .score { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .value { flex: none; font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .value small { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .score strong { display: block; font-size: 13px; }
+    .score p, .about { color: var(--muted); font-size: 11.5px; }
+    .insufficient { margin-top: 10px; color: var(--muted); font-weight: 600; }
+    .rules { margin-top: 10px; border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary { display: grid; grid-template-columns: 9.5em 1fr 2em 10px; align-items: center; gap: 8px; padding: 9px 0; cursor: pointer; font-weight: 550; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "›"; color: var(--muted); transition: rotate 0.15s; }
+    details[open] summary::after { rotate: 90deg; }
+    summary:hover, summary:hover::after { color: var(--accent); }
+    summary:focus-visible { outline: 2px solid var(--accent); }
+    .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 6px 0 10px; font-size: 12px; }
+    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    dd.minus { color: var(--bad); }
+    details ul { margin: 0 0 4px; }
+    details li:last-child { border-bottom: 0; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
     footer button { padding: 7px 12px; background: none; color: var(--accent); border: 1px solid var(--line); font-weight: 600; }
     footer button:hover { border-color: var(--accent); }
@@ -145,6 +167,60 @@
     return button;
   }
 
+  function itemList(items) {
+    const list = element("ul");
+    for (const item of items) {
+      const link = element("a", "", item.title);
+      // A source without a usable address stays plain text.
+      if (item.url) link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      const byline = element("div", "byline");
+      if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
+      byline.append(item.byline);
+      const row = element("li");
+      row.append(link, byline);
+      list.append(row);
+    }
+    return list;
+  }
+
+  function ruleRow({ id, label, about, value, reasons }, items) {
+    const row = element("details");
+    // Rows with one name close each other, which keeps the card short.
+    row.name = "rules";
+    const summary = element("summary");
+    const bar = element("span", "bar");
+    const fill = element("i");
+    fill.style.width = `${value}%`;
+    bar.append(fill);
+    summary.append(element("span", "", label), bar, element("span", "number", String(value)));
+    const list = element("dl");
+    for (const { text, points } of reasons) {
+      list.append(
+        element("dt", "", text),
+        element("dd", points < 0 ? "minus" : "", points < 0 ? `−${-points}` : `+${points}`)
+      );
+    }
+    row.append(summary, element("p", "about", about), list);
+    // The articles are what the cross-validation score is based on.
+    if (id === "cross_validation" && items.length) row.append(itemList(items));
+    row.addEventListener("toggle", place);
+    return row;
+  }
+
+  function scoreParts(score, items) {
+    const overall = element("div", "score");
+    const value = element("div", "value", String(score.value));
+    value.append(element("small", "", "/100"));
+    const text = element("div");
+    text.append(element("strong", "", score.label), element("p", "", score.note));
+    overall.append(value, text);
+    const rules = element("div", "rules");
+    rules.append(...score.rules.map((rule) => ruleRow(rule, items)));
+    return [overall, rules];
+  }
+
   let finished = false;
 
   function render(view) {
@@ -155,22 +231,10 @@
     if (view.loading) title.append(element("span", "spinner"));
     title.append(element("span", "", view.title));
     const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
-    if (view.items?.length) {
-      const list = element("ul");
-      for (const item of view.items) {
-        const link = element("a", "", item.title);
-        // A source without a usable address stays plain text.
-        if (item.url) link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        const byline = element("div", "byline");
-        if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
-        byline.append(item.byline);
-        const row = element("li");
-        row.append(link, byline);
-        list.append(row);
-      }
-      parts.push(list);
+    if (view.score?.rules) parts.push(...scoreParts(view.score, view.items));
+    else {
+      if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
+      if (view.items?.length) parts.push(itemList(view.items));
     }
     if (finished) {
       const footer = element("footer");
