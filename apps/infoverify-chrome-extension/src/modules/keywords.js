@@ -38,7 +38,7 @@ export function splitSentences(text) {
     .filter(Boolean);
 }
 
-export function cleanQueryTokens(value) {
+function cleanQueryTokens(value) {
   const normalized = String(value || "")
     .normalize("NFKC")
     .replace(/["'`]/g, " ")

@@ -55,7 +55,7 @@ function ratingsFrom(page, ratings) {
 }
 
 // { ratings: [{ level, list }] }, { platform: true }, or null when it is not listed.
-export function findSite(page, { ratings, platforms }) {
+function findSite(page, { ratings, platforms }) {
   const found = ratingsFrom(page, ratings);
   const platform = mostSpecific([...platforms, ...MORE_PLATFORMS].filter((entry) => matches(page, entry)));
   // A rating of a platform is about its posts in general. A rating of one part of

@@ -71,7 +71,6 @@ async function run({ runId, mode, input, settings }) {
   const onUpdate = (change) => {
     if (!signal.aborted) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
   };
-  const startedAt = performance.now();
   let result;
   try {
     const payload = mode === "cloud"
@@ -84,5 +83,5 @@ async function run({ runId, mode, input, settings }) {
     result = errorResult({ mode, message: formatError(err), needsSettings: err?.needsSettings });
   }
   if (signal.aborted) return;
-  onUpdate({ state: "done", result: { ...result, elapsed_ms: performance.now() - startedAt } });
+  onUpdate({ state: "done", result });
 }

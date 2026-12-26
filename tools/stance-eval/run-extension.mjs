@@ -8,7 +8,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { fitRelevance } from "./extension/fit.js";
+import { fitRelevance } from "./fit.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const extension = fileURLToPath(new URL("../../apps/infoverify-chrome-extension", import.meta.url));

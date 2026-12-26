@@ -40,7 +40,7 @@ function clauseRuns(sentence) {
   return runs;
 }
 
-export function claimParts(text) {
+function claimParts(text) {
   const parts = splitSentences(text).flatMap((sentence) =>
     textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence]);
   const unique = [...new Set(parts.map((part) => part.trim()))].filter((part) => textUnits(part) >= 3);
@@ -109,7 +109,7 @@ export function splitByRelevance(items, scores, threshold = RELEVANCE_THRESHOLD)
 
 // "related" whenever the model finds the headline neutral. Forcing a side on
 // every article made about 4 in 10 "contradict" labels wrong.
-export function stanceFromLogits([entailment, neutral, contradiction]) {
+function stanceFromLogits([entailment, neutral, contradiction]) {
   if (entailment > neutral && entailment > contradiction) return "support";
   if (contradiction > neutral && contradiction > entailment) return "contradict";
   return "related";

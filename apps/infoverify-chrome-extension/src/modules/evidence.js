@@ -32,19 +32,15 @@ export function mergeEvidence(items, input) {
   for (const item of items) {
     const title = String(item?.title || item?.url || "").trim();
     const url = String(item?.url || "").trim();
-    const quote = String(item?.quote || "").trim();
-    if (!title && !url && !quote) continue;
+    if (!title && !url) continue;
     if (subject && url && canonicalUrl(url) === subject) continue;
     const byline = newsByline(item);
-    const key = `${title}|${url}|${quote}`;
+    const key = `${title}|${url}`;
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push({
       title: title || url || "Evidence",
       url,
-      quote,
-      retrieved_at: String(item?.retrieved_at || ""),
-      source_type: String(item?.source_type || item?.type || "evidence"),
       ...(byline ? { byline } : {}),
       ...(item?.stance ? { stance: String(item.stance) } : {})
     });
