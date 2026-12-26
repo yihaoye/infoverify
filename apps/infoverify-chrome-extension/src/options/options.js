@@ -1,4 +1,6 @@
-import { deleteModel } from "../panel/modules/local_models.js";
+import { deleteModel, isModelReady } from "../modules/local_models.js";
+import { downloadTranslation, getPreferredOutputLanguage, translationAvailability } from "../modules/language.js";
+import { neededModels } from "../modules/settings.js";
 
 const GEMINI_ORIGIN = "https://generativelanguage.googleapis.com/*";
 const analysisModeEl = document.getElementById("analysisMode");
@@ -77,15 +79,11 @@ async function saveLanguage() {
   flashSaved();
 }
 
-// The model itself is downloaded from the side panel, which shows the progress.
+// The background script notices the change and downloads the model.
 async function saveStanceLabels() {
   const stanceLabels = stanceLabelsEl.checked;
   await chrome.storage.sync.set({ stanceLabels });
-  if (stanceLabels) {
-    saveStatusEl.textContent = "Saved. Open the side panel to download the model if it asks for it.";
-    return;
-  }
-  await deleteModel("stance");
+  if (!stanceLabels) await deleteModel("stance");
   flashSaved();
 }
 
@@ -96,6 +94,95 @@ async function saveCloud() {
   });
   flashSaved();
 }
+
+// ---------- On-device model ----------
+const modelStatusEl = document.getElementById("modelStatus");
+const modelProgressEl = document.getElementById("modelProgress");
+const modelRetryEl = document.getElementById("modelRetry");
+
+async function refreshModelStatus() {
+  const names = await neededModels();
+  const ready = (await Promise.all(names.map(isModelReady))).every(Boolean);
+  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
+  const running = !ready && modelDownload?.state === "running";
+  const failed = !ready && modelDownload?.state === "failed";
+  modelStatusEl.textContent = names.length === 0 ? "Not used in Cloud AI mode"
+    : ready ? "Ready"
+      : running ? `Downloading… ${modelDownload.percent}%`
+        : failed ? "The download did not finish. Check the connection and free disk space."
+          : "Waiting to download…";
+  modelProgressEl.hidden = !running;
+  if (running) modelProgressEl.value = modelDownload.percent;
+  modelRetryEl.hidden = !failed;
+}
+
+// Does nothing when no model is missing.
+function downloadMissingModels() {
+  chrome.runtime.sendMessage({ type: "DOWNLOAD_MISSING_MODELS" }).catch(() => {});
+}
+
+modelRetryEl.addEventListener("click", downloadMissingModels);
+
+// ---------- Translation ----------
+const translationsEl = document.getElementById("translations");
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+
+// Chrome's translator knows "zh" and "zh-Hant"; other regional variants are dropped.
+function translatorLanguage(tag) {
+  const { language, script } = new Intl.Locale(tag).maximize();
+  return language === "zh" && script === "Hant" ? "zh-Hant" : language;
+}
+
+// Languages the user reads, and the one the last check could not translate.
+async function translationLanguages() {
+  const { currentVerification } = await chrome.storage.session.get({ currentVerification: null });
+  const tags = [currentVerification?.result?.coverage?.translationPending, await getPreferredOutputLanguage(), ...navigator.languages];
+  return [...new Set(tags.filter(Boolean).map(translatorLanguage))].filter((language) => language !== "en");
+}
+
+async function translationRow(language) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const name = document.createElement("span");
+  const status = document.createElement("span");
+  name.textContent = languageNames.of(language);
+  row.append(name, status);
+
+  const availability = await translationAvailability(language);
+  if (availability === "available") status.textContent = "Ready";
+  else if (availability === "unavailable") status.textContent = "Not available in this browser";
+  else {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Download";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Downloading…";
+      try {
+        await downloadTranslation(language, (percent) => {
+          button.textContent = `Downloading… ${percent}%`;
+        });
+        status.replaceChildren("Ready");
+      } catch {
+        button.disabled = false;
+        button.textContent = "Download failed, try again";
+      }
+    });
+    status.append(button);
+  }
+  return row;
+}
+
+async function refreshTranslations() {
+  const languages = await translationLanguages();
+  document.getElementById("translationField").hidden = languages.length === 0;
+  translationsEl.replaceChildren(...await Promise.all(languages.map(translationRow)));
+}
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (changes.modelDownload || (areaName === "sync" && (changes.analysisMode || changes.stanceLabels))) void refreshModelStatus();
+  if (changes.outputLanguage || changes.currentVerification?.newValue?.result?.coverage?.translationPending) void refreshTranslations();
+});
 
 analysisModeEl.addEventListener("change", () => {
   void saveAnalysisMode();
@@ -118,3 +205,6 @@ syncModeFields();
 loadSettings().catch(() => {
   saveStatusEl.textContent = "Failed to load settings";
 });
+void refreshModelStatus();
+void refreshTranslations();
+downloadMissingModels();

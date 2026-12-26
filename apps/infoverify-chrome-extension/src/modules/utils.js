@@ -1,4 +1,4 @@
-// ---------- Generic helpers with no panel-specific dependencies ----------
+// ---------- Generic helpers with no dependencies ----------
 // Evidence URLs come from model / API output, so only web links are clickable.
 export function safeHref(url) {
   try {
@@ -20,16 +20,6 @@ export function countDistinctValues(values) {
   return new Set(values.filter(Boolean)).size;
 }
 
-export function summarizeCounts(values) {
-  const counts = new Map();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) || 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([key, value]) => `${key}:${value}`)
-    .join(" · ");
-}
-
 // Sentinel returned by formatDateOnly when a date is missing or unparsable.
 export const UNKNOWN_DATE = "unknown";
 
@@ -38,19 +28,6 @@ export function formatDateOnly(value) {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return UNKNOWN_DATE;
   return parsed.toISOString().slice(0, 10);
-}
-
-// Earliest and latest parsable `retrieved_at` among items, independent of list
-// order (news items are in relevance order, not by time).
-export function dateRange(items) {
-  const times = (Array.isArray(items) ? items : [])
-    .map((item) => Date.parse(item?.retrieved_at || ""))
-    .filter(Number.isFinite);
-  if (times.length === 0) return { first: "", last: "" };
-  return {
-    first: new Date(Math.min(...times)).toISOString(),
-    last: new Date(Math.max(...times)).toISOString()
-  };
 }
 
 export function clamp(v, lo, hi) {

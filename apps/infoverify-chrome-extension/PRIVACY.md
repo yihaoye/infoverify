@@ -17,19 +17,19 @@ When you use the extension, we may process:
 ## Where data is processed
 
 - Google News results are compared with the selected text by small AI models that run in your browser. The selected text is not uploaded for this.
-- When you click the download button, the model files are fetched from Hugging Face (`huggingface.co`) and stored on this device. The request contains no selected text, page address, cookies, or referrer; like any download, it reveals your IP address to Hugging Face.
+- After the extension is installed or updated, it downloads its model files (about 303 MB) from Hugging Face (`huggingface.co`) without asking, unless Cloud AI mode is selected. A second model (about 355 MB) is downloaded only if you turn on support / contradict labels. The files are stored on this device. The request contains no selected text, page address, cookies, or referrer; like any download, it reveals your IP address to Hugging Face.
 - For text that is not in English, Chrome's built-in language detection and translation may be used on this device.
 - Google News RSS access is requested only when you first use the verification action. If you grant it, up to five short search queries derived from the selected text may be sent to Google. The RSS request does not send Google account cookies or a page referrer.
 - We do not require an account for the extension itself.
 
 ### Optional Cloud AI (bring your own key)
 
-Cloud AI is **off by default** and only runs when you click the "Cloud AI" button after adding your own Google Gemini API key in Settings. It asks separately for permission to connect to Gemini. When you use it:
+Cloud AI is **off by default** and only runs when you select Cloud AI mode in Settings and add your own Google Gemini API key. It asks separately for permission to connect to Gemini. When you use it:
 
 - The selected text plus the page URL and title are sent to Google's Gemini API (`generativelanguage.googleapis.com`) using your key, so Gemini can verify the claim.
 - Gemini uses Google Search grounding to find independent sources for cross-validation; the search queries it issues are determined by the model.
 - Your Gemini API key is stored only in local extension storage on this device (never synced) and is sent only to Google's API as the request credential.
-- Data sent to Google is handled under Google's own terms and privacy policy. If you never enter a key and never click "Cloud AI", nothing is sent to Google.
+- Data sent to Google is handled under Google's own terms and privacy policy. If you never enter a key and never select Cloud AI mode, nothing is sent to Gemini.
 
 ## What we do not do
 

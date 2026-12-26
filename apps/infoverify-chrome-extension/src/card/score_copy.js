@@ -1,5 +1,5 @@
 // ---------- Localized names and reasons for the scores on the card ----------
-// Each reason id matches a part built in panel/modules/scoring.js.
+// Each reason id matches a part built in modules/scoring.js.
 export const SCORE_COPY = {
   en: {
     overall: "Evidence score",

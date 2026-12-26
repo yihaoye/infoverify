@@ -19,11 +19,11 @@ const context = await chromium.launchPersistentContext(process.env.PROFILE || aw
 });
 const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
 const page = await context.newPage();
-await page.goto(`chrome-extension://${new URL(worker.url()).host}/src/panel/panel.html`);
+await page.goto(`chrome-extension://${new URL(worker.url()).host}/src/options/options.html`);
 
 const evaluate = (cases) => page.evaluate(async (cases) => {
-  const models = await import("./modules/local_models.js");
-  const judgement = await import("./modules/judgement.js");
+  const models = await import("../modules/local_models.js");
+  const judgement = await import("../modules/judgement.js");
   await models.downloadModels(["relevance", "stance"]);
   await models.scorePairs("relevance", [["a", "b"]]);
   await models.scorePairs("stance", [["a", "b"]]);

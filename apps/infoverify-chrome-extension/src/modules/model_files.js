@@ -1,4 +1,4 @@
-// ---------- Local model definitions, shared by the panel and its worker ----------
+// ---------- Local model definitions, shared with the inference worker ----------
 export const MODEL_CACHE_NAME = "infoverify-models";
 
 export const LOCAL_MODELS = {

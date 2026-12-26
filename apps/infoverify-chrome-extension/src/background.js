@@ -1,52 +1,62 @@
-// ---------- Starts checks and routes their results to the card and the panel ----------
+// ---------- Starts checks and shows their results on the card ----------
 // The check itself runs in the offscreen document. Its state is kept in session
 // storage, because this script is stopped whenever it is idle.
-import { GOOGLE_NEWS_ORIGIN } from "./panel/modules/constants.js";
-import { getPreferredOutputLanguage } from "./panel/modules/language.js";
-import { errorResult } from "./panel/modules/normalize.js";
-import { getCheckSettings, getPreferredAnalysisMode } from "./panel/modules/settings.js";
-import { formatError } from "./panel/modules/utils.js";
+import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
+import { getPreferredOutputLanguage } from "./modules/language.js";
+import { errorResult } from "./modules/normalize.js";
+import { deleteModel } from "./modules/local_models.js";
+import { getCheckSettings, getPreferredAnalysisMode, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
+import { formatError } from "./modules/utils.js";
 import { buildCardView } from "./card/card_view.js";
 
 const MENU_ID_VERIFY = "infoverify.verifySelection";
-const PANEL_PATH = "src/panel/panel.html";
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: MENU_ID_VERIFY,
     title: "Fact Check the Info",
     contexts: ["selection"]
   });
-  await chrome.sidePanel.setOptions({ enabled: true, path: PANEL_PATH });
+  // Also after an update, for users of versions that waited for a click.
+  void downloadMissingModels();
+});
+
+// Continues a download that was cut off when the browser closed.
+chrome.runtime.onStartup.addListener(() => void downloadMissingModels());
+
+chrome.action.onClicked.addListener(() => void chrome.runtime.openOptionsPage());
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "sync" && (changes.analysisMode || changes.stanceLabels)) void downloadMissingModels();
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!tab?.id || info.menuItemId !== MENU_ID_VERIFY || !info.selectionText?.trim()) return;
 
-  // The permission prompt and the side panel only open in direct response to the
-  // click, so both are called before anything is awaited.
+  // Chrome shows the permission prompt only in direct response to the click, so
+  // it is called before anything is awaited.
   const permission = requestGoogleNewsPermission();
-  const shown = canShowCard(tab)
-    ? showCard(tab.id).catch(() => openPanelWindow())
-    : openPanel(tab.id);
+  const runId = crypto.randomUUID();
+  const shown = showCard(tab.id).then(() => "page", async () => {
+    await openCardWindow(runId);
+    return "window";
+  });
   const input = {
     selectionText: info.selectionText.trim(),
     url: tab.url || "",
     title: tab.title || "",
     capturedAt: new Date().toISOString()
   };
-  void startCheck({ tabId: tab.id, input, shown, permission });
+  void startCheck({ runId, tabId: tab.id, input, shown, permission });
 });
 
-chrome.runtime.onMessage.addListener((message, sender) => {
+chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "CHECK_UPDATE") void updateCheck(message.runId, message.change);
-  if (message?.type === "RECHECK") void recheck();
-  // A click on the card. The panel must open before anything is awaited.
-  if (message?.type === "CARD_ACTION" && sender.tab) {
-    if (message.action === "settings") void chrome.runtime.openOptionsPage();
-    else void openPanel(sender.tab.id);
-  }
+  if (message?.type === "CARD_READY") void updateCheck(message.runId, {});
+  if (message?.type === "OPEN_SETTINGS") void chrome.runtime.openOptionsPage();
+  if (message?.type === "DOWNLOAD_MISSING_MODELS") void downloadMissingModels();
+  if (message?.type === "MODEL_DOWNLOAD") void onModelDownload(message.download);
 });
 
 function requestGoogleNewsPermission() {
@@ -57,20 +67,27 @@ function requestGoogleNewsPermission() {
   }
 }
 
-// ---------- Where the result is shown ----------
-// Chrome lets no extension draw on its own pages or the Web Store.
-function canShowCard(tab) {
+// ---------- Model download ----------
+// Runs in the offscreen document, since it takes longer than this script lives.
+async function downloadMissingModels() {
   try {
-    const { protocol, hostname, pathname } = new URL(tab.url);
-    if (protocol !== "https:" && protocol !== "http:") return false;
-    if (hostname === "chromewebstore.google.com") return false;
-    return !(hostname === "chrome.google.com" && pathname.startsWith("/webstore"));
-  } catch {
-    return false;
+    const names = await neededModels();
+    if (names.length > 0) await sendToOffscreen({ type: "DOWNLOAD_MODELS", names });
+  } catch (err) {
+    console.error("[InfoVerify] model download did not start", err);
   }
 }
 
+// `download`: { state: "running" | "done" | "failed", percent }, shown in Settings.
+async function onModelDownload(download) {
+  await chrome.storage.session.set({ modelDownload: download });
+  // The labels may have been turned off while their model was downloading.
+  if (download.state === "done" && !(await stanceLabelsEnabled())) await deleteModel("stance");
+}
+
+// ---------- Where the result is shown ----------
 // Needs no access to websites: the right-click grants it for this page only.
+// Fails on Chrome's own pages and the Web Store, where no extension may draw.
 async function showCard(tabId) {
   await chrome.scripting.executeScript({
     target: { tabId },
@@ -79,23 +96,23 @@ async function showCard(tabId) {
   });
 }
 
-function openPanel(tabId) {
-  return chrome.sidePanel.open({ tabId }).catch(() => openPanelWindow());
+async function openCardWindow(runId) {
+  await chrome.windows.create({ url: `src/card/window.html?run=${runId}`, type: "popup", width: 400, height: 560 });
 }
 
-// For when the click no longer counts, e.g. a page that refused the card.
-async function openPanelWindow() {
-  await chrome.windows.create({ url: PANEL_PATH, type: "popup", width: 420, height: 720 });
-}
-
-function sendToCard(tabId, message) {
-  // Fails when the card was closed or the page has changed.
-  return chrome.tabs.sendMessage(tabId, message, { frameId: 0 }).catch(() => {});
+// Fails when the card was closed or the page has changed.
+function sendToCard({ surface, tabId, runId }, message) {
+  const sent = surface === "window"
+    ? chrome.runtime.sendMessage({ ...message, runId })
+    : chrome.tabs.sendMessage(tabId, message, { frameId: 0 });
+  return sent.catch(() => {});
 }
 
 async function updateCard(verification) {
-  const view = buildCardView(verification, await getPreferredOutputLanguage());
-  await sendToCard(verification.tabId, { type: "CARD_VIEW", view });
+  if (!verification.surface) return;
+  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
+  const view = buildCardView(verification, await getPreferredOutputLanguage(), modelDownload?.state === "failed");
+  await sendToCard(verification, { type: "CARD_VIEW", view });
 }
 
 // ---------- The current check ----------
@@ -117,57 +134,58 @@ function updateCheck(runId, change) {
   return queue;
 }
 
-async function startCheck({ tabId, input, shown, permission }) {
-  const runId = crypto.randomUUID();
+async function startCheck({ runId, tabId, input, shown, permission }) {
   const mode = await getPreferredAnalysisMode();
   const verification = { state: "loading", mode, runId, tabId, input, startedAt: Date.now() };
   queue = queue.then(async () => {
     const previous = await getCurrent();
-    // One check runs at a time, so a card in another tab would never finish.
-    if (previous && previous.tabId !== tabId) await sendToCard(previous.tabId, { type: "CARD_CLOSE" });
+    // One check runs at a time, so a card elsewhere would never finish. On the same
+    // page the new card has already replaced it.
+    if (previous && (previous.surface === "window" || previous.tabId !== tabId)) await sendToCard(previous, { type: "CARD_CLOSE" });
     await chrome.storage.session.set({ currentVerification: verification });
   }).catch((err) => console.error("[InfoVerify] start failed", err));
   await queue;
 
+  // Picks up a model that is missing, e.g. after a failed download.
+  void downloadMissingModels();
   try {
-    await shown;
-    await updateCard(verification);
+    await updateCheck(runId, { surface: await shown });
     await permission;
     const settings = await getCheckSettings(mode);
     // Another check may have started while the permission prompt was open.
-    if ((await getCurrent())?.runId === runId) await runInOffscreen({ type: "RUN_CHECK", runId, mode, input, settings });
+    if ((await getCurrent())?.runId === runId) await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, settings });
   } catch (err) {
-    const result = errorResult({ input, mode, message: formatError(err) });
+    const result = errorResult({ mode, message: formatError(err) });
     await updateCheck(runId, { state: "done", result });
   }
-}
-
-async function recheck() {
-  const current = await getCurrent();
-  if (current?.input) await startCheck({ tabId: current.tabId, input: current.input });
 }
 
 // ---------- Offscreen document ----------
 let creating = null;
 
-async function ensureOffscreen() {
-  const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
-  if (contexts.length > 0 && !creating) return;
-  creating ??= chrome.offscreen.createDocument({
-    url: OFFSCREEN_PATH,
-    reasons: ["WORKERS", "DOM_PARSER"],
-    justification: "Reads Google News results and filters them with an on-device model."
-  }).finally(() => {
+// Shared by simultaneous callers, because only one document may exist.
+function ensureOffscreen() {
+  creating ??= createOffscreen().finally(() => {
     creating = null;
   });
-  await creating;
+  return creating;
 }
 
-async function runInOffscreen(message) {
+async function createOffscreen() {
+  const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
+  if (contexts.length > 0) return;
+  await chrome.offscreen.createDocument({
+    url: OFFSCREEN_PATH,
+    reasons: ["WORKERS", "DOM_PARSER"],
+    justification: "Reads Google News results, and downloads and runs the on-device model that filters them."
+  });
+}
+
+async function sendToOffscreen(message) {
   await ensureOffscreen();
   const received = await chrome.runtime.sendMessage(message).catch(() => false);
   if (received) return;
   // It closes itself when idle, possibly just now.
   await ensureOffscreen();
-  if (!(await chrome.runtime.sendMessage(message))) throw new Error("The check could not be started.");
+  if (!(await chrome.runtime.sendMessage(message))) throw new Error("The background page did not start.");
 }
