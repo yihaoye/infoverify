@@ -3,7 +3,7 @@ import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
 import { normalizeHostname, sanitizeModelText, safeReadText } from "./utils.js";
 import { detectLanguage, getLanguageLabel } from "./language.js";
-import { rateSite } from "./site_rating.js";
+import { startRating, rateSources } from "./site_rating.js";
 import { findFacts } from "./facts.js";
 import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
 import { mergeEvidence } from "./evidence.js";
@@ -146,10 +146,8 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   const claim = input.selectionText;
   const prompt = buildCloudPrompt(input, claim, cloudLanguageInstruction(outputLanguage));
 
-  const [{ text, grounded, searchQueries }, site] = await Promise.all([
-    callGemini(config, prompt, signal),
-    rateSite(input.url, signal)
-  ]);
+  const rate = startRating(signal);
+  const { text, grounded, searchQueries } = await callGemini(config, prompt, signal);
   const parsed = parseAssessmentJson(text);
   if (!parsed) {
     reportError("cloud AI parse fallback", new Error("model output did not parse as JSON"), {
@@ -160,15 +158,16 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   // Without parsable output the grounded sources are used unlabeled, which the
   // rules treat as weak corroboration only.
   const labeled = parsed ? buildSourceItems(parsed.sources, grounded) : [];
-  const items = labeled.length > 0 ? labeled : grounded;
+  const { page, items } = await rateSources(rate, input.url, labeled.length > 0 ? labeled : grounded);
   const { language } = await detectLanguage(claim);
   const found = findFacts({ original: claim, language });
-  const { scores: ruleScores, details } = buildDeterministicRuleScores(found, { items }, site, {
+  const { scores: ruleScores, details, reputation, overall } = buildDeterministicRuleScores(found, items, { ...page, url: input.url }, {
     modelSpecificity: parsed?.specificity
   });
   const { verdict, confidence } = assessVerdict({
     modelVerdict: parsed?.verdict || "",
     ruleScores,
+    overall,
     items
   });
   const summary = parsed
@@ -180,7 +179,7 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
     summary,
     rule_scores: ruleScores,
     score_details: details,
-    site,
+    reputation,
     overall_score: items.length > 0 ? confidence : null,
     rule_notes: parsed ? normalizeRuleNotes(parsed.rule_notes) : null,
     evidence: mergeEvidence(items, input),

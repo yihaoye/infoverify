@@ -6,8 +6,8 @@ import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenia
 import { searchGoogleNews, searchStatement } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { canWriteStatement, writeStatement } from "./statement.js";
-import { rateSite } from "./site_rating.js";
-import { buildDeterministicRuleScores, overallScore } from "./scoring.js";
+import { startRating, rateSources } from "./site_rating.js";
+import { buildDeterministicRuleScores } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidence } from "./evidence.js";
@@ -84,9 +84,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
 
   // May download the website lists, so it runs next to everything else.
-  const siteRating = rateSite(input.url, signal);
-  // Handled where it is awaited; a check that is replaced earlier never gets there.
-  siteRating.catch(() => {});
+  const rate = startRating(signal);
 
   const preparedInput = await prepareEnglishAnalysisInput(input);
   signal?.throwIfAborted();
@@ -123,13 +121,10 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   }
   filtered ??= await filterArticles(claim, news.items, signal);
   const canLabel = settings.stanceLabels && await isModelReady("stance");
-  const [articles, site] = await Promise.all([
-    labelArticles(claim, filtered, canLabel, signal, onUpdate),
-    siteRating
-  ]);
-  const related = markDenials({ original, english }, articles.related);
+  const articles = await labelArticles(claim, filtered, canLabel, signal, onUpdate);
+  const { page, items: related } = await rateSources(rate, input.url, markDenials({ original, english }, articles.related));
   // Only related articles count towards the scores.
-  const { scores, details } = buildDeterministicRuleScores(found, { items: related }, site);
+  const { scores, details, reputation, overall } = buildDeterministicRuleScores(found, related, { ...page, url: input.url });
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;
@@ -137,10 +132,10 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     coverage: describeCoverage({ ...articles, related }, news, preparedInput.translationPending, found.opinion),
     rule_scores: scores,
     score_details: details,
-    site,
+    reputation,
     facts: found.facts?.map((fact) => fact.text) ?? null,
     checked: describeChecked(original, found.facts, statement),
-    overall_score: scored ? overallScore(scores) : null,
+    overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query
   };

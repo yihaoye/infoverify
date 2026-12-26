@@ -9,7 +9,7 @@ export function normalizeResult(payload, mode) {
     summary: sanitizeModelText(payload.summary),
     rule_scores: normalizeRuleScores(payload.rule_scores),
     score_details: payload.score_details,
-    site: payload.site,
+    reputation: payload.reputation,
     facts: payload.facts ?? null,
     checked: String(payload.checked || ""),
     // null when there was too little to score.
@@ -27,8 +27,8 @@ export function errorResult({ mode, message, needsSettings = false }) {
 
 function normalizeRuleScores(scores) {
   return {
-    // null when the website has no rating.
-    site_credibility: scores.site_credibility == null ? null : normalizeConfidence(scores.site_credibility),
+    // null when no source has a rating.
+    source_reputation: scores.source_reputation == null ? null : normalizeConfidence(scores.source_reputation),
     cross_validation: normalizeConfidence(scores.cross_validation),
     // null when the language is not covered and there is no translation.
     detail_richness: scores.detail_richness == null ? null : normalizeConfidence(scores.detail_richness)

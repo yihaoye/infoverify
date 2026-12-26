@@ -89,6 +89,7 @@
     .rules details:last-child { border-bottom: 0; }
     ul + .rules { margin-top: 0; border-top: 0; }
     .group { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    .group + dl { margin: 2px 0 4px; }
     .group + ul { margin-top: 6px; }
     .quotes li { padding: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
     .query { margin: 4px 0 8px; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
@@ -258,15 +259,8 @@
     return row;
   }
 
-  // `label` stands in for the value of a rule without a score.
-  function ruleRow({ id, name, label, about, value, reasons = [], quotes }, items) {
-    const bar = element("span", "bar");
-    const fill = element("i");
-    fill.style.width = `${value}%`;
-    bar.append(fill);
-    const row = label
-      ? foldedRow(element("span", "", name), element("span", "unscored", label))
-      : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
+  // What a score is made of: points that add up, or each one's own score.
+  function reasonList(reasons) {
     const list = element("dl");
     for (const { text, url, points, value: ownScore } of reasons) {
       const reason = element("dt", "", url ? "" : text);
@@ -274,8 +268,25 @@
       const signed = points < 0 ? `−${-points}` : `+${points}`;
       list.append(reason, element("dd", points < 0 ? "minus" : "", ownScore == null ? signed : String(ownScore)));
     }
+    return list;
+  }
+
+  // `label` stands in for the value of a rule without a score.
+  function ruleRow({ id, name, label, about, value, reasons = [], groups = [], quotes }, items) {
+    const bar = element("span", "bar");
+    const fill = element("i");
+    fill.style.width = `${value}%`;
+    bar.append(fill);
+    const row = label
+      ? foldedRow(element("span", "", name), element("span", "unscored", label))
+      : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
     row.append(element("p", "about", about));
-    if (reasons.length) row.append(list);
+    if (reasons.length) row.append(reasonList(reasons));
+    for (const { heading, notes, reasons: own = [] } of groups) {
+      row.append(element("p", "group", heading));
+      if (own.length) row.append(reasonList(own));
+      row.append(...notes.filter(Boolean).map((note) => element("p", "about", note)));
+    }
     if (quotes) {
       const texts = element("ul", "quotes");
       texts.append(...quotes.texts.map((text) => element("li", "", text)));

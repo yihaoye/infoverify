@@ -1,11 +1,11 @@
-// ---------- How reliable the website of the page is ----------
+// ---------- How reliable websites are: that of the page and those found ----------
 import { reportError } from "./logging.js";
 import { LISTS, LISTS_URL, parseLists, siteKey } from "./site_lists.js";
 import { SITE_RATING_SCORES } from "./weights.js";
 
 const CACHE_NAME = "infoverify-site-lists";
 const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
-// Runs next to the news search, which usually takes about as long.
+// Runs next to the news search, which usually takes longer.
 const DOWNLOAD_TIMEOUT_MS = 6000;
 // Fewer entries than this means that the lists were moved or changed their format.
 const MIN_ENTRIES = 1000;
@@ -97,17 +97,37 @@ async function loadOnline(signal) {
   }
 }
 
+// Starts reading the lists and returns a function that rates addresses, in order:
 // { ratings }, { platform }, or { ratings: [], failed? } for a website that nobody
-// rated; `failed` means that the online lists could not be read.
-export async function rateSite(url, signal) {
-  const unrated = { ratings: [] };
-  if (!/^https?:/i.test(url || "")) return unrated;
-  const page = siteKey(url);
-  try {
-    return findSite(page, await loadBundled()) || findSite(page, await loadOnline(signal)) || unrated;
-  } catch (err) {
-    signal?.throwIfAborted();
-    reportError("website rating", err);
-    return { ...unrated, failed: true };
-  }
+// rated; `failed` means that the online lists could not be read. Those are only
+// waited for when the bundled ones miss a website.
+export function startRating(signal) {
+  const online = loadOnline(signal);
+  // Handled where it is awaited, which may never happen.
+  online.catch(() => {});
+
+  return async function rate(urls) {
+    const pages = urls.map((url) => (/^https?:/i.test(url || "") ? siteKey(url) : ""));
+    const find = (lists) => (page) => page && findSite(page, lists);
+    let sites = pages.map(() => null);
+    let failed = false;
+    try {
+      sites = pages.map(find(await loadBundled()));
+      if (pages.some((page, index) => page && !sites[index])) {
+        const more = pages.map(find(await online));
+        sites = sites.map((site, index) => site || more[index]);
+      }
+    } catch (err) {
+      signal?.throwIfAborted();
+      reportError("website rating", err);
+      failed = true;
+    }
+    return sites.map((site, index) => site || { ratings: [], ...(failed && pages[index] ? { failed } : {}) });
+  };
+}
+
+// Adds the rating of its publisher to each article, as `site`, and rates the page.
+export async function rateSources(rate, pageUrl, items) {
+  const [page, ...sites] = await rate([pageUrl, ...items.map(({ domain }) => domain && `https://${domain}`)]);
+  return { page, items: items.map((item, index) => ({ ...item, site: sites[index] })) };
 }

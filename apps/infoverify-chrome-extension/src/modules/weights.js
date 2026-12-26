@@ -31,7 +31,7 @@ export const CROSS_VALIDATION_WEIGHTS = {
   contradictCap: 0.4
 };
 
-// Score of the page's own website by its rating from Wikipedia's editors.
+// Score of a website by its rating from Wikipedia's editors.
 export const SITE_RATING_SCORES = {
   reliable: 0.85,
   mixed: 0.5,
@@ -40,13 +40,18 @@ export const SITE_RATING_SCORES = {
   deprecated: 0.05
 };
 
+// Share of the page's own website in the source reputation; the publishers found
+// share the rest. It counts more, so that good publishers writing about a text do
+// not make up for the bad website it is on.
+export const OWN_WEBSITE_SHARE = 2 / 3;
+
 // Share of each rule in the overall score. Detail counts least: it says that a
 // text can be checked, not that it holds up, and most claims get it all. A rule
-// without a score (a website nobody has rated) is left out and the others keep their
+// without a score (sources nobody has rated) is left out and the others keep their
 // proportions.
 export const OVERALL_WEIGHTS = {
   cross_validation: 0.6,
-  site_credibility: 0.3,
+  source_reputation: 0.3,
   detail_richness: 0.1
 };
 
@@ -54,7 +59,7 @@ export const OVERALL_WEIGHTS = {
 export const MIN_SCORED_PUBLISHERS = 2;
 
 export const VERDICT_THRESHOLDS = {
-  // Minimum score without the website for "supported" (plus at least one supporting
+  // Minimum score without the source reputation for "supported" (plus at least one supporting
   // publisher and no model objection).
   supportedMin: 0.6,
   // A model "contradicted" is accepted only below this score.
