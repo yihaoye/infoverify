@@ -5,6 +5,7 @@ import { isModelReady, preloadModel } from "./local_models.js";
 import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
 import { searchGoogleNews, searchStatement } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
+import { englishHeadlineOf } from "./keywords.js";
 import { canWriteStatement, writeStatement } from "./statement.js";
 import { startRating, rateSources } from "./site_rating.js";
 import { buildDeterministicRuleScores } from "./scoring.js";
@@ -74,7 +75,7 @@ function claimFromFacts(original, english, found) {
 
 // What the card says is being checked. "" for a short text, which is checked as it is.
 function describeChecked(original, facts, statement) {
-  if (statement) return statement.join(" ");
+  if (statement) return statement.map((sentence) => /[.!?]["'’”]?$/.test(sentence) ? sentence : `${sentence}.`).join(" ");
   return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
 }
 
@@ -104,17 +105,21 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     // Shown while the statement is still being written, so only direct matches.
     const early = await filterArticles({ ...claim, isLong: false }, news.items, signal);
     if (early.filtered) onUpdate({ stage: "refining", found: mergeEvidence(early.related, preparedInput) });
-    statement = await writing;
+    // The headline of the page says best what a text is about, when it is about the same.
+    const headline = englishHeadlineOf(original, input.title);
+    const written = await writing || [];
+    statement = headline || written.length > 0 ? [headline, ...written].filter(Boolean) : null;
     if (statement) {
       const text = statement.join("\n");
       const added = await searchStatement(news, statement, preparedInput, signal);
       const again = await filterArticles({ original: text, english: text, isLong: false }, added.items, signal);
-      if (again.related.length > 0 || early.related.length === 0) {
+      const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
+      if (enough || again.related.length >= early.related.length) {
         claim = { original: text, english: text };
         news = added;
         filtered = again;
       } else {
-        // Finding nothing where the rules found something means that it missed the point.
+        // Finding too little to score, and less than the rules did, means that it missed the point.
         statement = null;
       }
     }
