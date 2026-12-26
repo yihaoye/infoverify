@@ -43,6 +43,10 @@ export const CROSS_VALIDATION_WEIGHTS = {
   // Per extra distinct publication day among corroborating results.
   dateStep: 0.05,
   dateCap: 0.15,
+  // Per amount, exact name or date of the text that two other publishers give too; half
+  // for one publisher. Agreement on details is hard to fake.
+  detailStep: 0.08,
+  detailCap: 0.2,
   // Subtracted per contradicting publisher domain.
   contradictStep: 0.2,
   contradictCap: 0.4
