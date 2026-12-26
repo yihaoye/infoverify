@@ -185,8 +185,8 @@ function describeSite({ ratings = [], platform, failed }, score, copy) {
     value: toPoints(score),
     // Each rating has its own score here, which is not added to the others.
     reasons: ratings.map(({ level, list }) => ({
-      text: copy.site.rating(list === "mbfc" ? "Media Bias/Fact Check" : copy.site.editors[list.slice(0, 2)], copy.site.levels[level]),
-      url: LISTS[list]?.page || "https://mediabiasfactcheck.com/",
+      text: copy.site.rating(copy.site.editors[list.slice(0, 2)], copy.site.levels[level]),
+      url: LISTS[list].page,
       value: toPoints(SITE_RATING_SCORES[level])
     }))
   };

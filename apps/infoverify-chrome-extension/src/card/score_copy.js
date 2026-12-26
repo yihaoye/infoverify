@@ -25,12 +25,7 @@ export const SCORE_COPY = {
         mixed: "depends on the content",
         replaceable: "better sources preferred",
         unreliable: "generally unreliable",
-        deprecated: "not to be used",
-        veryhigh: "very high accuracy",
-        high: "high accuracy",
-        mostlyfactual: "mostly factual",
-        low: "low accuracy",
-        verylow: "very low accuracy"
+        deprecated: "not to be used"
       },
       rating: (by, level) => `${by}: ${level}`
     },
@@ -71,12 +66,7 @@ export const SCORE_COPY = {
         mixed: "depende del contenido",
         replaceable: "mejor buscar otra fuente",
         unreliable: "generalmente no fiable",
-        deprecated: "no debe usarse",
-        veryhigh: "precisión muy alta",
-        high: "precisión alta",
-        mostlyfactual: "mayormente veraz",
-        low: "precisión baja",
-        verylow: "precisión muy baja"
+        deprecated: "no debe usarse"
       },
       rating: (by, level) => `${by}: ${level}`
     },
@@ -117,12 +107,7 @@ export const SCORE_COPY = {
         mixed: "内容による",
         replaceable: "他の情報源が望ましい",
         unreliable: "おおむね信頼できない",
-        deprecated: "使用すべきでない",
-        veryhigh: "正確性が非常に高い",
-        high: "正確性が高い",
-        mostlyfactual: "おおむね正確",
-        low: "正確性が低い",
-        verylow: "正確性が非常に低い"
+        deprecated: "使用すべきでない"
       },
       rating: (by, level) => `${by}：${level}`
     },
@@ -163,12 +148,7 @@ export const SCORE_COPY = {
         mixed: "看具体内容",
         replaceable: "最好换用其他来源",
         unreliable: "通常不可靠",
-        deprecated: "不应使用",
-        veryhigh: "准确度很高",
-        high: "准确度高",
-        mostlyfactual: "大多属实",
-        low: "准确度低",
-        verylow: "准确度很低"
+        deprecated: "不应使用"
       },
       rating: (by, level) => `${by}：${level}`
     },

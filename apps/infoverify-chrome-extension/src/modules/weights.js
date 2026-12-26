@@ -35,20 +35,13 @@ export const CROSS_VALIDATION_WEIGHTS = {
   contradictCap: 0.4
 };
 
-// Score of the page's own website by its rating: by Wikipedia's editors, or by
-// Media Bias/Fact Check for a website they have not discussed.
+// Score of the page's own website by its rating from Wikipedia's editors.
 export const SITE_RATING_SCORES = {
   reliable: 0.85,
   mixed: 0.5,
   replaceable: 0.35,
   unreliable: 0.2,
-  deprecated: 0.05,
-  // Media Bias/Fact Check only, together with "mixed".
-  veryhigh: 0.95,
-  high: 0.85,
-  mostlyfactual: 0.7,
-  low: 0.2,
-  verylow: 0.05
+  deprecated: 0.05
 };
 
 // Share of each rule in the overall score. Detail counts least: a short, clear

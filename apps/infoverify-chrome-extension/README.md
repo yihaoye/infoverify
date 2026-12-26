@@ -32,7 +32,7 @@
 - 核查在后台的 offscreen document（`src/offscreen/`）里运行，状态存在 `chrome.storage.session`；卡片（`src/card/`）只负责显示
 - 首发版无需后端，也不需要配置 API Key
 - Google News RSS 检索不需要 API Key
-- 网站评级来自维基百科编辑的来源讨论，通过 [Cite Unseen 的列表](https://meta.wikimedia.org/wiki/Cite_Unseen/sources)读取，许可为 CC BY-SA 4.0。内置副本是 `src/data/site_ratings.json`，发布前运行 `node tools/site-ratings/build.mjs`（仓库根目录）更新；维基百科没有讨论过的网站再查 `src/data/mbfc.json`（Media Bias/Fact Check，100 个网站）
+- 网站评级来自维基百科编辑的来源讨论，通过 [Cite Unseen 的列表](https://meta.wikimedia.org/wiki/Cite_Unseen/sources)读取，许可为 CC BY-SA 4.0。内置副本是 `src/data/site_ratings.json`，发布前运行 `node tools/site-ratings/build.mjs`（仓库根目录）更新
 - 上网查时下载的是整份列表，不发送当前网址，结果缓存 7 天（`src/modules/site_rating.js`）。Wikimedia 接口允许跨域读取，所以不需要新权限
 - 需要 Chrome 138+，不需要独立显卡。相关性筛选模型约 303 MB，支持/反对标签模型约 355 MB，都从 Hugging Face 下载一次，保存在本机。前者在安装或更新插件后自动下载，后者在设置里打开标签后下载
 - 模型还没下载好或下载失败时，直接显示未筛选的 Google News 结果，卡片会说明原因；浏览器启动、核查和打开设置页时会自动重试

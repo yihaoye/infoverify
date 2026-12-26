@@ -64,18 +64,12 @@ export function findSite(page, { ratings, platforms }) {
   return found.length ? { ratings: found.map(({ level, list }) => ({ level, list })) } : null;
 }
 
-function findMbfc(page, { domains }) {
-  const domain = Object.keys(domains).filter((site) => isWithin(page, site)).sort((a, b) => b.length - a.length)[0];
-  const level = String(domains[domain]?.factual || "").toLowerCase().replace(/[^a-z]/g, "");
-  return level in SITE_RATING_SCORES ? { ratings: [{ level, list: "mbfc" }] } : null;
-}
-
 // ---------- Lists ----------
-const bundled = {};
+let bundled = null;
 
-function loadBundled(name) {
-  bundled[name] ??= fetch(chrome.runtime.getURL(`src/data/${name}.json`)).then((response) => response.json());
-  return bundled[name];
+function loadBundled() {
+  bundled ??= fetch(chrome.runtime.getURL("src/data/site_ratings.json")).then((response) => response.json());
+  return bundled;
 }
 
 // The whole lists are downloaded rather than asking about one website, so nobody
@@ -110,8 +104,7 @@ export async function rateSite(url, signal) {
   if (!/^https?:/i.test(url || "")) return unrated;
   const page = siteKey(url);
   try {
-    const known = findSite(page, await loadBundled("site_ratings")) || findMbfc(page, await loadBundled("mbfc"));
-    return known || findSite(page, await loadOnline(signal)) || unrated;
+    return findSite(page, await loadBundled()) || findSite(page, await loadOnline(signal)) || unrated;
   } catch (err) {
     signal?.throwIfAborted();
     reportError("website rating", err);
