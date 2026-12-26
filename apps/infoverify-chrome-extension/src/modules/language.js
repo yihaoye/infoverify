@@ -41,13 +41,13 @@ function detectByScript(sample) {
   const letters = (sample.match(/\p{L}/gu) || []).length;
   // Japanese mixes in many Chinese characters, so its own ones need fewer.
   const found = SCRIPTS.find(([language, script]) => (sample.match(script) || []).length > letters * (language === "ja" ? 0.15 : 0.4));
-  return found ? { language: found[0], confidence: 1, results: [] } : { language: "unknown", confidence: 0, results: [] };
+  return found ? { language: found[0], confidence: 1 } : { language: "unknown", confidence: 0 };
 }
 
 export async function detectLanguage(text) {
   const sample = String(text || "").trim();
   if (!sample || sample.length < 20) {
-    return { language: "unknown", confidence: 0, results: [] };
+    return { language: "unknown", confidence: 0 };
   }
 
   const api = globalThis.LanguageDetector;
@@ -63,21 +63,20 @@ export async function detectLanguage(text) {
 
     const results = await detector.detect(sample);
     if (!Array.isArray(results) || results.length === 0) {
-      return { language: "unknown", confidence: 0, results: [] };
+      return { language: "unknown", confidence: 0 };
     }
 
     const [top] = results;
     return {
       language: String(top?.detectedLanguage || "unknown"),
-      confidence: Number(top?.confidence || 0),
-      results
+      confidence: Number(top?.confidence || 0)
     };
   } catch {
-    return { language: "unknown", confidence: 0, results: [] };
+    return { language: "unknown", confidence: 0 };
   }
 }
 
-export async function getTranslator(sourceLanguage, targetLanguage) {
+async function getTranslator(sourceLanguage, targetLanguage) {
   const key = `${sourceLanguage}->${targetLanguage}`;
   if (translators.has(key)) return translators.get(key);
 
@@ -161,33 +160,17 @@ export async function prepareEnglishAnalysisInput(input) {
   const detectedLanguage = String(detected.language || "unknown").toLowerCase();
 
   if (!needsEnglishTranslation({ language: detectedLanguage, confidence: detected.confidence })) {
-    return {
-      ...input,
-      analysisLanguage: detectedLanguage,
-      analysisLanguageConfidence: detected.confidence,
-      analysisText: String(input?.analysisText || input?.selectionText || ""),
-      sourceSelectionText: selectionText,
-      sourceTitle: title,
-      sourcePageText: "",
-      translationPending: ""
-    };
+    return { ...input, analysisLanguage: detectedLanguage, sourceSelectionText: selectionText, translationPending: "" };
   }
 
   const translatedSelectionText = await translateText(selectionText, detectedLanguage, "en");
   const translatedTitle = await translateText(title, detectedLanguage, "en");
-  const translatedAnalysisText = String(translatedSelectionText || translatedTitle || input?.analysisText || input?.selectionText || "");
-
   return {
     ...input,
     selectionText: translatedSelectionText || selectionText,
     title: translatedTitle || title,
-    analysisText: translatedAnalysisText,
     analysisLanguage: detectedLanguage,
-    analysisLanguageConfidence: detected.confidence,
     sourceSelectionText: selectionText,
-    sourceTitle: title,
-    sourcePageText: "",
-    inputWasTranslated: true,
     translationPending: translatedSelectionText === selectionText && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
   };
 }

@@ -42,7 +42,7 @@ function repeats(sentence, earlier) {
 const PERSONAL = /\b(?:I|me|[Mm]y|mine|[Ww]e|us|[Oo]ur|[Yy]ou|[Yy]our)\b(?!\.)/;
 
 // Leaves the sentences that can be looked up and are backed by the text.
-export function usableSentences(sentences, source) {
+function usableSentences(sentences, source) {
   return sentences
     // "Everyone in my family shares it: X will resign."
     .map((sentence) => PERSONAL.test(sentence) ? sentence.replace(/^[^:]*:\s+/, "") : sentence)

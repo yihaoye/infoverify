@@ -6,7 +6,7 @@ import { englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
-  return { query: "", items: [], anchorDate: "", errorMessage };
+  return { query: "", items: [], errorMessage };
 }
 
 // Collects candidate articles for the claim: English searches plus the claim's
@@ -31,7 +31,7 @@ export async function searchGoogleNews(input, found, signal, { googleNewsAllowed
 
 async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   // The selection is the claim to verify; page text is intentionally not used.
-  const claim = String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
+  const claim = String(input?.selectionText || "").trim();
   const inEnglish = englishQueries(claim, found.english);
   const localLanguage = detectClaimLanguage(input);
   const localQueries = localLanguage
@@ -57,7 +57,6 @@ async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   const bundle = {
     query,
     items,
-    anchorDate: anchorDate ? anchorDate.toISOString().slice(0, 10) : "",
     // Report a failure only when nothing came back from any search.
     errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : ""
   };
@@ -94,7 +93,7 @@ function joinQueries(queries) {
 }
 
 // ------------ Local-language Google News edition ------------
-// The English (US) edition is always searched. 
+// The English (US) edition is always searched.
 // A claim written in one of these languages also searches that language's edition,
 // since local stories are often missing from the English one.
 const NEWS_EDITIONS = {
@@ -119,7 +118,7 @@ const MAX_LOCAL_FACTS = 2;
 
 // Language of the original claim: the detector's result when it ran, otherwise
 // a script guess (short selections are not sent to the detector).
-export function detectClaimLanguage(input) {
+function detectClaimLanguage(input) {
   const detected = String(input?.analysisLanguage || "").toLowerCase().split("-")[0];
   if (detected === "en") return "";
   if (NEWS_EDITIONS[detected]) return detected;
@@ -167,7 +166,7 @@ function mergeNewsItems(lists) {
   });
 }
 
-export function buildGoogleNewsCacheKey(input, query, anchorDate) {
+function buildGoogleNewsCacheKey(input, query, anchorDate) {
   return [
     normalizeHostname(input?.url || ""),
     String(query || "").trim().toLowerCase(),
@@ -191,7 +190,7 @@ function setGoogleNewsCachedBundle(cacheKey, bundle) {
   newsCache.set(cacheKey, { createdAt: Date.now(), bundle });
 }
 
-export async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITIONS.en) {
+async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITIONS.en) {
   const endpoint = new URL("https://news.google.com/rss/search");
   endpoint.searchParams.set("q", query);
   endpoint.searchParams.set("hl", edition.hl);
@@ -232,28 +231,24 @@ export async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITION
   };
 }
 
-export function normalizeGoogleNewsItem(item) {
+function normalizeGoogleNewsItem(item) {
   const getText = (selector) => item?.querySelector(selector)?.textContent?.trim() || "";
   const title = getText("title");
   const publishedAt = getText("pubDate");
-  const description = getText("description");
   const url = getText("link");
   const sourceNode = item?.querySelector("source");
   const sourceURL = sourceNode?.getAttribute("url") || "";
   const sourceName = sourceNode?.textContent?.trim() || "";
-  // Google News titles and with " - Publisher" even when <source>  names it too;
+  // Google News titles end with " - Publisher" even when <source> names it too;
   // drop that suffix so the publisher is not repeated in the title.
   const titleParts = title.split(" - ");
   const suffix = titleParts.length > 1 ? titleParts[titleParts.length - 1].trim() : "";
   if (suffix && (!sourceName || suffix.toLowerCase() === sourceName.toLowerCase())) titleParts.pop();
   const source = sourceName || suffix || "Google News";
-  const snippet = description ? new DOMParser().parseFromString(description, "text/html").body?.textContent?.trim() || "" : "";
   const headline = titleParts.join(" - ").trim();
-  const quote = repeatsHeadline(snippet, headline, source) ? "" : snippet;
   return {
     title: headline || title || url || "Google News hit",
     url,
-    quote: quote ? quote.slice(0, 240) : "",
     retrieved_at: publishedAt || new Date().toISOString(),
     source_type: "google_news",
     source,
@@ -261,15 +256,7 @@ export function normalizeGoogleNewsItem(item) {
   };
 }
 
-// Google News descriptions are normally just the headline plus the publisher.
-// Such a snippet adds nothing.
-function repeatsHeadline(snippet, headline, source) {
-  const compact = (value) => value.normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
-  const text = compact(snippet);
-  return text === compact(headline) || text === compact(`${headline}${source}`);
-}
-
-export function extractAnchorDate(input) {
+function extractAnchorDate(input) {
   const text = [input?.selectionText, input?.title].filter(Boolean).join(" ");
   const patterns = [
     /(\d{4})[/-](\d{1,2})[/-](\d{1,2})/,
@@ -315,7 +302,7 @@ const ANCHOR_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 // and then keeping only a few drops the most relevant articles. When the claim
 // names a date, relevant articles published around it come first; both groups
 // stay in Google's order.
-export function rankGoogleNewsItems(items, anchorDate) {
+function rankGoogleNewsItems(items, anchorDate) {
   const list = Array.isArray(items) ? items : [];
   if (!anchorDate) return [...list];
 
@@ -329,7 +316,7 @@ export function rankGoogleNewsItems(items, anchorDate) {
   ];
 }
 
-export function getItemDate(item) {
+function getItemDate(item) {
   const value = Date.parse(item?.retrieved_at || "");
   if (Number.isFinite(value)) return value;
   return 0;

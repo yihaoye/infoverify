@@ -4,7 +4,7 @@ import { countDistinctValues, formatDateOnly, UNKNOWN_DATE } from "./utils.js";
 // News item stance toward the claim. "unknown" covers everything no
 // model took a side on: local mode's related articles and unlabeled cloud sources.
 // It is only a weak signal.
-export const STANCES = ["support", "contradict", "irrelevant"];
+const STANCES = ["support", "contradict", "irrelevant"];
 
 // Contradicting evidence first (most decision-relevant), off-topic hits last.
 const STANCE_ORDER = { contradict: 0, support: 1, unknown: 2, related: 2, irrelevant: 3 };

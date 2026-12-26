@@ -17,21 +17,12 @@ Chrome 插件（开发者模式加载）在这里：
 
 打开 Chrome 浏览器扩展管理界面，点击 load unpacked，选择 `apps/infoverify-chrome-extension` 目录即可加载插件。  
 
-## 工具（MVP）
-默认提供以下工具：
-- 新闻检索（`news_search`，免费源：Google News RSS；可选 SEC filings，需要设置 `SEC_USER_AGENT`）
-  - 学术检索（`scholar_search`，免费源：Semantic Scholar）
-- Canonical refs（`canonical_refs`，物理/数学/化学/医学/生物）
-  - 本地检索（`search_articles`）不需要存经典论文或知识库，直接调用大模型因为模型已经经过这些经典知识训练融入参数中，唯一需要的是把相关文章论文名记录在数据库（甚至不用数据库，直接在代码里写死哈希表，映射标签与关键知识的关系）中按针对验证的信息标签来调用并作为提示词询问大模型（如果大模型没有用相关文章论文训练过则需要微调）。
-- URL 抓取（`fetch_url`，受 allowlist 限制，见 `internal/service/support/external/allowlist.go`）
-
-TODO：后续再接入财经数据源抓取与结构化（如 SEC、Yahoo、Bloomberg）。
-
-### SEC_USER_AGENT
-如果启用 `news_search` 的 `ticker` 参数（会抓取 SEC filings），需要提供 `SEC_USER_AGENT`（建议包含联系方式）：
-```bash
-export SEC_USER_AGENT="infoverify/0.1 (contact: you@example.com)"
-```
+## 评测工具
+在 `tools/` 下，各目录的 README 或脚本开头写了用法：
+- `fact-eval`：挑事实的规则，以及写核查句的模型
+- `score-check`：真实说法的得分
+- `site-ratings`：更新内置的网站评级
+- `stance-eval`：筛选和支持/反对标签模型
 
 ## Milestone
 * [ ] Article

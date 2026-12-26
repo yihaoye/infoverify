@@ -40,9 +40,10 @@ export const SITE_RATING_SCORES = {
   deprecated: 0.05
 };
 
-// Share of each rule in the overall score. Detail counts least: it
-// says that a text can be checked, not that it holds up, and most claims get it all. A rule without a score
-// (a website nobody has rated) is left out and the others keep their proportions.
+// Share of each rule in the overall score. Detail counts least: it says that a
+// text can be checked, not that it holds up, and most claims get it all. A rule
+// without a score (a website nobody has rated) is left out and the others keep their
+// proportions.
 export const OVERALL_WEIGHTS = {
   cross_validation: 0.6,
   site_credibility: 0.3,
@@ -56,7 +57,7 @@ export const VERDICT_THRESHOLDS = {
   // Minimum score without the website for "supported" (plus at least one supporting
   // publisher and no model objection).
   supportedMin: 0.6,
-  // A model 'contradicted" is accepted only below this score.
+  // A model "contradicted" is accepted only below this score.
   modelContradictedBelow: 0.55,
   // Headline score cap for "contradicted", so the pill and % never disagree.
   contradictedCap: 0.35

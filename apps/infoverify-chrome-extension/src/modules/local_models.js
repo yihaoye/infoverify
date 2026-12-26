@@ -7,11 +7,6 @@ import { LOCAL_MODELS, MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
 // A worker holds hundreds of MB once a model is loaded; drop it when unused.
 const WORKER_IDLE_MS = 5 * 60 * 1000;
 
-export function modelSizeMB(names) {
-  const bytes = names.flatMap(modelFiles).reduce((sum, file) => sum + file.bytes, 0);
-  return Math.round(bytes / 1e6);
-}
-
 async function missingFiles(name) {
   const cache = await caches.open(MODEL_CACHE_NAME);
   const stored = await Promise.all(modelFiles(name).map((file) => cache.match(file.url)));

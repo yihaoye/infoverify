@@ -1,7 +1,0 @@
-{
-  "name": "infoverify-stance-eval",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "node build.mjs", "eval": "node build.mjs && node run.mjs" },
-  "devDependencies": { "@huggingface/transformers": "4.3.2" }
-}

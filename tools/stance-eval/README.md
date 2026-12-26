@@ -58,7 +58,7 @@
 | Qwen3.5 2B | 80.2% | 74.3% | 7 | 约 1.4 GB | Apache-2.0 |
 | Gemma 4 E2B | 86.1% | 88.1% | 1 | 约 3.1 GB | Apache-2.0 |
 
-生成模型不生成文字，只在一次前向计算后比较 A / B / C 三个字母的分数。准确率在 Node 里用 q4 权重测得（`results-generators.json`）；下载大小是显卡用的 q4f16 文件。没有显卡，所以没有可用的耗时。
+生成模型不生成文字，只在一次前向计算后比较 A / B / C 三个字母的分数。准确率在 Node 里用 q4 权重测得；下载大小是显卡用的 q4f16 文件。没有显卡，所以没有可用的耗时。
 
 ## 插件实际采用的做法（第三轮）
 
@@ -82,14 +82,7 @@
 ## 重新运行
 
 ```sh
-npm install
-npm run eval   # 需要能找到 playwright；结果写入 results-nli.json
-node run-local.mjs   # 重排 + NLI；结果写入 results-local.json
-node run-extension.mjs   # 测插件本身；结果写入 results-extension.json
+node run-extension.mjs   # 测插件本身，需要能找到 playwright；结果写入 results-extension.json
 ```
 
-## 在自己的 Chrome 里跑
-
-1. `npm run build`
-2. 打开 `chrome://extensions`，开启开发者模式，点“加载已解压的扩展程序”，选 `dist/`
-3. 自动打开的页面用来测重排、NLI 和生成模型（生成模型需要显卡）。跑完点“复制结果”。第一轮的 NLI 测试在同一扩展的 `eval.html`
+前两轮用来对比其他模型的测试扩展和原始结果已经删除，结论都在上面的表里。需要时可以从 Git 历史里找回（提交 `bea7bfc` 的 `tools/stance-eval/`）。

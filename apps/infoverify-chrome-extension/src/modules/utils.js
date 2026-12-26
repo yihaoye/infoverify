@@ -17,13 +17,6 @@ export function normalizeHostname(url) {
   }
 }
 
-export function getAnalysisText(input) {
-  const analysisText = String(input?.analysisText || "").trim();
-  if (analysisText) return analysisText;
-  const selection = String(input?.selectionText || "").trim();
-  return selection;
-}
-
 // Words, counting two CJK characters as one.
 export function textUnits(text) {
   const cjk = (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;

@@ -1,7 +1,7 @@
 // ---------- Cloud AI (BYOK) orchestration: Google Gemini + Google Search grounding ----------
 import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
-import { getAnalysisText, normalizeHostname, sanitizeModelText, safeReadText } from "./utils.js";
+import { normalizeHostname, sanitizeModelText, safeReadText } from "./utils.js";
 import { detectLanguage, getLanguageLabel } from "./language.js";
 import { rateSite } from "./site_rating.js";
 import { findFacts } from "./facts.js";
@@ -9,17 +9,15 @@ import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
 import { mergeEvidence } from "./evidence.js";
 import { normalizeRuleNotes, parseAssessmentJson } from "./normalize.js";
 
-// Gemini writes in the same output language as the rule summaries: the one
-// chosen in Settings, or the browser language for "auto" (as in local mode).
+// The language chosen in Settings, or the browser language for "auto".
 function cloudLanguageInstruction(outputLanguage) {
   return `Write summary and rule_notes in ${getLanguageLabel(outputLanguage)}.`;
 }
 
-// Same contract as the local prompt (stances → specificity → verdict →
-// summary), except Gemini finds its own sources with Google Search, so it lists
-// them with a stance each instead of labeling a numbered list. Scores and the
-// final verdict are computed by the shared rules, not taken from Gemini.
-function buildCloudPrompt(input, analysisText, languageInstruction) {
+// Gemini finds its own sources with Google Search and lists them with a stance
+// each. Scores and the final verdict are computed by the shared rules, not taken
+// from Gemini.
+function buildCloudPrompt(input, claim, languageInstruction) {
   return [
     "You are an information verification assistant with web search.",
     "Use Google Search to find independent, reputable sources that report on the claim before answering. Do not use the page under review as a source.",
@@ -35,7 +33,7 @@ function buildCloudPrompt(input, analysisText, languageInstruction) {
     `URL: ${input.url || ""}`,
     `Title: ${input.title || ""}`,
     "Claim to verify:",
-    analysisText || input.selectionText || ""
+    claim
   ].join("\n");
 }
 
@@ -97,9 +95,7 @@ async function callGemini({ apiKey, model }, prompt, signal) {
       url: String(web.uri || "").trim(),
       domain: groundedDomain(web),
       source: String(web.title || "").trim(),
-      quote: "",
-      retrieved_at: "",
-      source_type: "web"
+      retrieved_at: ""
     }));
   const searchQueries = Array.isArray(grounding.webSearchQueries) ? grounding.webSearchQueries : [];
 
@@ -122,9 +118,7 @@ function buildSourceItems(parsedSources, grounded) {
     items.push({
       title: publisher,
       url: groundedByDomain.get(domain)?.url || (/^https?:\/\//i.test(modelUrl) ? modelUrl : ""),
-      quote: "",
       retrieved_at: String(source?.date || "").trim(),
-      source_type: "web",
       source: publisher,
       domain,
       stance: String(source?.stance || "").toLowerCase()
@@ -149,8 +143,8 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
 
   // Gemini handles the source language natively, so the text is sent verbatim
   // (no local detection/translation).
-  const analysisText = getAnalysisText(input);
-  const prompt = buildCloudPrompt(input, analysisText, cloudLanguageInstruction(outputLanguage));
+  const claim = input.selectionText;
+  const prompt = buildCloudPrompt(input, claim, cloudLanguageInstruction(outputLanguage));
 
   const [{ text, grounded, searchQueries }, site] = await Promise.all([
     callGemini(config, prompt, signal),
@@ -164,11 +158,11 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   }
 
   // Without parsable output the grounded sources are used unlabeled, which the
-  // rules treat as weak corroboration only (as in the local fallback).
+  // rules treat as weak corroboration only.
   const labeled = parsed ? buildSourceItems(parsed.sources, grounded) : [];
   const items = labeled.length > 0 ? labeled : grounded;
-  const { language } = await detectLanguage(analysisText);
-  const found = findFacts({ original: analysisText, language });
+  const { language } = await detectLanguage(claim);
+  const found = findFacts({ original: claim, language });
   const { scores: ruleScores, details } = buildDeterministicRuleScores(found, { items }, site, {
     modelSpecificity: parsed?.specificity
   });

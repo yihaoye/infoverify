@@ -45,8 +45,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   const input = {
     selectionText: info.selectionText.trim(),
     url: tab.url || "",
-    title: tab.title || "",
-    capturedAt: new Date().toISOString()
+    title: tab.title || ""
   };
   void startCheck({ runId, tabId: tab.id, input, shown, permission });
 });
@@ -137,7 +136,7 @@ function updateCheck(runId, change) {
 
 async function startCheck({ runId, tabId, input, shown, permission }) {
   const mode = await getPreferredAnalysisMode();
-  const verification = { state: "loading", mode, runId, tabId, input, startedAt: Date.now() };
+  const verification = { state: "loading", mode, runId, tabId, input };
   queue = queue.then(async () => {
     const previous = await getCurrent();
     // One check runs at a time, so a card elsewhere would never finish. On the same
