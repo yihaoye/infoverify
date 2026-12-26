@@ -41,6 +41,8 @@ export function cleanQueryTokens(value) {
   const normalized = String(value || "")
     .normalize("NFKC")
     .replace(/["'`]/g, " ")
+    // "41,000" stays one number.
+    .replace(/(?<=\d),(?=\d{3})/g, "")
     .replace(/[^\p{L}\p{N}%&\-. ]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -133,4 +135,20 @@ export function buildEnglishQueries(text) {
   // A single long sentence has no later one: continue where `opening` stopped.
   const rest = contentWords(normalized).slice(MAX_QUERY_TOKENS, MAX_QUERY_TOKENS * 2).join(" ");
   return { opening, topic, detail: detail ? toQuery(detail) : rest };
+}
+
+// Up to three searches. A long text is searched by its facts, clearest first, which
+// skips hooks and opinions; the topic of the whole text fills a free place.
+const MAX_ENGLISH_QUERIES = 3;
+
+export function englishQueries(text, facts) {
+  const { opening, topic, detail } = buildEnglishQueries(text);
+  // Without `topic` the text is short enough to be searched as it is.
+  const isShort = !topic && !detail;
+  const byFact = isShort ? [] : facts.map((fact) => buildEnglishQueries(fact.text));
+  const queries = byFact.length > 0
+    // A topic of one word ("AI") only brings unrelated news.
+    ? [byFact[0].opening, byFact[0].detail, ...byFact.slice(1).map((query) => query.opening), topic.includes(" ") ? topic : ""]
+    : [opening, topic, detail];
+  return [...new Set(queries.filter(Boolean))].slice(0, MAX_ENGLISH_QUERIES);
 }

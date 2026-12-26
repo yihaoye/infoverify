@@ -4,6 +4,7 @@ import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
 import { searchGoogleNews } from "./google_news.js";
+import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { rateSite } from "./site_rating.js";
 import { buildDeterministicRuleScores, overallScore } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
@@ -47,8 +48,8 @@ async function labelArticles(claim, articles, canLabel, signal, onUpdate) {
 }
 
 // What was found, never whether the claim is true. `translationPending` is the
-// language Chrome still has to download, or "".
-function describeCoverage({ related, filtered, labeled, reason }, news, translationPending) {
+// language Chrome still has to download, or "". `opinion`: the text states no fact.
+function describeCoverage({ related, filtered, labeled, reason }, news, translationPending, opinion) {
   return {
     related: related.length,
     publishers: distinctDomains(related),
@@ -56,7 +57,8 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
     labeled,
     denials: labeled ? 0 : stanceStats(related).contradict,
     reason: news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
-    translationPending
+    translationPending,
+    opinion
   };
 }
 
@@ -73,27 +75,35 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   const preparedInput = await prepareEnglishAnalysisInput(input);
   signal?.throwIfAborted();
   onUpdate({ stage: "news" });
-  const news = await searchGoogleNews(preparedInput, signal, settings);
+  const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
+  const found = findFacts({ original, english, language });
+  const news = await searchGoogleNews(preparedInput, found, signal, settings);
 
   onUpdate({ stage: "filtering" });
-  const claim = { original: preparedInput.sourceSelectionText, english: preparedInput.selectionText };
+  // Headlines report facts, so a long text is compared by those alone.
+  const claim = {
+    original: focusOnFacts(original, found.facts),
+    english: focusOnFacts(english, found.english),
+    isLong: isLongText(original)
+  };
   const filtered = await filterArticles(claim, news.items, signal);
   const canLabel = settings.stanceLabels && await isModelReady("stance");
   const [articles, site] = await Promise.all([
     labelArticles(claim, filtered, canLabel, signal, onUpdate),
     siteRating
   ]);
-  const related = markDenials(claim, articles.related);
+  const related = markDenials({ original, english }, articles.related);
   // Only related articles count towards the scores.
-  const { scores, details } = buildDeterministicRuleScores(preparedInput, { items: related }, site);
+  const { scores, details } = buildDeterministicRuleScores(found, { items: related }, site);
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;
   return {
-    coverage: describeCoverage({ ...articles, related }, news, preparedInput.translationPending),
+    coverage: describeCoverage({ ...articles, related }, news, preparedInput.translationPending, found.opinion),
     rule_scores: scores,
     score_details: details,
     site,
+    facts: found.facts?.map((fact) => fact.text) ?? null,
     overall_score: scored ? overallScore(scores) : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query

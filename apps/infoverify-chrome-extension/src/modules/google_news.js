@@ -2,7 +2,7 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
-import { buildEnglishQueries } from "./keywords.js";
+import { englishQueries } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -10,16 +10,16 @@ function emptyNewsBundle(errorMessage) {
 }
 
 // Collects candidate articles for the claim: English searches plus the claim's
-// own language edition. More are returned than are shown, because unrelated ones
+// own language edition. `found` holds its facts (see facts.js). More are returned than are shown, because unrelated ones
 // are filtered out afterwards. Failures are returned as `errorMessage`, never
 // thrown; only an aborted run throws.
-export async function searchGoogleNews(input, signal, { googleNewsAllowed }) {
+export async function searchGoogleNews(input, found, signal, { googleNewsAllowed }) {
   const anchorDate = extractAnchorDate(input);
   try {
     if (!googleNewsAllowed) {
       return { ...emptyNewsBundle("Google News access was not granted."), denied: true };
     }
-    return await fetchGoogleNewsBundle(input, anchorDate, signal);
+    return await fetchGoogleNewsBundle(input, found, anchorDate, signal);
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("searchGoogleNews", err, {
@@ -29,16 +29,15 @@ export async function searchGoogleNews(input, signal, { googleNewsAllowed }) {
   }
 }
 
-async function fetchGoogleNewsBundle(input, anchorDate, signal) {
+async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   // The selection is the claim to verify; page text is intentionally not used.
   const claim = String(input?.selectionText || "").trim() || String(input?.analysisText || "").trim();
-  const { opening, topic, detail } = buildEnglishQueries(claim);
-  const englishQueries = [...new Set([opening, topic, detail].filter(Boolean))];
+  const inEnglish = englishQueries(claim, found.english);
   const localLanguage = detectClaimLanguage(input);
   const localQueries = localLanguage
-    ? await buildLocalNewsQueries(input, topic || opening, localLanguage, signal)
+    ? await buildLocalNewsQueries(input, found, inEnglish[0], localLanguage, signal)
     : [];
-  const query = joinQueries([...englishQueries, ...localQueries]);
+  const query = joinQueries([...localQueries, ...inEnglish]);
   if (!query) return emptyNewsBundle("");
 
   const cacheKey = buildGoogleNewsCacheKey(input, query, anchorDate);
@@ -52,7 +51,7 @@ async function fetchGoogleNewsBundle(input, anchorDate, signal) {
   };
   const results = await Promise.all([
     ...localQueries.map((text, index) => search(text, index, localLanguage)),
-    ...englishQueries.map((text, index) => search(text, index, "en"))
+    ...inEnglish.map((text, index) => search(text, index, "en"))
   ]);
   const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
   const bundle = {
@@ -93,6 +92,7 @@ const EXTRA_QUERY_ITEMS = 6;
 // Each candidate costs time in the relevance filter.
 const MAX_CANDIDATES = 20;
 const MAX_LOCAL_QUERY_CHARS = 40;
+const MAX_LOCAL_FACTS = 2;
 
 // Language of the original claim: the detector's result when it ran, otherwise
 // a script guess (short selections are not sent to the detector).
@@ -108,11 +108,16 @@ export function detectClaimLanguage(input) {
   return "";
 }
 
-// The English query translated into the claim's language, and the start of the
-// original claim, which keeps names the translation may have garbled.
-async function buildLocalNewsQueries(input, englishQuery, language, signal) {
+// The facts in their original words, which keeps names that a translation garbles.
+// Without facts: the English query translated into the claim's language, and the
+// start of the original claim.
+async function buildLocalNewsQueries(input, { facts, inOriginalWords }, englishQuery, language, signal) {
+  const whole = cleanLocalQuery(input?.sourceSelectionText || input?.selectionText);
+  if (whole.length > MAX_LOCAL_QUERY_CHARS && inOriginalWords && facts.length > 0) {
+    return facts.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(fact.text).slice(0, MAX_LOCAL_QUERY_CHARS));
+  }
   const translated = englishQuery ? await translateText(englishQuery, "en", language) : "";
-  const original = cleanLocalQuery(input?.sourceSelectionText || input?.selectionText).slice(0, MAX_LOCAL_QUERY_CHARS);
+  const original = whole.slice(0, MAX_LOCAL_QUERY_CHARS);
   const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), original];
   return [...new Set(queries.filter(Boolean))];
 }

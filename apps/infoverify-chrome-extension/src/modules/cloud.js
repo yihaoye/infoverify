@@ -2,8 +2,9 @@
 import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
 import { getAnalysisText, normalizeHostname, sanitizeModelText, safeReadText } from "./utils.js";
-import { getLanguageLabel } from "./language.js";
+import { detectLanguage, getLanguageLabel } from "./language.js";
 import { rateSite } from "./site_rating.js";
+import { findFacts } from "./facts.js";
 import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
 import { mergeEvidence } from "./evidence.js";
 import { normalizeRuleNotes, parseAssessmentJson } from "./normalize.js";
@@ -166,7 +167,9 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   // rules treat as weak corroboration only (as in the local fallback).
   const labeled = parsed ? buildSourceItems(parsed.sources, grounded) : [];
   const items = labeled.length > 0 ? labeled : grounded;
-  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, { items }, site, {
+  const { language } = await detectLanguage(analysisText);
+  const found = findFacts({ original: analysisText, language });
+  const { scores: ruleScores, details } = buildDeterministicRuleScores(found, { items }, site, {
     modelSpecificity: parsed?.specificity
   });
   const { verdict, confidence } = assessVerdict({

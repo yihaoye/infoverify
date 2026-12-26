@@ -10,6 +10,7 @@ export function normalizeResult(payload, mode) {
     rule_scores: normalizeRuleScores(payload.rule_scores),
     score_details: payload.score_details,
     site: payload.site,
+    facts: payload.facts ?? null,
     // null when there was too little to score.
     overall_score: payload.overall_score == null ? null : normalizeConfidence(payload.overall_score),
     rule_notes: normalizeRuleNotes(payload.rule_notes),
@@ -28,7 +29,8 @@ function normalizeRuleScores(scores) {
     // null when the website has no rating.
     site_credibility: scores.site_credibility == null ? null : normalizeConfidence(scores.site_credibility),
     cross_validation: normalizeConfidence(scores.cross_validation),
-    detail_richness: normalizeConfidence(scores.detail_richness)
+    // null when the language is not covered and there is no translation.
+    detail_richness: scores.detail_richness == null ? null : normalizeConfidence(scores.detail_richness)
   };
 }
 

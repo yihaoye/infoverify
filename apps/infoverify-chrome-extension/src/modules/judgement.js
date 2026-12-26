@@ -1,6 +1,7 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
 import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
+import { textUnits } from "./utils.js";
 
 // Fitted on tools/stance-eval/dataset.json and checked on dataset-news.json with
 // tools/stance-eval/run-extension.mjs. Refit when a model in model_files.js changes.
@@ -21,12 +22,6 @@ function claimFor(claim, item) {
 const LONG_SENTENCE_UNITS = 20;
 const PART_UNITS = 16;
 const MAX_CLAIM_PARTS = 8;
-
-// Words, counting two CJK characters as one.
-function textUnits(text) {
-  const cjk = (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;
-  return text.split(/\s+/).filter(Boolean).length + cjk / 2;
-}
 
 // Runs of neighbouring clauses, each as long as fits in PART_UNITS.
 function clauseRuns(sentence) {
@@ -76,7 +71,7 @@ const SAME_STORY_THRESHOLD = 2;
 const SAME_STORY_ROUNDS = 2;
 
 export async function addSameStory(claim, items, scores, signal) {
-  if (claimParts(claim.original || claim.english).length === 1) return scores;
+  if (!claim.isLong) return scores;
   const result = [...scores];
   let seeds = scores
     .map((score, index) => ({ score, index }))

@@ -2,7 +2,8 @@
 // Scores the shipped extension's own local models (not a test copy) on both
 // datasets: relevance threshold fitted on dataset.json, checked on
 // dataset-news.json, then the optional support/contradict labels. Both are
-// repeated with the longer claims in long-claims.json.
+// repeated with the longer claims in long-claims.json, compared by their facts as in
+// a real check.
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -24,13 +25,14 @@ await page.goto(`chrome-extension://${new URL(worker.url()).host}/src/options/op
 const evaluate = (cases) => page.evaluate(async (cases) => {
   const models = await import("../modules/local_models.js");
   const judgement = await import("../modules/judgement.js");
+  const { findFacts, focusOnFacts, isLongText } = await import("../modules/facts.js");
   await models.downloadModels(["relevance", "stance"]);
   await models.scorePairs("relevance", [["a", "b"]]);
   await models.scorePairs("stance", [["a", "b"]]);
   const rows = [];
   const ms = { relevance: [], stance: [] };
   for (const { id, claim: original, items } of cases) {
-    const claim = { original, english: "" };
+    const claim = { original: focusOnFacts(original, findFacts({ original }).facts), english: "", isLong: isLongText(original) };
     let from = performance.now();
     const direct = await judgement.scoreRelevance(claim, items);
     const relevance = await judgement.addSameStory(claim, items, direct);
