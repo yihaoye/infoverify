@@ -1,10 +1,10 @@
 // ---------- Google News RSS query generation, caching, and parsing ----------
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
-import { resolveOutputLanguage, translateText } from "./language.js";
+import { translateText } from "./language.js";
 import { buildEnglishQueries } from "./keywords.js";
 import { normalizeHostname } from "./mbfc.js";
-import { formatDateOnly, safeReadText } from "./utils.js";
+import { safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
   return { query: "", items: [], anchorDate: "", errorMessage };
@@ -14,7 +14,7 @@ function emptyNewsBundle(errorMessage) {
 // own language edition. More are returned than are shown, because unrelated ones
 // are filtered out afterwards. Failures are returned as `errorMessage`, never
 // thrown; only an aborted run throws.
-export async function searchGoogleNews(input, signal, { googleNewsAllowed, outputLanguage }) {
+export async function searchGoogleNews(input, signal, { googleNewsAllowed }) {
   const anchorDate = extractAnchorDate(input);
   try {
     if (!googleNewsAllowed) {
@@ -24,8 +24,7 @@ export async function searchGoogleNews(input, signal, { googleNewsAllowed, outpu
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("searchGoogleNews", err, {
-      input: { url: input.url, title: input.title },
-      outputLanguage
+      input: { url: input.url, title: input.title }
     });
     return emptyNewsBundle(`Google News fetch failed: ${String(err?.message || err)}`);
   }
@@ -113,7 +112,7 @@ export function detectClaimLanguage(input) {
 // The English query translated into the claim's language, and the start of the
 // original claim, which keeps names the translation may have garbled.
 async function buildLocalNewsQueries(input, englishQuery, language, signal) {
-  const translated = englishQuery ? await translateText(englishQuery, "en", language, signal) : "";
+  const translated = englishQuery ? await translateText(englishQuery, "en", language) : "";
   const original = cleanLocalQuery(input?.sourceSelectionText || input?.selectionText).slice(0, MAX_LOCAL_QUERY_CHARS);
   const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), original];
   return [...new Set(queries.filter(Boolean))];
@@ -241,63 +240,6 @@ function repeatsHeadline(snippet, headline, source) {
   const compact = (value) => value.normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
   const text = compact(snippet);
   return text === compact(headline) || text === compact(`${headline}${source}`);
-}
-
-// `items`: the articles to report, which may be fewer than the search found.
-export function summarizeNews({ query, errorMessage, anchorDate }, items, outputLanguage = "en") {
-  const language = resolveOutputLanguage(outputLanguage);
-  const copy = {
-    en: {
-      failed: (message) => `Google News search failed: ${message}`,
-      empty: (queryText) => (queryText ? `No close Google News results were found (query: ${queryText}).` : "No close Google News results were found."),
-      query: "Google News query",
-      anchor: "News anchor date",
-      hits: "Google News results",
-      top: "Top results"
-    },
-    es: {
-      failed: (message) => `La búsqueda en Google News falló: ${message}`,
-      empty: (queryText) => (queryText ? `No se encontraron resultados cercanos en Google News (consulta: ${queryText}).` : "No se encontraron resultados cercanos en Google News."),
-      query: "Consulta de Google News",
-      anchor: "Fecha ancla de noticias",
-      hits: "Resultados de Google News",
-      top: "Primeros resultados"
-    },
-    ja: {
-      failed: (message) => `Google News 検索に失敗しました: ${message}`,
-      empty: (queryText) => (queryText ? `Google News で近い結果は見つかりませんでした（検索語: ${queryText}）。` : "Google News で近い結果は見つかりませんでした。"),
-      query: "Google News クエリ",
-      anchor: "ニュースのアンカーデート",
-      hits: "Google News の結果",
-      top: "上位の結果"
-    },
-    zh: {
-      failed: (message) => `Google News 搜索失败：${message}`,
-      empty: (queryText) => (queryText ? `Google News 未找到接近的结果（查询：${queryText}）。` : "Google News 未找到接近的结果。"),
-      query: "Google News 查询词",
-      anchor: "新闻锚定日期",
-      hits: "Google News 结果数",
-      top: "排在前面的结果"
-    }
-  }[language];
-
-  if (errorMessage && items.length === 0) {
-    return copy.failed(errorMessage);
-  }
-
-  if (!items || items.length === 0) {
-    return copy.empty(query);
-  }
-
-  const lines = items.slice(0, 3).map((item) => {
-    const source = item.source ? ` · ${item.source}` : "";
-    return `${formatDateOnly(item.retrieved_at)}${source} · ${item.title}`;
-  });
-  const queryLine = query ? `${copy.query}: ${query}\n` : "";
-  const anchorLine = anchorDate
-    ? `${copy.anchor}: ${anchorDate}\n`
-    : "";
-  return `${queryLine}${anchorLine}${copy.hits}: ${items.length}; ${copy.top}:\n${lines.join("\n")}`;
 }
 
 export function extractAnchorDate(input) {

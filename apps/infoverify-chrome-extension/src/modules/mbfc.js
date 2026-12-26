@@ -1,5 +1,4 @@
 // ---------- MBFC dataset lookup and hostname normalization ----------
-import { state } from "./state.js";
 import { MBFC_FACTUAL_WEIGHTS } from "./weights.js";
 
 export function normalizeHostname(url) {
@@ -22,13 +21,15 @@ export function buildHostnameCandidates(hostname) {
   return candidates;
 }
 
+let datasetPromise = null;
+
 export async function loadMbfcDataset() {
-  if (!state.mbfcDatasetPromise) {
-    state.mbfcDatasetPromise = fetch(chrome.runtime.getURL("src/data/mbfc.json"))
+  if (!datasetPromise) {
+    datasetPromise = fetch(chrome.runtime.getURL("src/data/mbfc.json"))
       .then((resp) => (resp.ok ? resp.json() : null))
       .catch(() => null);
   }
-  return state.mbfcDatasetPromise;
+  return datasetPromise;
 }
 
 export function normalizeMbfcEntry(entry, hostname) {

@@ -7,7 +7,6 @@
   "permissions": [
     "contextMenus",
     "storage",
-    "sidePanel",
     "activeTab",
     "scripting",
     "offscreen"
@@ -29,8 +28,8 @@
     "service_worker": "src/background.js",
     "type": "module"
   },
-  "side_panel": {
-    "default_path": "src/panel/panel.html"
+  "action": {
+    "default_title": "InfoVerify settings"
   },
   "options_page": "src/options/options.html",
   "icons": {

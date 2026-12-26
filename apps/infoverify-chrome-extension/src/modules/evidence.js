@@ -1,18 +1,6 @@
 // ---------- Evidence list construction and merging ----------
 import { formatDateOnly, UNKNOWN_DATE } from "./utils.js";
 
-export function buildFallbackEvidence(input) {
-  return [
-    {
-      title: input.title || "Current page",
-      url: input.url || "",
-      quote: input.selectionText || "",
-      retrieved_at: input.capturedAt || new Date().toISOString(),
-      source_type: "page"
-    }
-  ];
-}
-
 // Canonical form of a URL for comparison: host (without www) + path, lowercased,
 // ignoring scheme, query, hash, and trailing slash.
 function canonicalUrl(value) {
@@ -34,16 +22,14 @@ function newsByline(item) {
   return [item.source, date === UNKNOWN_DATE ? "" : date].filter(Boolean).join(" · ");
 }
 
-export function mergeEvidenceLists(primary, secondary, input) {
+export function mergeEvidence(items, input) {
   // Cross-validation evidence is independent corroboration only, so exclude the
-  // page being verified — it is the subject, not a corroborating source. (It is
-  // injected as a fallback by buildFallbackEvidence and as the default URL for
-  // model evidence items that omit one.)
+  // page being verified: it is the subject, not a corroborating source.
   const subject = canonicalUrl(input?.url);
   const seen = new Set();
   const merged = [];
 
-  for (const item of [...(Array.isArray(primary) ? primary : []), ...(Array.isArray(secondary) ? secondary : [])]) {
+  for (const item of items) {
     const title = String(item?.title || item?.url || "").trim();
     const url = String(item?.url || "").trim();
     const quote = String(item?.quote || "").trim();

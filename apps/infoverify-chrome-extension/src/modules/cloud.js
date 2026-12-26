@@ -2,15 +2,10 @@
 import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
 import { getAnalysisText, sanitizeModelText, safeReadText } from "./utils.js";
-import { getLanguageLabel, resolveOutputLanguage } from "./language.js";
+import { getLanguageLabel } from "./language.js";
 import { lookupMbfcEntry, normalizeHostname, annotateSourceCredibility } from "./mbfc.js";
-import {
-  buildReproducibilitySummary,
-  buildCrossValidationSummary,
-  buildSpecificitySummary
-} from "./summaries.js";
 import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
-import { mergeEvidenceLists } from "./evidence.js";
+import { mergeEvidence } from "./evidence.js";
 import { normalizeRuleNotes, parseAssessmentJson } from "./normalize.js";
 
 // Gemini writes in the same output language as the rule summaries: the one
@@ -138,25 +133,6 @@ function buildSourceItems(parsedSources, grounded) {
   return items;
 }
 
-const CLOUD_SEARCH_COPY = {
-  en: { empty: "Web search returned no grounded sources for this claim.", queries: "Search queries", sources: "Grounded web sources" },
-  es: { empty: "La búsqueda web no devolvió fuentes para esta afirmación.", queries: "Consultas de búsqueda", sources: "Fuentes web consultadas" },
-  ja: { empty: "ウェブ検索でこの主張の情報源は見つかりませんでした。", queries: "検索クエリ", sources: "参照したウェブ情報源" },
-  zh: { empty: "网页搜索没有为这条主张找到来源。", queries: "搜索词", sources: "参考的网页来源" }
-};
-
-function buildCloudSearchSummary(grounded, searchQueries, outputLanguage) {
-  const copy = CLOUD_SEARCH_COPY[resolveOutputLanguage(outputLanguage)] || CLOUD_SEARCH_COPY.en;
-  if (grounded.length === 0 && searchQueries.length === 0) return copy.empty;
-  const lines = [];
-  if (searchQueries.length > 0) lines.push(`${copy.queries}: ${searchQueries.join("; ")}`);
-  lines.push(`${copy.sources}: ${grounded.length}`);
-  for (const source of grounded.slice(0, 3)) {
-    lines.push(`· ${source.title || source.url}`);
-  }
-  return lines.join("\n");
-}
-
 // An error the user fixes in Settings.
 function setupError(message) {
   return Object.assign(new Error(message), { needsSettings: true });
@@ -190,9 +166,8 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
     lookupMbfcEntry(input.url || ""),
     annotateSourceCredibility(labeled.length > 0 ? labeled : grounded)
   ]);
-  const bundle = { items, query: searchQueries.join("; "), summary: "" };
-
-  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, bundle, mbfcEntry, {
+  
+  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, { items }, mbfcEntry, {
     modelSpecificity: parsed?.specificity
   });
   const { verdict, confidence } = assessVerdict({
@@ -206,18 +181,12 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
 
   return {
     verdict,
-    confidence,
     summary,
-    rationale: "",
     rule_scores: ruleScores,
     score_details: details,
     overall_score: items.length > 0 ? confidence : null,
     rule_notes: parsed ? normalizeRuleNotes(parsed.rule_notes) : null,
-    evidence: mergeEvidenceLists([], items, input),
-    news_query: searchQueries.join(", "),
-    news_summary: buildCloudSearchSummary(grounded, searchQueries, outputLanguage),
-    reproducibility_summary: buildReproducibilitySummary(bundle, mbfcEntry, outputLanguage, { source: "web" }),
-    cross_validation_summary: buildCrossValidationSummary(bundle, outputLanguage, { source: "web" }),
-    specificity_summary: buildSpecificitySummary(input, outputLanguage)
+    evidence: mergeEvidence(items, input),
+    news_query: searchQueries.join(", ")
   };
 }

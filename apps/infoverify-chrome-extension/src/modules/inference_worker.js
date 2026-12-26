@@ -1,11 +1,11 @@
-// ---------- Worker that runs the local models, so the panel stays responsive ----------
-import * as ort from "../../vendor/ort.wasm.min.mjs";
-import { Tokenizer } from "../../vendor/tokenizers.min.mjs";
+// ---------- Worker that runs the local models, so the page stays responsive ----------
+import * as ort from "../vendor/ort.wasm.min.mjs";
+import { Tokenizer } from "../vendor/tokenizers.min.mjs";
 import { MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
 
 const MAX_TOKENS = 512;
 
-ort.env.wasm.wasmPaths = new URL("../../vendor/", import.meta.url).href;
+ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 // Threads need cross-origin isolation (set in the manifest); without it one is used.
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.ceil(navigator.hardwareConcurrency / 2)) : 1;
 

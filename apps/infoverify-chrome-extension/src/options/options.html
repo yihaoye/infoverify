@@ -45,7 +45,8 @@
       .field {
         margin-top: 16px;
       }
-      label {
+      label,
+      .label {
         display: block;
         font-weight: 600;
         margin-bottom: 8px;
@@ -66,6 +67,31 @@
         padding: 0;
         border: 0;
         min-width: 0;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 36px;
+      }
+      .row + .row {
+        border-top: 1px solid #e5e7eb;
+      }
+      progress {
+        width: 100%;
+        accent-color: #4338ca;
+      }
+      button {
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 6px 12px;
+        background: #fff;
+        color: #4338ca;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
       }
 
       .checkbox input {
@@ -128,14 +154,30 @@
           <option value="local">Local AI (Google News + a small model on this device)</option>
           <option value="cloud">Cloud AI (Gemini + Google Search, needs an API key)</option>
         </select>
-        <div class="help">Used for every “Fact Check the Info” run. Click ⟳ in the side panel to re-check the current selection after changing settings.</div>
+        <div class="help">Used for every “Fact Check the Info” run.</div>
       </div>
 
       <fieldset class="cloudFields" id="localFields">
       <div class="field">
+        <div class="label">Local AI: on-device model</div>
+        <div class="row">
+          <span id="modelStatus" aria-live="polite">Checking…</span>
+          <button id="modelRetry" type="button" hidden>Try again</button>
+        </div>
+        <progress id="modelProgress" max="100" hidden></progress>
+        <div class="help">Filters out unrelated articles. It downloads by itself (303 MB, once) and runs on this device. Until it is ready you see unfiltered results.</div>
+      </div>
+
+      <div class="field" id="translationField">
+        <div class="label">Local AI: translation to English</div>
+        <div id="translations"></div>
+        <div class="help">Lets text in these languages also find English news. Chrome translates on this device and only downloads a language after you click.</div>
+      </div>
+
+      <div class="field">
         <label class="checkbox"><input id="stanceLabels" type="checkbox" /> Local AI: mark headlines that likely support or contradict the claim</label>
         <div class="help">
-          Experimental, off by default. Needs a second model (355 MB), which you download from the side panel.
+          Experimental, off by default. Turning it on downloads a second model (355 MB).
           It reads headlines only, leaves most of them unmarked, and can be wrong. Turning it off deletes that model.
         </div>
       </div>

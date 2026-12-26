@@ -3,10 +3,10 @@
 // denial words in judgement.js does. claims.json holds the articles that passed
 // the relevance filter on 2026-12-25, so results do not depend on today's news.
 import { readFile } from "node:fs/promises";
-import { markDenials } from "../../apps/infoverify-chrome-extension/src/panel/modules/judgement.js";
-import { buildDeterministicRuleScores, overallScore } from "../../apps/infoverify-chrome-extension/src/panel/modules/scoring.js";
-import { distinctDomains, stanceStats } from "../../apps/infoverify-chrome-extension/src/panel/modules/stance.js";
-import { MIN_SCORED_PUBLISHERS } from "../../apps/infoverify-chrome-extension/src/panel/modules/weights.js";
+import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/judgement.js";
+import { buildDeterministicRuleScores, overallScore } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
+import { distinctDomains, stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
+import { MIN_SCORED_PUBLISHERS } from "../../apps/infoverify-chrome-extension/src/modules/weights.js";
 
 const claims = JSON.parse(await readFile(new URL("claims.json", import.meta.url)));
 const points = (score) => Math.round(score * 100);

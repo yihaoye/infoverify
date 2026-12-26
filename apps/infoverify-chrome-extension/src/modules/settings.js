@@ -1,5 +1,5 @@
 // ---------- Settings from chrome.storage ----------
-// Used by the background script and the panel. The offscreen document has no
+// Used by the background script and the Settings page. The offscreen document has no
 // chrome.storage or chrome.permissions, so a check receives them from here.
 import { GEMINI_DEFAULT_MODEL, GEMINI_ORIGIN, GOOGLE_NEWS_ORIGIN } from "./constants.js";
 import { getPreferredOutputLanguage } from "./language.js";
@@ -14,6 +14,12 @@ export async function getPreferredAnalysisMode() {
 export async function stanceLabelsEnabled() {
   const { stanceLabels } = await chrome.storage.sync.get({ stanceLabels: false });
   return stanceLabels === true;
+}
+
+// The local models the current settings need.
+export async function neededModels() {
+  if (await getPreferredAnalysisMode() === "cloud") return [];
+  return await stanceLabelsEnabled() ? ["relevance", "stance"] : ["relevance"];
 }
 
 const isAllowed = (origin) => chrome.permissions.contains({ origins: [origin] });
