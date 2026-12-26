@@ -4,7 +4,7 @@ import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
 import { searchGoogleNews } from "./google_news.js";
-import { lookupMbfcEntry, annotateSourceCredibility } from "./mbfc.js";
+import { rateSite } from "./site_rating.js";
 import { buildDeterministicRuleScores, overallScore } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
@@ -65,6 +65,11 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
   void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
 
+  // May download the website lists, so it runs next to everything else.
+  const siteRating = rateSite(input.url, signal);
+  // Handled where it is awaited; a check that is replaced earlier never gets there.
+  siteRating.catch(() => {});
+
   const preparedInput = await prepareEnglishAnalysisInput(input);
   signal?.throwIfAborted();
   onUpdate({ stage: "news" });
@@ -74,13 +79,13 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   const claim = { original: preparedInput.sourceSelectionText, english: preparedInput.selectionText };
   const filtered = await filterArticles(claim, news.items, signal);
   const canLabel = settings.stanceLabels && await isModelReady("stance");
-  const [articles, mbfcEntry] = await Promise.all([
+  const [articles, site] = await Promise.all([
     labelArticles(claim, filtered, canLabel, signal, onUpdate),
-    lookupMbfcEntry(preparedInput.url || "")
+    siteRating
   ]);
-  const related = await annotateSourceCredibility(markDenials(claim, articles.related));
+  const related = markDenials(claim, articles.related);
   // Only related articles count towards the scores.
-  const { scores, details } = buildDeterministicRuleScores(preparedInput, { items: related }, mbfcEntry);
+  const { scores, details } = buildDeterministicRuleScores(preparedInput, { items: related }, site);
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;
@@ -88,6 +93,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     coverage: describeCoverage({ ...articles, related }, news, preparedInput.translationPending),
     rule_scores: scores,
     score_details: details,
+    site,
     overall_score: scored ? overallScore(scores) : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query

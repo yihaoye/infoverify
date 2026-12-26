@@ -1,7 +1,8 @@
 // ---------- What the card next to the selected text says ----------
 // Turns a check into plain data; card.js only draws it.
 import { resolveOutputLanguage } from "../modules/language.js";
-import { OVERALL_WEIGHTS } from "../modules/weights.js";
+import { OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
+import { LISTS } from "../modules/site_lists.js";
 import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
 import { safeHref } from "../modules/utils.js";
@@ -176,23 +177,38 @@ function describeCloud({ verdict, summary }, items, copy) {
 
 const toPoints = (score) => Math.round(score * 100);
 
+// The website's rating with who gave it, or why there is none.
+function describeSite({ ratings = [], platform, failed }, score, copy) {
+  if (ratings.length === 0) return copy.site.states[platform ? "platform" : failed ? "failed" : "unrated"];
+  return {
+    about: ratings.length > 1 ? copy.about.site_credibility + copy.site.average : copy.about.site_credibility,
+    value: toPoints(score),
+    // Each rating has its own score here, which is not added to the others.
+    reasons: ratings.map(({ level, list }) => ({
+      text: copy.site.rating(copy.site.editors[list.slice(0, 2)], copy.site.levels[level]),
+      url: LISTS[list].page,
+      value: toPoints(SITE_RATING_SCORES[level])
+    }))
+  };
+}
+
 // The overall score and the three rules, each with the reasons it is made of.
-function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes }, copy) {
+function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, site }, copy) {
   if (overall == null) return { insufficient: copy.insufficient };
   return {
     value: toPoints(overall),
     label: copy.overall,
     note: copy.overallNote,
-    rules: Object.keys(OVERALL_WEIGHTS).map((id) => ({
+    rules: Object.keys(OVERALL_WEIGHTS).map((id) => id === "site_credibility" ? { id, name: copy.rules[id], ...describeSite(site, scores[id], copy) } : {
       id,
-      label: copy.rules[id],
+      name: copy.rules[id],
       about: notes?.[id] || copy.about[id],
       value: toPoints(scores[id]),
       // What the text lacks is worth knowing; for the news rules it is only noise.
       reasons: details[id]
         .filter(({ points }) => points !== 0 || id === "detail_richness")
         .map((reason) => ({ text: copy.reasons[reason.id](reason.count), points: reason.points }))
-    }))
+    })
   };
 }
 

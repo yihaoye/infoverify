@@ -35,39 +35,21 @@ export const CROSS_VALIDATION_WEIGHTS = {
   contradictCap: 0.4
 };
 
-export const REPRODUCIBILITY_WEIGHTS = {
-  base: 0.2,
-  itemStep: 0.03,
-  itemCap: 0.12,
-  // Per extra corroborating publisher domain.
-  domainStep: 0.06,
-  domainCap: 0.12,
-  // Per extra distinct publication day.
-  dateStep: 0.07,
-  dateCap: 0.14,
-  // Per corroborating publisher rated at least `credibleMinWeight` by MBFC.
-  credibleStep: 0.04,
-  credibleCap: 0.12,
-  credibleMinWeight: 0.12
-};
-
-// Reproducibility points for an MBFC factual-reporting rating. A "Mixed" or
-// worse rating must not score better than an unrated domain, so only
-// mostly-factual and above add points and low ratings subtract.
-export const MBFC_FACTUAL_WEIGHTS = {
-  veryhigh: 0.3,
-  high: 0.22,
-  mostlyfactual: 0.12,
-  mixed: 0,
-  low: -0.12,
-  verylow: -0.2
+// Score of the page's own website by its rating from Wikipedia's editors.
+export const SITE_RATING_SCORES = {
+  reliable: 0.85,
+  mixed: 0.5,
+  replaceable: 0.35,
+  unreliable: 0.2,
+  deprecated: 0.05
 };
 
 // Share of each rule in the overall score. Detail counts least: a short, clear
-// sentence is easy to check yet has few numbers or dates.
+// sentence is easy to check yet has few numbers or dates. A rule without a score
+// (a website nobody has rated) is left out and the others keep their proportions.
 export const OVERALL_WEIGHTS = {
   cross_validation: 0.5,
-  reproducibility: 0.3,
+  site_credibility: 0.3,
   detail_richness: 0.2
 };
 
@@ -75,10 +57,10 @@ export const OVERALL_WEIGHTS = {
 export const MIN_SCORED_PUBLISHERS = 2;
 
 export const VERDICT_THRESHOLDS = {
-  // Minimum overall score for "supported" (plus at least one supporting
+  // Minimum score without the website for "supported" (plus at least one supporting
   // publisher and no model objection).
   supportedMin: 0.55,
-  // A model 'contradicted" is accepted only below this overall score.
+  // A model 'contradicted" is accepted only below this score.
   modelContradictedBelow: 0.5,
   // Headline score cap for "contradicted", so the pill and % never disagree.
   contradictedCap: 0.35

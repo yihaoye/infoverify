@@ -1,9 +1,9 @@
 // ---------- Cloud AI (BYOK) orchestration: Google Gemini + Google Search grounding ----------
 import { GEMINI_API_BASE } from "./constants.js";
 import { reportError } from "./logging.js";
-import { getAnalysisText, sanitizeModelText, safeReadText } from "./utils.js";
+import { getAnalysisText, normalizeHostname, sanitizeModelText, safeReadText } from "./utils.js";
 import { getLanguageLabel } from "./language.js";
-import { lookupMbfcEntry, normalizeHostname, annotateSourceCredibility } from "./mbfc.js";
+import { rateSite } from "./site_rating.js";
 import { buildDeterministicRuleScores, assessVerdict } from "./scoring.js";
 import { mergeEvidence } from "./evidence.js";
 import { normalizeRuleNotes, parseAssessmentJson } from "./normalize.js";
@@ -28,8 +28,8 @@ function buildCloudPrompt(input, analysisText, languageInstruction) {
     "2) specificity: 0 to 1, how concrete and falsifiable the claim is (who/what/when/where, precise numbers that actually back the conclusion, little vagueness).",
     "3) verdict: supported, contradicted, or unclear, based on your sources above. Use unclear when the evidence is thin, mixed, or off-topic.",
     "Return ONLY one compact JSON object:",
-    `{"sources":[{"publisher":"...","domain":"...","url":"...","date":"YYYY-MM-DD","stance":"support|contradict|irrelevant"}],"specificity":0.0,"verdict":"supported|contradicted|unclear","summary":"...","rule_notes":{"reproducibility":"...","cross_validation":"...","detail_richness":"..."}}`,
-    "summary: one or two sentences explaining the verdict, naming the publishers that support or contradict it. rule_notes briefly justify: reproducibility = stability over time and source credibility; cross_validation = which publishers support or contradict; detail_richness = specificity.",
+    `{"sources":[{"publisher":"...","domain":"...","url":"...","date":"YYYY-MM-DD","stance":"support|contradict|irrelevant"}],"specificity":0.0,"verdict":"supported|contradicted|unclear","summary":"...","rule_notes":{"cross_validation":"...","detail_richness":"..."}}`,
+    "summary: one or two sentences explaining the verdict, naming the publishers that support or contradict it. rule_notes briefly justify: cross_validation = which publishers support or contradict; detail_richness = specificity.",
     "",
     `URL: ${input.url || ""}`,
     `Title: ${input.title || ""}`,
@@ -151,7 +151,10 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   const analysisText = getAnalysisText(input);
   const prompt = buildCloudPrompt(input, analysisText, cloudLanguageInstruction(outputLanguage));
 
-  const { text, grounded, searchQueries } = await callGemini(config, prompt, signal);
+  const [{ text, grounded, searchQueries }, site] = await Promise.all([
+    callGemini(config, prompt, signal),
+    rateSite(input.url, signal)
+  ]);
   const parsed = parseAssessmentJson(text);
   if (!parsed) {
     reportError("cloud AI parse fallback", new Error("model output did not parse as JSON"), {
@@ -162,12 +165,8 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
   // Without parsable output the grounded sources are used unlabeled, which the
   // rules treat as weak corroboration only (as in the local fallback).
   const labeled = parsed ? buildSourceItems(parsed.sources, grounded) : [];
-  const [mbfcEntry, items] = await Promise.all([
-    lookupMbfcEntry(input.url || ""),
-    annotateSourceCredibility(labeled.length > 0 ? labeled : grounded)
-  ]);
-  
-  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, { items }, mbfcEntry, {
+  const items = labeled.length > 0 ? labeled : grounded;
+  const { scores: ruleScores, details } = buildDeterministicRuleScores(input, { items }, site, {
     modelSpecificity: parsed?.specificity
   });
   const { verdict, confidence } = assessVerdict({
@@ -184,6 +183,7 @@ export async function runCloudAnalysis(input, { cloud: config, outputLanguage },
     summary,
     rule_scores: ruleScores,
     score_details: details,
+    site,
     overall_score: items.length > 0 ? confidence : null,
     rule_notes: parsed ? normalizeRuleNotes(parsed.rule_notes) : null,
     evidence: mergeEvidence(items, input),

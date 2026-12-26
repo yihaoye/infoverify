@@ -9,6 +9,14 @@ export function safeHref(url) {
   }
 }
 
+export function normalizeHostname(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+  } catch {
+    return String(url || "").trim().replace(/^www\./i, "").toLowerCase();
+  }
+}
+
 export function getAnalysisText(input) {
   const analysisText = String(input?.analysisText || "").trim();
   if (analysisText) return analysisText;

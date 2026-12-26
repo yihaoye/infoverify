@@ -12,15 +12,21 @@ const claims = JSON.parse(await readFile(new URL("claims.json", import.meta.url)
 const points = (score) => Math.round(score * 100);
 console.table(claims.map(({ set, claim, items }) => {
   const marked = markDenials({ original: claim, english: "" }, items.map((item) => ({ ...item, stance: "related" })));
+  const overall = (level) => {
+    if (distinctDomains(marked) < MIN_SCORED_PUBLISHERS) return "not scored";
+    return points(overallScore(buildDeterministicRuleScores({ selectionText: claim }, { items: marked }, { ratings: level ? [{ level }] : [] }).scores));
+  };
   const { scores } = buildDeterministicRuleScores({ selectionText: claim }, { items: marked }, null);
   return {
     set,
     claim: claim.slice(0, 48),
     articles: marked.length,
     denials: stanceStats(marked).contradict,
-    overall: distinctDomains(marked) >= MIN_SCORED_PUBLISHERS ? points(overallScore(scores)) : "not scored",
+    // The same text on a website without a rating, a good one and a bad one.
+    unrated: overall(""),
+    reliable: overall("reliable"),
+    unreliable: overall("unreliable"),
     cross: points(scores.cross_validation),
-    repro: points(scores.reproducibility),
     detail: points(scores.detail_richness)
   };
 }));

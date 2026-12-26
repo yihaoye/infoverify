@@ -1,32 +1,32 @@
 // ---------- Deterministic rule scores (both modes) and the cloud verdict ----------
-import { clamp, countDistinctValues, getAnalysisText } from "./utils.js";
+import { clamp, getAnalysisText } from "./utils.js";
 import { normalizeVerdict } from "./normalize.js";
-import { mbfcFactualWeight } from "./mbfc.js";
 import {
   SPECIFICITY_WEIGHTS as SW,
   CROSS_VALIDATION_WEIGHTS as CW,
-  REPRODUCIBILITY_WEIGHTS as RW,
+  SITE_RATING_SCORES,
   VERDICT_THRESHOLDS as VT,
   OVERALL_WEIGHTS,
   capped,
   part
 } from "./weights.js";
-import { stanceStats, distinctDomains, distinctDates } from "./stance.js";
+import { stanceStats, distinctDates } from "./stance.js";
 
-// Each rule score with the reasons it is made of: { scores, details }.
+// Each rule score with the reasons it is made of: { scores, details }. Both are
+// null for a website without a rating. `site` comes from site_rating.js.
 // `modelSpecificity` (cloud mode) is the model's own 0-1 specificity judgement; when present
 // it is averaged with the regex heuristic so neither one dominates.
-export function buildDeterministicRuleScores(input, newsBundle, mbfcEntry, { modelSpecificity } = {}) {
+export function buildDeterministicRuleScores(input, newsBundle, site, { modelSpecificity } = {}) {
   const details = {
-    reproducibility: explainReproducibility(newsBundle, mbfcEntry),
     cross_validation: explainCrossValidation(newsBundle),
+    site_credibility: explainSite(site),
     detail_richness: explainSpecificity(input)
   };
   const model = modelSpecificity == null || modelSpecificity === "" ? Number.NaN : Number(modelSpecificity);
   if (Number.isFinite(model)) {
     details.detail_richness.push(part("modelAverage", (clamp(model, 0, 1) - scoreOf(details.detail_richness)) / 2));
   }
-  const scores = Object.fromEntries(Object.entries(details).map(([rule, parts]) => [rule, scoreOf(parts)]));
+  const scores = Object.fromEntries(Object.entries(details).map(([rule, parts]) => [rule, parts && scoreOf(parts)]));
   return { scores, details };
 }
 
@@ -35,7 +35,9 @@ function scoreOf(parts) {
 }
 
 export function overallScore(scores) {
-  return Object.entries(OVERALL_WEIGHTS).reduce((sum, [rule, weight]) => sum + scores[rule] * weight, 0);
+  const scored = Object.entries(OVERALL_WEIGHTS).filter(([rule]) => scores[rule] != null);
+  const total = scored.reduce((sum, [, weight]) => sum + weight, 0);
+  return scored.reduce((sum, [rule, weight]) => sum + scores[rule] * weight, 0) / total;
 }
 
 function explainSpecificity(input) {
@@ -76,28 +78,16 @@ function explainCrossValidation(newsBundle) {
   ];
 }
 
-// Stability over time plus source credibility: the page's own MBFC rating, how
-// long and how widely the claim is repeated, and whether the repeating
-// publishers are themselves rated mostly-factual or better.
-function explainReproducibility(newsBundle, mbfcEntry) {
-  const { corroborating } = stanceStats(newsBundle?.items);
-  const domains = distinctDomains(corroborating);
-  const days = distinctDates(corroborating);
-  const credibleDomains = countDistinctValues(
-    corroborating.filter((item) => Number(item.source_credibility) >= RW.credibleMinWeight).map((item) => item.domain).filter(Boolean)
-  );
-  return [
-    part("base", RW.base),
-    part("page", mbfcEntry ? mbfcFactualWeight(mbfcEntry) : 0),
-    part("articles", capped(corroborating.length, RW.itemStep, RW.itemCap), corroborating.length),
-    part("publishers", capped(Math.max(0, domains - 1), RW.domainStep, RW.domainCap), domains),
-    part("days", capped(Math.max(0, days - 1), RW.dateStep, RW.dateCap), days),
-    part("credible", capped(credibleDomains, RW.credibleStep, RW.credibleCap), credibleDomains)
-  ];
+// How reliable the website of the page is, whatever this text says: the average
+// when several communities rated it. Null when nobody did.
+function explainSite(site) {
+  const ratings = site?.ratings || [];
+  if (ratings.length === 0) return null;
+  return ratings.map(({ level, list }) => part(level, SITE_RATING_SCORES[level] / ratings.length));
 }
 
-// Single source of truth for the verdict and the headline score, so the pill
-// and the percentage can never disagree (e.g. "supported" at 30%).
+// The verdict and the headline score. The verdict is about the claim, so it leaves
+// out the website the claim was read on; the headline score includes it.
 //
 // - contradicted: more independent publishers contradict than support, or the
 //   model says contradicted and the rule scores agree the claim is weak.
@@ -107,15 +97,16 @@ function explainReproducibility(newsBundle, mbfcEntry) {
 //   "contradicted".
 export function assessVerdict({ modelVerdict, ruleScores, items }) {
   const credibility = overallScore(ruleScores);
+  const evidence = overallScore({ ...ruleScores, site_credibility: null });
   const stats = stanceStats(items);
   const model = modelVerdict ? normalizeVerdict(modelVerdict) : "";
 
   let verdict = "unclear";
   if (stats.contradictDomains > stats.supportDomains) {
     verdict = "contradicted";
-  } else if (model === "contradicted" && credibility < VT.modelContradictedBelow) {
+  } else if (model === "contradicted" && evidence < VT.modelContradictedBelow) {
     verdict = "contradicted";
-  } else if (model !== "contradicted" && stats.supportDomains > 0 && credibility >= VT.supportedMin) {
+  } else if (model !== "contradicted" && stats.supportDomains > 0 && evidence >= VT.supportedMin) {
     verdict = "supported";
   }
 
