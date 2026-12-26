@@ -2,7 +2,7 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
-import { englishQueries } from "./keywords.js";
+import { englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -10,9 +10,9 @@ function emptyNewsBundle(errorMessage) {
 }
 
 // Collects candidate articles for the claim: English searches plus the claim's
-// own language edition. `found` holds its facts (see facts.js). More are returned than are shown, because unrelated ones
-// are filtered out afterwards. Failures are returned as `errorMessage`, never
-// thrown; only an aborted run throws.
+// own language edition. `found` holds its facts (see facts.js). More are returned
+// than are shown, because unrelated ones are filtered out afterwards. Failures are
+// returned as `errorMessage`, never thrown; only an aborted run throws.
 export async function searchGoogleNews(input, found, signal, { googleNewsAllowed }) {
   const anchorDate = extractAnchorDate(input);
   try {
@@ -66,8 +66,31 @@ async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   return bundle;
 }
 
+// Adds what one search per sentence of the statement finds (see statement.js).
+// The first searches stay as they are when these fail.
+export async function searchStatement(news, sentences, input, signal) {
+  const done = new Set(news.query.split(QUERY_SEPARATOR));
+  const queries = sentences.map(keyWords).filter((query) => query && !done.has(query));
+  if (news.denied || queries.length === 0) return news;
+  const anchorDate = extractAnchorDate(input);
+  try {
+    const results = await Promise.all(queries.map((query) => fetchGoogleNewsItems(query, signal)));
+    const lists = results.map(({ items }) => rankGoogleNewsItems(items, anchorDate)
+      .slice(0, FIRST_QUERY_ITEMS)
+      .map((item) => ({ ...item, language: "en" })));
+    const items = mergeNewsItems([...lists, news.items]).slice(0, MAX_CANDIDATES);
+    return { ...news, items, query: joinQueries([news.query, ...queries]), errorMessage: items.length > 0 ? "" : news.errorMessage };
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    reportError("searchStatement", err);
+    return news;
+  }
+}
+
+const QUERY_SEPARATOR = " · ";
+
 function joinQueries(queries) {
-  return [...new Set(queries.filter(Boolean))].join(" · ");
+  return [...new Set(queries.filter(Boolean))].join(QUERY_SEPARATOR);
 }
 
 // ------------ Local-language Google News edition ------------

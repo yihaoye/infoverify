@@ -129,7 +129,7 @@
     <div class="card">
       <div class="tag">Local AI by default</div>
       <p class="muted">
-        By default InfoVerify searches Google News for the selected claim and uses a small model on this device
+        By default InfoVerify searches Google News for the selected claim and uses small models on this device
         to filter out unrelated articles. It lists what was reported; it does not decide whether a claim is true.
       </p>
       <ul class="list">
@@ -159,13 +159,13 @@
 
       <fieldset class="cloudFields" id="localFields">
       <div class="field">
-        <div class="label">Local AI: on-device model</div>
+        <div class="label">Local AI: on-device models</div>
         <div class="row">
           <span id="modelStatus" aria-live="polite">Checking…</span>
           <button id="modelRetry" type="button" hidden>Try again</button>
         </div>
         <progress id="modelProgress" max="100" hidden></progress>
-        <div class="help">Filters out unrelated articles. It downloads by itself (303 MB, once) and runs on this device. Until it is ready you see unfiltered results.</div>
+        <div class="help">One model filters out unrelated articles (303 MB), another finds the main point of longer English text (362 MB). They download by themselves, once, and run on this device. Until the first is ready you see unfiltered results.</div>
       </div>
 
       <div class="field" id="translationField">
@@ -177,7 +177,7 @@
       <div class="field">
         <label class="checkbox"><input id="stanceLabels" type="checkbox" /> Local AI: mark headlines that likely support or contradict the claim</label>
         <div class="help">
-          Experimental, off by default. Turning it on downloads a second model (355 MB).
+          Experimental, off by default. Turning it on downloads another model (355 MB).
           It reads headlines only, leaves most of them unmarked, and can be wrong. Turning it off deletes that model.
         </div>
       </div>

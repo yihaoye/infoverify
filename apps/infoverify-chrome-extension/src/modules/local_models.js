@@ -4,7 +4,7 @@
 // judgement.js were fitted to exactly these weights.
 import { LOCAL_MODELS, MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
 
-// The worker holds hundreds of MB once a model is loaded; drop it when unused.
+// A worker holds hundreds of MB once a model is loaded; drop it when unused.
 const WORKER_IDLE_MS = 5 * 60 * 1000;
 
 export function modelSizeMB(names) {
@@ -64,29 +64,52 @@ async function removeOutdatedFiles(cache) {
   }
 }
 
-let worker = null;
-let idleTimer = 0;
+// One worker per model, so that a slow one does not hold up the others.
+const workers = new Map();
 let nextId = 0;
-const pending = new Map();
 
-function stopWorker(error) {
-  worker?.terminate();
-  worker = null;
+function stopWorker(name, error) {
+  const { worker, pending, idleTimer } = workers.get(name);
+  workers.delete(name);
+  window.clearTimeout(idleTimer);
+  worker.terminate();
   for (const { reject } of pending.values()) reject(error);
-  pending.clear();
 }
 
-function getWorker() {
-  if (worker) return worker;
-  worker = new Worker(new URL("./inference_worker.js", import.meta.url), { type: "module" });
+function getWorker(name) {
+  if (workers.has(name)) return workers.get(name);
+  const worker = new Worker(new URL("./inference_worker.js", import.meta.url), { type: "module" });
+  const entry = { worker, pending: new Map(), idleTimer: 0 };
   worker.addEventListener("message", ({ data }) => {
-    const request = pending.get(data.id);
-    pending.delete(data.id);
+    const request = entry.pending.get(data.id);
+    entry.pending.delete(data.id);
     if (data.error) request?.reject(new Error(data.error));
-    else request?.resolve(data.logits);
+    else request?.resolve(data.result);
   });
-  worker.addEventListener("error", (event) => stopWorker(new Error(event.message || "Local model worker failed")));
-  return worker;
+  worker.addEventListener("error", (event) => stopWorker(name, new Error(event.message || "Local model worker failed")));
+  workers.set(name, entry);
+  return entry;
+}
+
+async function askWorker(name, request, signal) {
+  signal?.throwIfAborted();
+  const entry = getWorker(name);
+  window.clearTimeout(entry.idleTimer);
+  const id = nextId;
+  nextId += 1;
+  try {
+    const result = await new Promise((resolve, reject) => {
+      entry.pending.set(id, { resolve, reject });
+      entry.worker.postMessage({ id, name, ...request });
+    });
+    signal?.throwIfAborted();
+    return result;
+  } finally {
+    window.clearTimeout(entry.idleTimer);
+    if (workers.get(name) === entry && entry.pending.size === 0) {
+      entry.idleTimer = window.setTimeout(() => stopWorker(name, new Error("idle")), WORKER_IDLE_MS);
+    }
+  }
 }
 
 // Loads a model ahead of its first use.
@@ -100,22 +123,11 @@ export async function deleteModel(name) {
 }
 
 // Raw model outputs for `pairs` of [first, second] texts, one array per pair.
-export async function scorePairs(name, pairs, signal) {
-  signal?.throwIfAborted();
-  window.clearTimeout(idleTimer);
-  const id = nextId;
-  nextId += 1;
-  try {
-    const logits = await new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      getWorker().postMessage({ id, name, pairs });
-    });
-    signal?.throwIfAborted();
-    return logits;
-  } finally {
-    window.clearTimeout(idleTimer);
-    idleTimer = window.setTimeout(() => {
-      if (pending.size === 0) stopWorker(new Error("idle"));
-    }, WORKER_IDLE_MS);
-  }
+export function scorePairs(name, pairs, signal) {
+  return askWorker(name, { pairs }, signal);
+}
+
+// Up to `sentences` sentences on what `text` is about.
+export function summarizeText(text, sentences, signal) {
+  return askWorker("summary", { text, sentences }, signal);
 }

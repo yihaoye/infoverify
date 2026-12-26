@@ -13,7 +13,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 const CARD_COPY = {
   en: {
-    stage: { prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", cloud: "Asking Gemini with Google Search…" },
+    stage: { prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…", cloud: "Asking Gemini with Google Search…" },
     found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "publisher", "publishers")}`,
     foundNote: "Related does not mean confirmed. Open them and compare.",
     unfiltered: (articles, publishers) => `Google News returned ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
@@ -46,10 +46,11 @@ const CARD_COPY = {
     searchedFor: "Searched for",
     getTranslation: "Download translation",
     settings: "Open Settings",
+    checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
     close: "Close"
   },
   es: {
-    stage: { prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", cloud: "Consultando a Gemini con Google Search…" },
+    stage: { prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…", cloud: "Consultando a Gemini con Google Search…" },
     found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "medio", "medios")}`,
     foundNote: "Relacionado no significa confirmado. Ábrelos y compáralos.",
     unfiltered: (articles, publishers) => `Google News devolvió ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
@@ -82,10 +83,11 @@ const CARD_COPY = {
     searchedFor: "Búsqueda",
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
+    checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
     close: "Cerrar"
   },
   ja: {
-    stage: { prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", cloud: "Gemini が Google 検索で調べています…" },
+    stage: { prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…", cloud: "Gemini が Google 検索で調べています…" },
     found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 媒体）見つかりました`,
     foundNote: "関連があっても、正しいとは限りません。記事を開いて比べてください。",
     unfiltered: (articles, publishers) => `Google News で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
@@ -118,10 +120,11 @@ const CARD_COPY = {
     searchedFor: "検索語",
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
+    checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
     close: "閉じる"
   },
   zh: {
-    stage: { prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", cloud: "Gemini 正在用 Google 搜索核查…" },
+    stage: { prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…", cloud: "Gemini 正在用 Google 搜索核查…" },
     found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 家媒体`,
     foundNote: "相关不等于证实，请打开对照。",
     unfiltered: (articles, publishers) => `Google News 返回 ${articles} 篇报道，来自 ${publishers} 家媒体`,
@@ -154,6 +157,7 @@ const CARD_COPY = {
     searchedFor: "搜索词",
     getTranslation: "下载翻译",
     settings: "打开设置",
+    checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
     close: "关闭"
   }
 };
@@ -228,18 +232,18 @@ function describeScores({ overall_score: overall, rule_scores: scores, score_det
   };
 }
 
+// What was looked up, for the user to correct. Not said for a short selection,
+// which is checked as it stands and is still in view on the page.
+function describeChecked({ checked }, input, runId, copy) {
+  const text = checked || (input.edited ? input.selectionText : "");
+  return text ? { ...copy.checked, text, runId } : null;
+}
+
 export function buildCardView(verification, outputLanguage, downloadFailed = false) {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
   const base = { language, closeLabel: copy.close };
-  const { state, mode, stage, result } = verification;
-  if (state !== "done") {
-    return { ...base, loading: true, title: copy.stage[mode === "cloud" ? "cloud" : stage] || copy.stage.prepare };
-  }
-  if (result.failed) {
-    return { ...base, title: copy.failed, notes: [result.summary], action: result.needs_settings ? copy.settings : "" };
-  }
-
+  const { state, mode, stage, result, found = [], input, runId } = verification;
   const toItem = ({ title, url, byline, stance }) => ({
     title,
     url: safeHref(url).replace(/^#$/, ""),
@@ -248,6 +252,14 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
     // Local labels come from a small model, so they are hedged.
     tag: (mode === "cloud" ? copy.tag : copy.likelyTag)[stance] || ""
   });
+  if (state !== "done") {
+    const title = copy.stage[mode === "cloud" ? "cloud" : stage] || copy.stage.prepare;
+    return { ...base, loading: true, title, items: sortByStance(found).slice(0, MAX_ITEMS).map(toItem) };
+  }
+  if (result.failed) {
+    return { ...base, title: copy.failed, notes: [result.summary], action: result.needs_settings ? copy.settings : "" };
+  }
+
   const isUnrelated = (item) => item.stance === "irrelevant";
   const evidence = result.evidence.filter((item) => !isUnrelated(item));
   const related = sortByStance(evidence).map(toItem);
@@ -261,6 +273,7 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
     ...base,
     ...text,
     notes: text.notes.filter(Boolean),
+    checked: describeChecked(result, input, runId, copy),
     items: related.slice(0, MAX_ITEMS),
     score,
     articles: {

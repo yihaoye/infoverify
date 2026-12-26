@@ -8,7 +8,7 @@ const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 // Something that happened or was done, or an outcome that can be looked up.
 const EVENT = new RegExp([
-  String.raw`\b(?:announc|launch|releas|unveil|su(?:ed|es|ing)\b|fin(?:ed|es)\b|acquir|merge[rd]|resign|appoint|elect(?:ed|s|ion)\b|arrest|charg(?:ed|es)\b|convict|sentenc|bann(?:ed|ing)\b|bans?\b|recall|layoff|la(?:id|ys|ying) off|fir(?:ed|es)\b|die[ds]?\b|kill|injur|crash|explo[ds]|erupt|struck|hit(?:s)?\b|earthquake|won\b|wins?\b|lost\b|defeat|beat(?:s)?\b|overtak|surpass|exceed|boom|surg(?:ed|es|ing)\b|soar|plung|slump|doubl(?:ed|es)\b|tripl(?:ed|es)\b|expand|reject|approv|cancel|delay|postpon|suspend|clos(?:ed|es|ing)\b|open(?:ed|s)\b|rais(?:ed|es|ing)\b|cut(?:s|ting)?\b|ris(?:es|en|ing)\b|rose\b|f[ae]ll(?:s|en)?\b|drop(?:s|ped)\b|grew\b|declin|increas|decreas|sold\b|sell(?:s|ing)\b|bought\b|buys?\b|paid\b|pay(?:s|ing)\b|sign(?:ed|s)\b|agree[ds]\b|ended\b|start(?:ed|s)\b|join(?:ed|s)\b|left\b|return(?:ed|s)\b|report(?:ed|s)\b|confirm|den(?:ied|ies)\b|warn(?:ed|s)\b|found\b|discover|cause[ds]?\b|lawsuits?\b|caught fire|evacuat|stole\b|leak|hack|breach|investigat|extend|introduc|invest(?:ed|s|ing)\b|clear(?:ed|s)\b|resum|replac|prevent(?:s|ed)\b|spread|train(?:ed|s)\b|turned\b|put\b|slowed\b|failed\b|became\b|becom(?:es|ing)\b)`,
+  String.raw`\b(?:announc|admit|indict|collaps|block(?:ed|s|ing)\b|shut(?:s|ting)?\b|strikes?\b|quit(?:s)?\b|step(?:s|ped|ping) down|launch|releas|unveil|su(?:ed|es|ing)\b|fin(?:ed|es)\b|acquir|merge[rd]|resign|appoint|elect(?:ed|s|ion)\b|arrest|charg(?:ed|es)\b|convict|sentenc|bann(?:ed|ing)\b|bans?\b|recall|layoff|la(?:id|ys|ying) off|fir(?:ed|es)\b|die[ds]?\b|kill|injur|crash|explo[ds]|erupt|struck|hit(?:s)?\b|earthquake|won\b|wins?\b|lost\b|defeat|beat(?:s)?\b|overtak|surpass|exceed|boom|surg(?:ed|es|ing)\b|soar|plung|slump|doubl(?:ed|es)\b|tripl(?:ed|es)\b|expand|reject|approv|cancel|delay|postpon|suspend|clos(?:ed|es|ing)\b|open(?:ed|s)\b|rais(?:ed|es|ing)\b|cut(?:s|ting)?\b|ris(?:es|en|ing)\b|rose\b|f[ae]ll(?:s|en)?\b|drop(?:s|ped)\b|grew\b|declin|increas|decreas|sold\b|sell(?:s|ing)\b|bought\b|buys?\b|paid\b|pay(?:s|ing)\b|sign(?:ed|s)\b|agree[ds]\b|ended\b|start(?:ed|s)\b|join(?:ed|s)\b|left\b|return(?:ed|s)\b|report(?:ed|s)\b|confirm|den(?:ied|ies)\b|warn(?:ed|s)\b|found\b|discover|cause[ds]?\b|lawsuits?\b|caught fire|evacuat|stole\b|leak|hack|breach|investigat|extend|introduc|invest(?:ed|s|ing)\b|clear(?:ed|s)\b|resum|replac|prevent(?:s|ed)\b|spread|train(?:ed|s)\b|turned\b|put\b|slowed\b|failed\b|became\b|becom(?:es|ing)\b)`,
   String.raw`\b(?:anunci|lanz[óa]|public[óa]|denunci|demand[óa]|mult[óa]|compr[óa]|vendi|dimiti|renunci|nombr[óa]|eligi|detuv|detenid|arrest|conden|prohibi|retir[óa]|despid|despedi|muri[óo]|falleci|mat[óo]|herid|explot|terremoto|incendi|gan[óo]|perdi[óo]|super[óa]|rechaz|aprob|aplaz|suspend|cerr[óa]|abri[óo]|subi[óo]|sube[n]?\b|baj[óa]|cay[óo]|aument|redu[cj]|recort|firm[óa]|acord|confirm|neg[óo]|advirti|descubri|caus|provoc|investig|invirti|pag[óa]|registr)`,
   "発表|発売|開始|提訴|買収|辞任|就任|逮捕|禁止|リコール|解雇|削減|死亡|死去|爆発|火災|地震|上陸|受賞|優勝|超え|突破|達し|増加|減少|上昇|下落|値上げ|値下げ|利上げ|利下げ|赤字|黒字|承認|延期|中止|停止|閉鎖|開業|締結|投資|発見|確認|否定|警告|調査|打ち上げ|引き起こ|感染|当選|退任|撤退|売上",
   "宣布|公布|发布|發布|推出|上市|起诉|起訴|追授|授予|罚款|罰款|处罚|收购|收購|合并|辞职|辭職|卸任|上任|任命|当选|當選|被捕|逮捕|拘留|判处|判決|禁止|禁令|召回|裁员|裁員|裁到|裁掉|解雇|降薪|去世|逝世|死亡|遇难|受伤|坠毁|爆炸|起火|火灾|火災|地震|登陆|登陸|洪水|获得|獲得|获奖|夺冠|击败|超过|超過|突破|创下|创历史|达到|达成|增至|降至|增长|增長|上涨|上漲|下跌|下降|下滑|上升|涨超|跌超|[涨跌]近?\\d|涨价|降价|降息|加息|亏损|虧損|盈利|利润|營收|营收|销量|銷量|交付|批准|否决|取消|推迟|推遲|暂停|暫停|停飞|停产|关闭|關閉|开业|开通|签署|签订|投资|投資|融资|赔偿|賠償|采购|捐赠|没收|要求|邀请|退出|加入|返回|住院|感染|确诊|確診|检出|检测出|发现|發現|证实|證實|否认|否認|回应|指控|批评|警告|称|稱|表示|表明|显示|顯示|致癌|导致|導致|杀死|殺死|传播|傳播|引发|引發|治愈|预防|提高|降低|撞|泄露|洩露|调查|調查|启动|啟動|发射|發射|击中|撞击"
@@ -53,6 +53,17 @@ function describe(text) {
   if (HYPOTHETICAL.test(text)) score -= 0.75;
   if (QUESTION.test(text)) score -= 2;
   return { text, score, who: named, what: event || figure, extent: figure || dated };
+}
+
+// News says "on Thursday" and "is recalling"; background says "in 1996" and "every
+// year". Counts the more, the less a text says at its start what it is about.
+const RECENT = /\b(?:today|yesterday|tonight|this (?:week|weekend|month|morning)|last (?:night|week)|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|now|just)\b/i;
+const UNDER_WAY = /\b(?:is|are) (?:\w+ )?\w+ing\b|\bhas \w+ed\b|\bwill\b/;
+const LONG_AGO = /\b(?:1[5-9]\d\d|20[01]\d)s?\b|\b(?:decades?|for (?:years|more than|almost)|every year|a year)\b/i;
+
+// How much an English sentence looks like the news in a text.
+export function newsworthiness(sentence) {
+  return describe(sentence).score + (RECENT.test(sentence) ? 1.5 : 0) + (UNDER_WAY.test(sentence) ? 0.5 : 0) - (LONG_AGO.test(sentence) ? 1.5 : 0);
 }
 
 // Below this a statement counts as an opinion. Checked in tools/fact-eval.
