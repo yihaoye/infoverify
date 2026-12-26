@@ -190,18 +190,43 @@ function describeCloud({ verdict, summary }, items, copy) {
 
 const toPoints = (score) => Math.round(score * 100);
 
-// The website's rating with who gave it, or why there is none.
-function describeSite({ ratings = [], platform, failed }, score, copy) {
-  if (ratings.length === 0) return copy.site.states[platform ? "platform" : failed ? "failed" : "unrated"];
-  return {
-    about: ratings.length > 1 ? copy.about.site_credibility + copy.site.average : copy.about.site_credibility,
-    value: toPoints(score),
-    // Each rating has its own score here, which is not added to the others.
-    reasons: ratings.map(({ level, list }) => ({
-      text: copy.site.rating(copy.site.editors[list.slice(0, 2)], copy.site.levels[level]),
+// "generally reliable", or both when two communities disagree.
+const describeRatings = (ratings, copy) => [...new Set(ratings.map(({ level }) => copy.sources.levels[level]))].join(" / ");
+
+// The page's own website and the publishers found, each with who rated it.
+function describeReputation({ score, own, others, confirmed, page, found }, copy) {
+  const { sources } = copy;
+  const state = sources.states[page.platform ? "platform" : page.failed ? "failed" : "unrated"];
+  // Each rating has its own score here, which is not added to the others.
+  const website = {
+    heading: sources.page,
+    notes: [own == null ? `${state.label}${sources.colon}${state.about}` : page.ratings.length > 1 ? sources.average : ""],
+    reasons: page.ratings?.map(({ level, list }) => ({
+      text: sources.rating(sources.editors[list.slice(0, 2)], sources.levels[level]),
       url: LISTS[list].page,
       value: toPoints(SITE_RATING_SCORES[level])
     }))
+  };
+  const rated = found.filter((publisher) => publisher.score != null).sort((left, right) => right.score - left.score);
+  const unrated = found.filter((publisher) => publisher.score == null).map(({ name }) => name);
+  const publishers = {
+    heading: sources.found,
+    notes: [
+      others == null ? "" : confirmed ? sources.supporting : sources.unconfirmed,
+      // Not when the publishers would only have raised the score.
+      own != null && others != null && score !== own ? sources.split : "",
+      unrated.length ? sources.unrated(unrated) : ""
+    ],
+    reasons: rated.map(({ name, ratings, score: value }) => ({
+      text: sources.rating(name, describeRatings(ratings, copy)),
+      url: LISTS[ratings[0].list].page,
+      value: toPoints(value)
+    }))
+  };
+  return {
+    about: copy.about.source_reputation,
+    ...(score == null ? { label: state.label } : { value: toPoints(score) }),
+    groups: found.length ? [website, publishers] : [website]
   };
 }
 
@@ -212,10 +237,10 @@ function describeDetail(facts, score, about, reasons, copy) {
 }
 
 // The overall score and the three rules, each with the reasons it is made of.
-function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, site, facts }, copy) {
+function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, reputation, facts }, copy) {
   if (overall == null) return { insufficient: copy.insufficient };
   const describeRule = (id) => {
-    if (id === "site_credibility") return describeSite(site, scores[id], copy);
+    if (id === "source_reputation") return describeReputation(reputation, copy);
     const about = notes?.[id] || copy.about[id];
     const reasons = (details[id] || [])
       // What the text lacks is worth knowing; for the news rules it is only noise.
@@ -244,10 +269,10 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
   const copy = CARD_COPY[language];
   const base = { language, closeLabel: copy.close };
   const { state, mode, stage, result, found = [], input, runId } = verification;
-  const toItem = ({ title, url, byline, stance }) => ({
+  const toItem = ({ title, url, byline, stance, ratings = [] }) => ({
     title,
     url: safeHref(url).replace(/^#$/, ""),
-    byline: byline || "",
+    byline: [byline, describeRatings(ratings, SCORE_COPY[language])].filter(Boolean).join(" · "),
     stance: stance in copy.tag ? stance : "",
     // Local labels come from a small model, so they are hedged.
     tag: (mode === "cloud" ? copy.tag : copy.likelyTag)[stance] || ""
