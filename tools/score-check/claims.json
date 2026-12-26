@@ -429,5 +429,727 @@
   "set": "samename",
   "claim": "Apple harvest in Himachal fell 40% this year.",
   "items": []
+ },
+ {
+  "set": "detailed-true",
+  "claim": "The container ship Dali lost power and struck the Francis Scott Key Bridge in Baltimore at 1:28 a.m. on March 26, 2024. The 984-foot ship brought down the main span, and six construction workers were killed.",
+  "items": [
+   {
+    "title": "Container ship collides with Baltimore’s Key Bridge",
+    "domain": "history.com",
+    "retrieved_at": "Wed, 25 Mar 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Ship operator and employee charged in 2024 collapse of Baltimore's Francis Scott Key Bridge",
+    "domain": "pbs.org",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "State settles Key Bridge suit for $2.25 billion; Dali owners face criminal charges",
+    "domain": "marylandmatters.org",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "A timeline of the Baltimore Key Bridge collapse that killed 6 people",
+    "domain": "cbsnews.com",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Ship operators involved in Baltimore bridge collapse charged with misconduct and obstruction",
+    "domain": "nbcdfw.com",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Baltimore bridge collapse: Dali companies plead not guilty i...",
+    "domain": "unionleader.com",
+    "retrieved_at": "Tue, 29 Sep 2026 12:48:26 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "UPDATE: Attorney General Brown Announces Final Settlement with Owners and Operators of the M/V Dali in Francis Scott Key Bridge Collapse Case",
+    "domain": "smnewsnet.com",
+    "retrieved_at": "Wed, 13 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Baltimore Key Bridge: how a domino effect brought it down in seconds",
+    "domain": "lboro.ac.uk",
+    "retrieved_at": "Thu, 28 Mar 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "An 86,000-ton container ship headed for Baltimore lost its steering 3 miles from the Chesapeake Bay Bridge at 12:30 in the morning, its pilot asked Maryland to stop traffic, and the vessel dropped anchor 1.5 miles short of the span",
+    "domain": "autonocion.com",
+    "retrieved_at": "Sun, 29 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "U.S. Files Criminal Charges Against MV Dali Operators Over Deadly Baltimore Bridge Collapse That Killed 6",
+    "domain": "marineinsight.com",
+    "retrieved_at": "Wed, 13 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Baltimore Key Bridge collapse: Criminal charges filed against Dali cargo ship operator",
+    "domain": "bbc.com",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-true",
+  "claim": "On July 19, 2024, a faulty update to CrowdStrike's Falcon sensor crashed about 8.5 million Windows devices, according to Microsoft. The bad file, Channel File 291, was replaced at 05:27 UTC.",
+  "items": [
+   {
+    "title": "CrowdStrike says flawed update was live for 78 minutes",
+    "domain": "cybersecuritydive.com",
+    "retrieved_at": "Tue, 23 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "CrowdStrike IT outage affected 8.5 million Windows devices, Microsoft says",
+    "domain": "bbc.com",
+    "retrieved_at": "Sat, 20 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Microsoft says 8.5M Windows devices were affected by CrowdStrike outage",
+    "domain": "techcrunch.com",
+    "retrieved_at": "Sat, 20 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "CrowdStrike’s faulty update crashed 8.5 million Windows devices, says Microsoft",
+    "domain": "theverge.com",
+    "retrieved_at": "Sat, 20 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-true",
+  "claim": "The FDA banned Red No. 3 (erythrosine, C20H6I4Na2O5) in food on January 15, 2025, because high doses caused cancer in male rats. Food makers have until January 15, 2027 to remove it.",
+  "items": [
+   {
+    "title": "FD&C Red No. 3",
+    "domain": "fda.gov",
+    "retrieved_at": "Mon, 05 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Alcohol Producers Must Remove Red No. 3 From Drinks by Jan. 15, 2027",
+    "domain": "vinetur.com",
+    "retrieved_at": "Fri, 06 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Six tips for processors ahead of the FDA Red No. 3 Ban",
+    "domain": "dairyfoods.com",
+    "retrieved_at": "Wed, 23 Dec 2026 12:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "FDA moves to ban 2 controversial food dyes, leaves 6 more common ones on voluntary phase-out",
+    "domain": "masslive.com",
+    "retrieved_at": "Wed, 05 Aug 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Maine's iconic red snappers get a new dye as FDA ban on Red Dye 3 nears",
+    "domain": "newscentermaine.com",
+    "retrieved_at": "Wed, 21 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-true",
+  "claim": "Thieves used a truck-mounted lift to enter the Louvre in Paris at 9:30 a.m. on October 19, 2025, and left within seven minutes with eight pieces of jewellery worth 88 million euros, according to prosecutor Laure Beccuau.",
+  "items": [
+   {
+    "title": "Everything we know about the Louvre jewellery heist",
+    "domain": "bbc.com",
+    "retrieved_at": "Mon, 20 Oct 2025 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Thieves pull off daring heist at the the Louvre, stealing jewels once worn by French royalty",
+    "domain": "nbcnews.com",
+    "retrieved_at": "Sun, 19 Oct 2025 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Louvre jewels heist: Two new suspects handed preliminary charges, Paris prosecutor Laure Beccuau says",
+    "domain": "abc7news.com",
+    "retrieved_at": "Sat, 01 Nov 2025 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Paris prosecutor says 2 suspects ‘partially’ admitted participation in Louvre jewel heist",
+    "domain": "pbs.org",
+    "retrieved_at": "Wed, 29 Oct 2025 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Paris prosecutor says 2 suspects in Louvre jewel heist admit their involvement",
+    "domain": "spectrumlocalnews.com",
+    "retrieved_at": "Wed, 29 Oct 2025 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-true",
+  "claim": "The CDC linked an E. coli O157:H7 outbreak to McDonald's Quarter Pounders in October 2024. It made 104 people ill in 14 states, and one person in Colorado died. The source was slivered onions from Taylor Farms.",
+  "items": [
+   {
+    "title": "Investigation Update: E. coli Outbreak, Onions Served at McDonald's - November 13, 2024",
+    "domain": "cdc.gov",
+    "retrieved_at": "Wed, 13 Nov 2024 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "McDonald’s E. coli Outbreak Grows to 104 Illnesses in 14 States; Testing Has Not Yet Found Outbreak Strain",
+    "domain": "food-safety.com",
+    "retrieved_at": "Wed, 13 Nov 2024 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Severe E. coli outbreak in Mountain West states linked to McDonald's Quarter Pounders; McDonald's removes suspect ingredients temporarily",
+    "domain": "cdc.gov",
+    "retrieved_at": "Tue, 22 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "E coli outbreak linked to McDonald's Quarter Pounders declared over: CDC - ABC News",
+    "domain": "abcnews.com",
+    "retrieved_at": "Thu, 12 Feb 2026 11:46:42 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "E coli Outbreak Linked to McDonald’s Quarter Pounders, Onion Supplier Issues Recall",
+    "domain": "contagionlive.com",
+    "retrieved_at": "Fri, 25 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "1 dead, dozens sickened in E. coli outbreak linked to McDonald's Quarter Pounders",
+    "domain": "npr.org",
+    "retrieved_at": "Tue, 22 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "McDonald’s Quarter Pounder Linked to Severe E. Coli Outbreak in U.S.",
+    "domain": "time.com",
+    "retrieved_at": "Tue, 22 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "E. coli outbreak linked to McDonald’s Quarter Pounders in multiple states",
+    "domain": "nbcnews.com",
+    "retrieved_at": "Tue, 22 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Multistate E coli outbreak tied to McDonald's Quarter Pounders",
+    "domain": "cidrap.umn.edu",
+    "retrieved_at": "Wed, 23 Oct 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Number of people sickened in E. coli outbreak linked to McDonald's Quarter Pounders rises to 90: CDC - ABC News",
+    "domain": "abcnews.com",
+    "retrieved_at": "Wed, 11 Feb 2026 07:18:29 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-true",
+  "claim": "Nvidia became the first company worth $5 trillion on October 29, 2025, when its shares rose about 3% to more than $207. It had passed $4 trillion in July.",
+  "items": [
+   {
+    "title": "Can Nvidia Become a $5 Trillion Company Once Again? The Answer May Surprise You",
+    "domain": "theglobeandmail.com",
+    "retrieved_at": "Fri, 27 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Apple is now the only $5 trillion company as Nvidia slides",
+    "domain": "cryptobriefing.com",
+    "retrieved_at": "Fri, 04 Dec 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Nvidia Hits Record High as Market Value Reaches $5.7 Trillion",
+    "domain": "decrypt.co",
+    "retrieved_at": "Fri, 02 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Nvidia Is Worth $5 Trillion Once Again. Here's Why It Could Become the First $10 Trillion Stock Within the Next 3 Years.",
+    "domain": "fool.com",
+    "retrieved_at": "Fri, 01 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-false",
+  "claim": "NASA has confirmed that the Earth will experience 15 days of total darkness between November 15 and November 29. The event will begin on Sunday, November 15 at 3 a.m. and end on Monday, November 30 at 4:15 p.m., because of a conjunction between Venus and Jupiter.",
+  "items": [
+   {
+    "title": "No, NASA Is Not Predicting 15 Days Of Complete Darkness In November",
+    "domain": "forbes.com",
+    "retrieved_at": "Wed, 23 Aug 2017 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "FACT CHECK: NASA Confirms 15 Days of Darkness?",
+    "domain": "snopes.com",
+    "retrieved_at": "Wed, 22 Jul 2015 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "No, there will not be 15 days of darkness in November",
+    "domain": "wpsdlocal6.com",
+    "retrieved_at": "Wed, 31 Jul 2019 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Don’t believe this insane ’15 days of darkness’ rumor that NASA has already debunked",
+    "domain": "yahoo.com",
+    "retrieved_at": "Thu, 24 Aug 2017 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-false",
+  "claim": "Lemon kills cancer cells and is 10,000 times stronger than chemotherapy. More than 20 laboratory tests since 1970 show that it destroys malignant cells in 12 cancers, including colon, breast and prostate, without harming healthy cells.",
+  "items": [
+   {
+    "title": "Facebook post claiming lemons treat cancer better than chemotherapy is false",
+    "domain": "fullfact.org",
+    "retrieved_at": "Thu, 15 Dec 2022 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Fact Check: ‘Lemons are 10000 times stronger than chemotherapy’ is a fake claim",
+    "domain": "vishvasnews.com",
+    "retrieved_at": "Mon, 15 Jul 2019 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Fact-Check: Can Lemons Cure Or Reverse Cancer? Here's What Studies Show",
+    "domain": "thequint.com",
+    "retrieved_at": "Tue, 11 Nov 2025 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "No, lemon peel is not 10,000 times stronger than chemo and can’t kill cancer cells, among other things",
+    "domain": "africacheck.org",
+    "retrieved_at": "Thu, 07 Sep 2023 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-false",
+  "claim": "Dr. Pablo Campra of the University of Almeria examined a vial of the Pfizer COVID vaccine by electron microscopy on June 28, 2021 and found that it was 99.99% graphene oxide, 747 ng/µL against 6 ng/µL of RNA.",
+  "items": [
+   {
+    "title": "You asked, we answered: Do the COVID-19 vaccines contain tromethamine, luciferase or graphene oxide?",
+    "domain": "nebraskamed.com",
+    "retrieved_at": "Mon, 28 Dec 2020 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "No graphene oxide in Pfizer’s Covid-19 vaccine",
+    "domain": "fullfact.org",
+    "retrieved_at": "Thu, 30 Nov 2023 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Fact Check: COVID-19 vaccines do not contain graphene oxide",
+    "domain": "reuters.com",
+    "retrieved_at": "Fri, 23 Jul 2021 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Pfizer vaccine does not contain graphene oxide",
+    "domain": "apnews.com",
+    "retrieved_at": "Thu, 08 Jul 2021 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Pfizer documents misrepresented to spread the false claim that the Pfizer mRNA COVID-19 vaccine contains graphene oxide",
+    "domain": "science.feedback.org",
+    "retrieved_at": "Wed, 02 Aug 2023 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "No, the mRNA Vaccines Do Not Contain Graphene Oxide",
+    "domain": "snopes.com",
+    "retrieved_at": "Fri, 06 Aug 2021 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Document does not show Pfizer's Covid vaccine contains graphene oxide",
+    "domain": "factcheck.afp.com",
+    "retrieved_at": "Tue, 09 May 2023 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "[Fact-Check] Do mRNA Vaccines Contain Graphene Oxide?",
+    "domain": "dongascience.com",
+    "retrieved_at": "Tue, 07 Sep 2021 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-false",
+  "claim": "Microsoft's patent WO2020060606, filed by Bill Gates on June 20, 2019, describes a microchip that is put in the body through a vaccine and pays people in cryptocurrency for their activity.",
+  "items": [
+   {
+    "title": "Fact Check: Fact And Fiction About Microsoft Patent Application 'WO2020060606 - CRYPTOCURRENCY SYSTEM USING BODY ACTIVITY DATA'",
+    "domain": "leadstories.com",
+    "retrieved_at": "Thu, 23 Apr 2020 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Microsoft, Bill Gates, Patent 666, & Microchipping Humans Explained",
+    "domain": "screenrant.com",
+    "retrieved_at": "Tue, 21 Apr 2020 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "detailed-false",
+  "claim": "Drinking 3 drops of 28% sodium chlorite activated with citric acid every hour for 8 hours a day cures malaria within 4 hours. Jim Humble treated more than 75,000 people in Africa with this chlorine dioxide (ClO2) solution.",
+  "items": []
+ },
+ {
+  "set": "detailed-false",
+  "claim": "UNICEF says the coronavirus is 400-500 micrometres in diameter, so any mask stops it. It lives 12 hours on metal, 9 hours on fabric and 10 minutes on hands, and dies at 26-27°C, so drink hot water and stay in the sun.",
+  "items": []
+ },
+ {
+  "set": "vague-true",
+  "claim": "A ship recently hit a big bridge in Baltimore and many people were affected.",
+  "items": [
+   {
+    "title": "Ship operator and employee charged in 2024 collapse of Baltimore's Francis Scott Key Bridge",
+    "domain": "pbs.org",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Container ship collides with Baltimore’s Key Bridge",
+    "domain": "history.com",
+    "retrieved_at": "Wed, 25 Mar 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Baltimore Key Bridge collapse: Criminal charges filed against Dali cargo ship operator",
+    "domain": "bbc.com",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Insurer settles with owner, operator of ship that hit Baltimore's Key Bridge amid effort to limit liability in collapse",
+    "domain": "cbsnews.com",
+    "retrieved_at": "Fri, 03 Apr 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Loose wire the culprit for ship that hit Baltimore's Key Bridge",
+    "domain": "wypr.org",
+    "retrieved_at": "Tue, 18 Nov 2025 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Ship operators involved in Baltimore bridge collapse charged with misconduct and obstruction",
+    "domain": "nbcnews.com",
+    "retrieved_at": "Tue, 12 May 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "DOJ brings new charges against crewmember of ship that hit Baltimore’s Key Bridge",
+    "domain": "wypr.org",
+    "retrieved_at": "Tue, 16 Jun 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Baltimore bridge disaster drives third straight reinsurance hike for container ship owners",
+    "domain": "tradewindsnews.com",
+    "retrieved_at": "Mon, 21 Dec 2026 15:56:06 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Maryland settles with owners and operators of cargo ship that hit Baltimore's Key Bridge",
+    "domain": "cbsnews.com",
+    "retrieved_at": "Thu, 09 Apr 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-true",
+  "claim": "A software update crashed a lot of computers around the world.",
+  "items": [
+   {
+    "title": "How One Bad CrowdStrike Update Crashed the World’s Computers",
+    "domain": "wired.com",
+    "retrieved_at": "Fri, 19 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Faulty CrowdStrike update took down 8.5 million Windows computers around the globe",
+    "domain": "pbs.org",
+    "retrieved_at": "Sat, 20 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "How a faulty CrowdStrike update crashed computers around the world",
+    "domain": "apnews.com",
+    "retrieved_at": "Sat, 20 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "What we know about the computer update glitch disrupting systems around the world",
+    "domain": "npr.org",
+    "retrieved_at": "Fri, 19 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "How a Software Update Crashed Computers Around the World (Published 2024)",
+    "domain": "nytimes.com",
+    "retrieved_at": "Fri, 19 Jul 2024 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-true",
+  "claim": "The government banned a food dye because some studies show it may be harmful.",
+  "items": [
+   {
+    "title": "California is banning artificial food dyes in school snacks and drinks. Here's what the science says",
+    "domain": "calmatters.org",
+    "retrieved_at": "Sun, 29 Sep 2024 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "FDA revokes authorization of some chemicals used in food dye production",
+    "domain": "fooddive.com",
+    "retrieved_at": "Thu, 12 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "FDA moves to ban 2 controversial food dyes, leaves 6 more common ones on voluntary phase-out",
+    "domain": "masslive.com",
+    "retrieved_at": "Wed, 05 Aug 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "FDA Revokes Authorizations for Certain Chemicals Used in Food Color Additives",
+    "domain": "food-safety.com",
+    "retrieved_at": "Mon, 09 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-true",
+  "claim": "Thieves stole jewellery from the Louvre in Paris.",
+  "items": [
+   {
+    "title": "Louvre's director resigns in the wake of brazen French crown jewels heist and other troubles",
+    "domain": "pbs.org",
+    "retrieved_at": "Tue, 24 Feb 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "The thefts come nearly a year after the Louvre was burglarized.",
+    "domain": "facebook.com",
+    "retrieved_at": "Tue, 08 Sep 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "What Happened to the French Crown Jewels Stolen From the Louvre Last Year?",
+    "domain": "townandcountrymag.com",
+    "retrieved_at": "Mon, 19 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Months After Burglars Stole Crown Jewels From the Louvre, the Apollo Gallery Reopens, Highlighting Its Origins as a Royal Reception Hall",
+    "domain": "smithsonianmag.com",
+    "retrieved_at": "Thu, 23 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Louvre gallery where jewellery heist took place to reopen to public",
+    "domain": "france24.com",
+    "retrieved_at": "Wed, 22 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Thieves steal 600-diamond necklace from Vienna museum in broad daylight",
+    "domain": "bbc.com",
+    "retrieved_at": "Fri, 28 Aug 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Hidden, sold, or dismantled? The mystery of the stolen jewels a year after Louvre heist",
+    "domain": "firstpost.com",
+    "retrieved_at": "Mon, 19 Oct 2026 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Thieves steal over $4.5M worth of jewelry from French glass museum months after infamous Louvre heist",
+    "domain": "nypost.com",
+    "retrieved_at": "Mon, 06 Jul 2026 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-true",
+  "claim": "Nvidia is now worth more than any other company.",
+  "items": [
+   {
+    "title": "Nvidia Has Lost $2.8 Trillion in Value Since October. Here's What $10,000 Invested Now Could Be Worth by 2029.",
+    "domain": "fool.com",
+    "retrieved_at": "Fri, 18 Dec 2026 10:06:02 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "How Nvidia tumbled from its perch as the world’s most valuable company — in one chart",
+    "domain": "marketwatch.com",
+    "retrieved_at": "Thu, 24 Dec 2026 18:08:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Nvidia Is World’s Most Valuable Company Again—After Brief Loss To Apple",
+    "domain": "forbes.com",
+    "retrieved_at": "Tue, 03 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Nvidia loses its place as America's most valuable company, with more hearings planned for 2027",
+    "domain": "primexbt.com",
+    "retrieved_at": "Thu, 24 Dec 2026 13:02:28 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds",
+    "domain": "time.com",
+    "retrieved_at": "Tue, 10 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Nvidia Lost the World's Most Valuable Company Title. History Shows How Rarely the Crown Comes Back",
+    "domain": "247wallst.com",
+    "retrieved_at": "Fri, 13 Nov 2026 08:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-false",
+  "claim": "NASA admits that the whole world will soon go completely dark for days.",
+  "items": [
+   {
+    "title": "Solar Eclipse on August 2: NASA update on entire world going in '6 minutes of complete darkness'",
+    "domain": "timesofindia.indiatimes.com",
+    "retrieved_at": "Sat, 02 Aug 2025 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-false",
+  "claim": "Doctors do not want you to know that lemon is a miracle cure for cancer.",
+  "items": [
+   {
+    "title": "Lilly the lemon: Remarkable pooch overcomes cancer",
+    "domain": "source.colostate.edu",
+    "retrieved_at": "Thu, 29 Jun 2017 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Can lemons cure cancer?",
+    "domain": "nationalacademies.org",
+    "retrieved_at": "Fri, 22 Feb 2019 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Facebook post claiming lemons treat cancer better than chemotherapy is false",
+    "domain": "fullfact.org",
+    "retrieved_at": "Thu, 15 Dec 2022 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Drinking hot lemon water doesn't kill cancer cells",
+    "domain": "factcheck.afp.com",
+    "retrieved_at": "Thu, 05 Aug 2021 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-false",
+  "claim": "Scientists found that the COVID vaccines contain toxic chemicals and secret ingredients.",
+  "items": []
+ },
+ {
+  "set": "vague-false",
+  "claim": "Bill Gates secretly wants to put microchips in everyone through vaccines.",
+  "items": [
+   {
+    "title": "Coronavirus: Bill Gates ‘microchip’ conspiracy theory and other vaccine claims fact-checked",
+    "domain": "bbc.com",
+    "retrieved_at": "Fri, 29 May 2020 07:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "“My Friend Thinks Bill Gates Will Microchip Humanity”. Now what?",
+    "domain": "eeas.europa.eu",
+    "retrieved_at": "Fri, 05 Mar 2021 08:00:00 GMT",
+    "source_credibility": null
+   },
+   {
+    "title": "Fact check: Bill Gates is not planning to microchip the world through a COVID-19 vaccine",
+    "domain": "usatoday.com",
+    "retrieved_at": "Fri, 12 Jun 2020 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
+ },
+ {
+  "set": "vague-false",
+  "claim": "This miracle drink cures many diseases, and the mainstream media will never tell you the truth.",
+  "items": []
+ },
+ {
+  "set": "vague-false",
+  "claim": "Experts say hot water kills the coronavirus. Share this before it is deleted.",
+  "items": [
+   {
+    "title": "Why soap, sanitizer and warm water work against Covid-19 and other viruses",
+    "domain": "cnn.com",
+    "retrieved_at": "Tue, 24 Mar 2020 07:00:00 GMT",
+    "source_credibility": null
+   }
+  ]
  }
 ]

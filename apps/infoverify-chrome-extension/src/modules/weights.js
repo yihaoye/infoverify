@@ -3,13 +3,30 @@
 // min(cap, count × step). The values are hand-tuned against a handful of
 // claims; tools/score-check shows how real claims score after a change.
 
-// What the clearest fact of the text states. "Who did what" is enough to look it up.
-export const FACT_WEIGHTS = {
-  // Nothing to look up: the text is mostly opinion.
-  opinion: 0.1,
-  // A statement in which no person, event or figure was recognised.
-  vague: 0.4,
-  fact: { who: 0.4, what: 0.4, extent: 0.2 }
+// How concrete the text is (see details.js). Exact amounts and names count most, since
+// they are the hardest to invent without being caught; who did what counts least. The
+// first detail of a kind is worth more than the next, so that a short text can score.
+// Everything together makes 1.
+export const DETAIL_WEIGHTS = {
+  // Data
+  amounts: [0.14, 0.07, 0.04, 0.02],
+  names: [0.1, 0.06, 0.04],
+  // Information
+  who: 0.03,
+  what: 0.03,
+  exactTime: 0.1,
+  roughTime: 0.06,
+  where: 0.08,
+  // Knowledge
+  why: 0.08,
+  how: 0.08,
+  evidence: 0.08,
+  // Wisdom
+  meaning: 0.05,
+  // Subtracted: per empty phrase, and when the text is mostly opinion.
+  vagueStep: 0.06,
+  vagueCap: 0.24,
+  opinion: 0.1
 };
 
 export const CROSS_VALIDATION_WEIGHTS = {
@@ -45,25 +62,25 @@ export const SITE_RATING_SCORES = {
 // not make up for the bad website it is on.
 export const OWN_WEBSITE_SHARE = 2 / 3;
 
-// Share of each rule in the overall score. Detail counts least: it says that a
-// text can be checked, not that it holds up, and most claims get it all. A rule
+// Share of each rule in the overall score. Detail counts least: a hoax can be full of
+// invented details, and only the coverage shows that they are wrong. A rule
 // without a score (sources nobody has rated) is left out and the others keep their
 // proportions.
 export const OVERALL_WEIGHTS = {
-  cross_validation: 0.6,
+  cross_validation: 0.5,
   source_reputation: 0.3,
-  detail_richness: 0.1
+  detail_richness: 0.2
 };
 
 // Fewer publishers than this say too little for a score (local mode).
 export const MIN_SCORED_PUBLISHERS = 2;
 
 export const VERDICT_THRESHOLDS = {
-  // Minimum score without the source reputation for "supported" (plus at least one supporting
-  // publisher and no model objection).
-  supportedMin: 0.6,
+  // Minimum cross-validation for "supported" (plus at least one supporting publisher
+  // and no model objection).
+  supportedMin: 0.55,
   // A model "contradicted" is accepted only below this score.
-  modelContradictedBelow: 0.55,
+  modelContradictedBelow: 0.48,
   // Headline score cap for "contradicted", so the pill and % never disagree.
   contradictedCap: 0.35
 };
@@ -74,6 +91,6 @@ export function capped(count, step, cap) {
 
 // One reason for a score. Points are whole hundredths, so the reasons shown to
 // the user add up to the score.
-export function part(id, points, count = 0) {
-  return { id, points: Math.round(points * 100), count };
+export function part(id, points, count = 0, items = []) {
+  return { id, points: Math.round(points * 100), count, items };
 }

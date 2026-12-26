@@ -230,11 +230,15 @@ function describeReputation({ score, own, others, confirmed, page, found }, copy
   };
 }
 
-// Whether there is something to look up, with the facts that were searched for.
+// How concrete the text is, with the facts that were searched for.
 function describeDetail(facts, score, about, reasons, copy) {
   if (score == null) return copy.facts.unjudged;
   return { about, value: toPoints(score), reasons, quotes: facts?.length ? { heading: copy.facts.heading, texts: facts } : null };
 }
+
+// Examples for the reader. All of them were counted, so the order decides nothing.
+const MAX_EXAMPLES = 10;
+const someOf = (items = []) => (items.length > MAX_EXAMPLES ? [...items.slice(0, MAX_EXAMPLES), "…"] : items);
 
 // The overall score and the three rules, each with the reasons it is made of.
 function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, reputation, facts }, copy) {
@@ -245,7 +249,7 @@ function describeScores({ overall_score: overall, rule_scores: scores, score_det
     const reasons = (details[id] || [])
       // What the text lacks is worth knowing; for the news rules it is only noise.
       .filter(({ points }) => points !== 0 || id === "detail_richness")
-      .map((reason) => ({ text: copy.reasons[reason.id](reason.count), points: reason.points }));
+      .map((reason) => ({ text: copy.reasons[reason.id](reason.count, someOf(reason.items)), points: reason.points }));
     if (id === "detail_richness") return describeDetail(facts, scores[id], about, reasons, copy);
     return { about, value: toPoints(scores[id]), reasons };
   };

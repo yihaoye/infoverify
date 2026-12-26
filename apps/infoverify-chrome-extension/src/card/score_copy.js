@@ -1,16 +1,24 @@
+// Names of the details that a text does not give.
+const MISSING = {
+  en: { amounts: "amounts", names: "exact names", roughTime: "time", where: "place", why: "why", how: "how", evidence: "named source", meaning: "comparison", who: "who", what: "what happened" },
+  es: { amounts: "cantidades", names: "nombres exactos", roughTime: "cuándo", where: "dónde", why: "por qué", how: "cómo", evidence: "fuente", meaning: "comparación", who: "quién", what: "qué ocurrió" },
+  ja: { amounts: "数量", names: "正確な名称", roughTime: "時期", where: "場所", why: "理由", how: "方法", evidence: "情報源", meaning: "比較", who: "誰", what: "出来事" },
+  zh: { amounts: "数量", names: "准确名称", roughTime: "时间", where: "地点", why: "原因", how: "方式", evidence: "来源", meaning: "对比", who: "是谁", what: "发生了什么" }
+};
+
 // ---------- Localized names and reasons for the scores on the card ----------
 // Each reason id matches a part built in modules/scoring.js. Ratings and lists of
 // websites come from modules/weights.js and modules/site_lists.js.
 export const SCORE_COPY = {
   en: {
     overall: "Evidence score",
-    overallNote: "Based on coverage, sources and whether it states facts. Not the chance that it is true.",
+    overallNote: "Based on coverage, sources and how concrete the text is. Not the chance that it is true.",
     insufficient: "Not enough coverage to score",
     rules: { cross_validation: "Cross-validation", source_reputation: "Source reputation", detail_richness: "Detail" },
     about: {
       cross_validation: "Do independent publishers report the same thing?",
       source_reputation: "How reliable the page's website and the publishers found usually are. This says nothing about this one text.",
-      detail_richness: "Does the text state something that can be looked up? More detail does not raise the score."
+      detail_richness: "How concrete is the text? Exact amounts and names count most, who did what counts least. Vague texts are harder to catch out. Concrete does not mean true."
     },
     facts: {
       heading: "Facts used for the search",
@@ -47,24 +55,33 @@ export const SCORE_COPY = {
       related: (n) => `Publishers with related reports, stance unknown: ${n}`,
       contradict: (n) => `Publishers that deny or contradict it: ${n}`,
       days: (n) => `Different publication days: ${n}`,
-      opinion: () => "Mostly opinion, nothing to look up",
-      vague: () => "No clear person, event or figure found",
+      amounts: (n, items) => `Amounts: ${items.join(", ")}`,
+      names: (n, items) => `Exact names, formulas or codes: ${items.join(", ")}`,
+      exactTime: (n, items) => `Exact time: ${items.join(", ")}`,
+      roughTime: (n, items) => `Rough time: ${items.join(", ")}`,
+      where: (n, items) => `Place: ${items.join(", ")}`,
+      why: () => "Says why",
+      how: () => "Says how",
+      evidence: (n, items) => `Named source: ${items.join(", ")}`,
+      meaning: () => "Compares or explains the figures",
       who: () => "Says who or what it is about",
       what: () => "Says what happened",
-      extent: () => "Gives a time or a number",
+      vague: (n, items) => `Vague or sensational wording: ${items.join(", ")}`,
+      opinion: () => "Mostly opinion",
+      missing: (n, items) => `Not given: ${items.map((id) => MISSING.en[id]).join(", ")}`,
       modelAverage: () => "Averaged with Gemini's judgement",
       modelOnly: () => "Gemini's judgement"
     }
   },
   es: {
     overall: "Puntuación de respaldo",
-    overallNote: "Según cobertura, fuentes y si afirma hechos. No es la probabilidad de que sea cierto.",
+    overallNote: "Según cobertura, fuentes y lo concreto que es el texto. No es la probabilidad de que sea cierto.",
     insufficient: "Cobertura insuficiente para puntuar",
     rules: { cross_validation: "Validación cruzada", source_reputation: "Reputación de fuentes", detail_richness: "Detalle" },
     about: {
       cross_validation: "¿Lo publican medios independientes?",
       source_reputation: "La fiabilidad habitual del sitio de la página y de los medios encontrados. No dice nada de este texto en concreto.",
-      detail_richness: "¿El texto afirma algo que se pueda comprobar? Más detalles no suben la puntuación."
+      detail_richness: "¿Qué tan concreto es el texto? Lo que más cuenta son las cantidades y los nombres exactos; lo que menos, quién hizo qué. Un texto vago es más difícil de desmentir. Concreto no significa cierto."
     },
     facts: {
       heading: "Hechos usados en la búsqueda",
@@ -101,24 +118,33 @@ export const SCORE_COPY = {
       related: (n) => `Medios con artículos relacionados, postura desconocida: ${n}`,
       contradict: (n) => `Medios que lo niegan o contradicen: ${n}`,
       days: (n) => `Días de publicación distintos: ${n}`,
-      opinion: () => "Sobre todo opinión, nada que comprobar",
-      vague: () => "No se encontró una persona, un hecho o una cifra clara",
+      amounts: (n, items) => `Cantidades: ${items.join(", ")}`,
+      names: (n, items) => `Nombres exactos, fórmulas o códigos: ${items.join(", ")}`,
+      exactTime: (n, items) => `Momento exacto: ${items.join(", ")}`,
+      roughTime: (n, items) => `Momento aproximado: ${items.join(", ")}`,
+      where: (n, items) => `Lugar: ${items.join(", ")}`,
+      why: () => "Dice por qué",
+      how: () => "Dice cómo",
+      evidence: (n, items) => `Fuente con nombre: ${items.join(", ")}`,
+      meaning: () => "Compara o explica las cifras",
       who: () => "Dice de quién o de qué trata",
       what: () => "Dice qué ocurrió",
-      extent: () => "Da una fecha o una cifra",
+      vague: (n, items) => `Expresiones vagas o sensacionalistas: ${items.join(", ")}`,
+      opinion: () => "Sobre todo opinión",
+      missing: (n, items) => `No se indica: ${items.map((id) => MISSING.es[id]).join(", ")}`,
       modelAverage: () => "Promedio con la valoración de Gemini",
       modelOnly: () => "Valoración de Gemini"
     }
   },
   ja: {
     overall: "裏付けスコア",
-    overallNote: "報道の量、情報源、確認できる事実の有無による点数です。正しい確率ではありません。",
+    overallNote: "報道の量、情報源、文章の具体性による点数です。正しい確率ではありません。",
     insufficient: "情報が足りないため採点できません",
     rules: { cross_validation: "クロス検証", source_reputation: "情報源の評判", detail_richness: "具体性" },
     about: {
       cross_validation: "複数の独立した媒体が報じているか",
       source_reputation: "このページのサイトと見つかった媒体が普段どれだけ信頼できるか。この文章そのものの評価ではありません。",
-      detail_richness: "調べて確かめられる事実が書かれているか。細かい情報が多くても点数は上がりません。"
+      detail_richness: "どれだけ具体的に書かれているか。正確な数量や名称を最も重く、「誰が何をしたか」は最も軽く見ます。あいまいな文章ほど嘘を見抜きにくいためです。具体的でも事実とは限りません。"
     },
     facts: {
       heading: "検索に使った事実",
@@ -155,24 +181,33 @@ export const SCORE_COPY = {
       related: (n) => `関連記事のある媒体（立場は不明）：${n}`,
       contradict: (n) => `否定・反論する媒体：${n}`,
       days: (n) => `異なる掲載日：${n}`,
-      opinion: () => "ほとんどが意見で、確かめられる事実なし",
-      vague: () => "明確な人物、出来事、数値が見つからない",
+      amounts: (n, items) => `数量：${items.join("、")}`,
+      names: (n, items) => `正確な名称・化学式・番号：${items.join("、")}`,
+      exactTime: (n, items) => `正確な日時：${items.join("、")}`,
+      roughTime: (n, items) => `おおよその時期：${items.join("、")}`,
+      where: (n, items) => `場所：${items.join("、")}`,
+      why: () => "理由がある",
+      how: () => "方法がある",
+      evidence: (n, items) => `名前のある情報源：${items.join("、")}`,
+      meaning: () => "数値の比較や意味がある",
       who: () => "誰・何についてかが分かる",
       what: () => "何が起きたかが分かる",
-      extent: () => "時期や数値がある",
+      vague: (n, items) => `あいまい・扇情的な表現：${items.join("、")}`,
+      opinion: () => "ほとんどが意見",
+      missing: (n, items) => `書かれていないもの：${items.map((id) => MISSING.ja[id]).join("、")}`,
       modelAverage: () => "Gemini の評価との平均",
       modelOnly: () => "Gemini の評価"
     }
   },
   zh: {
     overall: "依据评分",
-    overallNote: "看报道多少、来源信誉，以及有没有能查证的事实，不是“为真的概率”。",
+    overallNote: "看报道多少、来源信誉，以及文字写得有多具体，不是“为真的概率”。",
     insufficient: "资料不足，暂不评分",
     rules: { cross_validation: "交叉验证", source_reputation: "来源信誉", detail_richness: "具体性" },
     about: {
       cross_validation: "有没有多家独立媒体报道同一件事",
       source_reputation: "当前网站和搜到的媒体平时靠不靠谱，不代表这段文字本身的真假。",
-      detail_richness: "文字里有没有能查证的事实。细节再多也不会加分。"
+      detail_richness: "文字写得有多具体。准确的数量和名称分量最重，“谁做了什么”分量最轻。话越空洞，越难抓住漏洞。写得具体不等于是真的。"
     },
     facts: {
       heading: "用来搜索的事实",
@@ -209,11 +244,20 @@ export const SCORE_COPY = {
       related: (n) => `有相关报道、立场未知的媒体：${n} 家`,
       contradict: (n) => `否认或反对的媒体：${n} 家`,
       days: (n) => `报道分布在 ${n} 个日期`,
-      opinion: () => "主要是观点，没有能查证的事实",
-      vague: () => "没有找出明确的人、事或数字",
+      amounts: (n, items) => `数量：${items.join("、")}`,
+      names: (n, items) => `准确的名称、化学式或编号：${items.join("、")}`,
+      exactTime: (n, items) => `准确时间：${items.join("、")}`,
+      roughTime: (n, items) => `大致时间：${items.join("、")}`,
+      where: (n, items) => `地点：${items.join("、")}`,
+      why: () => "说明了原因",
+      how: () => "说明了方式",
+      evidence: (n, items) => `有名有姓的来源：${items.join("、")}`,
+      meaning: () => "有对比或说明数字的含义",
       who: () => "说清了是谁或什么",
       what: () => "说清了发生了什么",
-      extent: () => "有时间或数字",
+      vague: (n, items) => `空洞或煽动的说法：${items.join("、")}`,
+      opinion: () => "主要是观点",
+      missing: (n, items) => `没有写明：${items.map((id) => MISSING.zh[id]).join("、")}`,
       modelAverage: () => "与 Gemini 的判断取平均",
       modelOnly: () => "Gemini 的判断"
     }

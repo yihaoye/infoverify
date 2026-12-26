@@ -1,7 +1,7 @@
 // ---------- Statements in a text that can be checked, as opposed to opinions ----------
-// They are what gets searched and what the detail score is about. Rules, not a
-// model: they take no time and no download. Compared with models in tools/fact-eval.
+// They are what gets searched. Rules, not a model: they take no time and no download. Compared with models in tools/fact-eval.
 import { chineseKeyWords, findNames, headlineOf, sharesTopic, splitSentences } from "./keywords.js";
+import { findDetails } from "./details.js";
 import { textUnits } from "./utils.js";
 
 const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
@@ -247,6 +247,8 @@ function isMostlyOpinion(text) {
 // - `topic`: what a long text is searched for and compared by: its facts, or the
 //   headline of its page with the facts that belong to it.
 // - `english`: the facts of the English text, for the English searches.
+// - `details`: how concrete the text is, once in its own words and once in English. A
+//   translation can lose details but does not add any. Null when neither can be judged.
 // - `opinion`: there is nothing to look up. A plain statement in which no fact was
 //   recognised ("The Earth is flat") is not called an opinion.
 export function findFacts({ original, english = "", language = "", title = "" }) {
@@ -260,6 +262,7 @@ export function findFacts({ original, english = "", language = "", title = "" })
     topic: headline ? [{ text: headline }, ...(facts || []).filter(({ text }) => sharesTopic(text, headline))] : facts,
     inOriginalWords: covered,
     english: translated || (covered ? facts : []),
+    details: covered || translated ? [covered && original, translated && english].filter(Boolean).map(findDetails) : null,
     opinion: facts?.length === 0 && isMostlyOpinion(covered ? original : english)
   };
 }

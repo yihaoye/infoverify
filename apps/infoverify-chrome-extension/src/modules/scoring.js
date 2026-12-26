@@ -2,7 +2,7 @@
 import { clamp, normalizeHostname } from "./utils.js";
 import { normalizeVerdict } from "./normalize.js";
 import {
-  FACT_WEIGHTS as FW,
+  DETAIL_WEIGHTS as DW,
   CROSS_VALIDATION_WEIGHTS as CW,
   SITE_RATING_SCORES,
   OWN_WEBSITE_SHARE,
@@ -14,7 +14,7 @@ import {
 import { stanceStats, distinctDates } from "./stance.js";
 
 // Each rule score with the reasons it is made of: { scores, details, reputation,
-// overall }. A score is null for sources without a rating and for facts that could
+// overall }. A score is null for sources without a rating and for details that could
 // not be judged. `found` comes from findFacts in facts.js; `page` and the `site` of
 // each article from site_rating.js.
 // `modelSpecificity` (cloud mode) is the model's own 0-1 specificity judgement; when present
@@ -23,7 +23,7 @@ export function buildDeterministicRuleScores(found, items, page, { modelSpecific
   const reputation = judgeSources(page, items);
   const details = {
     cross_validation: explainCrossValidation(items),
-    detail_richness: explainFacts(found)
+    detail_richness: explainDetail(found)
   };
   const model = modelSpecificity == null || modelSpecificity === "" ? Number.NaN : Number(modelSpecificity);
   if (Number.isFinite(model)) {
@@ -46,15 +46,32 @@ function overallScore(scores) {
   return scored.reduce((sum, [rule, weight]) => sum + scores[rule] * weight, 0) / total;
 }
 
-// Whether the text says something that can be looked up at all. Only its clearest
-// fact counts: more facts, numbers or words do not raise the score, because invented
-// stories have plenty of them.
-function explainFacts({ facts, opinion }) {
-  if (!facts) return null;
-  if (facts.length === 0) return [opinion ? part("opinion", FW.opinion) : part("vague", FW.vague)];
-  const value = (fact) => Object.keys(FW.fact).reduce((sum, key) => sum + (fact[key] ? FW.fact[key] : 0), 0);
-  const [clearest] = [...facts].sort((left, right) => value(right) - value(left));
-  return Object.entries(FW.fact).map(([key, points]) => part(key, clearest[key] ? points : 0));
+// How much the text commits itself to: the more exact it is, the more there is to catch
+// it out by.
+function explainDetail({ facts, details, opinion }) {
+  if (!details) return null;
+  const says = (key) => (facts || []).some((fact) => fact[key]);
+  const explain = (found) => {
+    const steps = (id) => part(id, DW[id].slice(0, found[id].length).reduce((sum, points) => sum + points, 0), found[id].length, found[id]);
+    const once = (id) => part(id, found[id].length > 0 ? DW[id] : 0, found[id].length, found[id]);
+    const parts = [
+      steps("amounts"),
+      steps("names"),
+      found.exactTime.length > 0 ? once("exactTime") : once("roughTime"),
+      ...["where", "why", "how", "evidence", "meaning"].map(once),
+      part("who", says("who") || found.named.length > 0 ? DW.who : 0),
+      part("what", says("what") ? DW.what : 0)
+    ];
+    const given = parts.filter(({ points }) => points > 0);
+    const missing = parts.filter(({ points }) => points === 0).map(({ id }) => id);
+    return [
+      ...given,
+      part("vague", -capped(found.vague.length, DW.vagueStep, DW.vagueCap), found.vague.length, found.vague),
+      part("opinion", opinion ? -DW.opinion : 0),
+      part("missing", 0, missing.length, missing)
+    ].filter(({ points, count }) => points !== 0 || count > 0);
+  };
+  return details.map(explain).reduce((best, next) => (scoreOf(next) > scoreOf(best) ? next : best));
 }
 
 // Independent publishers that support the claim raise the score; publishers that
@@ -121,17 +138,17 @@ function combine(scores, { own, confirmed }) {
   return own == null && !confirmed ? Math.min(overall, overallScore({ ...scores, source_reputation: null })) : overall;
 }
 
-// The verdict and the headline score. The verdict is about the claim, so it leaves
-// out how reputable the sources are; the headline score includes it.
+// The verdict and the headline score. The verdict only looks at what publishers report:
+// a short true claim is not less supported for having few details.
 //
 // - contradicted: more independent publishers contradict than support, or the
-//   model says contradicted and the rule scores agree the claim is weak.
-// - supported: at least one publisher supports it, the rule scores are solid,
+//   model says contradicted and few publishers report it.
+// - supported: at least one publisher supports it, enough of them report it,
 //   and the model does not object.
 // - otherwise unclear. Thin or off-topic evidence is "unclear", never
 //   "contradicted".
 export function assessVerdict({ modelVerdict, ruleScores, overall, items }) {
-  const evidence = overallScore({ ...ruleScores, source_reputation: null });
+  const evidence = ruleScores.cross_validation;
   const stats = stanceStats(items);
   const model = modelVerdict ? normalizeVerdict(modelVerdict) : "";
 
