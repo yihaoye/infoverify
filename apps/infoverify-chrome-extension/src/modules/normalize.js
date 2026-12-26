@@ -9,6 +9,7 @@ export function normalizeResult(payload, mode) {
     summary: sanitizeModelText(payload.summary),
     rule_scores: normalizeRuleScores(payload.rule_scores),
     score_details: payload.score_details,
+    site: payload.site,
     // null when there was too little to score.
     overall_score: payload.overall_score == null ? null : normalizeConfidence(payload.overall_score),
     rule_notes: normalizeRuleNotes(payload.rule_notes),
@@ -24,7 +25,8 @@ export function errorResult({ mode, message, needsSettings = false }) {
 
 function normalizeRuleScores(scores) {
   return {
-    reproducibility: normalizeConfidence(scores.reproducibility),
+    // null when the website has no rating.
+    site_credibility: scores.site_credibility == null ? null : normalizeConfidence(scores.site_credibility),
     cross_validation: normalizeConfidence(scores.cross_validation),
     detail_richness: normalizeConfidence(scores.detail_richness)
   };
@@ -33,7 +35,6 @@ function normalizeRuleScores(scores) {
 export function normalizeRuleNotes(ruleNotes) {
   if (!ruleNotes || typeof ruleNotes !== "object") return null;
   return {
-    reproducibility: sanitizeModelText(ruleNotes.reproducibility || ruleNotes.repro || ""),
     cross_validation: sanitizeModelText(ruleNotes.cross_validation || ruleNotes.cross || ""),
     detail_richness: sanitizeModelText(ruleNotes.detail_richness || ruleNotes.detail || "")
   };

@@ -69,8 +69,11 @@
     summary:focus-visible { outline: 2px solid var(--accent); }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+    .unscored { grid-column: 2 / 4; text-align: right; color: var(--muted); font-weight: 500; }
+    details .about { padding-bottom: 8px; }
+    dt a { font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
     .number { text-align: right; font-variant-numeric: tabular-nums; }
-    dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 6px 0 10px; font-size: 12px; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0 0 10px; font-size: 12px; }
     dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
     dd.minus { color: var(--bad); }
     details ul { margin: 0 0 4px; }
@@ -176,14 +179,19 @@
     return button;
   }
 
+  // Without a usable address it stays plain text.
+  function outsideLink(text, url) {
+    const link = element("a", "", text);
+    if (url) link.href = url;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    return link;
+  }
+
   function itemList(items) {
     const list = element("ul");
     for (const item of items) {
-      const link = element("a", "", item.title);
-      // A source without a usable address stays plain text.
-      if (item.url) link.href = item.url;
-      link.target = "_blank";
-      link.rel = "noreferrer";
+      const link = outsideLink(item.title, item.url);
       const byline = element("div", "byline");
       if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
       byline.append(item.byline);
@@ -205,20 +213,24 @@
     return row;
   }
 
-  function ruleRow({ id, label, about, value, reasons }, items) {
+  // `label` stands in for the value of a rule without a score.
+  function ruleRow({ id, name, label, about, value, reasons = [] }, items) {
     const bar = element("span", "bar");
     const fill = element("i");
     fill.style.width = `${value}%`;
     bar.append(fill);
-    const row = foldedRow(element("span", "", label), bar, element("span", "number", String(value)));
+    const row = label
+      ? foldedRow(element("span", "", name), element("span", "unscored", label))
+      : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
     const list = element("dl");
-    for (const { text, points } of reasons) {
-      list.append(
-        element("dt", "", text),
-        element("dd", points < 0 ? "minus" : "", points < 0 ? `−${-points}` : `+${points}`)
-      );
+    for (const { text, url, points, value: ownScore } of reasons) {
+      const reason = element("dt", "", url ? "" : text);
+      if (url) reason.append(outsideLink(text, url));
+      const signed = points < 0 ? `−${-points}` : `+${points}`;
+      list.append(reason, element("dd", points < 0 ? "minus" : "", ownScore == null ? signed : String(ownScore)));
     }
-    row.append(element("p", "about", about), list);
+    row.append(element("p", "about", about));
+    if (reasons.length) row.append(list);
     // The articles are what the cross-validation score is based on.
     if (id === "cross_validation" && items.length) row.append(itemList(items));
     return row;

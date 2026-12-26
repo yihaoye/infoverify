@@ -3,8 +3,7 @@ import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
 import { buildEnglishQueries } from "./keywords.js";
-import { normalizeHostname } from "./mbfc.js";
-import { safeReadText } from "./utils.js";
+import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
   return { query: "", items: [], anchorDate: "", errorMessage };
