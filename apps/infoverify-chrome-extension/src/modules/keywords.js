@@ -266,6 +266,20 @@ export function headlineOf(text, title) {
   return covered.sort((left, right) => right.words.length - left.words.length)[0]?.part || "";
 }
 
+// The same for an English text. Words count as the same when they begin alike
+// ("Vetoes" and "vetoed").
+export function englishHeadlineOf(text, title) {
+  const stem = (word) => word.toLowerCase().slice(0, 5);
+  const stems = (value) => new Set(cleanQueryTokens(value)
+    .filter((word) => !isStopword(word) && !GENERIC_WORDS.has(word.toLowerCase())).map(stem));
+  const inText = stems(text);
+  const covered = String(title || "").split(/\s+[-–—|]\s+/).map((part) => {
+    const words = [...stems(part)];
+    return { part: part.trim(), words, share: words.filter((word) => inText.has(word)).length / words.length };
+  }).filter(({ words, share }) => words.length >= 3 && share >= HEADLINE_SHARE);
+  return covered.sort((left, right) => right.words.length - left.words.length)[0]?.part || "";
+}
+
 // Whether a fact is about what the headline says, not a side detail.
 export function sharesTopic(fact, headline) {
   return new Set(chineseWords(headline).filter((word) => fact.includes(word))).size >= 2;
