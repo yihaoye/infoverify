@@ -2,8 +2,9 @@
 // A small model reads the whole text, so it can name who "he" is and find a point
 // that comes late, which the rules in facts.js cannot. English only: that is the
 // language the model knows. Compared with the rules in tools/fact-eval.
-import { isLongText } from "./facts.js";
-import { isModelReady, summarizeText } from "./local_models.js";
+import { isLongText, newsworthiness } from "./facts.js";
+import { splitSentences } from "./keywords.js";
+import { isModelReady, scorePairs, summarizeText } from "./local_models.js";
 import { reportError } from "./logging.js";
 
 const MAX_SENTENCES = 2;
@@ -63,10 +64,42 @@ export async function canWriteStatement(text, language) {
   return isLongText(text) && isEnglish(text, language) && await isModelReady("summary");
 }
 
+// The model believes that a text opens with its point and gets confused by long ones.
+// Beyond this many words it only reads around the sentences that look like the news,
+// wherever they are.
+const MAX_WORDS_READ = 90;
+const MAX_POINTS = 2;
+// The sentences before a point usually say who "he" is.
+const [BEFORE, AFTER] = [2, 1];
+const NEWS_QUESTION = "What happened this week?";
+const QUESTION_WEIGHT = 0.5;
+
+const countWords = (text) => text.split(/\s+/).length;
+
+// The passages to read, the most promising first.
+async function findPoints(text, signal) {
+  if (countWords(text) <= MAX_WORDS_READ) return [text];
+  const sentences = splitSentences(text);
+  const answers = await isModelReady("relevance")
+    ? await scorePairs("relevance", sentences.map((sentence) => [NEWS_QUESTION, sentence]), signal)
+    : sentences.map(() => [0]);
+  const ranked = sentences
+    .map((sentence, index) => ({ index, score: newsworthiness(sentence) + QUESTION_WEIGHT * answers[index][0] }))
+    .sort((left, right) => right.score - left.score);
+  const points = [];
+  for (const { index } of ranked) {
+    if (points.length < MAX_POINTS && points.every((point) => Math.abs(point - index) > AFTER)) points.push(index);
+  }
+  return points.map((index) => sentences.slice(Math.max(0, index - BEFORE), index + AFTER + 1).join(" "));
+}
+
 // null when it failed or wrote nothing usable. The rules then decide alone.
 export async function writeStatement(text, signal) {
   try {
-    const sentences = usableSentences(await summarizeText(text, MAX_SENTENCES, signal), text);
+    const points = await findPoints(text, signal);
+    const written = [];
+    for (const point of points) written.push(...await summarizeText(point, MAX_SENTENCES / points.length, signal));
+    const sentences = usableSentences(written, text);
     return sentences.length > 0 ? sentences : null;
   } catch (err) {
     if (signal?.aborted) throw err;

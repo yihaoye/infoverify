@@ -2,7 +2,7 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
-import { buildEnglishQueries, englishQueries } from "./keywords.js";
+import { englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -70,7 +70,7 @@ async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
 // The first searches stay as they are when these fail.
 export async function searchStatement(news, sentences, input, signal) {
   const done = new Set(news.query.split(QUERY_SEPARATOR));
-  const queries = sentences.map((sentence) => buildEnglishQueries(sentence).opening).filter((query) => query && !done.has(query));
+  const queries = sentences.map(keyWords).filter((query) => query && !done.has(query));
   if (news.denied || queries.length === 0) return news;
   const anchorDate = extractAnchorDate(input);
   try {

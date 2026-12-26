@@ -1,0 +1,171 @@
+{
+ "about": "Long posts on events from context.json, with the point placed at the start, in the middle or at the end. \"far\" also puts the filler in front. Written by Claude, not reviewed. The first set was used to choose the method, the second written afterwards.",
+ "filler": [
+  "I have been writing this newsletter for almost six years, usually on Sunday mornings before the kids wake up. Some weeks there is a clear subject and some weeks I just empty my notebook. Thanks to everyone who wrote back about the bread recipe. The version with rye flour is better, and I was wrong about the oven temperature.",
+  "We also spent two days painting the hallway, which took longer than planned because the old wallpaper refused to come off. My neighbor lent us a steamer. If you ever move into a house from the seventies, look behind the wallpaper before you sign anything. The colour is called morning fog and it looks grey to me.",
+  "A few readers asked about the podcast. It will be back in the spring with a better microphone and, I hope, fewer dogs in the background. Until then you can find the old episodes in the usual place. The one about lighthouses is still the most popular, which surprises me every time I look at the numbers.",
+  "On the reading pile this month are a history of salt, a novel about a ferry captain and a stack of magazines I keep promising to throw away. The history of salt is excellent for the first hundred pages and then turns into a list of wars. I will finish it anyway, because I always do."
+ ],
+ "posts": [
+  {
+   "id": "bmw",
+   "set": 1,
+   "background": [
+    "BMW has had a busy year. The company sold 2.4 million cars, opened a battery plant in Hungary and showed the first model of its new electric family in Munich. Analysts liked the styling, and the waiting list in Germany is said to be long. Dealers in California expect the first deliveries in the summer.",
+    "The company has built cars in Spartanburg, South Carolina, since 1994, and the factory there is still its largest in the world by volume. More than 11,000 people work at the site. Most of the large SUVs sold in China and Europe come from there, which makes the brand one of the biggest car exporters in the United States.",
+    "Screens have replaced almost every button in modern cars. Designers love them because they are cheap and can be changed with software. Drivers are less sure. Surveys show that many people miss real dials, and several brands have started to bring back a few knobs for the heating and the radio."
+   ],
+   "point": "That is why this week matters. BMW is recalling 106,400 vehicles in the US because the instrument display can go blank while driving. Owners will not see their speed or any warning lights until the car is restarted."
+  },
+  {
+   "id": "tyson",
+   "set": 1,
+   "background": [
+    "Tyson Foods started in Arkansas in the 1930s, when John Tyson drove chickens to Chicago during the Depression. Today it sells about a fifth of all the beef, pork and chicken eaten in the United States. The headquarters are still in Springdale, and the family still controls most of the votes.",
+    "Beef has become a luxury in many kitchens. A pound of ground beef costs more than it ever has, and restaurants have made their burgers smaller. Shoppers have moved to chicken, which is good for one half of the company and bad for the other. Barbecue places in Texas have raised their prices twice this year.",
+    "Ranchers have had several dry years. When there is no grass, they sell the cows they would normally keep for breeding, and it takes years to rebuild a herd. The number of cattle in the country is at its lowest level since the 1950s, and nobody expects it to recover quickly."
+   ],
+   "point": "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs."
+  },
+  {
+   "id": "google-eu",
+   "set": 1,
+   "background": [
+    "Google handles about nine of every ten web searches in Europe. Its Android system runs on most phones sold there, from cheap models in supermarkets to expensive ones with folding screens. The company employs thousands of people in Dublin, Zurich and Munich, and it is building new data centers in Finland and Belgium.",
+    "Brussels and Silicon Valley have argued about power for more than fifteen years. The cases have had many names and many lawyers. Some fines were cut in court and others were confirmed. Meanwhile new laws were written that tell the largest platforms in advance what they may not do.",
+    "Small websites say that the fight comes too late for them. Many comparison sites that existed in 2010 are gone. Others have learned to live with less traffic. Artificial intelligence now answers questions directly on the results page, and publishers say that readers no longer click through to their articles."
+   ],
+   "point": "This week brought a new turn. An adviser to the EU's top court said that Google should pay a $1.7 billion antitrust fine over its advertising contracts. The judges usually follow such advice, but not always."
+  },
+  {
+   "id": "bookingcom",
+   "set": 1,
+   "background": [
+    "Booking.com began in 1996 as a student project in Enschede in the Netherlands. A small American company bought it in 2005 for a price that now looks like a joke. Today it lists more than 28 million places to stay, from castles to tents, and it earns more than most airlines.",
+    "Hotels have a difficult relationship with the site. They pay a commission of around fifteen percent on every booking, and many say that they cannot survive without it. In Spain the authorities fined the company for its contracts. In Germany hundreds of hotels have gone to court together.",
+    "Travel is booming again. Amsterdam wants fewer visitors, Venice charges day trippers and Japan has more guests than hotel rooms in some cities. Prices for Christmas were the highest on record in many places, and people booked earlier than usual to be sure of a room."
+   ],
+   "point": "All of those guests hand over their documents. On Thursday Booking.com admitted a data breach in which hackers copied scans of customers' passports. The company says that it has informed the people affected."
+  },
+  {
+   "id": "indonesia",
+   "set": 1,
+   "background": [
+    "Indonesia is made of more than 17,000 islands and has more than 280 million people. Half of them live on Java, which is smaller than Greece. The economy has grown by about five percent every year for two decades, and the government is building a completely new capital in the forest on Borneo.",
+    "Millions of people work in small factories that make clothes, shoes, snacks and toys. Many of the buildings started as houses or warehouses. Inspectors are rare, and unions say that emergency exits are often locked to prevent theft. Wages in the villages are low, so young people keep coming.",
+    "The country also has a sweet tooth. Palm sugar, coconut and ginger are in almost every market, and local candy brands compete with big names from Japan and Europe. Around the holidays the factories work through the night to fill the orders, and temporary workers are hired for a few weeks."
+   ],
+   "point": "On Saturday night one of those factories burned. At least 24 people were killed in a fire at a candy factory in Indonesia. Police are asking why only one door was open."
+  },
+  {
+   "id": "huang",
+   "set": 1,
+   "background": [
+    "Nvidia was founded in 1993 by three engineers who met at a Denny's restaurant in San Jose. They wanted to make graphics chips for video games. The first product failed, and the company came within weeks of running out of money. A deal with Sega saved it, and the next chip was a hit.",
+    "The same chips turned out to be very good at training artificial intelligence. When ChatGPT appeared, every large technology company wanted them at the same time. The share price rose so quickly that Nvidia became the most valuable company in the world, ahead of Apple and Microsoft.",
+    "Rivals are trying to catch up. Google and Amazon design their own chips, AMD has won some large customers and several Chinese companies are building alternatives. Electricity has become another limit, because the new data centers use as much power as a small city."
+   ],
+   "point": "Now the person who led all of this is leaving. Jensen Huang resigned as chief executive of Nvidia on Thursday. The finance chief will run the company until a successor is found."
+  },
+  {
+   "id": "jeep",
+   "set": 1,
+   "background": [
+    "The Jeep was born in Toledo, Ohio, in 1941, when the army needed a small car that could go anywhere. Soldiers liked it so much that the factory started to sell a version for farmers after the war. The city still has a Jeep festival, and thousands of owners drive through downtown every summer.",
+    "The brand has had many parents since then: Willys, Kaiser, AMC, Chrysler, Daimler, Fiat and now Stellantis. Each of them promised to leave the Wrangler alone. The car still has a removable roof and doors, although it has gained a lot of weight and a touch screen.",
+    "Sales have been weak. Prices went up by a third in four years, and many buyers moved to the Ford Bronco. Dealers complained that the lots were full. A new chief executive promised discounts and cheaper versions, and the V8 engine came back to please the fans."
+   ],
+   "point": "It has not been enough. Stellantis will shut its Jeep plant in Toledo for the whole of January. The workers will get part of their wages, and the union is worried about February."
+  },
+  {
+   "id": "covetrus",
+   "set": 1,
+   "background": [
+    "Pets have become members of the family. Americans spend about 150 billion dollars a year on them, more than on movies, music and video games together. Insurance for dogs is common now, and some offices offer their workers a day off when a new puppy arrives.",
+    "A visit to the vet has become expensive as well. Prices have risen by more than half in ten years, faster than for human doctors. Investment firms have bought thousands of small practices, and young vets often start their careers with large debts from university.",
+    "Behind the scenes there are companies that most owners have never heard of. They deliver vaccines, medicines and food to the clinics, often overnight, and they also sell the software that keeps the records. A few of these distributors serve almost every clinic in the country."
+   ],
+   "point": "Two of them wanted to become one. The FTC has sued to block the merger of Covetrus and MWI Animal Health, because clinics would have almost no choice left."
+  },
+  {
+   "id": "guitarcenter",
+   "set": 2,
+   "background": [
+    "My dad gave me a Squier when I turned thirteen. We drove to the store in the rain and I tried every guitar on the wall except the ones behind the counter. The man at the desk showed me how to tune by ear. I still have the receipt somewhere, along with the strap that never fit.",
+    "Guitar Center opened in Hollywood in 1959 as a place that sold organs. The Beatles changed that. By the seventies it was all amplifiers and long hair, and by the nineties there was a shop in every large city. It went through bankruptcy in 2020 and came out smaller, with fewer people on the floor.",
+    "Most of us buy strings online these days. You make an account, you save your address and your card, and you forget about it. I counted mine last night: sixty-one accounts, half of them in shops I do not remember visiting."
+   ],
+   "point": "Which brings me to the letter in my mailbox. Hackers stole the personal details of 4.3 million Guitar Center customers in a data breach. Names, addresses and birthdays are all out there."
+  },
+  {
+   "id": "crimea",
+   "set": 2,
+   "background": [
+    "Bridges are strange targets. They are easy to find and hard to destroy, because the parts that matter are thick and stand in water. In 1944 engineers needed ten days to repair what a night of bombing had broken. Generals like them anyway, since a map with a cut line looks like progress.",
+    "The Crimean Bridge is nineteen kilometres long and carries both a road and a railway. Vladimir Putin drove the first truck across it in 2018. Summer tourists used it to reach the beaches, and the army used it to move fuel. It cost more than three billion dollars.",
+    "It has been hit before. A truck exploded on it in 2022, and sea drones damaged a support the next year. Both times traffic resumed within weeks. Barges, nets and smoke machines were added, and divers check the pillars regularly."
+   ],
+   "point": "None of it helped this time. Part of the Crimean Bridge collapsed after a Ukrainian attack before dawn. Trains have stopped and cars are being sent around the Sea of Azov."
+  },
+  {
+   "id": "swinney-tinder",
+   "set": 2,
+   "background": [
+    "Dating used to need a friend with a friend. My parents met at a bus stop, and theirs met at a dance in a barn. Nobody kept records. When a story ended, you threw the letters away and that was it.",
+    "Tinder arrived in 2012 and turned all of it into a game of cards. The company says that it has led to a hundred billion matches. It knows where you were, whom you liked, at what hour and for how long you looked. A journalist once asked for her file and received eight hundred pages.",
+    "European law gives everybody the right to see such a file. You ask, they have a month, and the copy must be complete. In practice you get a folder of codes that nobody can read, or a link that expires while you are at work."
+   ],
+   "point": "A regulator in Dublin has lost its patience. Tinder was fined 11 million euros in Ireland for giving users incomplete copies of their data. It can appeal."
+  },
+  {
+   "id": "montana-poultry",
+   "set": 2,
+   "background": [
+    "The Houston Ship Channel is not pretty. For eighty kilometres it is pipes, tanks and flares, and at night it looks like a city from a film about the future. A quarter of the country's petrol comes from here. So does the plastic in your toothbrush.",
+    "Channelview sits on its northern bank. LyondellBasell runs one of the largest chemical plants in the country there, with its own docks and its own fire brigade. My cousin worked in the control room for nine years. He says that the most important thing in the building is the coffee machine, followed by the steam.",
+    "Steam does everything in such a place. It heats, it cleans, it turns the compressors, and when it is gone the operators have minutes to bring things to a safe stop. Cold weather makes it worse. The freeze of 2021 closed half of the coast."
+   ],
+   "point": "It happened again on Christmas Day. LyondellBasell shut down several units at the Channelview plant because there was not enough steam. Neighbours saw large flames from the flares."
+  },
+  {
+   "id": "portland",
+   "set": 2,
+   "background": [
+    "Portland, Oregon, likes to do things its own way. It has a park the size of a dinner plate and a naked bike ride. The rain starts in October and people refuse to carry umbrellas. I moved here for a job in 2009 and stayed for the coffee.",
+    "The city employs about seven thousand people. They clear the streets, treat the water, answer the phones and look after the trees. Many of them cannot afford to live inside the city limits any more. A two-bedroom flat takes more than half of a starting salary.",
+    "Everyone noticed when they were gone. Bins stayed full, swimming pools were closed and a broken pipe on my street ran for three days. Volunteers swept the leaves from the drains. Some shops put soup outside for the people on the picket line."
+   ],
+   "point": "We can put the brooms away. Portland city workers ended their strike after approving a new contract with higher pay. The first garbage trucks came past at six."
+  },
+  {
+   "id": "glemway",
+   "set": 2,
+   "background": [
+    "Losing weight has been a business for longer than there have been bathroom scales. The Victorians sold soap that was supposed to wash off fat. In the fifties it was grapefruit, in the eighties it was powder in a can. My aunt tried all of them and kept the cans for screws.",
+    "Then came the injections. Novo Nordisk made insulin for a hundred years before one of its diabetes medicines turned out to make people less hungry. Within a few years the company was worth more than the whole economy of Denmark. Then Eli Lilly brought out a stronger one and the shares fell by half.",
+    "The question was always what would come next. Pills are easier to take but weaker. Shots that last a month are in trials. Doctors want something that protects the muscles as well, because older patients cannot afford to lose them."
+   ],
+   "point": "The answer has a name. The FDA approved Glemway from Novo Nordisk for adults with obesity. It combines two hormones in one weekly shot and goes on sale in February."
+  },
+  {
+   "id": "baltimore",
+   "set": 2,
+   "background": [
+    "Baltimore has always lived from its harbor. The first ships took tobacco to London, later ones brought sugar, bananas and people. Today it is cars: more of them arrive here than in any other American port. The cranes can be seen from the hill behind my school.",
+    "The Francis Scott Key Bridge stood across the entrance for forty-seven years. Then a container ship lost power one night in March 2024 and hit a pillar. The steel fell in seconds. Six men who were filling potholes on the bridge died.",
+    "The channel was cleared in eleven weeks. The new bridge will take much longer and will cost several times what was first promised. Trucks with dangerous goods still have to drive around the city, and the drivers have learned where the good diners are."
+   ],
+   "point": "The families have waited for something else. Two foreign companies were indicted over the Baltimore bridge crash. Prosecutors say that they knew about the faulty wiring."
+  },
+  {
+   "id": "indigo",
+   "set": 2,
+   "background": [
+    "Air travel in India has grown faster than the airports. Twenty years ago most people took the train, two nights from Delhi to Chennai with tea at every stop. Now the same trip takes three hours and often costs less than a sleeper bed.",
+    "IndiGo carries six of every ten passengers in the country. Its planes are blue and always full, and it is proud of being on time. It has ordered more than nine hundred new Airbus jets, which would take one factory about two years to build. The cabin crew wear hats that nobody else wears.",
+    "All of this runs on computers that belong to somebody else. Tickets, bags, crews and weather live in a cloud in a building that no passenger will ever see. It is cheaper that way. It is also one more thing that can stop."
+   ],
+   "point": "It stopped. IndiGo cancelled more than 200 flights after a Microsoft outage. At Mumbai the staff wrote boarding passes by hand."
+  }
+ ]
+}

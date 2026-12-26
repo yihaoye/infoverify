@@ -138,6 +138,29 @@ export function buildEnglishQueries(text) {
   return { opening, topic, detail: detail ? toQuery(detail) : rest };
 }
 
+// The words of a sentence worth searching for, wherever they are in it: names, then
+// numbers, then other words. A few of them find more than the whole sentence does
+// (tools/fact-eval).
+const MAX_KEY_WORDS = 5;
+
+export function keyWords(sentence) {
+  const words = cleanQueryTokens(sentence.normalize("NFKC")).filter((token) => !isStopword(token));
+  // The added word keeps a name at the start from being taken for a plain first word.
+  const names = new Set(findNames(`x ${sentence}`).flatMap((name) => name.toLowerCase().split(/\s+/)));
+  const weight = (word) => {
+    const key = word.toLowerCase();
+    if (GENERIC_WORDS.has(key) || DATE_WORDS.has(key)) return 0;
+    return names.has(key) ? 3 : /^\d/.test(word) ? 2 : 1;
+  };
+  return words
+    .map((word, index) => ({ word, index, weight: weight(word) }))
+    .sort((left, right) => right.weight - left.weight || left.index - right.index)
+    .slice(0, MAX_KEY_WORDS)
+    .sort((left, right) => left.index - right.index)
+    .map(({ word }) => word)
+    .join(" ");
+}
+
 // Up to three searches. A long text is searched by its facts, clearest first, which
 // skips hooks and opinions; the topic of the whole text fills a free place.
 const MAX_ENGLISH_QUERIES = 3;
