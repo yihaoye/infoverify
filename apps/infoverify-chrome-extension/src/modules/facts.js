@@ -113,9 +113,107 @@ export function extractFacts(text) {
   return splitSentences(String(text || "").normalize("NFC"))
     .map(bestPart)
     .filter((part) => part && part.score >= MIN_SCORE)
-    .sort((left, right) => right.rank - left.rank)
+    // Among equals the clearest name wins, not the first in the text.
+    .sort((left, right) => right.rank - left.rank || nameStrength(right.text) - nameStrength(left.text))
     .slice(0, MAX_FACTS)
     .map(({ text: fact, who, what, extent }) => ({ text: fact, who, what, extent }));
+}
+
+// ---------- Shortening a text in which no fact was recognised ----------
+// The parts that say the most, wherever they are: a name, a number or a date still
+// gives away what a text is about. See CLAUDE.md on why the start will not do.
+
+// Chinese names that no word list knows fall apart into single characters.
+const COMMON_HAN = /[的了是在我有和人这那就不都也很上下来去说看到个一二三又再把被给还没什么怎大小多少好后前里外中年月日时天家想要会能做走坐吃喝买叫让跟与或而但只才已从对向为以用过着地得出起开回所如当最更太真几两每各他她它你们啊吧呢吗嘛呀哦可真听话事点些样心头手眼水路楼雨风猫狗车门书钱话笑哭聊玩等找拿放读写打飞哄]/u;
+const HAN_CHARACTER = /^\p{Script=Han}$/u;
+
+// How clearly a text names something, in any language: "BMW", "Jensen Huang" and
+// "白鱀豚" more than a single capital, which in German is any noun.
+function nameStrength(text) {
+  if (HAN.test(text) || /\p{Script=Hangul}/u.test(text)) {
+    if (/[A-Za-z]{2,}/.test(text)) return 1;
+    let run = 0;
+    for (const { segment } of new Intl.Segmenter("zh", { granularity: "word" }).segment(text)) {
+      run = HAN_CHARACTER.test(segment) && !COMMON_HAN.test(segment) ? run + 1 : 0;
+      if (run === 2) return 1;
+    }
+    // "公司" after "到" is no company's name.
+    const name = text.match(HAN_NAME)?.[0] || "";
+    const beforeEnding = name.match(/^(\p{Script=Han}+?)(?:公司|集团|集團|\p{Script=Han})$/u)?.[1];
+    return name && !(beforeEnding && COMMON_HAN.test(beforeEnding.at(-1))) ? 0.5 : 0;
+  }
+  const names = findNames(text);
+  // "Der Nachbar" at the start need not be a full name.
+  const isClear = (name) => /\p{Lu}{2}|\p{Ll}\p{Lu}/u.test(name) || /\s/.test(name) && !(text.startsWith(name) && name.split(" ").length === 2);
+  if (names.some(isClear)) return 1;
+  return names.length > 0 ? 0.5 : 0;
+}
+
+// The word lists know few languages, so a clear name counts for more than they do.
+// They replace the names of describe(), which takes any capital at the start for one.
+function telling(text) {
+  const { score, who } = describe(text);
+  return score - (who ? 1 : 0) + 4 * nameStrength(text);
+}
+
+const startsClause = (text, index) => index === 0 || /[\s\p{P}]/u.test(text[index - 1]) && /[\p{P}\n]\s*$/u.test(text.slice(0, index));
+
+// Stretches of up to `maxChars`, each from the start of a clause, or from any word
+// of a clause that is longer than that.
+function stretches(sentence, maxChars) {
+  if (sentence.length <= maxChars) return [sentence];
+  const words = [...new Intl.Segmenter(undefined, { granularity: "word" }).segment(sentence)];
+  const clauseStarts = words.filter(({ index }) => startsClause(sentence, index)).map(({ index }) => index);
+  const isLongClause = (index) => {
+    const start = clauseStarts.findLast((clauseStart) => clauseStart <= index);
+    return (clauseStarts.find((clauseStart) => clauseStart > index) ?? sentence.length) - start > maxChars;
+  };
+  return words
+    .filter(({ index, isWordLike }) => isWordLike && (clauseStarts.includes(index) || isLongClause(index)))
+    .map(({ index }) => {
+      const end = words.filter((word) => word.index + word.segment.length <= index + maxChars).at(-1);
+      // A single word can be longer than the limit.
+      return sentence.slice(index, end?.index >= index ? end.index + end.segment.length : index + maxChars);
+    })
+    // Not the last word or two of a long clause.
+    .filter((part, position) => position === 0 || part.length * 2 >= maxChars);
+}
+
+const splitClauses = (sentence) => sentence.split(/(?<=[,;:]\s)|(?<=[，；：])/u).filter((clause) => textUnits(clause) >= 3);
+
+// The `count` most telling stretches from different sentences, best first. Small talk
+// next to a better one is left out. With `brief`, a single clause wins when it says as
+// much as the sentence: a search for a whole chatty sentence finds nothing.
+export function tellingParts(text, maxChars, count, { brief = false } = {}) {
+  const best = (sentence) => {
+    const parts = [...stretches(sentence, maxChars), ...(brief ? splitClauses(sentence).filter((clause) => clause.length <= maxChars) : [])]
+      .map((part) => ({ part: part.trim(), score: telling(part.trim()) }))
+      .sort((left, right) => right.score - left.score || right.part.length - left.part.length);
+    const equal = parts.filter(({ score }) => score === parts[0].score);
+    return (brief && parts[0].score > 0 ? equal.at(-1) : equal[0]).part;
+  };
+  return [...new Set(splitSentences(text))]
+    .map((sentence) => ({ sentence, score: telling(sentence) }))
+    // Among equals the longest says the most; the first would again be the start.
+    .sort((left, right) => right.score - left.score || right.sentence.length - left.sentence.length)
+    .filter(({ score }, index, sorted) => index === 0 || sorted[0].score <= 0 || score * 2 >= sorted[0].score)
+    .slice(0, count)
+    .map(({ sentence }) => best(sentence));
+}
+
+// As many of the most telling sentences as fit, in their own order.
+export function shorten(text, maxChars) {
+  if (text.length <= maxChars) return text;
+  // Only a sentence longer than the limit is cut.
+  const sentences = splitSentences(text).flatMap((sentence) => tellingParts(sentence, maxChars, 1));
+  const kept = new Set();
+  let length = 0;
+  for (const [index] of sentences.map((sentence, index) => [index, telling(sentence)]).sort((left, right) => right[1] - left[1])) {
+    if (length + sentences[index].length > maxChars) continue;
+    kept.add(index);
+    length += sentences[index].length + 1;
+  }
+  return sentences.filter((_, index) => kept.has(index)).join("\n");
 }
 
 // The word lists cover these languages. Texts too short for language detection are
@@ -152,7 +250,12 @@ export function findFacts({ original, english = "", language = "" }) {
 const SHORT_TEXT_UNITS = 20;
 export const isLongText = (text) => textUnits(text) > SHORT_TEXT_UNITS;
 
-// What a long text is searched for and compared with: its facts, one per line.
+// Each headline costs time in proportion to the length of what it is compared with.
+const MAX_COMPARED_CHARS = 600;
+
+// What a long text is compared with: its facts, one per line, or its most telling
+// sentences when no fact was recognised.
 export function focusOnFacts(text, facts) {
-  return facts?.length > 0 && isLongText(text) ? facts.map((fact) => fact.text).join("\n") : text;
+  if (!isLongText(text)) return text;
+  return facts?.length > 0 ? facts.map((fact) => fact.text).join("\n") : shorten(text, MAX_COMPARED_CHARS);
 }

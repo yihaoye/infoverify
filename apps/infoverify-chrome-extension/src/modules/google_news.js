@@ -2,6 +2,7 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
+import { tellingParts } from "./facts.js";
 import { englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
@@ -32,7 +33,8 @@ export async function searchGoogleNews(input, found, signal, { googleNewsAllowed
 async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   // The selection is the claim to verify; page text is intentionally not used.
   const claim = String(input?.selectionText || "").trim();
-  const inEnglish = englishQueries(claim, found.english);
+  const [mainPoint] = tellingParts(claim, Infinity, 1);
+  const inEnglish = englishQueries(claim, found.english.length > 0 || !mainPoint ? found.english : [{ text: mainPoint }]);
   const localLanguage = detectClaimLanguage(input);
   const localQueries = localLanguage
     ? await buildLocalNewsQueries(input, found, inEnglish[0], localLanguage, signal)
@@ -131,16 +133,18 @@ function detectClaimLanguage(input) {
 }
 
 // The facts in their original words, which keeps names that a translation garbles.
-// Without facts: the English query translated into the claim's language, and the
-// start of the original claim.
+// Without facts: the English query translated into the claim's language, and the most
+// telling parts of the original claim.
 async function buildLocalNewsQueries(input, { facts, inOriginalWords }, englishQuery, language, signal) {
-  const whole = cleanLocalQuery(input?.sourceSelectionText || input?.selectionText);
-  if (whole.length > MAX_LOCAL_QUERY_CHARS && inOriginalWords && facts.length > 0) {
-    return facts.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(fact.text).slice(0, MAX_LOCAL_QUERY_CHARS));
+  const original = String(input?.sourceSelectionText || input?.selectionText || "");
+  const whole = cleanLocalQuery(original);
+  const isShort = whole.length <= MAX_LOCAL_QUERY_CHARS;
+  if (!isShort && inOriginalWords && facts.length > 0) {
+    return facts.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(tellingParts(fact.text, MAX_LOCAL_QUERY_CHARS, 1)[0]));
   }
   const translated = englishQuery ? await translateText(englishQuery, "en", language) : "";
-  const original = whole.slice(0, MAX_LOCAL_QUERY_CHARS);
-  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), original];
+  const own = isShort ? [whole] : tellingParts(original, MAX_LOCAL_QUERY_CHARS, MAX_LOCAL_FACTS, { brief: true }).map(cleanLocalQuery);
+  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), ...own];
   return [...new Set(queries.filter(Boolean))];
 }
 

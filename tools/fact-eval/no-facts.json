@@ -1,0 +1,281 @@
+{
+ "filler": {
+  "dev": {
+   "zh": [
+    "周末在家收拾屋子，翻出来一堆旧东西，坐在地上看了半天。外面下着雨，楼下的猫一直在叫，怎么哄都不听。",
+    "晚上跟老同学吃饭，聊着聊着就聊到以前上学的事情。那时候什么都不懂，天天就知道玩，现在想想还挺有意思的。"
+   ],
+   "fr": [
+    "Ce matin il pleuvait encore et le café était froid. Rien de très grave, mais la journée commençait lentement, comme souvent en hiver.",
+    "Le voisin parlait de ses vacances et de sa vieille voiture. On finit toujours par écouter, même quand on est pressé."
+   ],
+   "de": [
+    "Heute früh war es noch dunkel und der Kaffee war kalt. Nichts Schlimmes, aber der Tag begann langsam, wie so oft im Winter.",
+    "Der Nachbar erzählte von seinem Urlaub und dem alten Auto. Man hört dann doch zu, auch wenn man es eilig hat."
+   ],
+   "ko": [
+    "오늘 아침에는 비가 와서 집에만 있었다. 커피는 식었고 고양이는 계속 울었다. 별일은 아니지만 하루가 천천히 시작됐다.",
+    "저녁에는 오래된 친구와 밥을 먹으면서 옛날 이야기를 했다. 그때는 아무것도 몰랐는데 지금 생각하면 재미있다."
+   ],
+   "en": [
+    "It was raining when I got up and the coffee was already cold. Nothing serious, but the morning went slowly, as it often does in winter.",
+    "My neighbour kept talking about an old car and a long holiday. You end up listening even when you are in a hurry, I suppose."
+   ]
+  },
+  "test": {
+   "zh": [
+    "早上挤地铁差点迟到，鞋带还松了一只。到公司一看，电梯又坏了，只好慢慢爬楼梯。",
+    "中午点的外卖凉了，味道也一般般。隔壁桌一直在讨论年底去哪里旅游，说了半天也没定下来。"
+   ],
+   "fr": [
+    "Hier soir la cuisine sentait encore le poisson et personne ne voulait faire la vaisselle. On a fini par jouer aux cartes jusque tard.",
+    "Ma tante cherche toujours ses lunettes, même quand elle les porte. Cela fait rire tout le monde, sauf elle."
+   ],
+   "de": [
+    "Gestern Abend roch die Küche noch nach Fisch und keiner wollte spülen. Am Ende spielten alle Karten bis spät in die Nacht.",
+    "Die Tante sucht ständig ihre Brille, auch wenn sie sie gerade trägt. Darüber lachen immer alle, nur sie nicht."
+   ],
+   "ko": [
+    "어제 저녁에는 부엌에서 생선 냄새가 났고 아무도 설거지를 하려고 하지 않았다. 결국 늦게까지 카드놀이를 했다.",
+    "이모는 늘 안경을 찾는데 사실은 쓰고 있을 때가 많다. 그래서 다들 웃는데 이모만 웃지 않는다."
+   ],
+   "en": [
+    "The kitchen still smelled of fish and nobody felt like doing the dishes. In the end everyone played cards until late.",
+    "My aunt is always looking for her glasses, even when she has them on. Everybody laughs about it except her."
+   ]
+  }
+ },
+ "cases": [
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "残雪终于拿到诺贝尔文学奖",
+   "key": "残雪",
+   "point": "说起来残雪终于拿到诺贝尔文学奖了，朋友圈里都在转"
+  },
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "台风红霞到了广东惠州",
+   "key": "红霞",
+   "point": "听说台风红霞已经到惠州了，那边的亲戚都躲在屋里"
+  },
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "长江里又看到白鱀豚",
+   "key": "白鱀豚",
+   "point": "群里在传长江里又看到白鱀豚了，好多人都激动得不行"
+  },
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "理想汽车给车主换电池",
+   "key": "理想汽车",
+   "point": "楼上邻居的理想汽车要换电池了，厂家还给车主补钱"
+  },
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "香港大埔宏福苑大火",
+   "key": "宏福苑",
+   "point": "香港大埔宏福苑烧成那样，看着视频心里特别难受"
+  },
+  {
+   "set": "dev",
+   "lang": "zh",
+   "claim": "神舟二十号航天员乘组回家",
+   "key": "神舟",
+   "point": "神舟二十号的航天员终于回家了，一家人守着电视看"
+  },
+  {
+   "set": "dev",
+   "lang": "fr",
+   "claim": "Le Louvre baisse ses tarifs pour les visiteurs non européens",
+   "key": "Louvre",
+   "point": "Au fait, le Louvre baisse ses tarifs pour les visiteurs non européens, paraît-il"
+  },
+  {
+   "set": "dev",
+   "lang": "fr",
+   "claim": "BMW rappelle des voitures aux États-Unis",
+   "key": "BMW",
+   "point": "Et puis BMW rappelle des voitures aux États-Unis à cause de l’écran du tableau de bord"
+  },
+  {
+   "set": "dev",
+   "lang": "de",
+   "claim": "BMW ruft in den USA Autos zurück",
+   "key": "BMW",
+   "point": "Übrigens ruft BMW in den USA viele Autos wegen der Anzeige zurück"
+  },
+  {
+   "set": "dev",
+   "lang": "de",
+   "claim": "Jensen Huang tritt als Nvidia-Chef zurück",
+   "key": "Huang",
+   "point": "Und Jensen Huang tritt bei Nvidia als Chef zurück, das hätte niemand gedacht"
+  },
+  {
+   "set": "dev",
+   "lang": "ko",
+   "claim": "젠슨 황 엔비디아 CEO 사임",
+   "key": "젠슨",
+   "point": "그런데 젠슨 황이 엔비디아 CEO 자리에서 물러난다고 한다"
+  },
+  {
+   "set": "dev",
+   "lang": "ko",
+   "claim": "BMW 미국 리콜",
+   "key": "BMW",
+   "point": "그리고 BMW가 미국에서 차량을 리콜한다고 한다. 계기판 화면 때문이라고 한다"
+  },
+  {
+   "set": "dev",
+   "lang": "en",
+   "claim": "Jensen Huang says Nvidia will become a frontier AI model company",
+   "key": "Huang",
+   "point": "So Jensen Huang says Nvidia will become a frontier AI model company"
+  },
+  {
+   "set": "dev",
+   "lang": "en",
+   "claim": "Ozempic makes people go blind",
+   "key": "Ozempic",
+   "point": "And apparently Ozempic makes people go blind"
+  },
+  {
+   "set": "dev",
+   "lang": "en",
+   "claim": "BMW recalls cars in the United States",
+   "key": "BMW",
+   "point": "Someone at work with a BMW in the US says the dashboard screen goes black"
+  },
+  {
+   "set": "dev",
+   "lang": "en",
+   "claim": "The Great Wall of China is visible from space",
+   "key": "Great Wall",
+   "point": "They say the Great Wall of China is visible from space with the naked eye"
+  },
+  {
+   "set": "dev",
+   "lang": "en",
+   "claim": "Louvre ticket prices for non-European tourists",
+   "key": "Louvre",
+   "point": "Tickets at the Louvre are now more expensive for tourists from outside Europe"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "字节跳动利润下滑",
+   "key": "字节跳动",
+   "point": "有个朋友在字节跳动上班，听他说今年日子没以前好过"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "小米汽车交付量",
+   "key": "小米汽车",
+   "point": "路上的小米汽车越来越多，一个路口就能看到三四辆"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "喝隔夜水致癌",
+   "key": "隔夜",
+   "point": "我妈又转文章说隔夜的白开水喝不得，把整壶都倒了"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "比亚迪超过特斯拉",
+   "key": "比亚迪",
+   "point": "表哥说比亚迪都把特斯拉比下去了，一脸得意"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "濮阳地震",
+   "key": "濮阳",
+   "point": "河南濮阳那边晃了好几下，群里的人都吓醒了"
+  },
+  {
+   "set": "test",
+   "lang": "zh",
+   "claim": "甲骨文裁员",
+   "key": "甲骨文",
+   "point": "听说甲骨文又要让一大批人走，同学正忙着改简历"
+  },
+  {
+   "set": "test",
+   "lang": "fr",
+   "claim": "SpaceX Starship explosion",
+   "key": "Starship",
+   "point": "Il paraît que la fusée Starship de SpaceX a encore fini en morceaux"
+  },
+  {
+   "set": "test",
+   "lang": "fr",
+   "claim": "Taux de la Banque du Japon",
+   "key": "Japon",
+   "point": "À la radio, la Banque du Japon relève encore ses taux, disaient-ils"
+  },
+  {
+   "set": "test",
+   "lang": "de",
+   "claim": "Starship Explosion",
+   "key": "Starship",
+   "point": "Angeblich ist das Starship von SpaceX wieder in Stücke geflogen"
+  },
+  {
+   "set": "test",
+   "lang": "de",
+   "claim": "Bank of Japan Zinsen",
+   "key": "Japan",
+   "point": "Im Radio hieß es, dass die Bank of Japan die Zinsen anhebt"
+  },
+  {
+   "set": "test",
+   "lang": "ko",
+   "claim": "스타십 폭발",
+   "key": "스타십",
+   "point": "스페이스X의 스타십이 또 폭발했다고 한다"
+  },
+  {
+   "set": "test",
+   "lang": "ko",
+   "claim": "일본은행 금리 인상",
+   "key": "일본은행",
+   "point": "라디오에서 일본은행이 금리를 또 올린다고 했다"
+  },
+  {
+   "set": "test",
+   "lang": "en",
+   "claim": "Deforestation in the Brazilian Amazon",
+   "key": "Amazon",
+   "point": "Someone said the Brazilian Amazon is losing trees faster than ever"
+  },
+  {
+   "set": "test",
+   "lang": "en",
+   "claim": "Tylenol during pregnancy causes autism",
+   "key": "Tylenol",
+   "point": "My sister is scared of Tylenol because of the autism stories about pregnancy"
+  },
+  {
+   "set": "test",
+   "lang": "en",
+   "claim": "Microwaved food causes cancer",
+   "key": "icrowave",
+   "point": "A friend threw out the microwave because it supposedly gives people cancer"
+  },
+  {
+   "set": "test",
+   "lang": "en",
+   "claim": "Python overtakes JavaScript on GitHub",
+   "key": "Python",
+   "point": "Even the kids learn Python now, which is bigger than JavaScript on GitHub"
+  }
+ ]
+}
