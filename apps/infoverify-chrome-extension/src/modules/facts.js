@@ -1,7 +1,7 @@
 // ---------- Statements in a text that can be checked, as opposed to opinions ----------
 // They are what gets searched and what the detail score is about. Rules, not a
 // model: they take no time and no download. Compared with models in tools/fact-eval.
-import { findNames, splitSentences } from "./keywords.js";
+import { chineseKeyWords, findNames, headlineOf, sharesTopic, splitSentences } from "./keywords.js";
 import { textUnits } from "./utils.js";
 
 const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
@@ -84,14 +84,14 @@ const fitsSearch = (text) => HAN.test(text) ? text.length <= MAX_HAN_CHARS : tex
 
 // The run of neighbouring clauses that is most worth checking, without the
 // "according to people familiar with the matter" around it.
-function bestPart(sentence) {
+function bestPart(sentence, focus) {
   const all = sentence.split(/(?<=[,;:]\s)(?!\d{4}\b)|(?<=[，；：])/u).filter((clause) => clause.trim());
-  const best = bestRun(all, (clause) => ATTRIBUTION.test(clause.trim()));
+  const best = bestRun(all, (clause) => ATTRIBUTION.test(clause.trim()), focus);
   // With nothing else to check, that someone said it is the fact.
-  return best?.score >= MIN_SCORE ? best : bestRun(all, () => false);
+  return best?.score >= MIN_SCORE ? best : bestRun(all, () => false, focus);
 }
 
-function bestRun(clauses, skip) {
+function bestRun(clauses, skip, focus) {
   const subject = clauses.findIndex((clause) => !skip(clause) && namesSomeone(clause));
   let best = null;
   for (let start = 0; start < clauses.length; start += 1) {
@@ -101,17 +101,31 @@ function bestRun(clauses, skip) {
       if (end > start + 1 && !fitsSearch(text)) break;
       const inner = describe(text.replace(REPORTED_THAT, ""));
       const part = inner.score >= MIN_SCORE ? inner : describe(text);
-      const rank = part.score + (start <= subject && subject < end ? SUBJECT_BONUS : 0);
+      const rank = part.score + (start <= subject && subject < end ? SUBJECT_BONUS : 0) + (part.score >= MIN_SCORE ? focus(text) : 0);
       if (!best || rank > best.rank) best = { ...part, rank };
     }
   }
   return best;
 }
 
-// Up to three statements that a stranger could look up, clearest first.
-export function extractFacts(text) {
-  return splitSentences(String(text || "").normalize("NFC"))
-    .map(bestPart)
+// Numbers and dates are in side details as often as in the main point, which is what a
+// Chinese text keeps coming back to. English texts have a model for this (statement.js).
+const FOCUS_WORDS = 6;
+const FOCUS_BONUS = 4;
+
+function focusOf(text, title) {
+  const words = chineseKeyWords(text, title).filter(({ recurs }) => recurs).slice(0, FOCUS_WORDS);
+  const total = words.reduce((sum, { weight }) => sum + weight, 0);
+  return (part) => (total ? FOCUS_BONUS * words.reduce((sum, { word, weight }) => sum + (part.includes(word) ? weight : 0), 0) / total : 0);
+}
+
+// Up to three statements that a stranger could look up, clearest first. `title` is
+// that of the page.
+export function extractFacts(text, title = "") {
+  const normalized = String(text || "").normalize("NFC");
+  const focus = focusOf(normalized, title);
+  return splitSentences(normalized)
+    .map((sentence) => bestPart(sentence, focus))
     .filter((part) => part && part.score >= MIN_SCORE)
     // Among equals the clearest name wins, not the first in the text.
     .sort((left, right) => right.rank - left.rank || nameStrength(right.text) - nameStrength(left.text))
@@ -230,16 +244,20 @@ function isMostlyOpinion(text) {
 
 // - `facts`: in the words of the text. In a language without word lists they come
 //   from the English translation (`inOriginalWords` is false); without one, null.
+// - `topic`: what a long text is searched for and compared by: its facts, or the
+//   headline of its page with the facts that belong to it.
 // - `english`: the facts of the English text, for the English searches.
 // - `opinion`: there is nothing to look up. A plain statement in which no fact was
 //   recognised ("The Earth is flat") is not called an opinion.
-export function findFacts({ original, english = "", language = "" }) {
+export function findFacts({ original, english = "", language = "", title = "" }) {
   const base = language.toLowerCase().split("-")[0];
   const covered = FACT_LANGUAGES.has(base) || ((!base || base === "unknown") && COVERED_SCRIPTS.test(original));
   const translated = english && english !== original ? extractFacts(english) : null;
-  const facts = covered ? extractFacts(original) : translated;
+  const facts = covered ? extractFacts(original, title) : translated;
+  const headline = isLongText(original) ? headlineOf(original, title) : "";
   return {
     facts,
+    topic: headline ? [{ text: headline }, ...(facts || []).filter(({ text }) => sharesTopic(text, headline))] : facts,
     inOriginalWords: covered,
     english: translated || (covered ? facts : []),
     opinion: facts?.length === 0 && isMostlyOpinion(covered ? original : english)

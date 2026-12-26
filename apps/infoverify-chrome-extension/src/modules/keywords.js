@@ -176,3 +176,97 @@ export function englishQueries(text, facts) {
     : [opening, topic, detail];
   return [...new Set(queries.filter(Boolean))].slice(0, MAX_ENGLISH_QUERIES);
 }
+
+// ---------- Key words of a Chinese text ----------
+// Google News finds little for a whole Chinese sentence, and a text says what it is
+// about by coming back to it. So the words that recur in the text, or that the title
+// of its page has too, are searched together. Compared in tools/fact-eval.
+const MAX_CHINESE_KEY_WORDS = 4;
+
+// Single characters that belong to no name.
+const LOOSE_HAN = /[的了是在我有和人这那就不都也很上下来去说看到个一二三四五六七八九十百千万亿又再把被给还没怎大小多少好后前里外中年月日时天想要会能做让跟与或而但只才已从对向为以用过着得出起所如当最更太几两每各他她它你们啊吧呢吗嘛呀可真些样将于无需致因由其该此使指称则且并及等约近超逾至自成次名篇款项种位台部家起件条张倍半内间未应须曾仍均即若虽却既遭受获控]/u;
+
+const GENERIC_CHINESE = new Set((
+  "表示 表明 显示 认为 指出 透露 宣布 报道 报告 称为 发现 发布 公布 释出 研究 人员 研究人员 团队 公司 企业 机构 用户 消费者 问题 情况 " +
+  "可能 可以 能够 需要 应该 必须 已经 正在 目前 现在 如今 最近 近日 今年 去年 明年 本周 上周 周一 周二 周三 周四 周五 周六 周日 当天 随后 之后 " +
+  "以前 之前 以来 期间 时间 开始 继续 进行 使用 提供 包括 包含 通过 根据 由于 因此 因为 所以 但是 然而 如果 虽然 以及 并且 同时 此外 其中 其他 " +
+  "其它 任何 所有 一些 一个 一种 一项 一名 这些 那些 这种 这个 他们 她们 它们 我们 你们 自己 没有 不是 不会 就是 成为 作为 相关 主要 重要 不同 " +
+  "大量 部分 大部分 完全 非常 比较 更多 许多 很多 数百 首次 第一 方面 方式 工作 结果 原因 影响 要求 存在 出现 产生 导致 增加 增长 得到 获得 位于 " +
+  "来自 关于 对于 相比 例如 比如 甚至 仍然 只有 只能 无法 不能 是否 如何 什么 为何 达到 左右 以上 以下 之间 万人 美元 欧元"
+).split(" "));
+
+const isChinese = (text) => /\p{Script=Han}/u.test(text) && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
+
+// Words and names. The segmenter takes names it does not know apart ("肯 德 基"),
+// so loose characters in a row are joined again.
+function chineseWords(text) {
+  const words = [];
+  let loose = "";
+  const endLoose = () => {
+    if (loose.length > 1) words.push(loose);
+    loose = "";
+  };
+  // "Claude Opus 5.6" and "Freenet 1.0" are one name each.
+  for (const piece of text.split(/([A-Za-z][A-Za-z0-9.+-]*(?: (?:[A-Z][A-Za-z0-9.+-]*|\d+(?:\.\d+)+))*)/)) {
+    if (/^[A-Za-z]/.test(piece)) {
+      endLoose();
+      words.push(piece.replace(/[.-]+$/, ""));
+      continue;
+    }
+    for (const { segment, isWordLike } of new Intl.Segmenter("zh", { granularity: "word" }).segment(piece)) {
+      if (isWordLike && /^\p{Script=Han}$/u.test(segment) && !LOOSE_HAN.test(segment)) {
+        loose += segment;
+        continue;
+      }
+      endLoose();
+      if (isWordLike && /^\p{Script=Han}{2,}$/u.test(segment)) words.push(segment);
+    }
+    endLoose();
+  }
+  return words.filter((word) => word.length > 1 && !/^的|的$/.test(word) && !GENERIC_CHINESE.has(word));
+}
+
+const countOf = (text, word) => text.split(word).length - 1;
+
+// [{ word, weight, recurs }], the most telling first; empty for other languages. The title only
+// adds weight to words of the text: the text may be about something else on the page.
+export function chineseKeyWords(text, title = "") {
+  if (!isChinese(text)) return [];
+  const weighted = [...new Set(chineseWords(text))].map((word) => {
+    const count = countOf(text, word);
+    const inTitle = title.includes(word);
+    return { word, weight: Math.min(count, 4) + (inTitle ? 3 : 0) + (/^[A-Za-z]/.test(word) ? 1 : 0), recurs: count > 1 || inTitle };
+  });
+  // Among equals the longer word says more. Two equally long ones keep their order,
+  // which decides only which of them fills the last place.
+  return weighted.sort((left, right) => right.weight - left.weight || right.word.length - left.word.length);
+}
+
+export function chineseQuery(text, title) {
+  const words = [];
+  for (const { word } of chineseKeyWords(text, title)) {
+    if (words.length === MAX_CHINESE_KEY_WORDS) break;
+    if (!words.some((other) => other.includes(word) || word.includes(other))) words.push(word);
+  }
+  // A single word brings all news about it, unless it is as exact as "Freenet 1.0".
+  return words.length > 1 || /[A-Za-z].*\d/.test(words[0] || "") ? words.join(" ") : "";
+}
+
+// The headline of the page, without the name of the website, when a longer Chinese text
+// is what it is about: most of its key words are in the text. "" otherwise, e.g. for a
+// paragraph on something else or on the front page of a website.
+const HEADLINE_SHARE = 0.6;
+
+export function headlineOf(text, title) {
+  if (!isChinese(text)) return "";
+  const covered = String(title || "").split(/\s+[-–—|]\s+|[_|｜]/).map((part) => {
+    const words = [...new Set(chineseWords(part))];
+    return { part: part.trim(), words, share: words.filter((word) => text.includes(word)).length / words.length };
+  }).filter(({ words, share }) => words.length >= 2 && share >= HEADLINE_SHARE);
+  return covered.sort((left, right) => right.words.length - left.words.length)[0]?.part || "";
+}
+
+// Whether a fact is about what the headline says, not a side detail.
+export function sharesTopic(fact, headline) {
+  return new Set(chineseWords(headline).filter((word) => fact.includes(word))).size >= 2;
+}

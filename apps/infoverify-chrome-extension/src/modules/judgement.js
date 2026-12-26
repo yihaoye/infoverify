@@ -1,5 +1,5 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
-import { newsworthiness } from "./facts.js";
+import { isLongText, newsworthiness } from "./facts.js";
 import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
@@ -125,10 +125,37 @@ const DENIAL = new RegExp([
   String.raw`\b(?:bulos?|desmiente\w*|es fals[oa]|no hay (?:evidencia|pruebas))\b`
 ].join("|"), "iu");
 
+// News of a denial need not use the words above: "the bank said the data was fake". A
+// hoax says "is fake" too ("the Moon landing was fake"), so it only counts in a longer
+// text that also says who found or stated it.
+const SAYS_FALSE = new RegExp([
+  String.raw`\b(?:(?:is|are|was|were) (?:all |entirely |completely )?(?:fake|fabricated|made up)|(?:did not|didn['’]t) happen)\b`,
+  "(?:是|为|為|属|屬)(?:虚假|假(?:数据|數據|消息|新闻|新聞|的))|不属实|不屬實|子虚乌有|子虛烏有",
+  "(?:信息|内容|說法|说法|传言|傳言|消息|数据|數據)[^，。；]{0,20}不符|不存在[^，。；]{0,15}(?:情况|情況|问题|問題|行为|行為)"
+].join("|"), "iu");
+
+const STATED_BY = /\b(?:said|says|told|stated|statement|spokes\w+|confirmed|according to)\b|声明|聲明|回应|回應|告诉|告訴|核查|核实|核實|通报|通報/iu;
+
+const reportsDenial = (text) => DENIAL.test(text) || (isLongText(text) && SAYS_FALSE.test(text) && STATED_BY.test(text));
+
+// Words, and pairs of neighbouring Chinese characters.
+const piecesOf = (text) => new Set([...(text.toLowerCase().match(/[a-z0-9]{2,}/g) || []), ...[...text.matchAll(/(?=(\p{Script=Han}{2}))/gu)].map((match) => match[1])]);
+
+// A news digest puts several stories in one headline: only the one closest to the
+// claim can deny it.
+function closestStory(title, text) {
+  const stories = title.split(/[；;]/).filter((story) => story.trim());
+  if (stories.length < 2) return title;
+  const known = piecesOf(text);
+  const shared = (story) => [...piecesOf(story)].filter((piece) => known.has(piece)).length;
+  return stories.reduce((best, story) => (shared(story) > shared(best) ? story : best));
+}
+
 // A claim that is itself a denial would be supported by such headlines.
 export function markDenials(claim, items) {
-  if (DENIAL.test(`${claim.original} ${claim.english}`)) return items;
-  return items.map((item) => (item.stance === "related" && DENIAL.test(item.title) ? { ...item, stance: "contradict" } : item));
+  const text = `${claim.original} ${claim.english}`;
+  if (reportsDenial(claim.original) || reportsDenial(claim.english)) return items;
+  return items.map((item) => (item.stance === "related" && DENIAL.test(closestStory(item.title, text)) ? { ...item, stance: "contradict" } : item));
 }
 
 export async function labelStances(claim, items, signal) {

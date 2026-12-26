@@ -3,7 +3,7 @@ import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
 import { tellingParts } from "./facts.js";
-import { englishQueries, keyWords } from "./keywords.js";
+import { chineseQuery, englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -135,16 +135,18 @@ function detectClaimLanguage(input) {
 // The facts in their original words, which keeps names that a translation garbles.
 // Without facts: the English query translated into the claim's language, and the most
 // telling parts of the original claim.
-async function buildLocalNewsQueries(input, { facts, inOriginalWords }, englishQuery, language, signal) {
+async function buildLocalNewsQueries(input, { topic, inOriginalWords }, englishQuery, language, signal) {
   const original = String(input?.sourceSelectionText || input?.selectionText || "");
   const whole = cleanLocalQuery(original);
   const isShort = whole.length <= MAX_LOCAL_QUERY_CHARS;
-  if (!isShort && inOriginalWords && facts.length > 0) {
-    return facts.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(tellingParts(fact.text, MAX_LOCAL_QUERY_CHARS, 1)[0]));
+  const byKeyWords = cleanLocalQuery(chineseQuery(original, input?.sourceTitle || input?.title));
+  if (!isShort && inOriginalWords && topic.length > 0) {
+    const byFact = topic.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(tellingParts(fact.text, MAX_LOCAL_QUERY_CHARS, 1)[0]));
+    return [...new Set([byKeyWords, ...byFact].filter(Boolean))];
   }
   const translated = englishQuery ? await translateText(englishQuery, "en", language) : "";
   const own = isShort ? [whole] : tellingParts(original, MAX_LOCAL_QUERY_CHARS, MAX_LOCAL_FACTS, { brief: true }).map(cleanLocalQuery);
-  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), ...own];
+  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), ...own, byKeyWords];
   return [...new Set(queries.filter(Boolean))];
 }
 
@@ -152,7 +154,9 @@ function cleanLocalQuery(value) {
   return String(value || "")
     .normalize("NFKC")
     .replace(/["'`“”‘’「」『』《》【】()（）\[\]]/g, " ")
-    .replace(/[。，、；：！？.,;:!?]+/g, " ")
+    // "313,148" and "Freenet 1.0" stay as they are.
+    .replace(/(?<=\d),(?=\d{3})/g, "")
+    .replace(/[。，、；：！？,;:!?]+|\.(?!\d)|(?<!\d)\./g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

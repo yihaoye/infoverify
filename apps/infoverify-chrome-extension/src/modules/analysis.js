@@ -66,7 +66,7 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
 // Headlines report facts, so a long text is compared by those alone.
 function claimFromFacts(original, english, found) {
   return {
-    original: focusOnFacts(original, found.facts),
+    original: focusOnFacts(original, found.topic),
     english: focusOnFacts(english, found.english),
     isLong: isLongText(original)
   };
@@ -90,7 +90,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   signal?.throwIfAborted();
   onUpdate({ stage: "news" });
   const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
-  const found = findFacts({ original, english, language });
+  const found = findFacts({ original, english, language, title: input.title });
   // Takes seconds, so the rules search first and this adds to it.
   const writing = await canWriteStatement(original, language) ? writeStatement(original, signal) : null;
   writing?.catch(() => {});
@@ -134,7 +134,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     score_details: details,
     reputation,
     facts: found.facts?.map((fact) => fact.text) ?? null,
-    checked: describeChecked(original, found.facts, statement),
+    checked: describeChecked(original, found.topic, statement),
     overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query
