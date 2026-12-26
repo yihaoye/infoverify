@@ -82,6 +82,7 @@
     ul + .rules { margin-top: 0; border-top: 0; }
     .group { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; font-weight: 600; }
     .group + ul { margin-top: 6px; }
+    .quotes li { padding: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
     .query { margin: 4px 0 8px; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
     .card.window { width: 100vw; max-height: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
@@ -214,7 +215,7 @@
   }
 
   // `label` stands in for the value of a rule without a score.
-  function ruleRow({ id, name, label, about, value, reasons = [] }, items) {
+  function ruleRow({ id, name, label, about, value, reasons = [], quotes }, items) {
     const bar = element("span", "bar");
     const fill = element("i");
     fill.style.width = `${value}%`;
@@ -231,6 +232,11 @@
     }
     row.append(element("p", "about", about));
     if (reasons.length) row.append(list);
+    if (quotes) {
+      const texts = element("ul", "quotes");
+      texts.append(...quotes.texts.map((text) => element("li", "", text)));
+      row.append(element("p", "group", quotes.heading), texts);
+    }
     // The articles are what the cross-validation score is based on.
     if (id === "cross_validation" && items.length) row.append(itemList(items));
     return row;

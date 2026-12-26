@@ -1,8 +1,8 @@
 // ---------- Deterministic rule scores (both modes) and the cloud verdict ----------
-import { clamp, getAnalysisText } from "./utils.js";
+import { clamp } from "./utils.js";
 import { normalizeVerdict } from "./normalize.js";
 import {
-  SPECIFICITY_WEIGHTS as SW,
+  FACT_WEIGHTS as FW,
   CROSS_VALIDATION_WEIGHTS as CW,
   SITE_RATING_SCORES,
   VERDICT_THRESHOLDS as VT,
@@ -13,18 +13,21 @@ import {
 import { stanceStats, distinctDates } from "./stance.js";
 
 // Each rule score with the reasons it is made of: { scores, details }. Both are
-// null for a website without a rating. `site` comes from site_rating.js.
+// null for a website without a rating and for facts that could not be judged.
+// `found` comes from findFacts in facts.js, `site` from site_rating.js.
 // `modelSpecificity` (cloud mode) is the model's own 0-1 specificity judgement; when present
-// it is averaged with the regex heuristic so neither one dominates.
-export function buildDeterministicRuleScores(input, newsBundle, site, { modelSpecificity } = {}) {
+// it is averaged with the rules so neither one dominates.
+export function buildDeterministicRuleScores(found, newsBundle, site, { modelSpecificity } = {}) {
   const details = {
     cross_validation: explainCrossValidation(newsBundle),
     site_credibility: explainSite(site),
-    detail_richness: explainSpecificity(input)
+    detail_richness: explainFacts(found)
   };
   const model = modelSpecificity == null || modelSpecificity === "" ? Number.NaN : Number(modelSpecificity);
   if (Number.isFinite(model)) {
-    details.detail_richness.push(part("modelAverage", (clamp(model, 0, 1) - scoreOf(details.detail_richness)) / 2));
+    const judged = clamp(model, 0, 1);
+    if (details.detail_richness) details.detail_richness.push(part("modelAverage", (judged - scoreOf(details.detail_richness)) / 2));
+    else details.detail_richness = [part("modelOnly", judged)];
   }
   const scores = Object.fromEntries(Object.entries(details).map(([rule, parts]) => [rule, parts && scoreOf(parts)]));
   return { scores, details };
@@ -40,23 +43,15 @@ export function overallScore(scores) {
   return scored.reduce((sum, [rule, weight]) => sum + scores[rule] * weight, 0) / total;
 }
 
-function explainSpecificity(input) {
-  const text = getAnalysisText(input) || String(input?.selectionText || "");
-  const normalized = String(text || "");
-  // CJK text has no spaces between words (cloud mode sends it untranslated),
-  // so count roughly one word per two ideographs / kana / hangul characters.
-  const cjkChars = (normalized.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;
-  const words = normalized.split(/\s+/).filter(Boolean).length + cjkChars / 2;
-  const numbers = (normalized.match(/\b\d+(?:\.\d+)?%?\b/g) || []).length;
-  const dates = (normalized.match(/(?:\d{4}[/-]\d{1,2}[/-]\d{1,2})|(?:\d{4}年\d{1,2}月\d{1,2}日)|(?:\d{1,2}\/\d{1,2}\/\d{4})/g) || []).length;
-  const hasSpecificMarkers = /(?:%|\$|\b[A-Z]{2,5}(?:\.[A-Z]{1,2})?\b)/.test(normalized);
-  return [
-    part("base", SW.base),
-    part("length", Math.min(SW.wordsCap, words / SW.wordsDivisor)),
-    part("numbers", capped(numbers, SW.numberStep, SW.numberCap), numbers),
-    part("fullDates", capped(dates, SW.dateStep, SW.dateCap), dates),
-    part("markers", hasSpecificMarkers ? SW.markerBonus : 0)
-  ];
+// Whether the text says something that can be looked up at all. Only its clearest
+// fact counts: more facts, numbers or words do not raise the score, because invented
+// stories have plenty of them.
+function explainFacts({ facts, opinion }) {
+  if (!facts) return null;
+  if (facts.length === 0) return [opinion ? part("opinion", FW.opinion) : part("vague", FW.vague)];
+  const value = (fact) => Object.keys(FW.fact).reduce((sum, key) => sum + (fact[key] ? FW.fact[key] : 0), 0);
+  const [clearest] = [...facts].sort((left, right) => value(right) - value(left));
+  return Object.entries(FW.fact).map(([key, points]) => part(key, clearest[key] ? points : 0));
 }
 
 // Independent publishers that support the claim raise the score; publishers that

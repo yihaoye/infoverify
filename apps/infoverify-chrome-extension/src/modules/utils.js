@@ -24,6 +24,12 @@ export function getAnalysisText(input) {
   return selection;
 }
 
+// Words, counting two CJK characters as one.
+export function textUnits(text) {
+  const cjk = (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;
+  return text.split(/\s+/).filter(Boolean).length + cjk / 2;
+}
+
 export function countDistinctValues(values) {
   return new Set(values.filter(Boolean)).size;
 }

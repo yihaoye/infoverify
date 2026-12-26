@@ -24,6 +24,8 @@ const CARD_COPY = {
     },
     none: "No article clearly about this was found",
     noneNote: "That does not make it false. It may be too new, too local, or worded differently.",
+    opinion: "This is mostly opinion, so there is little to check",
+    opinionNote: "Opinions cannot be confirmed by news. Try selecting a sentence that says what happened.",
     newsDenied: "Google News access is needed to search",
     newsDeniedNote: "Right-click the text again and choose Allow.",
     newsFailed: "Google News could not be searched",
@@ -58,6 +60,8 @@ const CARD_COPY = {
     },
     none: "No se encontró ningún artículo que trate claramente de esto",
     noneNote: "Eso no lo hace falso. Puede ser demasiado reciente, demasiado local o estar redactado de otra forma.",
+    opinion: "Es sobre todo opinión: hay poco que comprobar",
+    opinionNote: "Las noticias no pueden confirmar opiniones. Prueba a seleccionar una frase que diga qué ocurrió.",
     newsDenied: "Se necesita acceso a Google News para buscar",
     newsDeniedNote: "Haz clic derecho otra vez en el texto y elige Permitir.",
     newsFailed: "No se pudo buscar en Google News",
@@ -92,6 +96,8 @@ const CARD_COPY = {
     },
     none: "明らかにこの内容に関する記事は見つかりませんでした",
     noneNote: "誤りという意味ではありません。新しすぎる、地域的すぎる、または表現が違う可能性があります。",
+    opinion: "ほとんどが意見のため、確認できることがあまりありません",
+    opinionNote: "意見はニュースでは確認できません。何が起きたかを述べた文を選んでみてください。",
     newsDenied: "検索には Google News へのアクセス許可が必要です",
     newsDeniedNote: "もう一度テキストを右クリックし、「許可」を選んでください。",
     newsFailed: "Google News を検索できませんでした",
@@ -126,6 +132,8 @@ const CARD_COPY = {
     },
     none: "没有找到明确讲这件事的报道",
     noneNote: "这不代表它是假的，也可能是太新、太小众，或者新闻里的说法不同。",
+    opinion: "这段话主要是观点，无法核查",
+    opinionNote: "观点没法用新闻证实。可以试试只选讲了具体事情的那一句。",
     newsDenied: "需要允许访问 Google News 才能搜索",
     newsDeniedNote: "请重新右键这段文字，然后选择“允许”。",
     newsFailed: "没能搜索 Google News",
@@ -150,10 +158,11 @@ const CARD_COPY = {
   }
 };
 
-function describeLocal({ related, publishers, filtered, labeled, denials, reason, translationPending }, copy, downloadFailed) {
+function describeLocal({ related, publishers, filtered, labeled, denials, reason, translationPending, opinion }, copy, downloadFailed) {
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
   const pending = translationPending ? copy.translationPending : "";
   const action = translationPending ? copy.getTranslation : "";
+  if (related === 0 && opinion) return { title: copy.opinion, notes: [copy.opinionNote] };
   if (related === 0) return { title: copy.none, notes: [copy.noneNote, pending], action };
   if (filtered) {
     const note = denials > 0 ? copy.denials(denials) : labeled ? copy.foundNote : copy.stanceUnknown;
@@ -192,23 +201,30 @@ function describeSite({ ratings = [], platform, failed }, score, copy) {
   };
 }
 
+// Whether there is something to look up, with the facts that were searched for.
+function describeDetail(facts, score, about, reasons, copy) {
+  if (score == null) return copy.facts.unjudged;
+  return { about, value: toPoints(score), reasons, quotes: facts?.length ? { heading: copy.facts.heading, texts: facts } : null };
+}
+
 // The overall score and the three rules, each with the reasons it is made of.
-function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, site }, copy) {
+function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, site, facts }, copy) {
   if (overall == null) return { insufficient: copy.insufficient };
+  const describeRule = (id) => {
+    if (id === "site_credibility") return describeSite(site, scores[id], copy);
+    const about = notes?.[id] || copy.about[id];
+    const reasons = (details[id] || [])
+      // What the text lacks is worth knowing; for the news rules it is only noise.
+      .filter(({ points }) => points !== 0 || id === "detail_richness")
+      .map((reason) => ({ text: copy.reasons[reason.id](reason.count), points: reason.points }));
+    if (id === "detail_richness") return describeDetail(facts, scores[id], about, reasons, copy);
+    return { about, value: toPoints(scores[id]), reasons };
+  };
   return {
     value: toPoints(overall),
     label: copy.overall,
     note: copy.overallNote,
-    rules: Object.keys(OVERALL_WEIGHTS).map((id) => id === "site_credibility" ? { id, name: copy.rules[id], ...describeSite(site, scores[id], copy) } : {
-      id,
-      name: copy.rules[id],
-      about: notes?.[id] || copy.about[id],
-      value: toPoints(scores[id]),
-      // What the text lacks is worth knowing; for the news rules it is only noise.
-      reasons: details[id]
-        .filter(({ points }) => points !== 0 || id === "detail_richness")
-        .map((reason) => ({ text: copy.reasons[reason.id](reason.count), points: reason.points }))
-    })
+    rules: Object.keys(OVERALL_WEIGHTS).map((id) => ({ id, name: copy.rules[id], ...describeRule(id) }))
   };
 }
 
