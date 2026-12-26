@@ -3,8 +3,9 @@ import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
-import { searchGoogleNews } from "./google_news.js";
+import { searchGoogleNews, searchStatement } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
+import { canWriteStatement, writeStatement } from "./statement.js";
 import { rateSite } from "./site_rating.js";
 import { buildDeterministicRuleScores, overallScore } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
@@ -62,7 +63,22 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
   };
 }
 
-// `onUpdate` receives each stage as it starts.
+// Headlines report facts, so a long text is compared by those alone.
+function claimFromFacts(original, english, found) {
+  return {
+    original: focusOnFacts(original, found.facts),
+    english: focusOnFacts(english, found.english),
+    isLong: isLongText(original)
+  };
+}
+
+// What the card says is being checked. "" for a short text, which is checked as it is.
+function describeChecked(original, facts, statement) {
+  if (statement) return statement.join(" ");
+  return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
+}
+
+// `onUpdate` receives each stage as it starts, and the articles found so far.
 export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
   void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
@@ -77,16 +93,35 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   onUpdate({ stage: "news" });
   const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
   const found = findFacts({ original, english, language });
-  const news = await searchGoogleNews(preparedInput, found, signal, settings);
+  // Takes seconds, so the rules search first and this adds to it.
+  const writing = await canWriteStatement(original, language) ? writeStatement(original, signal) : null;
+  writing?.catch(() => {});
+  let news = await searchGoogleNews(preparedInput, found, signal, settings);
 
   onUpdate({ stage: "filtering" });
-  // Headlines report facts, so a long text is compared by those alone.
-  const claim = {
-    original: focusOnFacts(original, found.facts),
-    english: focusOnFacts(english, found.english),
-    isLong: isLongText(original)
-  };
-  const filtered = await filterArticles(claim, news.items, signal);
+  let claim = claimFromFacts(original, english, found);
+  let statement = null;
+  let filtered = null;
+  if (writing) {
+    // Shown while the statement is still being written, so only direct matches.
+    const early = await filterArticles({ ...claim, isLong: false }, news.items, signal);
+    if (early.filtered) onUpdate({ stage: "refining", found: mergeEvidence(early.related, preparedInput) });
+    statement = await writing;
+    if (statement) {
+      const text = statement.join("\n");
+      const added = await searchStatement(news, statement, preparedInput, signal);
+      const again = await filterArticles({ original: text, english: text, isLong: false }, added.items, signal);
+      if (again.related.length > 0 || early.related.length === 0) {
+        claim = { original: text, english: text };
+        news = added;
+        filtered = again;
+      } else {
+        // Finding nothing where the rules found something means that it missed the point.
+        statement = null;
+      }
+    }
+  }
+  filtered ??= await filterArticles(claim, news.items, signal);
   const canLabel = settings.stanceLabels && await isModelReady("stance");
   const [articles, site] = await Promise.all([
     labelArticles(claim, filtered, canLabel, signal, onUpdate),
@@ -104,6 +139,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
     score_details: details,
     site,
     facts: found.facts?.map((fact) => fact.text) ?? null,
+    checked: describeChecked(original, found.facts, statement),
     overall_score: scored ? overallScore(scores) : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query

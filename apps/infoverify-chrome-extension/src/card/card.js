@@ -45,6 +45,14 @@
     @keyframes spin { to { transform: rotate(1turn); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
     .note { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+    .checked { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 12px; }
+    .checked p { flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .checked b, .edit { color: var(--muted); font-weight: 600; }
+    .link { flex: none; padding: 0; background: none; color: var(--accent); font-weight: 600; }
+    .link:hover { text-decoration: underline; }
+    .edit { display: block; margin-top: 8px; font-size: 12px; }
+    textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
+    .submit { padding: 6px 12px; background: var(--accent); color: light-dark(#ffffff, #0b1020); font-size: 12px; font-weight: 600; }
     ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
     li { padding: 8px 0; border-bottom: 1px solid var(--line); }
     a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -180,6 +188,42 @@
     return button;
   }
 
+  // What was looked up. "Edit" turns it into a field, and sending that checks again.
+  function checkedPart({ label, edit, submit, question, text, runId }) {
+    const part = element("div", "checked");
+    const shown = element("p");
+    shown.append(element("b", "", `${label}: `), text);
+    const editButton = element("button", "link", edit);
+    part.append(shown, editButton);
+    editButton.addEventListener("click", () => {
+      const form = element("form");
+      const field = element("label", "edit", question);
+      const input = element("textarea");
+      input.rows = 3;
+      input.value = text;
+      field.append(input);
+      form.append(field, element("button", "submit", submit));
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        try {
+          chrome.runtime.sendMessage({ type: "CHECK_AGAIN", runId, text: input.value }).catch(() => {});
+        } catch {
+          close();
+        }
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+        event.preventDefault();
+        form.requestSubmit();
+      });
+      part.replaceWith(form);
+      input.focus();
+      place();
+    });
+    return part;
+  }
+
   // Without a usable address it stays plain text.
   function outsideLink(text, url) {
     const link = element("a", "", text);
@@ -270,6 +314,7 @@
     if (view.loading) title.append(element("span", "spinner"));
     title.append(element("span", "", view.title));
     const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
+    if (view.checked) parts.push(checkedPart(view.checked));
     const rows = [];
     if (view.score?.rules) {
       const [overall, rules] = scoreParts(view.score, view.items);
@@ -325,7 +370,7 @@
     if (finished && !windowRunId && event.target !== host) close();
   }, { capture: true, signal });
   // Keeps clicks and typing in the card from triggering the page's own handlers.
-  for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup"]) {
+  for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup", "beforeinput", "input", "paste"]) {
     host.addEventListener(type, (event) => event.stopPropagation());
   }
 

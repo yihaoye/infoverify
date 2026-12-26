@@ -11,6 +11,7 @@ export function normalizeResult(payload, mode) {
     score_details: payload.score_details,
     site: payload.site,
     facts: payload.facts ?? null,
+    checked: String(payload.checked || ""),
     // null when there was too little to score.
     overall_score: payload.overall_score == null ? null : normalizeConfidence(payload.overall_score),
     rule_notes: normalizeRuleNotes(payload.rule_notes),

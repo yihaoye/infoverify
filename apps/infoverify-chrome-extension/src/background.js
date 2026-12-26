@@ -54,6 +54,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "CHECK_UPDATE") void updateCheck(message.runId, message.change);
   if (message?.type === "CARD_READY") void updateCheck(message.runId, {});
+  if (message?.type === "CHECK_AGAIN") void checkAgain(message.runId, message.text);
   if (message?.type === "OPEN_SETTINGS") void chrome.runtime.openOptionsPage();
   if (message?.type === "DOWNLOAD_MISSING_MODELS") void downloadMissingModels();
   if (message?.type === "MODEL_DOWNLOAD") void onModelDownload(message.download);
@@ -141,7 +142,7 @@ async function startCheck({ runId, tabId, input, shown, permission }) {
     const previous = await getCurrent();
     // One check runs at a time, so a card elsewhere would never finish. On the same
     // page the new card has already replaced it.
-    if (previous && (previous.surface === "window" || previous.tabId !== tabId)) await sendToCard(previous, { type: "CARD_CLOSE" });
+    if (previous && (previous.surface === "window" || previous.tabId !== tabId) && previous.runId !== runId) await sendToCard(previous, { type: "CARD_CLOSE" });
     await chrome.storage.session.set({ currentVerification: verification });
   }).catch((err) => console.error("[InfoVerify] start failed", err));
   await queue;
@@ -158,6 +159,22 @@ async function startCheck({ runId, tabId, input, shown, permission }) {
     const result = errorResult({ mode, message: formatError(err) });
     await updateCheck(runId, { state: "done", result });
   }
+}
+
+// Checks what the user typed on the card, in the same card. Only offered once a
+// check is done, so no late update of the earlier one can arrive.
+async function checkAgain(runId, text) {
+  const current = await getCurrent();
+  const selectionText = String(text || "").trim();
+  if (current?.runId !== runId || current.state !== "done" || !selectionText) return;
+  const { tabId, input, surface } = current;
+  await startCheck({
+    runId,
+    tabId,
+    input: { ...input, selectionText, edited: true },
+    shown: Promise.resolve(surface),
+    permission: Promise.resolve()
+  });
 }
 
 // ---------- Offscreen document ----------
