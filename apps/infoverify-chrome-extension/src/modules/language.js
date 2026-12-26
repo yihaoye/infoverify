@@ -171,6 +171,7 @@ export async function prepareEnglishAnalysisInput(input) {
     title: translatedTitle || title,
     analysisLanguage: detectedLanguage,
     sourceSelectionText: selectionText,
+    sourceTitle: title,
     translationPending: translatedSelectionText === selectionText && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
   };
 }
