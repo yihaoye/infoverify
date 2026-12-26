@@ -24,7 +24,7 @@ function buildCloudPrompt(input, claim, languageInstruction) {
     languageInstruction,
     "Tasks:",
     `1) sources: up to ${MAX_CLOUD_SOURCES} distinct publishers you actually found. For each: publisher name, the publisher's website domain (e.g. reuters.com), the article URL, its publication date (YYYY-MM-DD, or "" if unknown), and stance. "support" = it reports the same claim as true; "contradict" = it denies, debunks, or reports conflicting facts; "irrelevant" = a different event or topic. Sharing keywords is not support.`,
-    "2) specificity: 0 to 1, how concrete and falsifiable the claim is (who/what/when/where, precise numbers that actually back the conclusion, little vagueness).",
+    "2) specificity: 0 to 1, how concrete and falsifiable the claim is, by 5W1H and DIKW. Exact amounts with units, formulas, ingredients, model or case numbers count most; then when, where, why, how and a named source; then what the data means. Who did what alone is worth at most 0.1. Unnamed experts, no time and no amounts mean close to 0. Judge only how concrete it is, not whether it is true, and give nothing for length.",
     "3) verdict: supported, contradicted, or unclear, based on your sources above. Use unclear when the evidence is thin, mixed, or off-topic.",
     "Return ONLY one compact JSON object:",
     `{"sources":[{"publisher":"...","domain":"...","url":"...","date":"YYYY-MM-DD","stance":"support|contradict|irrelevant"}],"specificity":0.0,"verdict":"supported|contradicted|unclear","summary":"...","rule_notes":{"cross_validation":"...","detail_richness":"..."}}`,
