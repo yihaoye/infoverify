@@ -1,4 +1,5 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
+import { newsworthiness } from "./facts.js";
 import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
@@ -7,14 +8,10 @@ import { textUnits } from "./utils.js";
 // tools/stance-eval/run-extension.mjs. Refit when a model in model_files.js changes.
 export const RELEVANCE_THRESHOLD = 1.558;
 
-// Each headline costs time in proportion to the claim's length.
-const MAX_CLAIM_CHARS = 600;
-
 // The claim in the headline's language when a translation exists: matching
 // across languages is the relevance model's weak spot.
 function claimFor(claim, item) {
-  const text = item.language === "en" ? claim.english || claim.original : claim.original || claim.english;
-  return text.slice(0, MAX_CLAIM_CHARS);
+  return item.language === "en" ? claim.english || claim.original : claim.original || claim.english;
 }
 
 // A headline covers one point, so against a long text even an exact match scores
@@ -44,7 +41,8 @@ function claimParts(text) {
   const parts = splitSentences(text).flatMap((sentence) =>
     textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence]);
   const unique = [...new Set(parts.map((part) => part.trim()))].filter((part) => textUnits(part) >= 3);
-  return unique.length > 0 ? unique.slice(0, MAX_CLAIM_PARTS) : [text];
+  if (unique.length === 0) return [text];
+  return unique.sort((left, right) => newsworthiness(right) - newsworthiness(left) || right.length - left.length).slice(0, MAX_CLAIM_PARTS);
 }
 
 // One score per article: its best match with any part of the claim.

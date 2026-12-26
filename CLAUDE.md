@@ -14,6 +14,7 @@
 | 中文取原文前 40 个字去搜（试过，没有采用） | 开头是套话时搜不到 | 用挑出的事实搜 |
 | 让摘要模型读整篇长文 | 模型自己偏向开头，文字长了还会编造。重点在末尾时，16 篇只写对 5 篇 | 先给每句打分，模型只读得分最高的两处和前后句，写对 11 篇（`findPoints`，`statement.js`） |
 | 从核查句里取前 8 个词去搜 | 句子后半的关键信息丢掉 | 按重要程度取 5 个词：名字、数字、其他词（`keyWords`，`keywords.js`）。92 句搜到的相关报道从 209 篇增加到 238 篇 |
+| 长文里挑不出事实时，中文等只搜前 40 个字，和标题比较时只看前 600 个字符 | 重点在中间或末尾时，根本没有搜到它 | 按内容挑句子（`tellingParts`、`shorten`，`facts.js`） |
 
 ### 写代码时
 
@@ -26,16 +27,16 @@
 ### 测试时
 
 - 测试文字要把同一个重点分别放在开头、中间和末尾，还要有前面带长段闲话的。只用短文或重点在开头的文字，测不出这个问题。
-- 现成的数据是 `tools/fact-eval/long-posts.json`，用 `node tools/fact-eval/run-statements.mjs start|middle|end|far` 运行。
+- 现成的数据是 `tools/fact-eval/long-posts.json`，用 `node tools/fact-eval/run-statements.mjs start|middle|end|far` 运行。规则挑不出事实的长文在 `no-facts.json`，用 `node tools/fact-eval/run-no-facts.mjs` 运行。
 - 向用户说明做法时，直接说清楚哪里还是按位置取的。
 
 ### 现在还按位置取的地方
 
 改动这些地方时一起处理。处理完就从这里删掉。
 
-- `google_news.js` 的 `buildLocalNewsQueries`：长文里没挑出事实时，仍取原文前 40 个字符；挑出的事实超过 40 个字符时也只取前 40 个。
-- `judgement.js` 的 `claimFor` 和 `claimParts`：长文里没挑出事实时，只拿前 600 个字符、前 8 个部分去和标题比较。
-- `keywords.js` 的 `buildEnglishQueries`：`opening` 取前 8 个词。用来搜规则挑出的事实时，这样比按重要程度取词好（相关报道 187 篇对 138 篇），所以保留。没有事实的文字也走这里，这种情况没有单独比较过。
-- `facts.js` 的 `extractFacts`：得分相同时，靠前的事实胜出。
+- `keywords.js` 的 `buildEnglishQueries`：`opening` 取一段文字的前 8 个词。现在只用来搜已经按内容挑出的事实或句子，不再用于整篇长文。用来搜事实时，这样比按重要程度取词好（相关报道 187 篇对 138 篇），所以保留。
+- `keywords.js` 的 `keyWords`：重要程度相同的词，靠前的胜出。
+
+规则挑不出事实的长文，由 `facts.js` 的 `tellingParts` 按名字、数字和日期挑句子。没有这些线索时（例如中文里词典认识的名字、韩文名字），它会挑错句子，但不会固定偏向开头。
 
 数据和做法见 `tools/fact-eval/README.md`。

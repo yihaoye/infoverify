@@ -33,7 +33,7 @@ const isStopword = (token) => STOPWORDS.has(token.toLowerCase());
 export function splitSentences(text) {
   return String(text || "")
     // "U.S. Supreme Court" and "Mr. Smith" are not two sentences.
-    .split(/\n+|(?<=[.!?]["”’)]?)(?<!\b(?:\p{Lu}|Mr|Mrs|Ms|Dr|St|Gen|Sen|Rep|Gov|vs|No)\.)\s+(?=["“‘(]?[\p{Lu}\p{N}])|(?<=[。！？])/u)
+    .split(/\n+|(?<=[.!?]["”’)]?)(?<!\b(?:\p{Lu}|Mr|Mrs|Ms|Dr|St|Gen|Sen|Rep|Gov|vs|No)\.)\s+(?=["“‘(]?[\p{Lu}\p{Script=Hangul}\p{N}])|(?<=[。！？])/u)
     .map((sentence) => sentence.trim())
     .filter(Boolean);
 }
