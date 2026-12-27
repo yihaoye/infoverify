@@ -1,0 +1,65 @@
+// Which sentences of a long English text are searched, and which one is checked. The
+// model is replaced by one that finds every sentence equally likely to be the news.
+import test, { beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { canFindPoint, choosePoints, findCandidates } from "../apps/infoverify-chrome-extension/src/modules/statement.js";
+import { longPosts } from "./helpers/data.mjs";
+import { fakeModel } from "./helpers/fake_model.mjs";
+
+beforeEach(() => fakeModel(() => [0]));
+
+const LONG = "Tyson Foods announced on Monday that it is closing a beef plant in Nebraska, and the town says that more than three thousand people will lose their jobs.";
+
+test("only long English texts have a point to look for", async () => {
+  assert.equal(await canFindPoint(LONG, "en"), true);
+  assert.equal(await canFindPoint(LONG, "unknown"), true);
+  assert.equal(await canFindPoint(LONG, "de"), false);
+  assert.equal(await canFindPoint("Tyson closes a plant.", "en"), false);
+});
+
+for (const [place, least] of [["start", 28], ["middle", 27], ["end", 26], ["far", 26]]) {
+  test(`the point of a long post is among the sentences that are searched: ${place}`, async () => {
+    const posts = longPosts(place);
+    let found = 0;
+    for (const { text, need } of posts) {
+      const candidates = await findCandidates(text, false);
+      assert.ok(candidates.length <= 6);
+      found += need.every((pattern) => pattern.test(candidates.map((candidate) => candidate.text).join("\n")));
+    }
+    assert.ok(found >= least, `${found} of ${posts.length}`);
+  });
+}
+
+test("fewer sentences are searched when the page has a fitting headline", async () => {
+  const [{ text }] = longPosts("start");
+  assert.equal((await findCandidates(text, true)).length, 3);
+});
+
+test("a sentence that does not say who is meant gets the name", async () => {
+  const candidates = await findCandidates("Most tickets are sold by Ticketmaster. It has confirmed that hackers got into its systems.", false);
+  assert.ok(candidates.some(({ text }) => text === "Ticketmaster: It has confirmed that hackers got into its systems."));
+});
+
+const day = (count) => new Date(Date.UTC(2026, 11, count)).toUTCString();
+const articles = (domains, dateOf = () => day(1)) => domains.map((domain, index) => ({ domain, url: `https://${domain}/`, retrieved_at: dateOf(index) }));
+
+test("the sentence that the news covers wins, wherever it was", () => {
+  const covered = { text: "covered", score: 2, articles: articles(["a.com", "b.com", "c.com", "d.com"]) };
+  const alone = { text: "alone", score: 3, articles: [] };
+  for (const candidates of [[covered, alone], [alone, covered]]) assert.deepEqual(choosePoints(candidates).map(({ text }) => text), ["covered"]);
+  assert.deepEqual(choosePoints([]), []);
+});
+
+test("articles from different years are no event", () => {
+  const event = { text: "event", score: 2, articles: articles(["a.com", "b.com", "c.com"]) };
+  const background = { text: "background", score: 2, articles: articles(["a.com", "b.com", "c.com", "d.com"], (index) => day(1 - 300 * index)) };
+  assert.equal(choosePoints([background, event])[0].text, "event");
+});
+
+test("a second sentence stays when it led to the same articles", () => {
+  const one = { text: "one", score: 3, articles: articles(["a.com", "b.com"]) };
+  const same = { text: "same", score: 2, articles: articles(["b.com", "c.com"]) };
+  const other = { text: "other", score: 2, articles: articles(["x.com", "y.com"]) };
+  assert.deepEqual(choosePoints([other, one, same]).map(({ text }) => text), ["one", "same"]);
+  assert.deepEqual(choosePoints([other, one]).map(({ text }) => text), ["one"]);
+});
