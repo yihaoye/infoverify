@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { buildMark } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
 
 const markOf = (coverage, more = {}) => {
-  const result = { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more };
+  const result = { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more };
   const { state, badge, text } = buildMark({ state: "done", result }, "en");
   return [state, badge, text];
 };
@@ -19,7 +19,6 @@ test("the badge gives the result in words", () => {
   assert.deepEqual(markOf({ filtered: false, publishers: 9, related: 9, reason: "needsDownload" }), ["unclear", "?", "Not filtered"]);
   assert.deepEqual(markOf({ reason: "newsFailed" }), ["unclear", "?", "Search failed"]);
   assert.deepEqual(markOf({}, { failed: true }), ["unclear", "?", "Not finished"]);
-  assert.deepEqual(markOf(undefined, { mode: "cloud", verdict: "supported", evidence: [{}, {}], coverage: undefined }), ["covered", "2", "2 sources"]);
 });
 
 test("a check in progress has no words", () => {

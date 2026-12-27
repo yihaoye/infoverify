@@ -4,7 +4,7 @@ import { outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outco
 import { readData } from "./helpers/data.mjs";
 
 const local = (coverage, overall_score = 0.6, evidence = []) =>
-  outcomeOf({ mode: "local", evidence, coverage: { filtered: true, reason: "", denyingPublishers: 0, ...coverage }, overall_score });
+  outcomeOf({ evidence, coverage: { filtered: true, reason: "", denyingPublishers: 0, ...coverage }, overall_score });
 
 test("green needs many publishers and a fair score", () => {
   assert.equal(local({ publishers: 5 }), "covered");

@@ -77,6 +77,10 @@ async function removeOldest(area, checks, max) {
   if (extra.length > 0) await area.remove(extra.map(({ runId }) => keyOf(runId)));
 }
 
+export const listSavedChecks = () => readAll(chrome.storage.local);
+
+export const replaceSavedCheck = (check) => chrome.storage.local.set({ [keyOf(check.runId)]: check });
+
 export function listLiveChecks() {
   return readAll(chrome.storage.session);
 }
@@ -100,8 +104,8 @@ export async function setLive(check) {
 }
 
 // Without `tabId`: after a restart it may belong to another tab.
-export async function setPending({ runId, mode, input, startedAt }) {
-  await chrome.storage.local.set({ [PENDING_PREFIX + runId]: { runId, mode, input, startedAt } });
+export async function setPending({ runId, input, startedAt }) {
+  await chrome.storage.local.set({ [PENDING_PREFIX + runId]: { runId, input, startedAt } });
 }
 
 // Oldest first, as they were queued.

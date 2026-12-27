@@ -1,8 +1,5 @@
 // ---------- Language resolution, detection, and translation ----------
-import {
-  SUPPORTED_OUTPUT_LANGUAGES,
-  OUTPUT_LANGUAGE_LABELS
-} from "./constants.js";
+import { SUPPORTED_OUTPUT_LANGUAGES } from "./constants.js";
 
 let detector = null;
 const translators = new Map();
@@ -22,10 +19,6 @@ export function resolveOutputLanguage(value) {
   if (detected.startsWith("es")) return "es";
   if (detected.startsWith("ja")) return "ja";
   return "en";
-}
-
-export function getLanguageLabel(value) {
-  return OUTPUT_LANGUAGE_LABELS[resolveOutputLanguage(value)] || "English";
 }
 
 // For when Chrome's detector is missing: enough to notice that a translation is

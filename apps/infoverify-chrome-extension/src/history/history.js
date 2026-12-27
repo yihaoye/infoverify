@@ -31,7 +31,7 @@ function element(tag, className, text) {
 function describeState({ state, stage, result }) {
   if (state !== "done") return { text: stage === "waiting" ? copy.waiting : copy.running };
   if (result.failed) return { text: copy.failed };
-  const publishers = result.coverage?.publishers ?? result.evidence.length;
+  const publishers = result.coverage.publishers;
   return { text: copy.publishers(publishers), isCount: true };
 }
 

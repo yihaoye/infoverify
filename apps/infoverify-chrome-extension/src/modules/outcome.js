@@ -8,18 +8,19 @@
 // - "failed" (grey too): nothing was searched, so the coverage is not known.
 import { COVERED, DISPUTED_SHARE } from "./weights.js";
 
-const BY_VERDICT = { supported: "covered", contradicted: "disputed", unclear: "unclear" };
 // Reasons given by analysis.js.
 const NOT_SEARCHED = ["newsDenied", "newsFailed"];
+
+// In place of a result, for a check that did not finish.
+export const failedResult = (reason) => ({ failed: true, summary: reason });
 
 // How many publishers call it false. Checks saved by version 0.3.0 only have the articles.
 export function denyingCount({ evidence = [], coverage }) {
   return coverage.denyingPublishers ?? evidence.filter(({ stance }) => stance === "contradict").length;
 }
 
-export function outcomeOf({ mode, failed, verdict, evidence = [], coverage, overall_score: overall }) {
+export function outcomeOf({ failed, evidence = [], coverage, overall_score: overall }) {
   if (failed || NOT_SEARCHED.includes(coverage?.reason)) return "failed";
-  if (mode === "cloud") return evidence.length > 0 ? BY_VERDICT[verdict] : "unclear";
   // Google's results as they came may be about something else.
   if (!coverage.filtered) return "unclear";
   const denying = denyingCount({ evidence, coverage });
@@ -48,8 +49,8 @@ export function isCurrent({ isAuto, state, result, startedAt }) {
 
 // Whether a right-click on the same text may show the result that is there already. Not
 // after the settings changed, and not what the user typed in place of the text.
-export function isReusable(check, { mode, stanceLabels }) {
-  if (!check || check.input.edited || check.mode !== mode || Boolean(check.stanceLabels) !== stanceLabels) return false;
+export function isReusable(check, { stanceLabels }) {
+  if (!check || check.input.edited || Boolean(check.stanceLabels) !== stanceLabels) return false;
   // The filter may be there now.
   if (check.result?.coverage?.reason === "needsDownload") return false;
   return check.state !== "done" || (outcomeOf(check.result) !== "failed" && Date.now() - check.startedAt < CURRENT_MS);

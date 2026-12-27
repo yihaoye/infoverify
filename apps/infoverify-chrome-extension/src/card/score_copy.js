@@ -69,9 +69,7 @@ export const SCORE_COPY = {
       what: () => "Says what happened",
       vague: (n, items) => `Vague or sensational wording: ${items.join(", ")}`,
       opinion: () => "Mostly opinion",
-      missing: (n, items) => `Not given: ${items.map((id) => MISSING.en[id]).join(", ")}`,
-      modelAverage: () => "Averaged with Gemini's judgement",
-      modelOnly: () => "Gemini's judgement"
+      missing: (n, items) => `Not given: ${items.map((id) => MISSING.en[id]).join(", ")}`
     }
   },
   es: {
@@ -133,9 +131,7 @@ export const SCORE_COPY = {
       what: () => "Dice qué ocurrió",
       vague: (n, items) => `Expresiones vagas o sensacionalistas: ${items.join(", ")}`,
       opinion: () => "Sobre todo opinión",
-      missing: (n, items) => `No se indica: ${items.map((id) => MISSING.es[id]).join(", ")}`,
-      modelAverage: () => "Promedio con la valoración de Gemini",
-      modelOnly: () => "Valoración de Gemini"
+      missing: (n, items) => `No se indica: ${items.map((id) => MISSING.es[id]).join(", ")}`
     }
   },
   ja: {
@@ -197,9 +193,7 @@ export const SCORE_COPY = {
       what: () => "何が起きたかが分かる",
       vague: (n, items) => `あいまい・扇情的な表現：${items.join("、")}`,
       opinion: () => "ほとんどが意見",
-      missing: (n, items) => `書かれていないもの：${items.map((id) => MISSING.ja[id]).join("、")}`,
-      modelAverage: () => "Gemini の評価との平均",
-      modelOnly: () => "Gemini の評価"
+      missing: (n, items) => `書かれていないもの：${items.map((id) => MISSING.ja[id]).join("、")}`
     }
   },
   zh: {
@@ -261,9 +255,7 @@ export const SCORE_COPY = {
       what: () => "说清了发生了什么",
       vague: (n, items) => `空洞或煽动的说法：${items.join("、")}`,
       opinion: () => "主要是观点",
-      missing: (n, items) => `没有写明：${items.map((id) => MISSING.zh[id]).join("、")}`,
-      modelAverage: () => "与 Gemini 的判断取平均",
-      modelOnly: () => "Gemini 的判断"
+      missing: (n, items) => `没有写明：${items.map((id) => MISSING.zh[id]).join("、")}`
     }
   }
 };

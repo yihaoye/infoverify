@@ -1,4 +1,4 @@
-// ---------- Local mode: find news about the claim, on this device ----------
+// ---------- A check: find news about the claim, on this device ----------
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
@@ -9,7 +9,7 @@ import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { englishHeadlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
 import { startRating, rateSources } from "./site_rating.js";
-import { buildDeterministicRuleScores } from "./scoring.js";
+import { scoreByRules } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidence } from "./evidence.js";
@@ -107,7 +107,7 @@ async function findStatement(original, headline, input, signal) {
 }
 
 // `onUpdate` receives each stage as it starts, and the articles found so far.
-export async function runLocalAnalysis(input, settings, signal, onUpdate) {
+export async function runAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
   void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
 
@@ -157,7 +157,7 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   const articles = await labelArticles(claim, filtered, canLabel, signal, onUpdate);
   const { page, items: related } = await rateSources(rate, input.url, markDenials({ original, english }, articles.related));
   // Only related articles count towards the scores.
-  const { scores, details, reputation, overall } = buildDeterministicRuleScores(found, related, { ...page, url: input.url });
+  const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;

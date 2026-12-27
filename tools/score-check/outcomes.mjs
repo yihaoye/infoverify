@@ -1,7 +1,7 @@
 // How often each colour is right, for the limits in COVERED (weights.js).
 //   node tools/score-check/outcomes.mjs
 // outcomes.json holds 30 false and 24 true claims with what a live check found for them
-// on 2026-12-27 (local mode, no stance labels). The claims and their labels are by
+// on 2026-12-27 (no stance labels). The claims and their labels are by
 // Claude and were not reviewed. Coverage changes, so a new run gives other numbers.
 import { readFileSync } from "node:fs";
 import { outcomeOf } from "../../apps/infoverify-chrome-extension/src/modules/outcome.js";
@@ -12,7 +12,7 @@ const COLORS = { covered: "green", disputed: "red", unclear: "grey" };
 
 function colorOf({ overall, publishers, denials }) {
   const evidence = Array.from({ length: denials }, (_, i) => ({ stance: "contradict", url: `https://publisher${i}.example/` }));
-  return COLORS[outcomeOf({ mode: "local", evidence, coverage: { filtered: true, publishers }, overall_score: overall })];
+  return COLORS[outcomeOf({ evidence, coverage: { filtered: true, publishers }, overall_score: overall })];
 }
 
 for (const isTrue of [true, false]) {

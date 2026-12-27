@@ -5,7 +5,7 @@
 import { readFile } from "node:fs/promises";
 import { findFacts } from "../../apps/infoverify-chrome-extension/src/modules/facts.js";
 import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/denial.js";
-import { buildDeterministicRuleScores } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
+import { scoreByRules } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
 import { distinctDomains, stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
 import { MIN_SCORED_PUBLISHERS } from "../../apps/infoverify-chrome-extension/src/modules/weights.js";
 
@@ -24,7 +24,7 @@ for (const { set, claim, items } of claims) {
   const marked = markDenials({ original: claim, english: "" }, items.map((item) => ({ ...item, stance: "related" })));
   const { items: rated } = await rateSources(startRating(), "", marked);
   const found = findFacts({ original: claim });
-  const score = (level, articles = rated) => buildDeterministicRuleScores(found, articles, { ratings: level ? [{ level }] : [] });
+  const score = (level, articles = rated) => scoreByRules(found, articles, { ratings: level ? [{ level }] : [] });
   const overall = (level, articles) => (distinctDomains(marked) < MIN_SCORED_PUBLISHERS ? "not scored" : points(score(level, articles).overall));
   const { scores, reputation } = score("");
   rows.push({

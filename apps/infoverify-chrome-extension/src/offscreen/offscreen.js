@@ -4,12 +4,11 @@
 import { googleNewsCacheTtlMs } from "../modules/constants.js";
 import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
-import { normalizeResult, errorResult } from "../modules/normalize.js";
-import { runLocalAnalysis } from "../modules/analysis.js";
+import { failedResult } from "../modules/outcome.js";
+import { runAnalysis } from "../modules/analysis.js";
 import { stopWorkers } from "../modules/local_models.js";
 import { fetchModel, listDownloads, removeModel } from "./model_jobs.js";
 import { listImagesInWork, readImageText } from "../ocr/image_jobs.js";
-import { runCloudAnalysis } from "../modules/cloud.js";
 
 let idleTimer = 0;
 let activeJobs = 0;
@@ -97,7 +96,7 @@ function untilAborted(work, signal) {
   });
 }
 
-async function run({ runId, mode, input, settings }, stopped) {
+async function run({ runId, input, settings }, stopped) {
   const signal = AbortSignal.any([stopped, AbortSignal.timeout(MAX_CHECK_MS)]);
   const onUpdate = (change) => {
     if (!stopped.aborted && !isFinished) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
@@ -107,16 +106,13 @@ async function run({ runId, mode, input, settings }, stopped) {
   onUpdate({ stage: "prepare" });
   let result;
   try {
-    const work = mode === "cloud"
-      ? runCloudAnalysis(input, settings, signal)
-      : runLocalAnalysis(input, settings, signal, onUpdate);
-    result = normalizeResult(await untilAborted(work, signal), mode);
+    result = await untilAborted(runAnalysis(input, settings, signal, onUpdate), signal);
   } catch (err) {
     if (stopped.aborted) return;
     // It may be the model that hangs, and the next check needs it.
     if (signal.aborted) stopWorkers(err);
-    reportError("check failed", err, { input, mode });
-    result = errorResult({ mode, message: formatError(err), needsSettings: err?.needsSettings });
+    reportError("check failed", err, { input });
+    result = failedResult(formatError(err));
   }
   onUpdate({ state: "done", result });
   isFinished = true;

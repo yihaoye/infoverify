@@ -4,7 +4,7 @@
 import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { isCurrent } from "../modules/outcome.js";
-import { getPreferredAnalysisMode, isFilterDeleted } from "../modules/settings.js";
+import { isFilterDeleted } from "../modules/settings.js";
 import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
 
@@ -40,10 +40,10 @@ function inOrder(work) {
   return result;
 }
 
-// Never in an incognito window. Not with Cloud AI either: it costs the user's own quota.
+// Never in an incognito window.
 async function settingsFor({ tab }) {
   const { sites, seconds } = await getAutoSettings();
-  const isOn = tab && !tab.incognito && findSite(sites, tab.url) && await getPreferredAnalysisMode() === "local";
+  const isOn = tab && !tab.incognito && findSite(sites, tab.url);
   return isOn ? { seconds } : { stop: true };
 }
 
@@ -54,7 +54,6 @@ export async function startReader(sender) {
   const settings = await settingsFor(sender);
   const { tab } = sender;
   if (!settings.stop) await showOnIcon(tab.id, await isModelReady("relevance") ? "on" : await missingState());
-  else if (tab && await getPreferredAnalysisMode() === "cloud") await showOnIcon(tab.id, "cloud");
   return settings;
 }
 
@@ -124,7 +123,6 @@ const ICON_STATES = {
   deleted: { text: "off", title: "automatic checks need the article filter, which is not downloaded. Download it in Settings" },
   paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
   limit: { text: "!", title: `automatic checks pause, because ${MAX_PER_HOUR} were made in the last hour` },
-  cloud: { text: "off", title: "automatic checks do not run in Cloud AI mode" },
   off: { text: "", title: "your checks" }
 };
 

@@ -1,4 +1,4 @@
-// ------ Rule-scoring weights and verdict thresholds -------
+// ---------- Rule-scoring weights and the limits for the colours ----------
 // Every rule score is 0-1: a base plus capped bonuses, each computed as
 // min(cap, count × step). The values are hand-tuned against a handful of
 // claims; tools/score-check shows how real claims score after a change.
@@ -76,7 +76,7 @@ export const OVERALL_WEIGHTS = {
   detail_richness: 0.2
 };
 
-// Fewer publishers than this say too little for a score (local mode).
+// Fewer publishers than this say too little for a score.
 export const MIN_SCORED_PUBLISHERS = 2;
 
 // When a checked text is marked as covered (see outcome.js). What separates reported
@@ -87,16 +87,6 @@ export const COVERED = { minPublishers: 5, minOverall: 0.45 };
 // From this share of the publishers on, a text is marked as disputed. One of eight that
 // denies something is often about a side of the story.
 export const DISPUTED_SHARE = 1 / 3;
-
-export const VERDICT_THRESHOLDS = {
-  // Minimum cross-validation for "supported" (plus at least one supporting publisher
-  // and no model objection).
-  supportedMin: 0.55,
-  // A model "contradicted" is accepted only below this score.
-  modelContradictedBelow: 0.48,
-  // Headline score cap for "contradicted", so the pill and % never disagree.
-  contradictedCap: 0.35
-};
 
 export function capped(count, step, cap) {
   return Math.min(cap, count * step);

@@ -3,15 +3,15 @@
 // storage (see history.js), because this script is stopped whenever it is idle.
 import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
-import { errorResult } from "./modules/normalize.js";
 import { deleteChecks, findCheck, giveTextIds, isOnPage, listChecks, listLiveChecks, listPending, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "./modules/history.js";
+import { removeCloudMode } from "./modules/cloud_removal.js";
 import { isModelReady, removeOutdatedFiles } from "./modules/local_models.js";
-import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, isFilterDeleted, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
+import { getCheckSettings, historyEnabled, isFilterDeleted, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
 import { answerReader, noteFinished, noteModelChange, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
-import { isCurrent, isReusable } from "./modules/outcome.js";
+import { failedResult, isCurrent, isReusable } from "./modules/outcome.js";
 import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
 import { buildImageView } from "./ocr/image_view.js";
 
@@ -39,6 +39,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     title: "Automatic checks on this website: on/off",
     contexts: ["action"]
   });
+  if (reason === "update") void inOrder(removeCloudMode);
   void registerReader();
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
@@ -59,7 +60,7 @@ chrome.permissions.onRemoved.addListener(() => void registerReader());
 chrome.action.onClicked.addListener(() => void chrome.tabs.create({ url: HISTORY_PATH }));
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && (changes.analysisMode || changes.stanceLabels)) void downloadMissingModels();
+  if (areaName === "sync" && changes.stanceLabels) void downloadMissingModels();
   // Also when they were turned off on another computer.
   if (areaName === "sync" && changes.stanceLabels && !changes.stanceLabels.newValue) void sendToOffscreen({ type: "DELETE_MODEL", name: "stance" });
   if (areaName === "local" && changes.autoSites) void registerReader();
@@ -90,7 +91,7 @@ async function checkSelection(info, tab, permission) {
     url: isOwnPage ? "" : tab.url || "",
     title: isOwnPage ? "" : tab.title || ""
   };
-  const settings = { mode: await getPreferredAnalysisMode(), stanceLabels: await stanceLabelsEnabled() };
+  const settings = { stanceLabels: await stanceLabelsEnabled() };
   if (isReusable(await findCheck(runId), settings)) {
     await reuseCheck(runId, { url: input.url, tabId: await shown.catch(() => null), isAuto: false });
     return;
@@ -298,12 +299,11 @@ const starting = new Set();
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
 async function startCheck({ runId, input, isPrivate, isAuto = false, shown, permission }) {
   starting.add(runId);
-  const mode = await getPreferredAnalysisMode();
   const stanceLabels = await stanceLabelsEnabled();
   const pages = (await findCheck(runId))?.pages || [];
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, stanceLabels, runId, input, pages, isPrivate, isAuto };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), stanceLabels, runId, input, pages, isPrivate, isAuto };
     await setLive(check);
     // Nobody waits for an automatic one after a restart.
     if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);
@@ -313,7 +313,7 @@ async function startCheck({ runId, input, isPrivate, isAuto = false, shown, perm
   void downloadMissingModels();
   await updateCheck(runId, { tabId: await shown.catch(() => null) });
   await permission;
-  await runCheck({ runId, mode, input, isAuto });
+  await runCheck({ runId, input, isAuto });
 }
 
 // The same text again: its check is shown in this tab too, and nothing is searched.
@@ -329,12 +329,12 @@ function startAutoCheck({ runId, input, tabId }) {
   return startCheck({ runId, input, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
 }
 
-async function runCheck({ runId, mode, input, isAuto = false }) {
+async function runCheck({ runId, input, isAuto = false }) {
   starting.add(runId);
   try {
-    await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, isAuto, settings: await getCheckSettings(mode) });
+    await sendToOffscreen({ type: "RUN_CHECK", runId, input, isAuto, settings: await getCheckSettings() });
   } catch (err) {
-    await updateCheck(runId, { state: "done", result: errorResult({ mode, message: formatError(err) }) });
+    await updateCheck(runId, { state: "done", result: failedResult(formatError(err)) });
   } finally {
     starting.delete(runId);
   }
@@ -464,7 +464,7 @@ async function resumeLostChecks() {
       continue;
     }
     starting.delete(check.runId);
-    await updateCheck(check.runId, { state: "done", result: errorResult({ mode: check.mode, message: formatError("The check ended unexpectedly.") }) });
+    await updateCheck(check.runId, { state: "done", result: failedResult(formatError("The check ended unexpectedly.")) });
   }
 }
 
