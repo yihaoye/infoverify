@@ -6,7 +6,7 @@ import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
 import { normalizeResult, errorResult } from "../modules/normalize.js";
 import { runLocalAnalysis } from "../modules/analysis.js";
-import { downloadModels, isModelReady } from "../modules/local_models.js";
+import { downloadModels, isModelReady, removeOutdatedFiles } from "../modules/local_models.js";
 import { runCloudAnalysis } from "../modules/cloud.js";
 
 let controller = null;
@@ -41,7 +41,10 @@ function download({ names }) {
   downloads = downloads.then(async () => {
     const ready = await Promise.all(names.map(isModelReady));
     const missing = names.filter((_, index) => !ready[index]);
-    if (missing.length === 0) return;
+    if (missing.length === 0) {
+      await removeOutdatedFiles().catch((err) => reportError("model cleanup", err));
+      return;
+    }
     let percent = 0;
     const report = (state) => chrome.runtime.sendMessage({ type: "MODEL_DOWNLOAD", download: { state, percent } }).catch(() => {});
     report("running");
@@ -53,6 +56,7 @@ function download({ names }) {
           report("running");
         }
       });
+      await removeOutdatedFiles();
       report("done");
     } catch (err) {
       reportError("model download", err);

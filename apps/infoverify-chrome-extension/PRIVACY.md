@@ -1,6 +1,6 @@
 # InfoVerify Privacy Policy
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 InfoVerify is a Chrome extension that analyzes only text you explicitly select.
 
@@ -16,10 +16,10 @@ When you use the extension, we may process:
 
 ## Where data is processed
 
-- Google News results are compared with the selected text by small AI models that run in your browser. For longer English text, one of them also writes what the text says in a sentence or two, which is used for the search. The selected text is not uploaded for this.
-- After the extension is installed or updated, it downloads its two model files (about 665 MB) from Hugging Face (`huggingface.co`) without asking, unless Cloud AI mode is selected. A third model (about 355 MB) is downloaded only if you turn on support / contradict labels. The files are stored on this device. The request contains no selected text, page address, cookies, or referrer; like any download, it reveals your IP address to Hugging Face.
+- Google News results are compared with the selected text by a small AI model that runs in your browser. For longer English text, it also helps to choose which sentences are searched for. The selected text is not uploaded for this.
+- After the extension is installed or updated, it downloads its model (about 303 MB) from Hugging Face (`huggingface.co`) without asking, unless Cloud AI mode is selected. Another model (about 355 MB) is downloaded only if you turn on support / contradict labels. The files are stored on this device. The request contains no selected text, page address, cookies, or referrer; like any download, it reveals your IP address to Hugging Face.
 - For text that is not in English, Chrome's built-in language detection and translation may be used on this device.
-- Google News RSS access is requested only when you first use the verification action. If you grant it, short search queries derived from the selected text may be sent to Google: usually no more than seven for one check, and never more than ten. For longer English or Chinese text they can also contain the page title or words from it, but only when most of the title's key words occur in the selected text. The RSS request does not send Google account cookies or a page referrer.
+- Google News RSS access is requested only when you first use the verification action. If you grant it, short search queries derived from the selected text may be sent to Google: up to ten for one check of a longer English text, usually fewer for other text, and never more than ten. For longer English or Chinese text they can also contain the page title or words from it, but only when most of the title's key words occur in the selected text. The RSS request does not send Google account cookies or a page referrer.
 - To rate the website of the page and the publishers found, their addresses are compared with lists stored in the extension. For websites not on them, the current lists are downloaded with a check from Wikimedia (`meta.wikimedia.org`), at most about once a week when that succeeds. The whole lists are downloaded and compared on this device: the request contains no selected text, page address, website name, cookies, or referrer. Like any download, it reveals your IP address to Wikimedia.
 - We do not require an account for the extension itself.
 

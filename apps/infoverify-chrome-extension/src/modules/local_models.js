@@ -48,11 +48,12 @@ export async function downloadModels(names, { onProgress } = {}) {
     }));
     await cache.put(file.url, new Response(counted));
   }
-  await removeOutdatedFiles(cache);
 }
 
-// Files of earlier model versions would otherwise stay on disk forever.
-async function removeOutdatedFiles(cache) {
+// Files of earlier model versions, and of models no longer used, would otherwise stay
+// on disk forever.
+export async function removeOutdatedFiles() {
+  const cache = await caches.open(MODEL_CACHE_NAME);
   const current = new Set(Object.keys(LOCAL_MODELS).flatMap(modelFiles).map((file) => file.url));
   for (const request of await cache.keys()) {
     if (!current.has(request.url)) await cache.delete(request);
@@ -86,7 +87,7 @@ function getWorker(name) {
   return entry;
 }
 
-async function askWorker(name, request, signal) {
+async function askWorker(name, pairs, signal) {
   signal?.throwIfAborted();
   const entry = getWorker(name);
   window.clearTimeout(entry.idleTimer);
@@ -95,7 +96,7 @@ async function askWorker(name, request, signal) {
   try {
     const result = await new Promise((resolve, reject) => {
       entry.pending.set(id, { resolve, reject });
-      entry.worker.postMessage({ id, name, ...request });
+      entry.worker.postMessage({ id, name, pairs });
     });
     signal?.throwIfAborted();
     return result;
@@ -117,12 +118,23 @@ export async function deleteModel(name) {
   await Promise.all(modelFiles(name).map((file) => cache.delete(file.url)));
 }
 
-// Raw model outputs for `pairs` of [first, second] texts, one array per pair.
-export function scorePairs(name, pairs, signal) {
-  return askWorker(name, { pairs }, signal);
-}
+// Raw model outputs for `pairs` of [first, second] texts, one array per pair. One check
+// compares some pairs more than once, so the outputs are remembered.
+const outputs = new Map();
+const MAX_OUTPUTS = 5000;
 
-// Up to `sentences` sentences on what `text` is about.
-export function summarizeText(text, sentences, signal) {
-  return askWorker("summary", { text, sentences }, signal);
+export async function scorePairs(name, pairs, signal) {
+  const keys = pairs.map((pair) => JSON.stringify([name, ...pair]));
+  const missing = [...new Map(keys.map((key, index) => [key, pairs[index]]))].filter(([key]) => !outputs.has(key));
+  const known = new Map(keys.map((key) => [key, outputs.get(key)]));
+  // An empty request only loads the model.
+  if (missing.length > 0 || pairs.length === 0) {
+    const added = await askWorker(name, missing.map(([, pair]) => pair), signal);
+    if (outputs.size + added.length > MAX_OUTPUTS) outputs.clear();
+    missing.forEach(([key], index) => {
+      outputs.set(key, added[index]);
+      known.set(key, added[index]);
+    });
+  }
+  return keys.map((key) => known.get(key));
 }

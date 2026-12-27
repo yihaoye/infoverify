@@ -2,11 +2,11 @@
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
-import { scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
-import { searchGoogleNews, searchStatement } from "./google_news.js";
+import { RELEVANCE_THRESHOLD, scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
+import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { englishHeadlineOf } from "./keywords.js";
-import { canWriteStatement, writeStatement } from "./statement.js";
+import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
 import { startRating, rateSources } from "./site_rating.js";
 import { buildDeterministicRuleScores } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
@@ -79,6 +79,32 @@ function describeChecked(original, facts, statement) {
   return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
 }
 
+// Six sentences with eight articles each: comparing every part of them would take long.
+const PARTS_FOR_CHOICE = 1;
+
+// The sentences to check in a long English text, each with what its search found:
+// the page's headline if it fits, then the point of the text. null when it failed;
+// the rules then decide alone.
+async function findStatement(original, headline, input, signal) {
+  try {
+    const candidates = await findCandidates(original, Boolean(headline), signal);
+    const sentences = [...(headline ? [headline] : []), ...candidates.map(({ text }) => text)];
+    const searches = await searchSentences(sentences, input, signal);
+    const results = sentences.map((text, index) => ({ text, search: searches[index] }));
+    const forHeadline = headline ? results.shift() : null;
+    const matched = [];
+    for (const [index, { text, search }] of results.entries()) {
+      const scores = await scoreRelevance({ original: text, english: text }, search.items, signal, PARTS_FOR_CHOICE);
+      matched.push({ ...candidates[index], search, articles: search.items.filter((_, item) => scores[item] >= RELEVANCE_THRESHOLD) });
+    }
+    return [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)];
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    reportError("statement", err);
+    return null;
+  }
+}
+
 // `onUpdate` receives each stage as it starts, and the articles found so far.
 export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
@@ -92,26 +118,27 @@ export async function runLocalAnalysis(input, settings, signal, onUpdate) {
   onUpdate({ stage: "news" });
   const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
   const found = findFacts({ original, english, language, title: input.title });
-  // Takes seconds, so the rules search first and this adds to it.
-  const writing = await canWriteStatement(original, language) ? writeStatement(original, signal) : null;
-  writing?.catch(() => {});
+  // Takes seconds, so the rules search first and this adds to it. The headline of the
+  // page says best what a text is about, when it is about the same.
+  const choosing = settings.googleNewsAllowed && await canFindPoint(original, language)
+    ? findStatement(original, englishHeadlineOf(original, input.title), preparedInput, signal)
+    : null;
+  choosing?.catch(() => {});
   let news = await searchGoogleNews(preparedInput, found, signal, settings);
 
   onUpdate({ stage: "filtering" });
   let claim = claimFromFacts(original, english, found);
   let statement = null;
   let filtered = null;
-  if (writing) {
-    // Shown while the statement is still being written, so only direct matches.
+  if (choosing) {
+    // Shown while the point is still being looked for, so only direct matches.
     const early = await filterArticles({ ...claim, isLong: false }, news.items, signal);
     if (early.filtered) onUpdate({ stage: "refining", found: mergeEvidence(early.related, preparedInput) });
-    // The headline of the page says best what a text is about, when it is about the same.
-    const headline = englishHeadlineOf(original, input.title);
-    const written = await writing || [];
-    statement = headline || written.length > 0 ? [headline, ...written].filter(Boolean) : null;
-    if (statement) {
+    const chosen = await choosing;
+    if (chosen?.length > 0) {
+      statement = chosen.map((sentence) => sentence.text);
       const text = statement.join("\n");
-      const added = await searchStatement(news, statement, preparedInput, signal);
+      const added = addSearches(news, chosen.map(({ search }) => search));
       const again = await filterArticles({ original: text, english: text, isLong: false }, added.items, signal);
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
       if (enough || again.related.length >= early.related.length) {

@@ -59,11 +59,24 @@ function describe(text) {
 // year". Counts the more, the less a text says at its start what it is about.
 const RECENT = /\b(?:today|yesterday|tonight|this (?:week|weekend|month|morning)|last (?:night|week)|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|now|just)\b/i;
 const UNDER_WAY = /\b(?:is|are) (?:\w+ )?\w+ing\b|\bhas \w+ed\b|\bwill\b/;
-const LONG_AGO = /\b(?:1[5-9]\d\d|20[01]\d)s?\b|\b(?:decades?|for (?:years|more than|almost)|every year|a year)\b/i;
+const LONG_AGO = /\b(?:decades?|for (?:years|more than|almost)|every year|a year)\b/i;
+
+const YEAR = /\b(?:1[5-9]|20)\d\d(?=s?\b)/g;
+// In January, news from December still carries the old year.
+const NEWS_MONTHS = 2;
+// "An adviser said that Google should pay" reports an opinion, which is a fact.
+const REPORTED = /\b(?:said|says|told \w+|ruled|decided|warned|announced|argued) that\b/i;
+const FIRST_PERSON = /\b(?:I|me|my|we|our)\b/;
+
+function isLongAgo(sentence, now) {
+  const oldest = new Date(now.getFullYear(), now.getMonth() - NEWS_MONTHS).getFullYear();
+  return LONG_AGO.test(sentence) || (sentence.match(YEAR) || []).some((year) => Number(year) < oldest);
+}
 
 // How much an English sentence looks like the news in a text.
-export function newsworthiness(sentence) {
-  return describe(sentence).score + (RECENT.test(sentence) ? 1.5 : 0) + (UNDER_WAY.test(sentence) ? 0.5 : 0) - (LONG_AGO.test(sentence) ? 1.5 : 0);
+export function newsworthiness(sentence, now = new Date()) {
+  const reported = REPORTED.test(sentence) && !FIRST_PERSON.test(sentence) && OPINION.test(sentence);
+  return describe(sentence).score + (reported ? 1.5 : 0) + (RECENT.test(sentence) ? 1.5 : 0) + (UNDER_WAY.test(sentence) ? 0.5 : 0) - (isLongAgo(sentence, now) ? 1.5 : 0);
 }
 
 // Below this a statement counts as an opinion. Checked in tools/fact-eval.
