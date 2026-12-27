@@ -84,6 +84,10 @@ export const MIN_SCORED_PUBLISHERS = 2;
 // alone does not (tools/score-check/outcomes.mjs).
 export const COVERED = { minPublishers: 5, minOverall: 0.45 };
 
+// From this share of the publishers on, a text is marked as disputed. One of eight that
+// denies something is often about a side of the story.
+export const DISPUTED_SHARE = 1 / 3;
+
 export const VERDICT_THRESHOLDS = {
   // Minimum cross-validation for "supported" (plus at least one supporting publisher
   // and no model objection).

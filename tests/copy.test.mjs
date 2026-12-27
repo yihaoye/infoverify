@@ -1,0 +1,16 @@
+// Every language must have the same texts.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { HISTORY_COPY } from "../apps/infoverify-chrome-extension/src/history/history_copy.js";
+import { SCORE_COPY } from "../apps/infoverify-chrome-extension/src/card/score_copy.js";
+import { CARD_COPY } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
+
+const keysOf = (value, path = "") => (value && typeof value === "object" && !Array.isArray(value)
+  ? Object.entries(value).flatMap(([key, inner]) => keysOf(inner, `${path}.${key}`))
+  : [path]).sort();
+
+for (const [name, copy] of Object.entries({ HISTORY_COPY, SCORE_COPY, CARD_COPY })) {
+  for (const language of ["es", "ja", "zh"]) {
+    test(`${name} ${language}`, () => assert.deepEqual(keysOf(copy[language]), keysOf(copy.en)));
+  }
+}

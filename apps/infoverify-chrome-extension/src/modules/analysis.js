@@ -2,7 +2,8 @@
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
-import { RELEVANCE_THRESHOLD, scoreRelevance, addSameStory, splitByRelevance, labelStances, markDenials } from "./judgement.js";
+import { RELEVANCE_THRESHOLD, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
+import { markDenials } from "./denial.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { englishHeadlineOf } from "./keywords.js";
@@ -55,6 +56,7 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
   return {
     related: related.length,
     publishers: distinctDomains(related),
+    denyingPublishers: stanceStats(related).contradictDomains,
     filtered,
     labeled,
     denials: labeled ? 0 : stanceStats(related).contradict,

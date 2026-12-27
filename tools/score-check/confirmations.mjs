@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { confirmedDetails } from "../../apps/infoverify-chrome-extension/src/modules/confirmation.js";
 import { findDetails } from "../../apps/infoverify-chrome-extension/src/modules/details.js";
-import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/judgement.js";
+import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/denial.js";
 import { stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
 
 // "$5 trillion" becomes "$8.5 trillion"; years stay.

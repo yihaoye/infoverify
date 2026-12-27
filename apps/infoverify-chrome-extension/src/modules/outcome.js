@@ -3,10 +3,10 @@
 // - "covered" (green): many publishers report it and none is known to deny it. That is
 //   not the same as true.
 // - "disputed" (red): publishers call it false. Never used for a low score.
+// - "mixed" (grey): a few publishers call it false, most do not.
 // - "unclear" (grey): everything else.
 // - "failed" (grey too): nothing was searched, so the coverage is not known.
-import { stanceStats } from "./stance.js";
-import { COVERED } from "./weights.js";
+import { COVERED, DISPUTED_SHARE } from "./weights.js";
 
 const BY_VERDICT = { supported: "covered", contradicted: "disputed", unclear: "unclear" };
 // Reasons given by analysis.js.
@@ -17,8 +17,9 @@ export function outcomeOf({ mode, failed, verdict, evidence = [], coverage, over
   if (mode === "cloud") return evidence.length > 0 ? BY_VERDICT[verdict] : "unclear";
   // Google's results as they came may be about something else.
   if (!coverage.filtered) return "unclear";
-  const related = evidence.filter(({ stance }) => stance !== "irrelevant");
-  if (stanceStats(related).contradict > 0) return "disputed";
+  // Checks saved by earlier versions do not have the number of publishers.
+  const denying = coverage.denyingPublishers ?? evidence.filter(({ stance }) => stance === "contradict").length;
+  if (denying > 0) return denying >= coverage.publishers * DISPUTED_SHARE ? "disputed" : "mixed";
   const isCovered = coverage.publishers >= COVERED.minPublishers && overall >= COVERED.minOverall;
   return isCovered ? "covered" : "unclear";
 }

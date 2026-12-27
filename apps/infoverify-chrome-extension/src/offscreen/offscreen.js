@@ -6,24 +6,34 @@ import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
 import { normalizeResult, errorResult } from "../modules/normalize.js";
 import { runLocalAnalysis } from "../modules/analysis.js";
-import { downloadModels, isModelReady, removeOutdatedFiles } from "../modules/local_models.js";
+import { downloadModels, isModelReady, removeOutdatedFiles, stopWorkers } from "../modules/local_models.js";
 import { runCloudAnalysis } from "../modules/cloud.js";
 
 let idleTimer = 0;
 let activeJobs = 0;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys()]);
   const job = { RUN_CHECK: enqueue, STOP_CHECKS: stop, DOWNLOAD_MODELS: download }[message?.type];
   if (!job) return;
   sendResponse(true);
   void whileActive(() => job(message));
 });
 
+// The background script notices by this connection when the document ends early, for
+// example because memory ran out. That script stops whenever it is idle, which ends the
+// connection too, so it is opened again.
+function stayConnected() {
+  if (activeJobs === 0) return;
+  chrome.runtime.connect({ name: "checks" }).onDisconnect.addListener(stayConnected);
+}
+
 // Closes the document some time after its last job, once the cached searches have
 // expired too, to free the memory.
 async function whileActive(job) {
   window.clearTimeout(idleTimer);
   activeJobs += 1;
+  if (activeJobs === 1) stayConnected();
   try {
     await job();
   } finally {
@@ -88,22 +98,37 @@ function stop({ runIds }) {
   for (const runId of runIds) controllers.get(runId)?.abort();
 }
 
+// Rejects as soon as `signal` is aborted, also when the work itself no longer answers.
+function untilAborted(work, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    if (signal.aborted) abort();
+    signal.addEventListener("abort", abort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
 async function run({ runId, mode, input, settings }, stopped) {
   const signal = AbortSignal.any([stopped, AbortSignal.timeout(MAX_CHECK_MS)]);
   const onUpdate = (change) => {
-    if (!stopped.aborted) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
+    if (!stopped.aborted && !isFinished) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
   };
+  // Work that was given up may still report something.
+  let isFinished = false;
   onUpdate({ stage: "prepare" });
   let result;
   try {
-    const payload = mode === "cloud"
-      ? await runCloudAnalysis(input, settings, signal)
-      : await runLocalAnalysis(input, settings, signal, onUpdate);
-    result = normalizeResult(payload, mode);
+    const work = mode === "cloud"
+      ? runCloudAnalysis(input, settings, signal)
+      : runLocalAnalysis(input, settings, signal, onUpdate);
+    result = normalizeResult(await untilAborted(work, signal), mode);
   } catch (err) {
     if (stopped.aborted) return;
+    // It may be the model that hangs, and the next check needs it.
+    if (signal.aborted) stopWorkers(err);
     reportError("check failed", err, { input, mode });
     result = errorResult({ mode, message: formatError(err), needsSettings: err?.needsSettings });
   }
   onUpdate({ state: "done", result });
+  isFinished = true;
 }

@@ -41,7 +41,7 @@ Cloud AI is **off by default** and only runs when you select Cloud AI mode in Se
 ## Storage
 
 - Extension settings are stored in Chrome sync/local storage. The optional Gemini API key is stored in local storage only (never synced).
-- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 are kept. You can delete one or all of them on the history page, or turn saving off in Settings. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
+- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 are kept. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
 - Downloaded website lists are kept in the browser's cache storage for the extension until you remove the extension.
 - Downloaded model files are kept in the browser's cache storage for the extension until you remove the extension. Turning off support / contradict labels in Settings deletes the model used for them.
 

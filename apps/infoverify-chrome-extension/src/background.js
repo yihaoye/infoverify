@@ -4,7 +4,7 @@
 import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
 import { errorResult } from "./modules/normalize.js";
-import { deleteChecks, findCheck, listLiveChecks, saveFinished, setLive } from "./modules/history.js";
+import { deleteChecks, findCheck, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
 import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
@@ -158,24 +158,75 @@ function updateCheck(runId, change) {
   });
 }
 
+// Checks that this script is still preparing, which the offscreen document does not know yet.
+const starting = new Set();
+
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
 async function startCheck({ runId, input, isPrivate, shown, permission }) {
+  starting.add(runId);
   const mode = await getPreferredAnalysisMode();
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    await setLive({ state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, runId, input, isPrivate });
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, runId, input, isPrivate };
+    await setLive(check);
+    if (!isPrivate && await historyEnabled()) await setPending(check);
   });
 
   // Picks up a model that is missing, e.g. after a failed download.
   void downloadMissingModels();
+  await updateCheck(runId, { tabId: await shown.catch(() => null) });
+  await permission;
+  await runCheck({ runId, mode, input });
+}
+
+async function runCheck({ runId, mode, input }) {
+  starting.add(runId);
   try {
-    await updateCheck(runId, { tabId: await shown });
-    await permission;
     await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, settings: await getCheckSettings(mode) });
   } catch (err) {
     await updateCheck(runId, { state: "done", result: errorResult({ mode, message: formatError(err) }) });
+  } finally {
+    starting.delete(runId);
   }
 }
+
+// ---------- Checks that were cut off ----------
+// By a restart of the browser, or because the offscreen document ended early.
+// One that ends it again and again is given up, so that it does not hold up the others.
+const MAX_RESTARTS = 1;
+
+async function resumeLostChecks() {
+  const known = await chrome.runtime.sendMessage({ type: "LIST_CHECKS" }).catch(() => null) || [];
+  const lost = [];
+  await inOrder(async () => {
+    const live = await listLiveChecks();
+    const liveIds = new Set(live.map(({ runId }) => runId));
+    const beforeRestart = (await listPending()).filter(({ runId }) => !liveIds.has(runId));
+    const isLost = ({ runId, state }) => state !== "done" && !known.includes(runId) && !starting.has(runId);
+    const cutOff = [...beforeRestart, ...live.sort((left, right) => left.startedAt - right.startedAt)].filter(isLost);
+    for (const check of cutOff) {
+      // Those that were only waiting did not cause it.
+      const wasRunning = check.stage && check.stage !== "waiting";
+      const next = { ...check, state: "loading", stage: "waiting", restarts: (check.restarts || 0) + (wasRunning ? 1 : 0) };
+      await setLive(next);
+      starting.add(check.runId);
+      lost.push(next);
+    }
+  });
+  for (const check of lost) {
+    if (check.restarts <= MAX_RESTARTS) {
+      await runCheck(check);
+      continue;
+    }
+    starting.delete(check.runId);
+    await updateCheck(check.runId, { state: "done", result: errorResult({ mode: check.mode, message: formatError("The check ended unexpectedly.") }) });
+  }
+}
+
+chrome.runtime.onConnect.addListener((port) => {
+  // Also ends when its last job is done; nothing is lost then.
+  if (port.name === "checks") port.onDisconnect.addListener(() => void resumeLostChecks());
+});
 
 // With `text`, checks what the user typed on the card, in the same card and in place
 // of the earlier result. With `newRunId`, checks an old text once more and keeps both.
@@ -233,3 +284,6 @@ async function sendToOffscreen(message) {
   await ensureOffscreen();
   if (!(await chrome.runtime.sendMessage(message))) throw new Error("The background page did not start.");
 }
+
+// Every time this script starts, which includes the start of the browser.
+void resumeLostChecks();
