@@ -59,7 +59,6 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
     denyingPublishers: stanceStats(related).contradictDomains,
     filtered,
     labeled,
-    denials: labeled ? 0 : stanceStats(related).contradict,
     reason: news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
     translationPending,
     opinion
