@@ -44,8 +44,8 @@ export const CARD_COPY = {
     getTranslation: "Download translation",
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
-    mark: { progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
-    badge: { publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
+    mark: { part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
+    badge: { publishersOfPart: (count) => `${plural(count, "publisher", "publishers")} for part of this`, publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
   es: {
@@ -79,8 +79,8 @@ export const CARD_COPY = {
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
-    mark: { progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
-    badge: { publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
+    mark: { part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
+    badge: { publishersOfPart: (count) => `${plural(count, "medio", "medios")} sobre una parte`, publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
   ja: {
@@ -114,8 +114,8 @@ export const CARD_COPY = {
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
-    mark: { progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
-    badge: { publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
+    mark: { part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
+    badge: { publishersOfPart: (count) => `一部を ${count} 媒体が報道`, publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
   zh: {
@@ -149,8 +149,8 @@ export const CARD_COPY = {
     getTranslation: "下载翻译",
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
-    mark: { progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
-    badge: { publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
+    mark: { part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
+    badge: { publishersOfPart: (count) => `${count} 家媒体报道了其中一部分`, publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
 };
@@ -256,8 +256,10 @@ function describeScores({ overall_score: overall, rule_scores: scores, score_det
 
 // What was looked up, for the user to correct. Not said for a short selection,
 // which is checked as it stands and is still in view on the page.
-function describeChecked({ checked }, input, runId, copy) {
-  const text = checked || (input.edited ? input.selectionText : "");
+const checkedText = ({ checked }, input) => checked || (input?.edited ? input.selectionText : "");
+
+function describeChecked(result, input, runId, copy) {
+  const text = checkedText(result, input);
   return text ? { ...copy.checked, text, runId } : null;
 }
 
@@ -310,12 +312,12 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
 }
 
 // The result in a few words, for the badge.
-function describeBriefly({ failed, coverage }, outcome, copy, denying) {
+function describeBriefly({ failed, coverage }, outcome, copy, denying, isPart) {
   if (failed) return copy.notFinished;
   if (outcome === "failed") return copy.notSearched;
   if (coverage.related === 0) return coverage.opinion ? copy.opinion : copy.none;
   if (!coverage.filtered) return copy.unfiltered;
-  return denying > 0 ? copy.denied(denying, coverage.publishers) : copy.publishers(coverage.publishers);
+  return denying > 0 ? copy.denied(denying, coverage.publishers) : (isPart ? copy.publishersOfPart : copy.publishers)(coverage.publishers);
 }
 
 // The colour, badge and tooltip of the marked text. The badge has a symbol that says the
@@ -336,12 +338,28 @@ export function buildMark(check, outputLanguage) {
   };
 }
 
-function describeMark({ state, stage, result }, outputLanguage) {
+// The words of the marked text that the result stands for; null for all of them, empty when
+// they are not known. The marked text stays the one that was selected, also when the user
+// had another one checked in its place.
+function excerptsOf(result, input) {
+  if (!checkedText(result, input)) return null;
+  return result.excerpts ?? (input?.edited ? [input.selectionText] : []);
+}
+
+function describeMark({ state, stage, result, input }, outputLanguage) {
   const { mark: copy, badge: badgeCopy } = CARD_COPY[resolveOutputLanguage(outputLanguage)];
   if (state !== "done") return { state: stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);
-  const text = describeBriefly(result, outcome, badgeCopy, result.coverage ? denyingCount(result) : 0);
-  if (outcome !== "covered") return { state: outcome === "disputed" ? outcome : "unclear", badge: outcome === "disputed" ? "!" : "?", text, label: `${text}. ${copy[outcome]}` };
-  const publishers = result.coverage.publishers;
-  return { state: outcome, badge: String(publishers), text, label: copy.covered(publishers) };
+  const excerpts = result.failed ? null : excerptsOf(result, input);
+  const publishers = result.coverage?.publishers;
+  const text = describeBriefly(result, outcome, badgeCopy, result.coverage ? denyingCount(result) : 0, excerpts != null);
+  const isCovered = outcome === "covered";
+  const about = isCovered ? copy.covered(publishers) : `${text}. ${copy[outcome]}`;
+  return {
+    state: ["covered", "disputed"].includes(outcome) ? outcome : "unclear",
+    badge: isCovered ? String(publishers) : outcome === "disputed" ? "!" : "?",
+    text,
+    label: excerpts ? `${copy.part(checkedText(result, input))}\n${about}` : about,
+    excerpts
+  };
 }

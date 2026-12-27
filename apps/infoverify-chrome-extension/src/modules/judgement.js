@@ -45,18 +45,23 @@ function claimParts(text, limit) {
   return unique.sort((left, right) => newsworthiness(right) - newsworthiness(left) || right.length - left.length).slice(0, limit);
 }
 
-// One score per article: its best match with any part of the claim. Fewer `parts` take
-// less time.
-export async function scoreRelevance(claim, items, signal, parts = MAX_CLAIM_PARTS) {
+// The best match of each article with any part of the claim: { score, part }. Fewer
+// `parts` take less time.
+export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
     claimParts(claimFor(claim, item), parts).map((part) => ({ index, pair: [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
-  const scores = items.map(() => -Infinity);
-  pairs.forEach(({ index }, i) => {
-    scores[index] = Math.max(scores[index], logits[i][0]);
+  const matches = items.map(() => ({ score: -Infinity, part: "" }));
+  pairs.forEach(({ index, pair: [part] }, i) => {
+    const [score] = logits[i];
+    if (score > matches[index].score) matches[index] = { score, part };
   });
-  return scores;
+  return matches;
+}
+
+export async function scoreRelevance(claim, items, signal, parts) {
+  return (await matchParts(claim, items, signal, parts)).map(({ score }) => score);
 }
 
 // A long post matches few headlines directly, although several may report its event.

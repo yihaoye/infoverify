@@ -51,13 +51,15 @@ function withSubject(sentence, before, names) {
   return name ? `${name}: ${sentence}` : sentence;
 }
 
-// The sentences that look most like the news, best first: { text, score }.
+// The sentences that look most like the news, best first: { text, sentence, score }.
+// `sentence` is `text` as it stands in the text, without an added name.
 export async function findCandidates(text, hasHeadline, signal) {
   const sentences = splitSentences(text);
   const names = findNames(text);
   const answers = await scorePairs("relevance", sentences.map((sentence) => [NEWS_QUESTION, sentence]), signal);
   return sentences
     .map((sentence, index) => ({
+      sentence,
       text: withSubject(sentence, sentences.slice(Math.max(0, index - SENTENCES_BEFORE), index).join(" "), names),
       score: newsworthiness(sentence) + QUESTION_WEIGHT * answers[index][0]
         - (PERSONAL.test(sentence) ? 1 : 0) - Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence))

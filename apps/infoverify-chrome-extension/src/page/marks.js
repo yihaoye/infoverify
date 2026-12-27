@@ -42,17 +42,25 @@
     @media (prefers-reduced-motion: reduce) { .running { animation: none; } }
   `;
 
-  // How the browser paints the marked text. The dark letters keep it readable on dark
-  // pages too.
-  const MARK_COLORS = { waiting: "#fef9c3", running: "#fde047", covered: "#a7f3c0", disputed: "#fecaca", unclear: "#d5d9e0" };
+  // How the browser paints the marked text: the part that was checked, and paler what
+  // surrounds it. The dark letters keep it readable on dark pages too.
+  const MARK_COLORS = {
+    waiting: "#fef9c3", running: "#fde047",
+    covered: "#86efac", "covered-around": "#dcfce7",
+    disputed: "#fda4af", "disputed-around": "#ffe4e6",
+    unclear: "#c3c9d4", "unclear-around": "#eceef2"
+  };
+  const AROUND = "-around";
   const markSheet = new CSSStyleSheet();
   markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
   // Those of automatic checks have `isAuto`, and `isHidden` until
   // the background script has said how they look.
-  // By run id: { range, text, before, after, state, badge, searchAt, shownAt }. `range` is
-  // null while the text is not on the page, `shownAt` is when its result came into view.
+  // By run id: { range, text, before, after, state, excerpts, parts, badge, searchAt, shownAt }.
+  // `range` is null while the text is not on the page, `shownAt` is when its result came
+  // into view. `excerpts` are the words that were checked, null for the whole text, and
+  // `parts` their ranges.
   const marks = new Map();
 
   const host = document.createElement("div");
@@ -68,8 +76,8 @@
 
   // ---------- Finding the text again ----------
   // Pages such as X take posts out while they are off screen, and put new ones in.
-  function textNodes() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  function textNodes(root = document.body) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     let length = 0;
     while (walker.nextNode() && length < MAX_PAGE_CHARS) {
@@ -79,13 +87,21 @@
     return { nodes, all: nodes.map(({ node }) => node.data).join("") };
   }
 
+  // Where a range is in the text of the page, or null.
+  function placeOf(range, { nodes }) {
+    const first = nodes.find(({ node }) => range.intersectsNode(node) && range.comparePoint(node, node.length) >= 0);
+    if (!first) return null;
+    const start = first.start + (first.node === range.startContainer ? range.startOffset : 0);
+    return { start, end: start + range.toString().length };
+  }
+
   // The text around a range, to recognise the same place later.
   function contextOf(range) {
-    const { nodes, all } = textNodes();
-    const first = nodes.find(({ node }) => range.intersectsNode(node) && range.comparePoint(node, node.length) >= 0);
-    if (!first) return { before: "", after: "" };
-    const start = first.start + (first.node === range.startContainer ? range.startOffset : 0);
-    const end = start + range.toString().length;
+    const page = textNodes();
+    const { all } = page;
+    const place = placeOf(range, page);
+    if (!place) return { before: "", after: "" };
+    const { start, end } = place;
     return { before: all.slice(Math.max(0, start - CONTEXT_CHARS), start), after: all.slice(end, end + CONTEXT_CHARS) };
   }
 
@@ -100,12 +116,30 @@
     return range;
   }
 
-  // For a mark of an earlier visit, of which only the text is known. Spaces and line breaks
-  // may differ. Scripts in the page can hold a copy of the text, so only one that is shown
+  // Finds a text although spaces and line breaks differ.
+  function patternOf(text) {
+    const words = text.trim().split(/\s+/).map((word) => word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
+    return new RegExp(words.join("\\s*"), "gu");
+  }
+
+  // The ranges of the words that were checked, inside the marked text.
+  function findParts({ range, excerpts }) {
+    if (!range || !excerpts?.length) return [];
+    const { commonAncestorContainer: root } = range;
+    const page = textNodes(root.nodeType === Node.TEXT_NODE ? root.parentNode : root);
+    const place = placeOf(range, page);
+    if (!place) return [];
+    const text = page.all.slice(place.start, place.end);
+    return excerpts.flatMap((excerpt) => {
+      const [found] = text.matchAll(patternOf(excerpt));
+      return found ? [rangeOf(place.start + found.index, place.start + found.index + found[0].length, page)] : [];
+    });
+  }
+
+  // For a mark of an earlier visit, of which only the text is known. Scripts in the page can hold a copy of the text, so only one that is shown
   // counts. Of several the first is taken: they say the same.
   function findStored({ stored }, page) {
-    const words = stored.trim().split(/\s+/).map((word) => word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
-    for (const { index, 0: { length } } of page.all.matchAll(new RegExp(words.join("\\s*"), "gu"))) {
+    for (const { index, 0: { length } } of page.all.matchAll(patternOf(stored))) {
       const range = rangeOf(index, index + length, page);
       if (visibleRects(range).length > 0) return range;
     }
@@ -126,10 +160,21 @@
 
   // ---------- Drawing ----------
   function paint() {
-    for (const state of Object.keys(MARK_COLORS)) {
-      const ranges = [...marks.values()].filter((mark) => mark.range && !mark.isHidden && mark.state === state).map((mark) => mark.range);
-      if (ranges.length > 0) CSS.highlights.set(highlightName(state), new Highlight(...ranges));
-      else CSS.highlights.delete(highlightName(state));
+    const ranges = Object.fromEntries(Object.keys(MARK_COLORS).map((name) => [name, []]));
+    for (const { range, isHidden, state, excerpts, parts } of marks.values()) {
+      if (!range || isHidden) continue;
+      ranges[excerpts ? state + AROUND : state].push(range);
+      if (excerpts) ranges[state].push(...parts);
+    }
+    for (const [name, found] of Object.entries(ranges)) {
+      if (found.length === 0) {
+        CSS.highlights.delete(highlightName(name));
+        continue;
+      }
+      const highlight = new Highlight(...found);
+      // Painted over the paler colour of the whole text.
+      highlight.priority = name.endsWith(AROUND) ? 0 : 1;
+      CSS.highlights.set(highlightName(name), highlight);
     }
   }
 
@@ -171,9 +216,10 @@
           continue;
         }
         Object.assign(mark, { stored: "", range, text: range.toString() }, contextOf(range));
-        continue;
+      } else {
+        mark.range = range;
       }
-      mark.range = range;
+      mark.parts = findParts(mark);
     }
     if (changed) paint();
     placeAll();
@@ -193,11 +239,13 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label, isHidden = false, isBrief = false }) {
+  function update(runId, { state, badge, text = "", label, excerpts = null, isHidden = false, isBrief = false }) {
     const mark = marks.get(runId);
     if (!mark) return;
     mark.isHidden = isHidden;
     mark.state = state;
+    mark.excerpts = excerpts;
+    mark.parts = findParts(mark);
     // Opening the card sends the same result again, which is no reason to write it out again.
     const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;
     const [symbolEl, textEl] = mark.badge.children;
