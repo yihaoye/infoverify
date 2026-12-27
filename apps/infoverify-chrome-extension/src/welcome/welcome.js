@@ -3,6 +3,7 @@
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isModelReady } from "../modules/local_models.js";
 import { neededModels } from "../modules/settings.js";
+import { showAutoSettings } from "../auto/auto_settings.js";
 import { WELCOME_COPY } from "./welcome_copy.js";
 
 // Old news that many publishers covered (green on 2026-12-27) and a claim that several have
@@ -63,4 +64,5 @@ byId("steps").append(...copy.steps.map((text) => item(text)));
 byId("colors").append(...Object.entries(copy.colors).map(([outcome, text]) => item(text, outcome)));
 byId("privacy").append(...copy.privacy.map((text) => item(text)));
 byId("samples").append(...SAMPLES.map(sample));
+byId("autoHeading").textContent = await showAutoSettings(byId("auto"), language);
 await showModelState();

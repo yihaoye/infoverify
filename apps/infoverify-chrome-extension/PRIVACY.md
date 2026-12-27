@@ -2,16 +2,25 @@
 
 Last updated: 2026-12-27
 
-InfoVerify is a Chrome extension that analyzes only text you explicitly select.
+InfoVerify is a Chrome extension that analyzes text you explicitly select. If you turn it on, it also analyzes what you read on websites you choose.
 
-InfoVerify does not automatically read page content or run on every website. Its verification action appears only after you select text and invoke the **Fact Check the Info** context-menu action.
+By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the **Fact Check the Info** context-menu action.
+
+### Automatic checks (off by default)
+
+Automatic checks run only on websites you add yourself, in Settings, on the welcome page, or from the menu of the toolbar icon. Chrome asks for access to each of them. On these websites:
+
+- The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.
+- At most one check starts every 15 seconds and 40 in an hour.
+- Results that found something are saved in your history like other checks; the others are kept in memory until the browser closes.
+- They never run in incognito windows, in Cloud AI mode, or on other websites. Removing a website stops them and gives its access back.
 
 The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows.
 
 ## Data we process
 
 When you use the extension, we may process:
-- the text you select on a page
+- the text you select on a page, and paragraphs you read on websites you added for automatic checks
 - the current page URL and title as context for the selected text
 
 ## Where data is processed
@@ -36,7 +45,7 @@ Cloud AI is **off by default** and only runs when you select Cloud AI mode in Se
 
 - We do not sell personal data.
 - We do not use your data for ad targeting.
-- We do not intentionally collect browsing history beyond the pages you actively ask the extension to analyze.
+- We do not intentionally collect browsing history beyond the pages you actively ask the extension to analyze and the websites you add for automatic checks.
 
 ## Storage
 

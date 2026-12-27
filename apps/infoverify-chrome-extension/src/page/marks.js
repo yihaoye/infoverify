@@ -49,6 +49,7 @@
   markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
+  // Those of automatic checks have `isAuto`, and `isQuiet` as long as they are not shown.
   // By run id: { range, text, before, after, state, badge, searchAt, shownAt }. `range` is
   // null while the text is not on the page, `shownAt` is when its result came into view.
   const marks = new Map();
@@ -108,7 +109,7 @@
   // ---------- Drawing ----------
   function paint() {
     for (const state of Object.keys(MARK_COLORS)) {
-      const ranges = [...marks.values()].filter((mark) => mark.range && mark.state === state).map((mark) => mark.range);
+      const ranges = [...marks.values()].filter((mark) => mark.range && !mark.isQuiet && mark.state === state).map((mark) => mark.range);
       if (ranges.length > 0) CSS.highlights.set(highlightName(state), new Highlight(...ranges));
       else CSS.highlights.delete(highlightName(state));
     }
@@ -119,7 +120,7 @@
   // At the upper right corner of the last line.
   function place(mark) {
     const { range, badge } = mark;
-    const rect = range && visibleRects(range).at(-1);
+    const rect = range && !mark.isQuiet && visibleRects(range).at(-1);
     const isShown = rect && rect.top > -20 && rect.top < innerHeight + 20;
     badge.style.display = isShown ? "" : "none";
     if (!isShown) return;
@@ -165,9 +166,11 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label }) {
+  function update(runId, { state, badge, text = "", label, isQuiet = false, isBrief = false, focus = [] }) {
     const mark = marks.get(runId);
     if (!mark) return;
+    if (mark.isAuto && mark.isQuiet && !isQuiet) narrow(mark, focus);
+    mark.isQuiet = isQuiet;
     mark.state = state;
     // Opening the card sends the same result again, which is no reason to write it out again.
     const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;
@@ -177,7 +180,7 @@
     symbolEl.className = text.includes(badge) ? "symbol replaced" : "symbol";
     textEl.textContent = text;
     if (isNew) {
-      mark.badge.className = text ? `${state} open` : state;
+      mark.badge.className = text && !isBrief ? `${state} open` : state;
       mark.badge.dataset.text = text;
       mark.shownAt = null;
     }
@@ -185,6 +188,68 @@
     mark.badge.setAttribute("aria-label", label);
     paint();
     place(mark);
+  }
+
+  const overlap = (one, other) => one.compareBoundaryPoints(Range.START_TO_END, other) > 0 && one.compareBoundaryPoints(Range.END_TO_START, other) < 0;
+
+  function add(runId, range, more = {}) {
+    const badge = document.createElement("button");
+    badge.type = "button";
+    badge.append(document.createElement("span"), document.createElement("span"));
+    badge.lastChild.className = "text";
+    badge.addEventListener("click", () => openCard(runId));
+    root.append(badge);
+    marks.set(runId, { range, text: range.toString(), ...contextOf(range), badge, ...more });
+    if (!host.isConnected) document.documentElement.append(host);
+    update(runId, { state: "waiting", badge: "…", label: "InfoVerify", isQuiet: Boolean(more.isQuiet) });
+  }
+
+  // For the paragraph `range` of an automatic check. Shows nothing until something was found.
+  function startQuietly(runId, range) {
+    if ([...marks.values()].some((mark) => mark.range && overlap(mark.range, range))) return;
+    add(runId, range.cloneRange(), { isAuto: true, isQuiet: true });
+    // It may be an earlier check of the same text, which is finished.
+    chrome.runtime.sendMessage({ type: "CARD_READY", runId }).catch(() => {});
+  }
+
+  // Leaves only the sentence that was checked, when it is in the paragraph.
+  function narrow(mark, sentences) {
+    if (!mark.range) return;
+    for (const sentence of sentences) {
+      // A name may have been put in front: "OpenAI: It has confirmed the breach."
+      for (const text of [sentence, sentence.replace(/^[^:]{1,60}: /, "")]) {
+        const words = text.replace(/[.\s]+$/, "").split(/\s+/).map((word) => word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
+        const found = new RegExp(`${words.join("\\s+")}[.!?。！？]?["”’]?`, "u").exec(mark.text);
+        if (!found) continue;
+        mark.range = partOf(mark.range, found.index, found.index + found[0].length);
+        Object.assign(mark, { text: mark.range.toString() }, contextOf(mark.range));
+        return;
+      }
+    }
+  }
+
+  // The characters `from` to `to` of the text of `range`.
+  function partOf(range, from, to) {
+    const part = range.cloneRange();
+    const rootNode = range.commonAncestorContainer;
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+    let passed = 0;
+    let isStarted = false;
+    for (let node = rootNode.nodeType === Node.TEXT_NODE ? rootNode : walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      const first = node === range.startContainer ? range.startOffset : 0;
+      const length = (node === range.endContainer ? range.endOffset : node.length) - first;
+      if (!isStarted && passed + length > from) {
+        part.setStart(node, first + from - passed);
+        isStarted = true;
+      }
+      if (passed + length >= to) {
+        part.setEnd(node, first + to - passed);
+        break;
+      }
+      passed += length;
+    }
+    return part;
   }
 
   // Marks the selected text. Where that is not possible, as in a text field, a PDF or an
@@ -199,18 +264,10 @@
     }
     // The same text once more: the new check takes the place of the old one.
     for (const [id, mark] of marks) {
-      if (mark.range && mark.range.compareBoundaryPoints(Range.START_TO_END, range) > 0 && mark.range.compareBoundaryPoints(Range.END_TO_START, range) < 0) remove(id);
+      if (mark.range && overlap(mark.range, range)) remove(id);
     }
-    const badge = document.createElement("button");
-    badge.type = "button";
-    badge.append(document.createElement("span"), document.createElement("span"));
-    badge.lastChild.className = "text";
-    badge.addEventListener("click", () => openCard(runId));
-    root.append(badge);
-    marks.set(runId, { range, text, ...contextOf(range), badge });
-    if (!host.isConnected) document.documentElement.append(host);
     globalThis.infoverifyCard.close();
-    update(runId, { state: "waiting", badge: "…", label: "InfoVerify" });
+    add(runId, range);
     // The selection would hide the mark.
     selection.removeAllRanges();
   }
@@ -227,7 +284,7 @@
   function onClick(event) {
     if (event.button !== 0 || !getSelection().isCollapsed || event.target === host || event.target.closest?.(CONTROLS)) return;
     const isInside = ({ left, right, top, bottom }) => event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
-    const hit = [...marks].find(([, { range }]) => range && range.intersectsNode(event.target) && visibleRects(range).some(isInside));
+    const hit = [...marks].find(([, { range, isQuiet }]) => range && !isQuiet && range.intersectsNode(event.target) && visibleRects(range).some(isInside));
     if (!hit) return;
     event.preventDefault();
     event.stopPropagation();
@@ -257,5 +314,5 @@
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== markSheet);
   }
 
-  globalThis.infoverifyMarks = { start, isAlive, destroy };
+  globalThis.infoverifyMarks = { start, startQuietly, isAlive, destroy };
 })();

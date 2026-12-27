@@ -33,14 +33,23 @@
     <section class="card">
       <h1>InfoVerify Privacy Policy</h1>
       <div class="meta">Last updated: December 27, 2026</div>
-      <p>InfoVerify is a Chrome extension that analyzes only text you explicitly select.</p>
-      <p>InfoVerify does not automatically read page content or run on every website. Its verification action appears only after you select text and invoke the <strong>Fact Check the Info</strong> context-menu action.</p>
+      <p>InfoVerify is a Chrome extension that analyzes text you explicitly select. If you turn it on, it also analyzes what you read on websites you choose.</p>
+      <p>By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the <strong>Fact Check the Info</strong> context-menu action.</p>
       <p>The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows.</p>
+
+      <h2>Automatic Checks (Off by Default)</h2>
+      <p>Automatic checks run only on websites you add yourself, in Settings, on the welcome page, or from the menu of the toolbar icon. Chrome asks for access to each of them. On these websites:</p>
+      <ul>
+        <li>The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.</li>
+        <li>At most one check starts every 15 seconds and 40 in an hour.</li>
+        <li>Results that found something are saved in your history like other checks; the others are kept in memory until the browser closes.</li>
+        <li>They never run in incognito windows, in Cloud AI mode, or on other websites. Removing a website stops them and gives its access back.</li>
+      </ul>
 
       <h2>Data We Process</h2>
       <p>When you use the extension, we may process:</p>
       <ul>
-        <li>the text you select on a page</li>
+        <li>the text you select on a page, and paragraphs you read on websites you added for automatic checks</li>
         <li>the current page URL and title as context for the selected text</li>
       </ul>
 
@@ -67,7 +76,7 @@
       <ul>
         <li>We do not sell personal data.</li>
         <li>We do not use your data for ad targeting.</li>
-        <li>We do not intentionally collect browsing history beyond the pages you actively ask the extension to analyze.</li>
+        <li>We do not intentionally collect browsing history beyond the pages you actively ask the extension to analyze and the websites you add for automatic checks.</li>
       </ul>
 
       <h2>Storage</h2>

@@ -37,6 +37,12 @@
       #colors li::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: #94a3b8; }
       #colors .covered::before { background: #22a35a; }
       #colors .disputed::before { background: #e11d48; }
+      #auto .help { margin-top: 8px; color: var(--muted); }
+      .autoForm { display: flex; gap: 8px; margin-top: 14px; }
+      #auto input { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+      .autoForm input { flex: 1; min-width: 0; }
+      .row, .autoSeconds { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+      .autoSeconds input { width: 80px; }
       #more { margin-top: 32px; }
     </style>
   </head>
@@ -51,6 +57,8 @@
     <div id="samples" lang="en"></div>
     <h2 id="colorsHeading"></h2>
     <ul id="colors"></ul>
+    <h2 id="autoHeading"></h2>
+    <div id="auto"></div>
     <h2 id="privacyHeading"></h2>
     <ul id="privacy"></ul>
     <p id="more" class="muted"></p>

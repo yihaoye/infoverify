@@ -1,0 +1,30 @@
+// ---------- Which paragraph is worth a check ----------
+// By what they say, on this device: nothing is searched for the others.
+import { newsworthiness } from "../modules/facts.js";
+import { countContentWords, splitSentences } from "../modules/keywords.js";
+
+const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+// "Guitar Center is where I bought my first guitar": nothing the news would report.
+const PERSONAL = /\b(?:I|me|[Mm]y|mine|[Ww]e|us|[Oo]ur|[Yy]ou|[Yy]our)\b(?!\.)/;
+const MIN_CONTENT_WORDS = 4;
+// Set on paragraphs of real articles, see tools/auto-check/README.md.
+export const MIN_WORTH = 3;
+// The middle of the window decides only between similar ones.
+const POSITION_WEIGHT = 1;
+
+function worthOf(sentence) {
+  const missing = HAN.test(sentence) ? 0 : Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence));
+  return newsworthiness(sentence) - (PERSONAL.test(sentence) ? 1 : 0) - missing;
+}
+
+// That of its best sentence, wherever it is.
+export const worthOfText = (text) => Math.max(-Infinity, ...splitSentences(text).map(worthOf));
+
+// `skip`: the indexes of those with nothing to look up. `best`: the index of the one to
+// check, or -1.
+export function choose(paragraphs) {
+  const rated = paragraphs.map(({ text, position = 0 }, index) => ({ index, worth: worthOfText(text), position }));
+  const worthy = rated.filter(({ worth }) => worth >= MIN_WORTH);
+  const [best] = worthy.sort((left, right) => right.worth + POSITION_WEIGHT * right.position - left.worth - POSITION_WEIGHT * left.position);
+  return { skip: rated.filter(({ worth }) => worth < MIN_WORTH).map(({ index }) => index), best: best?.index ?? -1 };
+}
