@@ -2,7 +2,7 @@
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
-import { RELEVANCE_THRESHOLD, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
+import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { markDenials } from "./denial.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
@@ -13,6 +13,7 @@ import { scoreByRules } from "./scoring.js";
 import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidence } from "./evidence.js";
+import { findExcerpts } from "./excerpts.js";
 
 // Most related articles listed and counted; the search returns more candidates
 // than that so the relevance filter has something to choose from.
@@ -21,13 +22,16 @@ const MAX_RELATED = 8;
 const MAX_UNFILTERED = 6;
 
 // Keeps the articles about the claim. `filtered` is false when the model is not
-// downloaded or failed; Google's top results are then returned as they are.
+// downloaded or failed; Google's top results are then returned as they are. `part` of an
+// article is the part of the claim that it matches, if it matches any directly.
 async function filterArticles(claim, items, signal) {
   const unfiltered = { related: items.slice(0, MAX_UNFILTERED), offTopic: [], filtered: false };
   if (!(await isModelReady("relevance"))) return { ...unfiltered, reason: "needsDownload" };
   try {
-    const scores = await addSameStory(claim, items, await scoreRelevance(claim, items, signal), signal);
-    const { related, offTopic } = splitByRelevance(items, scores);
+    const matches = await matchParts(claim, items, signal);
+    const scores = await addSameStory(claim, items, matches.map(({ score }) => score), signal);
+    const matched = items.map((item, index) => ({ ...item, part: matches[index].score >= RELEVANCE_THRESHOLD ? matches[index].part : "" }));
+    const { related, offTopic } = splitByRelevance(matched, scores);
     return { related: related.slice(0, MAX_RELATED), offTopic, filtered: true };
   } catch (err) {
     if (signal?.aborted) throw err;
@@ -80,6 +84,13 @@ function describeChecked(original, facts, statement) {
   return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
 }
 
+// The parts of a long text that were checked: { text, sentence }, as compared with the
+// articles and as it stands in the text. null when the text was checked as a whole.
+function checkedParts(original, claim, chosen) {
+  if (chosen) return chosen.map(({ text, sentence = text }) => ({ text, sentence }));
+  return isLongText(original) ? claim.original.split("\n").map((text) => ({ text, sentence: text })) : null;
+}
+
 // Six sentences with eight articles each: comparing every part of them would take long.
 const PARTS_FOR_CHOICE = 1;
 
@@ -130,6 +141,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   onUpdate({ stage: "filtering" });
   let claim = claimFromFacts(original, english, found);
   let statement = null;
+  let parts = checkedParts(original, claim);
   let filtered = null;
   if (choosing) {
     // Shown while the point is still being looked for, so only direct matches.
@@ -144,6 +156,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
       if (enough || again.related.length >= early.related.length) {
         claim = { original: text, english: text };
+        parts = checkedParts(original, claim, chosen);
         news = added;
         filtered = again;
       } else {
@@ -168,6 +181,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     reputation,
     facts: found.facts?.map((fact) => fact.text) ?? null,
     checked: describeChecked(original, found.topic, statement),
+    excerpts: parts && findExcerpts(original, parts, related),
     overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query

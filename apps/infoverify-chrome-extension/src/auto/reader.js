@@ -36,7 +36,8 @@
   let address = location.href;
   // By text, because pages such as X take paragraphs out and put them in again.
   const seconds = new Map();
-  const finished = new Set();
+  // Until when each is not offered again.
+  const finished = new Map();
 
   const events = new AbortController();
   const { signal } = events;
@@ -121,7 +122,7 @@
     const read = [];
     for (const paragraph of paragraphs) {
       const { text } = paragraph;
-      if (finished.has(text)) continue;
+      if (Date.now() < finished.get(text)) continue;
       const position = positionOf(paragraph);
       if (position == null) {
         seconds.delete(text);
@@ -134,17 +135,17 @@
   }
 
   // The answer: `skip` lists those with nothing to look up, `check` is the one that is
-  // checked now, `waitMs` says when to ask again, `stop` that this website was removed.
+  // checked now and `validMs` for how long that counts, `waitMs` says when to ask again, `stop` that this website was removed.
   async function offer(read) {
     isAsking = true;
     try {
       const answer = await chrome.runtime.sendMessage({ type: "AUTO_READ", paragraphs: read.map(({ text, position }) => ({ text, position })) });
       if (!answer || answer.stop) return stop();
       settings.seconds = answer.seconds;
-      for (const index of answer.skip) finished.add(read[index].text);
+      for (const index of answer.skip) finished.set(read[index].text, Infinity);
       if (answer.check) {
         const { text, range } = read[answer.check.index];
-        finished.add(text);
+        finished.set(text, Date.now() + answer.check.validMs);
         globalThis.infoverifyMarks.startQuietly(answer.check.runId, range);
       }
       askAgainAt = Date.now() + answer.waitMs;
