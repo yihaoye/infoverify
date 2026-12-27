@@ -352,13 +352,14 @@ export function buildMark(check, outputLanguage) {
   const { isAuto, state, result } = check;
   if (!isAuto) return mark;
   // Pale all the time, because nobody asked for it.
-  if (state !== "done") return { ...mark, state: "waiting", isQuiet: false };
+  if (state !== "done") return { ...mark, state: "waiting" };
+  // A single denial may be about something else, so it is not shown in red.
+  const isWorth = isWorthInterrupting(result);
   return {
     ...mark,
+    ...(!isWorth && mark.state === "disputed" ? { state: "unclear", badge: "?" } : {}),
     // Those that deny it are what a reader should not miss; the rest shows its text on hover.
-    isBrief: outcomeOf(result) === "covered" || !isWorthInterrupting(result),
-    // Found little: a faint badge, so that the reader can still see what was checked.
-    isQuiet: !isWorthInterrupting(result),
+    isBrief: !isWorth || outcomeOf(result) === "covered",
     focus: result.checked ? result.checked.split("\n").flatMap(splitSentences) : []
   };
 }

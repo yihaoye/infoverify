@@ -4,16 +4,19 @@
 import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
 import { errorResult } from "./modules/normalize.js";
-import { deleteChecks, findCheck, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
+import { deleteChecks, findCheck, listChecks, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
 import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
 import { answerReader, noteFinished, noteModelReady, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
-import { isWorthInterrupting } from "./modules/outcome.js";
+import { isCurrent } from "./modules/outcome.js";
+import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
+import { buildImageView } from "./ocr/image_view.js";
 
 const MENU_ID_VERIFY = "infoverify.verifySelection";
+const MENU_ID_IMAGE = "infoverify.verifyImage";
 const MENU_ID_SITE = "infoverify.toggleSite";
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const HISTORY_PATH = "src/history/history.html";
@@ -24,6 +27,11 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     id: MENU_ID_VERIFY,
     title: "Fact Check the Info",
     contexts: ["selection"]
+  });
+  chrome.contextMenus.create({
+    id: MENU_ID_IMAGE,
+    title: "Fact Check the Text in This Image",
+    contexts: ["image"]
   });
   // In the menu of the toolbar icon.
   chrome.contextMenus.create({
@@ -55,6 +63,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_ID_SITE) void toggleSite(tab?.url);
+  if (info.menuItemId === MENU_ID_IMAGE && tab?.id && info.srcUrl) void startImage(info, tab);
   if (!tab?.id || info.menuItemId !== MENU_ID_VERIFY || !info.selectionText?.trim()) return;
 
   // Granted when the extension is installed, and then Chrome asks nothing. The user can
@@ -79,7 +88,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  const answer = { AUTO_START: startReader, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
+  const answer = { AUTO_START: startReading, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
   if (answer) {
     void answer(sender).then(respond, () => respond(null));
     return true;
@@ -87,6 +96,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type === "CHECK_UPDATE") void updateCheck(message.runId, message.change);
   if (message?.type === "CARD_READY") void showStoredCheck(message.runId, sender);
   if (message?.type === "CHECK_AGAIN") void checkAgain(message, sender);
+  if (message?.type === "IMAGE_UPDATE") void updateImage(message.runId, message.change);
+  if (message?.type === "CHECK_IMAGE_TEXT") void checkImageText(message, sender);
   if (message?.type === "DELETE_CHECKS") void removeChecks(message.runIds);
   if (message?.type === "OPEN_SETTINGS") void chrome.runtime.openOptionsPage();
   if (message?.type === "DOWNLOAD_MISSING_MODELS") void downloadMissingModels();
@@ -135,6 +146,39 @@ async function markOwnText(tabId, runId) {
   if (!(await chrome.tabs.sendMessage(tabId, { type: "MARK_SELECTION", runId }))) throw new Error("This page has no marks.");
 }
 
+// Chrome lets the extension back into a tab after a reload, until it shows another website,
+// and into the websites with automatic checks at any time. Elsewhere it does not say the
+// address, and nothing happens.
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  // Some pages change their address without loading a new page.
+  if (tab.url && (change.status === "complete" || change.url)) void restoreMarks(tab);
+});
+
+const pageOf = (url) => String(url || "").split("#")[0];
+
+// Puts the marks of earlier checks back on their texts. An edited text is not on the page.
+async function restoreMarks(tab) {
+  const page = pageOf(tab.url);
+  if (!/^https?:/.test(page)) return;
+  const checks = (await listChecks()).filter((check) => !check.input.edited && pageOf(check.input.url) === page && Boolean(check.isPrivate) === tab.incognito && isCurrent(check));
+  if (checks.length === 0) return;
+  const language = await getPreferredOutputLanguage();
+  const marks = checks.map((check) => ({ runId: check.runId, text: check.input.selectionText, isAuto: Boolean(check.isAuto), view: buildMark(check, language) }));
+  const target = { tabId: tab.id };
+  try {
+    await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"] });
+    await chrome.scripting.executeScript({ target, func: (list) => globalThis.infoverifyMarks.restore(list), args: [marks] });
+  } catch {
+    // The tab went on to another page, or Chrome does not allow it here.
+  }
+}
+
+// Before the page has loaded completely, which can take long.
+function startReading(sender) {
+  if (sender.tab) void restoreMarks(sender.tab);
+  return startReader(sender);
+}
+
 async function openCardWindow(runId) {
   await chrome.windows.create({ url: `src/card/window.html?run=${runId}`, type: "popup", width: 400, height: 560 });
 }
@@ -159,7 +203,9 @@ async function updateCard(check) {
 async function showStoredCheck(runId, sender) {
   const check = await findCheck(runId);
   const tabId = pageTabOf(sender);
+  const image = check ? null : await findImage(runId);
   if (check) await updateCard({ ...check, tabId });
+  else if (image) await showImage({ ...image, tabId });
   else await tellPages({ type: "CHECKS_GONE", runIds: [runId] }, tabId);
 }
 
@@ -184,9 +230,7 @@ function updateCheck(runId, change) {
     const next = { ...current, ...change };
     if (next.state === "done") {
       delete next.found;
-      // Most automatic checks find little, which would push the others out of the history.
-      const isWorthKeeping = !next.isAuto || isWorthInterrupting(next.result);
-      const keep = isWorthKeeping && !next.isPrivate && await historyEnabled();
+      const keep = !next.isPrivate && await historyEnabled();
       if (next.isAuto) await noteFinished(next.result);
       await saveFinished(next, keep);
       const translationPending = next.result.coverage?.translationPending;
@@ -235,6 +279,99 @@ async function runCheck({ runId, mode, input }) {
   }
 }
 
+// ---------- Text in images ----------
+// Only on request, never for automatic checks. The user confirms the text that was read,
+// and that text is then checked like any other.
+async function startImage(info, tab) {
+  const runId = crypto.randomUUID();
+  // The image first: the card could cover it.
+  const image = await getImage(info, tab).catch(() => null);
+  let tabId = tab.id;
+  starting.add(runId);
+  try {
+    await inOrder(() => setImage({
+      runId, startedAt: Date.now(), ...(image ? { state: "reading", stage: "reading" } : { state: "failed", failure: "access" }), isPart: Boolean(image?.isPart),
+      input: { url: tab.url || "", title: tab.title || "" }, isPrivate: tab.incognito, tabId
+    }));
+    await openCardNearImage(tab.id, runId, info).catch(async () => {
+      tabId = null;
+      await updateImage(runId, { tabId });
+      await openCardWindow(runId);
+    });
+    if (image) await sendToOffscreen({ type: "READ_IMAGE", runId, image });
+  } catch (err) {
+    console.error("[InfoVerify] image", err);
+    await updateImage(runId, { state: "failed", failure: "read" });
+  } finally {
+    starting.delete(runId);
+  }
+}
+
+// { dataUrl, crop, isPart }, or null. Needs no access to the website of the image: where
+// that does not let the page read it, a picture of the visible page is used.
+async function getImage({ srcUrl, frameId = 0 }, { id: tabId, windowId }) {
+  const target = { tabId, frameIds: [frameId] };
+  await chrome.scripting.executeScript({ target, files: ["src/page/image.js"], injectImmediately: true });
+  const [{ result }] = await chrome.scripting.executeScript({ target, func: (url) => globalThis.infoverifyImage.read(url), args: [srcUrl], injectImmediately: true });
+  if (result.dataUrl) return { dataUrl: result.dataUrl, crop: null, isPart: false };
+  const { part, viewWidth } = result;
+  // Where an embedded frame is on the page is not known.
+  if (frameId !== 0 || !part || part.width < 1 || part.height < 1) return null;
+  // The user may have gone to another tab meanwhile.
+  if (!(await chrome.tabs.get(tabId)).active) return null;
+  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: "png" });
+  return { dataUrl, crop: { ...part, viewWidth }, isPart: !part.isWhole };
+}
+
+async function openCardNearImage(tabId, runId, { srcUrl, frameId }) {
+  const target = { tabId };
+  await chrome.scripting.executeScript({ target, files: ["src/card/card.js"], injectImmediately: true });
+  await chrome.scripting.executeScript({
+    target,
+    func: (id, url) => globalThis.infoverifyCard.open({ runId: id, near: url && globalThis.infoverifyImage.find(url) }),
+    args: [runId, frameId ? "" : srcUrl],
+    injectImmediately: true
+  });
+}
+
+async function showImage(image) {
+  await tellPages({ type: "CARD_VIEW", runId: image.runId, view: buildImageView(image, await getPreferredOutputLanguage()) }, image.tabId);
+}
+
+function updateImage(runId, change) {
+  return inOrder(async () => {
+    const image = await findImage(runId);
+    if (!image) return;
+    const next = { ...image, ...change };
+    await setImage(next);
+    await showImage(next);
+  });
+}
+
+async function checkImageText({ runId, text }, sender) {
+  const selectionText = String(text || "").trim();
+  let image = null;
+  // Taken out in order, so that a second click finds nothing.
+  await inOrder(async () => {
+    image = await findImage(runId);
+    await removeImage(runId);
+  });
+  if (!image || !selectionText) return;
+  await startCheck({
+    runId,
+    // Like a text the user typed, it is not in the page's own text.
+    input: { ...image.input, selectionText, edited: true },
+    isPrivate: image.isPrivate,
+    shown: Promise.resolve(pageTabOf(sender)),
+    permission: Promise.resolve()
+  });
+}
+
+async function failLostImages(known) {
+  const lost = (await listImages()).filter(({ runId, state }) => state === "reading" && !known.includes(runId) && !starting.has(runId));
+  for (const { runId } of lost) await updateImage(runId, { state: "failed", failure: "read" });
+}
+
 // ---------- Checks that were cut off ----------
 // By a restart of the browser, or because the offscreen document ended early.
 // One that ends it again and again is given up, so that it does not hold up the others.
@@ -242,6 +379,7 @@ const MAX_RESTARTS = 1;
 
 async function resumeLostChecks() {
   const known = await chrome.runtime.sendMessage({ type: "LIST_CHECKS" }).catch(() => null) || [];
+  await failLostImages(known);
   const lost = [];
   await inOrder(async () => {
     const live = await listLiveChecks();

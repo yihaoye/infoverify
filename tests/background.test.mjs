@@ -25,6 +25,7 @@ function fakeArea(stored) {
 let version = 0;
 async function startBackground({ session = {}, local = {}, running = [] }) {
   const requests = [];
+  const inputs = [];
   const chrome = {
     runtime: {
       onInstalled: event(), onStartup: event(), onMessage: event(), onConnect: event(),
@@ -33,6 +34,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
       sendMessage: async (message) => {
         if (message.type === "LIST_CHECKS") return running;
         if (message.type === "RUN_CHECK") requests.push(message.runId);
+        if (message.type === "RUN_CHECK") inputs.push(message.input);
         return true;
       }
     },
@@ -40,7 +42,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
     action: { onClicked: event() },
     contextMenus: { onClicked: event(), create() {} },
     permissions: { contains: async () => true, onRemoved: event() },
-    tabs: { sendMessage: async () => {}, query: async () => [] },
+    tabs: { onUpdated: event(), sendMessage: async () => {}, query: async () => [] },
     scripting: { getRegisteredContentScripts: async () => [], executeScript: async () => [] },
     offscreen: { createDocument: async () => {} }
   };
@@ -48,7 +50,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
   version += 1;
   await import(`../apps/infoverify-chrome-extension/src/background.js?${version}`);
   await settle();
-  return { chrome, requests };
+  return { chrome, requests, inputs };
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
@@ -129,4 +131,58 @@ test("a text on the welcome page is marked there, and the page does not count as
   assert.deepEqual(sent, [[7, "MARK_SELECTION"]]);
   const [{ input }] = Object.values(chrome.storage.session.stored);
   assert.deepEqual(input, { selectionText: "A text", url: "", title: "" });
+});
+
+const image = (runId, more = {}) => ({ runId, state: "ready", text: "Read text", input: { url: "https://example.com/", title: "" }, startedAt: 1, ...more });
+const card = { tab: { id: 7 }, url: "https://example.com/" };
+
+test("text of an image is checked once the user confirms it, and only once", async () => {
+  const { chrome, inputs } = await startBackground({ session: { "image:a": image("a") } });
+  assert.deepEqual(inputs, []);
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: " Corrected text " }, card, () => {});
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: " Corrected text " }, card, () => {});
+  await settle();
+  assert.deepEqual(inputs, [{ url: "https://example.com/", title: "", selectionText: "Corrected text", edited: true }]);
+  assert.equal(chrome.storage.session.stored["image:a"], undefined);
+});
+
+test("text of an image from an incognito window is not saved", async () => {
+  const { chrome } = await startBackground({ session: { "image:a": image("a", { isPrivate: true }) } });
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: "Text" }, card, () => {});
+  await settle();
+  assert.equal(chrome.storage.session.stored["check:a"].isPrivate, true);
+  assert.deepEqual(Object.keys(chrome.storage.local.stored), []);
+});
+
+test("an image whose reading was cut off is reported as failed", async () => {
+  const { chrome } = await startBackground({ session: { "image:a": image("a", { state: "reading" }), "image:b": image("b", { state: "reading" }) }, running: ["b"] });
+  assert.equal(chrome.storage.session.stored["image:a"].state, "failed");
+  assert.equal(chrome.storage.session.stored["image:b"].state, "reading");
+});
+
+test("after a reload, the marks of the checks of that page come back", async () => {
+  const url = "https://news.example/a";
+  const done = (runId, more = {}) => check(runId, { state: "done", startedAt: Date.now(), input: { selectionText: runId, url, title: "" }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 } }, ...more });
+  const twoDaysAgo = Date.now() - 48 * 60 * 60 * 1000;
+  const { chrome } = await startBackground({
+    local: {
+      "check:a": done("a"),
+      "check:other": done("other", { input: { selectionText: "other", url: "https://news.example/b", title: "" } }),
+      "check:old": done("old", { startedAt: twoDaysAgo }),
+      "check:oldAuto": done("oldAuto", { startedAt: twoDaysAgo, isAuto: true })
+    },
+    session: { "check:secret": done("secret", { isPrivate: true }) }
+  });
+  const restored = async (tab, change = { status: "complete" }) => {
+    let list = null;
+    chrome.scripting.executeScript = async ({ args }) => void (list = args?.[0] ?? list);
+    chrome.tabs.onUpdated.emit(1, change, { id: 1, incognito: false, ...tab });
+    await settle();
+    return list && list.map(({ runId }) => runId).sort();
+  };
+  assert.deepEqual(await restored({ url: `${url}#top` }), ["a", "old"]);
+  assert.deepEqual(await restored({ url, incognito: true }), ["secret"]);
+  // Chrome does not say the address of a page that the extension has no access to.
+  assert.equal(await restored({}), null);
+  assert.equal(await restored({ url }, { status: "loading" }), null);
 });

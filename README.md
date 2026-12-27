@@ -23,6 +23,7 @@ Chrome 插件（开发者模式加载）在这里：
 ## 评测工具
 在 `tools/` 下，各目录的 README 或脚本开头写了用法：
 - `fact-eval`：挑事实的规则，以及写核查句的模型
+- `ocr-eval`：识别图片文字的模型
 - `score-check`：真实说法的得分
 - `site-ratings`：更新内置的网站评级
 - `stance-eval`：筛选和支持/反对标签模型

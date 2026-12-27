@@ -7,14 +7,15 @@ import { formatError } from "../modules/utils.js";
 import { normalizeResult, errorResult } from "../modules/normalize.js";
 import { runLocalAnalysis } from "../modules/analysis.js";
 import { downloadModels, isModelReady, removeOutdatedFiles, stopWorkers } from "../modules/local_models.js";
+import { listImagesInWork, readImageText } from "../ocr/image_jobs.js";
 import { runCloudAnalysis } from "../modules/cloud.js";
 
 let idleTimer = 0;
 let activeJobs = 0;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys()]);
-  const job = { RUN_CHECK: enqueue, STOP_CHECKS: stop, DOWNLOAD_MODELS: download }[message?.type];
+  if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys(), ...listImagesInWork()]);
+  const job = { RUN_CHECK: enqueue, STOP_CHECKS: stop, DOWNLOAD_MODELS: download, READ_IMAGE: readImageText }[message?.type];
   if (!job) return;
   sendResponse(true);
   void whileActive(() => job(message));

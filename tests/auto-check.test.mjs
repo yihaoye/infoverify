@@ -33,15 +33,15 @@ test("the paragraph with the news is chosen, wherever it is", () => {
 
 test("nothing is chosen from small talk", () => assert.deepEqual(choose([{ text: CHAT, position: 1 }]), { skip: [0], best: -1 }));
 
-test("only results worth seeing are shown", () => {
+test("grey unless many report it or several deny it", () => {
   const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
   const running = buildMark({ isAuto: true, state: "loading", stage: "news" }, "en");
-  assert.deepEqual([running.state, running.isQuiet], ["waiting", false]);
-  assert.equal(markOf({ publishers: 2, related: 2 }).isQuiet, true);
-  assert.equal(markOf({ reason: "newsFailed" }).isQuiet, true);
-  assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).isQuiet, false);
-  assert.equal(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }).isQuiet, false);
-  assert.equal(markOf({ publishers: 1, related: 1, denyingPublishers: 1 }).isQuiet, true);
+  assert.equal(running.state, "waiting");
+  assert.equal(markOf({ publishers: 2, related: 2 }).state, "unclear");
+  assert.equal(markOf({ reason: "newsFailed" }).state, "unclear");
+  assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).state, "covered");
+  assert.equal(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }).state, "disputed");
+  assert.equal(markOf({ publishers: 1, related: 1, denyingPublishers: 1 }).state, "unclear");
   assert.deepEqual(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6, checked: "One is here. Two is there." }).focus, ["One is here.", "Two is there."]);
 });
 
@@ -103,10 +103,23 @@ test("the same text is not searched again", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   const { check: { runId } } = await read([NEWS]);
   context.mock.timers.tick(60_000);
-  // It had found nothing and was not kept.
+  // The user deleted it.
   assert.deepEqual((await read([NEWS])).skip, [0]);
-  chrome.storage.local.stored[`check:${runId}`] = { runId };
+  chrome.storage.local.stored[`check:${runId}`] = { runId, startedAt: Date.now(), input: { selectionText: NEWS } };
   assert.equal((await read([NEWS])).check.runId, runId);
+  assert.equal(started.length, 1);
+});
+
+test("a result from before a restart of the browser is used again, one that found little only for a day", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  const old = (more = {}) => ({ runId: "old", isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...more }, overall_score: 0.6 } });
+  chrome.storage.local.stored["check:old"] = old();
+  assert.equal((await read([NEWS])).check.runId, "old");
+  context.mock.timers.tick(25 * 60 * 60 * 1000);
+  chrome.storage.local.stored["check:old"] = old({ publishers: 8 });
+  assert.equal((await read([NEWS])).check.runId, "old");
+  chrome.storage.local.stored["check:old"] = old();
+  assert.notEqual((await read([NEWS])).check.runId, "old");
   assert.equal(started.length, 1);
 });
 

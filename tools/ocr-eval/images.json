@@ -1,0 +1,376 @@
+{
+ "about": "Images to test reading text on. \"text\" lists what must be read, without interface labels. Real ones are downloaded from Hugging Face and are not in the repository, because their license is unclear; \"rendered\" ones are drawn by run.mjs. Transcribed by Claude, not reviewed; the captions of the hateful_memes ones come from that dataset (only ones it marks as not hateful).",
+ "images": [
+  {
+   "id": "1glpzrz",
+   "kind": "screenshot",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1glpzrz.jpeg",
+   "text": [
+    "we never have the money to do it right but somehow we always have the fucking money to do it twice"
+   ]
+  },
+  {
+   "id": "1gwytik",
+   "kind": "screenshot",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gwytik.jpeg",
+   "text": [
+    "“Artificial Intelligence” is just an algorithm with a marketing department."
+   ]
+  },
+  {
+   "id": "1gxkxt4",
+   "kind": "screenshot",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gxkxt4.jpeg",
+   "text": [
+    "the GL in OpenGL stands for \"Good Luck\" because youre going to need it"
+   ]
+  },
+  {
+   "id": "1glpzjr",
+   "kind": "screenshot",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1glpzjr.png",
+   "text": [
+    "Rule #1: always colour match your IDE.",
+    "Oh my god will people please stop critiquing the code, I did not ask, and it's not even actual code that has ever been run."
+   ]
+  },
+  {
+   "id": "1gvpgny",
+   "kind": "screenshot",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gvpgny.jpeg",
+   "text": [
+    "Young Chinese are 'too fat and masturbate too much to pass army fitness tests'",
+    "77% of young Americans too fat, mentally ill, on drugs and more to join military, Pentagon study finds"
+   ]
+  },
+  {
+   "id": "1gif8wt",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gif8wt.jpeg",
+   "text": [
+    "NY, I am afraid to leave my house, rent and groceries are too expensive. Please help!",
+    "Sorry, best we can do is kill the cute squirrel who likes to wear hats."
+   ]
+  },
+  {
+   "id": "1gjcpq5",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gjcpq5.jpeg",
+   "text": [
+    "People who were around for the dot-com bubble explosion watching all the AI startups",
+    "Hey, I've seen this one!"
+   ]
+  },
+  {
+   "id": "1gjqt4j",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gjqt4j.png",
+   "text": [
+    "When you remember that US election day is on the 5th of November....",
+    "People shouldn't be afraid of their government",
+    "Governments should be afraid of their people"
+   ]
+  },
+  {
+   "id": "1gk725z",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gk725z.jpeg",
+   "text": [
+    "Me 12 hours ahead in Asia knowing the US Presidential Election Results but not telling Americans"
+   ]
+  },
+  {
+   "id": "1gkgm97",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gkgm97.jpeg",
+   "text": [
+    "U.S media covering elections, with advanced analysis and data science predictions",
+    "My country's media announcing the winner 2 days before the election starts"
+   ]
+  },
+  {
+   "id": "1gn84gc",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gn84gc.jpeg",
+   "text": [
+    "HAS THE CHANCE TO END WORLD HUNGER",
+    "GIVES POOR KIDS MONKEY CHEWED BREAD"
+   ]
+  },
+  {
+   "id": "1gnwid0",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gnwid0.jpeg",
+   "text": [
+    "GENTLEMEN, IT IS WITH GREAT PLEASURE TO INFORM YOU THAT",
+    "I'VE JUST PUSHED MY FIRST API KEY TO GITHUB TODAY"
+   ]
+  },
+  {
+   "id": "1gr6ohh",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gr6ohh.jpeg",
+   "text": [
+    "Info Wars about to get shut down",
+    "The Onion"
+   ]
+  },
+  {
+   "id": "1gv0ld4",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1gv0ld4.png",
+   "text": [
+    "\"I got that promotion at work!\"",
+    "\"That's great! I'm so proud that I have a daughter with a successful career who can still make time to visit me.\""
+   ]
+  },
+  {
+   "id": "1h0gu6o",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1h0gu6o.jpeg",
+   "text": [
+    "Me learning English for 10 years and only now finding out that 12AM means midnight and not noon"
+   ]
+  },
+  {
+   "id": "1h056ir",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1h056ir.jpeg",
+   "text": [
+    "Back in my day...",
+    "The algorithm awarded people for making high quality content"
+   ]
+  },
+  {
+   "id": "1h0bas7",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/Lautarosuarez/photo-memes-reddit/resolve/main/1h0bas7.jpeg",
+   "text": [
+    "My grandma, providing all her personal information and bank details",
+    "Scammer"
+   ]
+  },
+  {
+   "id": "87034",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/87034.png",
+   "text": [
+    "you don't need a parachute to go skydiving twice",
+    "you need a parachute to go skydiving twice"
+   ]
+  },
+  {
+   "id": "59806",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/59806.png",
+   "text": [
+    "on tuesday, november 3, 2020, we make america great again",
+    "by voting this nightmare out of office!"
+   ]
+  },
+  {
+   "id": "12045",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/12045.png",
+   "text": [
+    "learn to hunt.",
+    "it's a valuable skill"
+   ]
+  },
+  {
+   "id": "59206",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/59206.png",
+   "text": [
+    "traveling through chimney"
+   ]
+  },
+  {
+   "id": "35487",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/35487.png",
+   "text": [
+    "randomly deciding to bake something"
+   ]
+  },
+  {
+   "id": "37160",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/37160.png",
+   "text": [
+    "best gamer ever",
+    "6 million kills, 1 death\""
+   ]
+  },
+  {
+   "id": "19243",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/19243.png",
+   "text": [
+    "surprise!!",
+    "wait, where is everyone?"
+   ]
+  },
+  {
+   "id": "64125",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/64125.png",
+   "text": [
+    "ooof. that's gotta hurt"
+   ]
+  },
+  {
+   "id": "39076",
+   "kind": "meme",
+   "url": "https://huggingface.co/datasets/neuralcatcher/hateful_memes/resolve/main/img/39076.png",
+   "text": [
+    "playing with the monkeys in thailand"
+   ]
+  },
+  {
+   "id": "x-ford",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "Ford is having a rough winter. The company told dealers this week that it is recalling more than 700,000 cars. Two people have already died from carbon monoxide that leaked into the cabin. It says owners will get a letter in January."
+   ]
+  },
+  {
+   "id": "x-vulcan",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "ULA had been waiting for this day for months, and thousands of people lined the beaches of Florida to watch. Its Vulcan rocket lifted off on time. A few minutes later it was gone. Forty Amazon satellites were on board, and none of them survived."
+   ],
+   "dark": true
+  },
+  {
+   "id": "x-ryanair",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "I have flown with Ryanair for ten years and never had a problem. Then I got an email on Friday. It has confirmed that hackers got into its systems. The names and passport numbers of 500,000 customers were taken."
+   ],
+   "width": 360,
+   "quality": 50
+  },
+  {
+   "id": "news-eiffel-fire",
+   "kind": "rendered",
+   "layout": "article",
+   "text": [
+    "The Eiffel Tower caught fire in January 2024.",
+    "Videos that have been viewed millions of times on TikTok since the weekend appear to show thick smoke and flames around one of the most famous landmarks in Paris. According to the people sharing them, the Eiffel Tower caught fire in January 2024 and tourists had to be evacuated."
+   ]
+  },
+  {
+   "id": "news-nvidia-5t",
+   "kind": "rendered",
+   "layout": "article",
+   "text": [
+    "Nvidia became the first company to reach a $5 trillion market value.",
+    "In a sign of how much money investors are pouring into artificial intelligence, the chip designer led by Jensen Huang has just passed another milestone on Wall Street, with Nvidia becoming the first company to reach a $5 trillion market value only months after it crossed $4 trillion."
+   ],
+   "dark": true,
+   "quality": 40
+  },
+  {
+   "id": "news-nvidia-h20",
+   "kind": "rendered",
+   "layout": "article",
+   "text": [
+    "Nvidia has been cleared to resume selling H20 chips to China.",
+    "After weeks of lobbying in Washington and a meeting between its chief executive and the president, Nvidia says it has been cleared by the US government to resume selling its H20 artificial intelligence chips to customers in China, which had been blocked since April."
+   ],
+   "zoom": 0.6
+  },
+  {
+   "id": "news-serif-dark",
+   "kind": "rendered",
+   "layout": "headline",
+   "text": [
+    "Ford recalls more than 700,000 cars after two deaths from carbon monoxide leaks"
+   ],
+   "dark": true
+  },
+  {
+   "id": "news-photo",
+   "kind": "rendered",
+   "layout": "overlay",
+   "text": [
+    "ULA's Vulcan rocket failed and destroyed 40 Amazon satellites"
+   ]
+  },
+  {
+   "id": "news-small",
+   "kind": "rendered",
+   "layout": "headline",
+   "text": [
+    "Ryanair confirmed a data breach affecting 500,000 customers"
+   ],
+   "zoom": 0.45,
+   "quality": 60
+  },
+  {
+   "id": "tilted",
+   "kind": "rendered",
+   "layout": "headline",
+   "text": [
+    "Nvidia has been cleared to resume selling H20 chips to China"
+   ],
+   "tilt": 4
+  },
+  {
+   "id": "long-start",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs.",
+    "Tyson Foods started in Arkansas in the 1930s, when John Tyson drove chickens to Chicago during the Depression. Today it sells about a fifth of all the beef, pork and chicken eaten in the United States. The headquarters are still in Springdale, and the family still controls most of the votes.",
+    "Beef has become a luxury in many kitchens. A pound of ground beef costs more than it ever has, and restaurants have made their burgers smaller. Shoppers have moved to chicken, which is good for one half of the company and bad for the other. Barbecue places in Texas have raised their prices twice this year.",
+    "Ranchers have had several dry years. When there is no grass, they sell the cows they would normally keep for breeding, and it takes years to rebuild a herd. The number of cattle in the country is at its lowest level since the 1950s, and nobody expects it to recover quickly."
+   ],
+   "key": "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs."
+  },
+  {
+   "id": "long-middle",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "Tyson Foods started in Arkansas in the 1930s, when John Tyson drove chickens to Chicago during the Depression. Today it sells about a fifth of all the beef, pork and chicken eaten in the United States. The headquarters are still in Springdale, and the family still controls most of the votes.",
+    "Beef has become a luxury in many kitchens. A pound of ground beef costs more than it ever has, and restaurants have made their burgers smaller. Shoppers have moved to chicken, which is good for one half of the company and bad for the other. Barbecue places in Texas have raised their prices twice this year.",
+    "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs.",
+    "Ranchers have had several dry years. When there is no grass, they sell the cows they would normally keep for breeding, and it takes years to rebuild a herd. The number of cattle in the country is at its lowest level since the 1950s, and nobody expects it to recover quickly."
+   ],
+   "key": "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs."
+  },
+  {
+   "id": "long-end",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "Tyson Foods started in Arkansas in the 1930s, when John Tyson drove chickens to Chicago during the Depression. Today it sells about a fifth of all the beef, pork and chicken eaten in the United States. The headquarters are still in Springdale, and the family still controls most of the votes.",
+    "Beef has become a luxury in many kitchens. A pound of ground beef costs more than it ever has, and restaurants have made their burgers smaller. Shoppers have moved to chicken, which is good for one half of the company and bad for the other. Barbecue places in Texas have raised their prices twice this year.",
+    "Ranchers have had several dry years. When there is no grass, they sell the cows they would normally keep for breeding, and it takes years to rebuild a herd. The number of cattle in the country is at its lowest level since the 1950s, and nobody expects it to recover quickly.",
+    "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs."
+   ],
+   "key": "Now the shortage has reached the factories. Tyson Foods is shutting down one of its beef plants because there are not enough cattle to keep it running. Thousands of workers will lose their jobs."
+  },
+  {
+   "id": "zh-post",
+   "kind": "rendered",
+   "layout": "post",
+   "text": [
+    "气象部门今天发布暴雨红色预警，预计未来24小时降雨量将超过200毫米，全市中小学停课一天。"
+   ]
+  },
+  {
+   "id": "zh-overlay",
+   "kind": "rendered",
+   "layout": "overlay",
+   "text": [
+    "网传某地明天开始停水三天，自来水公司回应：消息不实"
+   ]
+  }
+ ]
+}
