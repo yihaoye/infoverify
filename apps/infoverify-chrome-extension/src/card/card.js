@@ -170,7 +170,9 @@
   const closeButton = element("button", "close", "×");
   closeButton.addEventListener("click", close);
   const header = element("header");
-  header.append(element("span", "", "InfoVerify"), closeButton);
+  // The history page shows a check in a frame, which has nothing to close.
+  const isFramed = windowRunId && window !== top;
+  header.append(element("span", "", "InfoVerify"), ...(isFramed ? [] : [closeButton]));
   const body = element("div");
   body.setAttribute("aria-live", "polite");
   card.append(header, body);
@@ -184,7 +186,7 @@
       try {
         chrome.runtime.sendMessage({ type: "OPEN_SETTINGS" }).catch(() => {});
       } catch {}
-      close();
+      if (!isFramed) close();
     });
     return button;
   }
@@ -365,14 +367,13 @@
   function onMessage(message) {
     if (windowRunId && message?.runId !== windowRunId) return;
     if (message?.type === "CARD_VIEW") render(message.view);
-    if (message?.type === "CARD_CLOSE") close();
   }
 
   chrome.runtime.onMessage.addListener(onMessage);
   addEventListener("scroll", follow, { capture: true, passive: true, signal });
   addEventListener("resize", place, { signal });
   addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || isFramed) return;
     event.stopPropagation();
     close();
   }, { capture: true, signal });
