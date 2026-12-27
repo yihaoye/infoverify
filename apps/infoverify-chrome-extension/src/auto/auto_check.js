@@ -4,7 +4,7 @@
 import { findCheck, listLiveChecks } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { getPreferredAnalysisMode } from "../modules/settings.js";
-import { addSite, findSite, getAutoSettings, removeSite, requestAccess, siteOf } from "./sites.js";
+import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
 
 // One check needs up to ten searches.
@@ -47,7 +47,14 @@ async function settingsFor({ tab }) {
   return isOn ? { seconds } : { stop: true };
 }
 
-export const startReader = settingsFor;
+// Says on the icon that it is running, or why it is not: otherwise nobody could tell.
+export async function startReader(sender) {
+  const settings = await settingsFor(sender);
+  const { tab } = sender;
+  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("relevance") ? "on" : "download");
+  else if (tab && await getPreferredAnalysisMode() === "cloud") await showOnIcon(tab.id, "cloud");
+  return settings;
+}
 
 function waitFor({ started, pausedUntil }, now) {
   const recent = started.filter((time) => now - time < HOUR_MS);
@@ -62,7 +69,10 @@ function waitFor({ started, pausedUntil }, now) {
 // `start` begins a check: { runId, input, tabId }.
 export async function answerReader(sender, paragraphs, start) {
   const settings = await settingsFor(sender);
-  if (settings.stop) return settings;
+  if (settings.stop) {
+    if (sender.tab) await showOnIcon(sender.tab.id, "off");
+    return settings;
+  }
   return inOrder(() => answer(sender.tab, paragraphs, settings, start));
 }
 
@@ -82,10 +92,15 @@ async function answer(tab, paragraphs, settings, start) {
 
   const now = Date.now();
   const waitMs = waitFor(state, now);
-  if (waitMs > 0) return { ...reply, waitMs };
+  if (waitMs > 0) {
+    if (state.pausedUntil > now) await showOnIcon(tab.id, "paused");
+    return { ...reply, waitMs };
+  }
   // The user's own checks go first, and without the filter every result would be grey.
   const isBusy = (await listLiveChecks()).some((check) => check.state !== "done");
-  if (isBusy || !(await isModelReady("relevance"))) return { ...reply, waitMs: MIN_GAP_MS / 5 };
+  const isReady = await isModelReady("relevance");
+  if (!isReady) await showOnIcon(tab.id, "download");
+  if (isBusy || !isReady) return { ...reply, waitMs: MIN_GAP_MS / 5 };
 
   const runId = crypto.randomUUID();
   state.started = [...state.started.filter((time) => now - time < HOUR_MS), now];
@@ -98,15 +113,46 @@ async function answer(tab, paragraphs, settings, start) {
   return { ...reply, check: { index: best, runId }, waitMs: MIN_GAP_MS };
 }
 
+// ---------- The toolbar icon ----------
+const ICON_STATES = {
+  on: { text: "on", title: "automatic checks are on for this website. Nothing on this page was checked yet" },
+  download: { text: "↓", title: "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
+  paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
+  cloud: { text: "off", title: "automatic checks do not run in Cloud AI mode" },
+  off: { text: "", title: "your checks" }
+};
+
+async function writeOnIcon(tabId, text, title) {
+  await Promise.all([
+    chrome.action.setBadgeBackgroundColor({ tabId, color: "#55617a" }),
+    chrome.action.setBadgeText({ tabId, text }),
+    chrome.action.setTitle({ tabId, title: `InfoVerify: ${title}` })
+  ]).catch(() => {});
+}
+
+// Pages that were waiting for the model.
+export async function noteModelReady() {
+  const { sites } = await getAutoSettings();
+  if (sites.length === 0) return;
+  const tabs = await chrome.tabs.query({ url: sites.map(patternOf) });
+  await Promise.all(tabs.map((tab) => startReader({ tab })));
+}
+
+const countShown = async (tabId) => Number(await chrome.action.getBadgeText({ tabId }).catch(() => "")) || 0;
+
+// A number that is there already stays.
+async function showOnIcon(tabId, name) {
+  const { text, title } = ICON_STATES[name];
+  const count = name === "off" ? 0 : await countShown(tabId);
+  if (count === 0) await writeOnIcon(tabId, text, title);
+  else if (name !== "on") await writeOnIcon(tabId, String(count), title);
+}
+
 // How many paragraphs of this page were checked. Otherwise a page on which nothing was
 // found would look as if nothing had happened. Chrome clears it with the next page.
 async function countOnIcon(tabId) {
-  const count = (Number(await chrome.action.getBadgeText({ tabId })) || 0) + 1;
-  await Promise.all([
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#55617a" }),
-    chrome.action.setBadgeText({ tabId, text: String(count) }),
-    chrome.action.setTitle({ tabId, title: `InfoVerify: ${count} paragraph${count === 1 ? "" : "s"} of this page checked automatically` })
-  ]).catch(() => {});
+  const count = await countShown(tabId) + 1;
+  await writeOnIcon(tabId, String(count), `${count} paragraph${count === 1 ? "" : "s"} of this page checked automatically`);
 }
 
 export async function noteFinished({ coverage }) {

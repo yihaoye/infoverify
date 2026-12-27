@@ -9,7 +9,7 @@ import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
-import { answerReader, noteFinished, startReader, toggleSite } from "./auto/auto_check.js";
+import { answerReader, noteFinished, noteModelReady, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { isWorthInterrupting } from "./modules/outcome.js";
 import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
@@ -126,6 +126,7 @@ async function downloadMissingModels() {
 // `download`: { state: "running" | "done" | "failed", percent }, shown in Settings.
 async function onModelDownload(download) {
   await chrome.storage.session.set({ modelDownload: download });
+  if (download.state === "done") await noteModelReady();
   // The labels may have been turned off while their model was downloading.
   if (download.state === "done" && !(await stanceLabelsEnabled())) await deleteModel("stance");
 }
