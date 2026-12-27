@@ -58,7 +58,7 @@ async function keepUntilClosed(check) {
 export async function saveFinished(check, keep) {
   if (!keep) return keepUntilClosed(check);
   // The tab is gone after a restart, and its id may then belong to another one.
-  const { cardTab, stage, isPrivate, ...saved } = check;
+  const { tabId, stage, isPrivate, ...saved } = check;
   try {
     await chrome.storage.local.set({ [keyOf(check.runId)]: saved });
   } catch (err) {

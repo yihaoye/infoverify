@@ -1,9 +1,9 @@
 // ---------- Card next to the selected text ----------
-// Injected into the page on right-click only. It reads where the selection is and
-// nothing else, and lives in a closed shadow root, so the page can neither style
-// it nor read the results.
+// Injected into the page on right-click only, together with marks.js, which opens it. It
+// reads where the text is and nothing else, and lives in a closed shadow root, so the
+// page can neither style it nor read the results.
 (() => {
-  // Chosen again on the same page: start over at the new selection.
+  // Drawn by an earlier right-click, maybe before the extension was updated.
   globalThis.infoverifyCard?.close();
 
   // Set in the small window that stands in for pages where no card can be drawn.
@@ -107,291 +107,299 @@
     return node;
   }
 
-  // ---------- Position ----------
-  const selection = getSelection();
-  // Cloned, because the selection itself goes away with the next click.
-  const range = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null;
-  // Text fields, PDFs and embedded frames keep their selection to themselves.
-  const focused = document.activeElement === document.body ? null : document.activeElement;
+  // Shows the check `runId` next to the text in `range`. Without one it goes next to the
+  // focused field, or to a corner of the page.
+  function open({ runId, range = null }) {
+    globalThis.infoverifyCard.close();
 
-  function anchorRect() {
-    for (const target of [range, focused]) {
-      const rect = target?.getBoundingClientRect();
-      if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+    // ---------- Position ----------
+    // Text fields, PDFs and embedded frames keep their selection to themselves.
+    const focused = document.activeElement === document.body ? null : document.activeElement;
+
+    function anchorRect() {
+      for (const target of [range, focused]) {
+        const rect = target?.getBoundingClientRect();
+        if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+      }
+      return null;
     }
-    return null;
-  }
 
-  const host = element("div");
-  // Inline and important, so that no style of the page applies.
-  host.style.cssText = "all: initial !important; display: block !important; position: fixed !important; z-index: 2147483647 !important;";
-  const setPosition = (left, top) => {
-    host.style.setProperty("left", `${left}px`, "important");
-    host.style.setProperty("top", `${top}px`, "important");
-  };
-  const clamp = (value, max) => Math.max(MARGIN, Math.min(value, max));
+    const host = element("div");
+    // Inline and important, so that no style of the page applies.
+    host.style.cssText = "all: initial !important; display: block !important; position: fixed !important; z-index: 2147483647 !important;";
+    const setPosition = (left, top) => {
+      host.style.setProperty("left", `${left}px`, "important");
+      host.style.setProperty("top", `${top}px`, "important");
+    };
+    const clamp = (value, max) => Math.max(MARGIN, Math.min(value, max));
 
-  let offset = null;
+    let offset = null;
 
-  // Below the text, or above it when there is more room, and always on screen.
-  function place() {
-    if (windowRunId) return;
-    const { width, height } = host.getBoundingClientRect();
-    const viewWidth = document.documentElement.clientWidth || innerWidth;
-    const rect = anchorRect();
-    if (!rect) {
-      offset = null;
-      setPosition(viewWidth - width - MARGIN, MARGIN);
-      return;
+    // Below the text, or above it when there is more room, and always on screen.
+    function place() {
+      if (windowRunId) return;
+      const { width, height } = host.getBoundingClientRect();
+      const viewWidth = document.documentElement.clientWidth || innerWidth;
+      const rect = anchorRect();
+      if (!rect) {
+        offset = null;
+        setPosition(viewWidth - width - MARGIN, MARGIN);
+        return;
+      }
+      const needed = Math.max(height, EXPECTED_HEIGHT) + GAP + MARGIN;
+      const below = innerHeight - rect.bottom >= needed || rect.top < needed;
+      const left = clamp(rect.left, viewWidth - width - MARGIN);
+      const top = clamp(below ? rect.bottom + GAP : rect.top - GAP - height, innerHeight - height - MARGIN);
+      offset = { left: left - rect.left, top: top - rect.top };
+      setPosition(left, top);
     }
-    const needed = Math.max(height, EXPECTED_HEIGHT) + GAP + MARGIN;
-    const below = innerHeight - rect.bottom >= needed || rect.top < needed;
-    const left = clamp(rect.left, viewWidth - width - MARGIN);
-    const top = clamp(below ? rect.bottom + GAP : rect.top - GAP - height, innerHeight - height - MARGIN);
-    offset = { left: left - rect.left, top: top - rect.top };
-    setPosition(left, top);
-  }
 
-  // Scrolls along with the text.
-  function follow() {
-    const rect = offset && anchorRect();
-    if (rect) setPosition(rect.left + offset.left, rect.top + offset.top);
-  }
+    // Scrolls along with the text.
+    function follow() {
+      const rect = offset && anchorRect();
+      if (rect) setPosition(rect.left + offset.left, rect.top + offset.top);
+    }
 
-  // ---------- Content ----------
-  const root = host.attachShadow({ mode: "closed" });
-  // Unlike a <style> element, this is not subject to the page's security policy.
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(STYLES);
-  root.adoptedStyleSheets = [sheet];
-  const card = element("div", windowRunId ? "card window" : "card");
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-label", "InfoVerify");
-  const closeButton = element("button", "close", "×");
-  closeButton.addEventListener("click", close);
-  const header = element("header");
-  // The history page shows a check in a frame, which has nothing to close.
-  const isFramed = windowRunId && window !== top;
-  header.append(element("span", "", "InfoVerify"), ...(isFramed ? [] : [closeButton]));
-  const body = element("div");
-  body.setAttribute("aria-live", "polite");
-  card.append(header, body);
-  root.append(card);
+    // ---------- Content ----------
+    const root = host.attachShadow({ mode: "closed" });
+    // Unlike a <style> element, this is not subject to the page's security policy.
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(STYLES);
+    root.adoptedStyleSheets = [sheet];
+    const card = element("div", windowRunId ? "card window" : "card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", "InfoVerify");
+    const closeButton = element("button", "close", "×");
+    closeButton.addEventListener("click", close);
+    const header = element("header");
+    // The history page shows a check in a frame, which has nothing to close.
+    const isFramed = windowRunId && window !== top;
+    header.append(element("span", "", "InfoVerify"), ...(isFramed ? [] : [closeButton]));
+    const body = element("div");
+    body.setAttribute("aria-live", "polite");
+    card.append(header, body);
+    root.append(card);
 
-  // Every action so far leads to Settings.
-  function actionButton(label) {
-    const button = element("button", "primary", label);
-    button.addEventListener("click", () => {
-      // Fails only when the extension was updated or removed after the card opened.
-      try {
-        chrome.runtime.sendMessage({ type: "OPEN_SETTINGS" }).catch(() => {});
-      } catch {}
-      if (!isFramed) close();
-    });
-    return button;
-  }
-
-  // What was looked up. "Edit" turns it into a field, and sending that checks again.
-  function checkedPart({ label, edit, submit, question, text, runId }) {
-    const part = element("div", "checked");
-    const shown = element("p");
-    shown.append(element("b", "", `${label}: `), text);
-    const editButton = element("button", "link", edit);
-    part.append(shown, editButton);
-    editButton.addEventListener("click", () => {
-      const form = element("form");
-      const field = element("label", "edit", question);
-      const input = element("textarea");
-      input.rows = 3;
-      input.value = text;
-      field.append(input);
-      form.append(field, element("button", "submit", submit));
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!input.value.trim()) return;
+    // Every action so far leads to Settings.
+    function actionButton(label) {
+      const button = element("button", "primary", label);
+      button.addEventListener("click", () => {
+        // Fails only when the extension was updated or removed after the card opened.
         try {
-          chrome.runtime.sendMessage({ type: "CHECK_AGAIN", runId, text: input.value }).catch(() => {});
-        } catch {
-          close();
-        }
+          chrome.runtime.sendMessage({ type: "OPEN_SETTINGS" }).catch(() => {});
+        } catch {}
+        if (!isFramed) close();
       });
-      input.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-        event.preventDefault();
-        form.requestSubmit();
+      return button;
+    }
+
+    // What was looked up. "Edit" turns it into a field, and sending that checks again.
+    function checkedPart({ label, edit, submit, question, text, runId }) {
+      const part = element("div", "checked");
+      const shown = element("p");
+      shown.append(element("b", "", `${label}: `), text);
+      const editButton = element("button", "link", edit);
+      part.append(shown, editButton);
+      editButton.addEventListener("click", () => {
+        const form = element("form");
+        const field = element("label", "edit", question);
+        const input = element("textarea");
+        input.rows = 3;
+        input.value = text;
+        field.append(input);
+        form.append(field, element("button", "submit", submit));
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!input.value.trim()) return;
+          try {
+            chrome.runtime.sendMessage({ type: "CHECK_AGAIN", runId, text: input.value }).catch(() => {});
+          } catch {
+            close();
+          }
+        });
+        input.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+          event.preventDefault();
+          form.requestSubmit();
+        });
+        part.replaceWith(form);
+        input.focus();
+        place();
       });
-      part.replaceWith(form);
-      input.focus();
+      return part;
+    }
+
+    // Without a usable address it stays plain text.
+    function outsideLink(text, url) {
+      const link = element("a", "", text);
+      if (url) link.href = url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      return link;
+    }
+
+    function itemList(items) {
+      const list = element("ul");
+      for (const item of items) {
+        const link = outsideLink(item.title, item.url);
+        const byline = element("div", "byline");
+        if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
+        byline.append(item.byline);
+        const row = element("li");
+        row.append(link, byline);
+        list.append(row);
+      }
+      return list;
+    }
+
+    // A row that opens. Opening one closes the others, which keeps the card short.
+    function foldedRow(...summaryParts) {
+      const row = element("details");
+      row.name = "rows";
+      const summary = element("summary");
+      summary.append(...summaryParts);
+      row.append(summary);
+      row.addEventListener("toggle", place);
+      return row;
+    }
+
+    // What a score is made of: points that add up, or each one's own score.
+    function reasonList(reasons) {
+      const list = element("dl");
+      for (const { text, url, points, value: ownScore } of reasons) {
+        const reason = element("dt", "", url ? "" : text);
+        if (url) reason.append(outsideLink(text, url));
+        const signed = points < 0 ? `−${-points}` : `+${points}`;
+        list.append(reason, element("dd", points < 0 ? "minus" : "", ownScore == null ? signed : String(ownScore)));
+      }
+      return list;
+    }
+
+    // `label` stands in for the value of a rule without a score.
+    function ruleRow({ id, name, label, about, value, reasons = [], groups = [], quotes }, items) {
+      const bar = element("span", "bar");
+      const fill = element("i");
+      fill.style.width = `${value}%`;
+      bar.append(fill);
+      const row = label
+        ? foldedRow(element("span", "", name), element("span", "unscored", label))
+        : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
+      row.append(element("p", "about", about));
+      if (reasons.length) row.append(reasonList(reasons));
+      for (const { heading, notes, reasons: own = [] } of groups) {
+        row.append(element("p", "group", heading));
+        if (own.length) row.append(reasonList(own));
+        row.append(...notes.filter(Boolean).map((note) => element("p", "about", note)));
+      }
+      if (quotes) {
+        const texts = element("ul", "quotes");
+        texts.append(...quotes.texts.map((text) => element("li", "", text)));
+        row.append(element("p", "group", quotes.heading), texts);
+      }
+      // The articles are what the cross-validation score is based on.
+      if (id === "cross_validation" && items.length) row.append(itemList(items));
+      return row;
+    }
+
+    function articlesRow({ label, related, unrelated, unrelatedLabel, query }) {
+      const row = foldedRow(element("span", "", label), element("span"), element("span", "number", String(related.length + unrelated.length)));
+      if (related.length) row.append(itemList(related));
+      if (unrelated.length) row.append(element("p", "group", `${unrelatedLabel} (${unrelated.length})`), itemList(unrelated));
+      if (query) row.append(element("p", "query", query));
+      return row;
+    }
+
+    function scoreParts(score, items) {
+      const overall = element("div", "score");
+      const value = element("div", "value", String(score.value));
+      value.append(element("small", "", "/100"));
+      const text = element("div");
+      text.append(element("strong", "", score.label), element("p", "", score.note));
+      overall.append(value, text);
+      return [overall, score.rules.map((rule) => ruleRow(rule, items))];
+    }
+
+    let finished = false;
+
+    function render(view) {
+      finished = !view.loading;
+      card.lang = view.language;
+      closeButton.setAttribute("aria-label", view.closeLabel);
+      const title = element("div", "title");
+      if (view.loading) title.append(element("span", "spinner"));
+      title.append(element("span", "", view.title));
+      const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
+      if (view.checked) parts.push(checkedPart(view.checked));
+      const rows = [];
+      if (view.score?.rules) {
+        const [overall, rules] = scoreParts(view.score, view.items);
+        parts.push(overall);
+        rows.push(...rules);
+      } else {
+        if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
+        if (view.items?.length) parts.push(itemList(view.items));
+      }
+      if (view.articles?.related.length || view.articles?.unrelated.length) rows.push(articlesRow(view.articles));
+      if (rows.length) {
+        const list = element("div", "rules");
+        list.append(...rows);
+        parts.push(list);
+      }
+      if (view.action) {
+        const footer = element("footer");
+        footer.append(actionButton(view.action));
+        parts.push(footer);
+      }
+      body.replaceChildren(...parts);
       place();
-    });
-    return part;
-  }
-
-  // Without a usable address it stays plain text.
-  function outsideLink(text, url) {
-    const link = element("a", "", text);
-    if (url) link.href = url;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    return link;
-  }
-
-  function itemList(items) {
-    const list = element("ul");
-    for (const item of items) {
-      const link = outsideLink(item.title, item.url);
-      const byline = element("div", "byline");
-      if (item.tag) byline.append(element("span", `tag ${item.stance}`, item.tag), item.byline ? " · " : "");
-      byline.append(item.byline);
-      const row = element("li");
-      row.append(link, byline);
-      list.append(row);
     }
-    return list;
-  }
 
-  // A row that opens. Opening one closes the others, which keeps the card short.
-  function foldedRow(...summaryParts) {
-    const row = element("details");
-    row.name = "rows";
-    const summary = element("summary");
-    summary.append(...summaryParts);
-    row.append(summary);
-    row.addEventListener("toggle", place);
-    return row;
-  }
+    // ---------- Events ----------
+    const events = new AbortController();
+    const { signal } = events;
 
-  // What a score is made of: points that add up, or each one's own score.
-  function reasonList(reasons) {
-    const list = element("dl");
-    for (const { text, url, points, value: ownScore } of reasons) {
-      const reason = element("dt", "", url ? "" : text);
-      if (url) reason.append(outsideLink(text, url));
-      const signed = points < 0 ? `−${-points}` : `+${points}`;
-      list.append(reason, element("dd", points < 0 ? "minus" : "", ownScore == null ? signed : String(ownScore)));
+    function close() {
+      events.abort();
+      chrome.runtime?.onMessage?.removeListener(onMessage);
+      host.remove();
+      if (closeOpenCard === close) closeOpenCard = null;
+      if (windowRunId) window.close();
     }
-    return list;
-  }
 
-  // `label` stands in for the value of a rule without a score.
-  function ruleRow({ id, name, label, about, value, reasons = [], groups = [], quotes }, items) {
-    const bar = element("span", "bar");
-    const fill = element("i");
-    fill.style.width = `${value}%`;
-    bar.append(fill);
-    const row = label
-      ? foldedRow(element("span", "", name), element("span", "unscored", label))
-      : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
-    row.append(element("p", "about", about));
-    if (reasons.length) row.append(reasonList(reasons));
-    for (const { heading, notes, reasons: own = [] } of groups) {
-      row.append(element("p", "group", heading));
-      if (own.length) row.append(reasonList(own));
-      row.append(...notes.filter(Boolean).map((note) => element("p", "about", note)));
+    function onMessage(message) {
+      if (message?.type === "CARD_VIEW" && message.runId === runId) render(message.view);
+      if (message?.type === "CHECKS_GONE" && message.runIds.includes(runId)) close();
     }
-    if (quotes) {
-      const texts = element("ul", "quotes");
-      texts.append(...quotes.texts.map((text) => element("li", "", text)));
-      row.append(element("p", "group", quotes.heading), texts);
+
+    chrome.runtime.onMessage.addListener(onMessage);
+    addEventListener("scroll", follow, { capture: true, passive: true, signal });
+    addEventListener("resize", place, { signal });
+    addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || isFramed) return;
+      event.stopPropagation();
+      close();
+    }, { capture: true, signal });
+    // A click elsewhere dismisses the card, unless a check is still running and no marked
+    // text would bring it back.
+    addEventListener("pointerdown", (event) => {
+      if ((finished || range) && !windowRunId && event.target !== host) close();
+    }, { capture: true, signal });
+    // Keeps clicks and typing in the card from triggering the page's own handlers.
+    for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup", "beforeinput", "input", "paste"]) {
+      host.addEventListener(type, (event) => event.stopPropagation());
     }
-    // The articles are what the cross-validation score is based on.
-    if (id === "cross_validation" && items.length) row.append(itemList(items));
-    return row;
+
+    // The top layer is above everything on the page. While a modal dialog is open,
+    // only its own content can be clicked.
+    const dialog = (range?.commonAncestorContainer.parentElement || focused)?.closest("dialog:modal");
+    (dialog || document.documentElement).append(host);
+    host.popover = "manual";
+    host.showPopover();
+    closeOpenCard = close;
+    chrome.runtime.sendMessage({ type: "CARD_READY", runId }).catch(() => {});
   }
 
-  function articlesRow({ label, related, unrelated, unrelatedLabel, query }) {
-    const row = foldedRow(element("span", "", label), element("span"), element("span", "number", String(related.length + unrelated.length)));
-    if (related.length) row.append(itemList(related));
-    if (unrelated.length) row.append(element("p", "group", `${unrelatedLabel} (${unrelated.length})`), itemList(unrelated));
-    if (query) row.append(element("p", "query", query));
-    return row;
-  }
-
-  function scoreParts(score, items) {
-    const overall = element("div", "score");
-    const value = element("div", "value", String(score.value));
-    value.append(element("small", "", "/100"));
-    const text = element("div");
-    text.append(element("strong", "", score.label), element("p", "", score.note));
-    overall.append(value, text);
-    return [overall, score.rules.map((rule) => ruleRow(rule, items))];
-  }
-
-  let finished = false;
-
-  function render(view) {
-    finished = !view.loading;
-    card.lang = view.language;
-    closeButton.setAttribute("aria-label", view.closeLabel);
-    const title = element("div", "title");
-    if (view.loading) title.append(element("span", "spinner"));
-    title.append(element("span", "", view.title));
-    const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
-    if (view.checked) parts.push(checkedPart(view.checked));
-    const rows = [];
-    if (view.score?.rules) {
-      const [overall, rules] = scoreParts(view.score, view.items);
-      parts.push(overall);
-      rows.push(...rules);
-    } else {
-      if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
-      if (view.items?.length) parts.push(itemList(view.items));
-    }
-    if (view.articles?.related.length || view.articles?.unrelated.length) rows.push(articlesRow(view.articles));
-    if (rows.length) {
-      const list = element("div", "rules");
-      list.append(...rows);
-      parts.push(list);
-    }
-    if (view.action) {
-      const footer = element("footer");
-      footer.append(actionButton(view.action));
-      parts.push(footer);
-    }
-    body.replaceChildren(...parts);
-    place();
-  }
-
-  // ---------- Events ----------
-  const events = new AbortController();
-  const { signal } = events;
-
-  function close() {
-    events.abort();
-    chrome.runtime?.onMessage?.removeListener(onMessage);
-    host.remove();
-    delete globalThis.infoverifyCard;
-    if (windowRunId) window.close();
-  }
-
-  function onMessage(message) {
-    if (windowRunId && message?.runId !== windowRunId) return;
-    if (message?.type === "CARD_VIEW") render(message.view);
-  }
-
-  chrome.runtime.onMessage.addListener(onMessage);
-  addEventListener("scroll", follow, { capture: true, passive: true, signal });
-  addEventListener("resize", place, { signal });
-  addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || isFramed) return;
-    event.stopPropagation();
-    close();
-  }, { capture: true, signal });
-  // A click elsewhere dismisses a result, but not a check that is still running.
-  addEventListener("pointerdown", (event) => {
-    if (finished && !windowRunId && event.target !== host) close();
-  }, { capture: true, signal });
-  // Keeps clicks and typing in the card from triggering the page's own handlers.
-  for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup", "beforeinput", "input", "paste"]) {
-    host.addEventListener(type, (event) => event.stopPropagation());
-  }
-
-  // The top layer is above everything on the page. While a modal dialog is open,
-  // only its own content can be clicked.
-  const dialog = (range?.commonAncestorContainer.parentElement || focused)?.closest("dialog:modal");
-  (dialog || document.documentElement).append(host);
-  host.popover = "manual";
-  host.showPopover();
-  globalThis.infoverifyCard = { close };
-  if (windowRunId) chrome.runtime.sendMessage({ type: "CARD_READY", runId: windowRunId }).catch(() => {});
+  let closeOpenCard = null;
+  globalThis.infoverifyCard = { open, close: () => closeOpenCard?.() };
+  if (windowRunId) open({ runId: windowRunId });
 })();
