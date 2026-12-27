@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
+import { readData } from "./helpers/data.mjs";
 
 const local = (coverage, overall_score = 0.6, evidence = []) =>
   outcomeOf({ mode: "local", evidence, coverage: { filtered: true, reason: "", denyingPublishers: 0, ...coverage }, overall_score });
@@ -28,4 +29,15 @@ test("nothing is claimed when nothing was searched or filtered", () => {
   assert.equal(outcomeOf({ failed: true }), "failed");
   assert.equal(local({ reason: "newsFailed", publishers: 0 }), "failed");
   assert.equal(local({ filtered: false, publishers: 6 }), "unclear");
+});
+
+// 54 claims with what was found for them, see tools/score-check/outcomes.mjs.
+test("the limits for green and red separate true claims from false ones as well as before", () => {
+  const claims = readData("score-check/outcomes.json");
+  const count = (isTrue, outcome) => claims.filter((claim) => claim.true === isTrue)
+    .filter(({ overall, publishers, denials }) => local({ publishers, denyingPublishers: denials }, overall) === outcome).length;
+  assert.ok(count(true, "covered") >= 17);
+  assert.ok(count(false, "covered") <= 1);
+  assert.equal(count(true, "disputed"), 0);
+  assert.ok(count(false, "disputed") >= 10);
 });
