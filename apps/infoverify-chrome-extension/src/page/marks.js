@@ -49,7 +49,7 @@
   markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
-  // Those of automatic checks have `isAuto`, and `isQuiet` as long as they are not shown.
+  // Those of automatic checks have `isAuto`, and `isQuiet` when they are not shown.
   // By run id: { range, text, before, after, state, badge, searchAt, shownAt }. `range` is
   // null while the text is not on the page, `shownAt` is when its result came into view.
   const marks = new Map();
@@ -169,7 +169,10 @@
   function update(runId, { state, badge, text = "", label, isQuiet = false, isBrief = false, focus = [] }) {
     const mark = marks.get(runId);
     if (!mark) return;
-    if (mark.isAuto && mark.isQuiet && !isQuiet) narrow(mark, focus);
+    if (mark.isAuto && focus.length > 0 && !mark.isNarrow) {
+      mark.isNarrow = true;
+      narrow(mark, focus);
+    }
     mark.isQuiet = isQuiet;
     mark.state = state;
     // Opening the card sends the same result again, which is no reason to write it out again.
@@ -204,7 +207,8 @@
     update(runId, { state: "waiting", badge: "…", label: "InfoVerify", isQuiet: Boolean(more.isQuiet) });
   }
 
-  // For the paragraph `range` of an automatic check. Shows nothing until something was found.
+  // For the paragraph `range` of an automatic check. Shown while it is
+  // checked, and afterwards only when something was found.
   function startQuietly(runId, range) {
     if ([...marks.values()].some((mark) => mark.range && overlap(mark.range, range))) return;
     add(runId, range.cloneRange(), { isAuto: true, isQuiet: true });
