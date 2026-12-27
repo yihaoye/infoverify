@@ -9,12 +9,11 @@ import { runLocalAnalysis } from "../modules/analysis.js";
 import { downloadModels, isModelReady, removeOutdatedFiles } from "../modules/local_models.js";
 import { runCloudAnalysis } from "../modules/cloud.js";
 
-let controller = null;
 let idleTimer = 0;
 let activeJobs = 0;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  const job = { RUN_CHECK: run, DOWNLOAD_MODELS: download }[message?.type];
+  const job = { RUN_CHECK: enqueue, STOP_CHECKS: stop, DOWNLOAD_MODELS: download }[message?.type];
   if (!job) return;
   sendResponse(true);
   void whileActive(() => job(message));
@@ -68,13 +67,33 @@ function download({ names }) {
 
 // ---------- Checks ----------
 
-// A new check replaces the running one.
-async function run({ runId, mode, input, settings }) {
-  controller?.abort();
-  const { signal } = controller = new AbortController();
+// One at a time: they share the on-device model, so two at once would both be slow.
+let checks = Promise.resolve();
+// Of the waiting checks and the running one, by run id.
+const controllers = new Map();
+// One that hangs must not hold up the others.
+const MAX_CHECK_MS = 3 * 60 * 1000;
+
+function enqueue(check) {
+  const controller = new AbortController();
+  controllers.set(check.runId, controller);
+  checks = checks.then(async () => {
+    if (!controller.signal.aborted) await run(check, controller.signal);
+    if (controllers.get(check.runId) === controller) controllers.delete(check.runId);
+  });
+  return checks;
+}
+
+function stop({ runIds }) {
+  for (const runId of runIds) controllers.get(runId)?.abort();
+}
+
+async function run({ runId, mode, input, settings }, stopped) {
+  const signal = AbortSignal.any([stopped, AbortSignal.timeout(MAX_CHECK_MS)]);
   const onUpdate = (change) => {
-    if (!signal.aborted) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
+    if (!stopped.aborted) chrome.runtime.sendMessage({ type: "CHECK_UPDATE", runId, change }).catch(() => {});
   };
+  onUpdate({ stage: "prepare" });
   let result;
   try {
     const payload = mode === "cloud"
@@ -82,10 +101,9 @@ async function run({ runId, mode, input, settings }) {
       : await runLocalAnalysis(input, settings, signal, onUpdate);
     result = normalizeResult(payload, mode);
   } catch (err) {
-    if (signal.aborted) return;
+    if (stopped.aborted) return;
     reportError("check failed", err, { input, mode });
     result = errorResult({ mode, message: formatError(err), needsSettings: err?.needsSettings });
   }
-  if (signal.aborted) return;
   onUpdate({ state: "done", result });
 }

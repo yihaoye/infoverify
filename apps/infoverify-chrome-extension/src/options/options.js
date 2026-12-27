@@ -1,6 +1,6 @@
 import { deleteModel, isModelReady } from "../modules/local_models.js";
 import { downloadTranslation, getPreferredOutputLanguage, translationAvailability } from "../modules/language.js";
-import { neededModels } from "../modules/settings.js";
+import { historyEnabled, neededModels } from "../modules/settings.js";
 
 const GEMINI_ORIGIN = "https://generativelanguage.googleapis.com/*";
 const analysisModeEl = document.getElementById("analysisMode");
@@ -11,6 +11,7 @@ const saveStatusEl = document.getElementById("saveStatus");
 const cloudFieldsEl = document.getElementById("cloudFields");
 const localFieldsEl = document.getElementById("localFields");
 const stanceLabelsEl = document.getElementById("stanceLabels");
+const keepHistoryEl = document.getElementById("keepHistory");
 
 // Settings of the mode that is not selected cannot be edited.
 function syncModeFields() {
@@ -26,6 +27,7 @@ async function loadSettings() {
     stanceLabels: false
   });
   stanceLabelsEl.checked = stanceLabels === true;
+  keepHistoryEl.checked = await historyEnabled();
   analysisModeEl.value = analysisMode === "cloud" ? "cloud" : "local";
   syncModeFields();
   outputLanguageEl.value = String(outputLanguage || "auto");
@@ -87,6 +89,11 @@ async function saveStanceLabels() {
   flashSaved();
 }
 
+async function saveKeepHistory() {
+  await chrome.storage.local.set({ keepHistory: keepHistoryEl.checked });
+  flashSaved();
+}
+
 async function saveCloud() {
   await chrome.storage.local.set({
     cloudApiKey: cloudApiKeyEl.value.trim(),
@@ -135,8 +142,8 @@ function translatorLanguage(tag) {
 
 // Languages the user reads, and the one the last check could not translate.
 async function translationLanguages() {
-  const { currentVerification } = await chrome.storage.session.get({ currentVerification: null });
-  const tags = [currentVerification?.result?.coverage?.translationPending, await getPreferredOutputLanguage(), ...navigator.languages];
+  const { translationPending } = await chrome.storage.session.get({ translationPending: "" });
+  const tags = [translationPending, await getPreferredOutputLanguage(), ...navigator.languages];
   return [...new Set(tags.filter(Boolean).map(translatorLanguage))].filter((language) => language !== "en");
 }
 
@@ -181,7 +188,7 @@ async function refreshTranslations() {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (changes.modelDownload || (areaName === "sync" && (changes.analysisMode || changes.stanceLabels))) void refreshModelStatus();
-  if (changes.outputLanguage || changes.currentVerification?.newValue?.result?.coverage?.translationPending) void refreshTranslations();
+  if (changes.outputLanguage || changes.translationPending) void refreshTranslations();
 });
 
 analysisModeEl.addEventListener("change", () => {
@@ -192,6 +199,9 @@ outputLanguageEl.addEventListener("change", () => {
 });
 stanceLabelsEl.addEventListener("change", () => {
   void saveStanceLabels();
+});
+keepHistoryEl.addEventListener("change", () => {
+  void saveKeepHistory();
 });
 cloudApiKeyEl.addEventListener("change", () => {
   void saveCloud();

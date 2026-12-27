@@ -13,7 +13,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 const CARD_COPY = {
   en: {
-    stage: { prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…", cloud: "Asking Gemini with Google Search…" },
+    stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…", cloud: "Asking Gemini with Google Search…" },
     found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "publisher", "publishers")}`,
     foundNote: "Related does not mean confirmed. Open them and compare.",
     unfiltered: (articles, publishers) => `Google News returned ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
@@ -50,7 +50,7 @@ const CARD_COPY = {
     close: "Close"
   },
   es: {
-    stage: { prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…", cloud: "Consultando a Gemini con Google Search…" },
+    stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…", cloud: "Consultando a Gemini con Google Search…" },
     found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "medio", "medios")}`,
     foundNote: "Relacionado no significa confirmado. Ábrelos y compáralos.",
     unfiltered: (articles, publishers) => `Google News devolvió ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
@@ -87,7 +87,7 @@ const CARD_COPY = {
     close: "Cerrar"
   },
   ja: {
-    stage: { prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…", cloud: "Gemini が Google 検索で調べています…" },
+    stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…", cloud: "Gemini が Google 検索で調べています…" },
     found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 媒体）見つかりました`,
     foundNote: "関連があっても、正しいとは限りません。記事を開いて比べてください。",
     unfiltered: (articles, publishers) => `Google News で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
@@ -124,7 +124,7 @@ const CARD_COPY = {
     close: "閉じる"
   },
   zh: {
-    stage: { prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…", cloud: "Gemini 正在用 Google 搜索核查…" },
+    stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…", cloud: "Gemini 正在用 Google 搜索核查…" },
     found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 家媒体`,
     foundNote: "相关不等于证实，请打开对照。",
     unfiltered: (articles, publishers) => `Google News 返回 ${articles} 篇报道，来自 ${publishers} 家媒体`,
@@ -282,7 +282,7 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
     tag: (mode === "cloud" ? copy.tag : copy.likelyTag)[stance] || ""
   });
   if (state !== "done") {
-    const title = copy.stage[mode === "cloud" ? "cloud" : stage] || copy.stage.prepare;
+    const title = copy.stage[mode === "cloud" && stage !== "waiting" ? "cloud" : stage] || copy.stage.prepare;
     return { ...base, loading: true, title, items: sortByStance(found).slice(0, MAX_ITEMS).map(toItem) };
   }
   if (result.failed) {

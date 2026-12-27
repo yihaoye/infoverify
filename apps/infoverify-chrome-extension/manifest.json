@@ -29,7 +29,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "InfoVerify settings"
+    "default_title": "InfoVerify: your checks"
   },
   "options_page": "src/options/options.html",
   "icons": {

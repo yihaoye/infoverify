@@ -16,6 +16,12 @@ export async function stanceLabelsEnabled() {
   return stanceLabels === true;
 }
 
+// Finished checks are kept on this device unless turned off (Settings).
+export async function historyEnabled() {
+  const { keepHistory } = await chrome.storage.local.get({ keepHistory: true });
+  return keepHistory !== false;
+}
+
 // The local models the current settings need, the most useful one first.
 export async function neededModels() {
   if (await getPreferredAnalysisMode() === "cloud") return [];

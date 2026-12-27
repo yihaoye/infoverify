@@ -8,7 +8,9 @@
 - 来源信誉看当前网页所属的网站和搜到的媒体平时靠不靠谱：先查插件内置的列表（约 4000 条评级），没有再读取网上的最新列表。X、微博、公众号等谁都能发内容的平台不评分，请看是谁发的
 - 可选的云端 AI 使用用户自己的 Gemini API key；默认关闭，key 仅保存在本机本地存储中
 - 点开卡片上的「全部报道」可以看所有结果，包括被筛掉的
-- 点击插件图标打开设置页：输出语言、分析模式、模型下载状态、翻译
+- 可以连续核查多段文字，同一页或不同网页都行：排队一个个处理，关掉卡片或网页也会继续查完
+- 点击插件图标打开历史页（`src/history/`）：看以前的结果和还在排队的核查，可以重新核查、删除或停止，也能打开原网页并定位到那段文字。只存在本机，最多 200 条，可在设置里关闭；无痕窗口里的核查不保存
+- 设置页（历史页右上角进入）：输出语言、分析模式、模型下载状态、翻译
 - 设置页可选择输出语言；当前支持英文、西班牙语、日语和中文
 
 ## 安装（开发者模式）
@@ -36,7 +38,7 @@
 - 整段以观点为主又没找到相关报道时，卡片提示“主要是观点，无法核查”
 - 改计分后运行 `node tools/score-check/run.mjs`（仓库根目录），看真实说法的得分变化
 - 小卡片不需要“读取所有网站数据”的权限：右键时 Chrome 只临时授予当前页面的访问权（`activeTab` + `scripting`）。Chrome 自带页面和 Chrome 商店不能插入卡片，会用一个小窗口显示同样的内容；在 PDF 里卡片显示在右上角
-- 核查在后台的 offscreen document（`src/offscreen/`）里运行，状态存在 `chrome.storage.session`；卡片（`src/card/`）只负责显示
+- 核查在后台的 offscreen document（`src/offscreen/`）里按顺序运行，一次一个，因为它们共用本机模型；单个超过 3 分钟就算失败，不挡住后面的。进行中的状态存在 `chrome.storage.session`，完成后移到 `chrome.storage.local`（`src/modules/history.js`）；卡片（`src/card/`）只负责显示，历史页用同一张卡片
 - 首发版无需后端，也不需要配置 API Key
 - Google News RSS 检索不需要 API Key
 - 网站评级来自维基百科编辑的来源讨论，通过 [Cite Unseen 的列表](https://meta.wikimedia.org/wiki/Cite_Unseen/sources)读取，许可为 CC BY-SA 4.0。内置副本是 `src/data/site_ratings.json`，发布前运行 `node tools/site-ratings/build.mjs`（仓库根目录）更新
