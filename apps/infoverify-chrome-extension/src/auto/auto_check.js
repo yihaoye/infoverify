@@ -1,8 +1,9 @@
 // ---------- Automatic checks, in the background script ----------
 // Answers the reader of a page (reader.js): which of the paragraphs that were read is
 // checked now. Google News may block someone who searches a lot, so there are limits.
-import { findCheck, listLiveChecks } from "../modules/history.js";
+import { findCheck, listChecks, listLiveChecks } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
+import { isCurrent } from "../modules/outcome.js";
 import { getPreferredAnalysisMode } from "../modules/settings.js";
 import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
@@ -84,11 +85,13 @@ async function answer(tab, paragraphs, settings, start) {
   const { text } = paragraphs[best];
   const state = await readState();
   const key = await keyOf(text);
-  if (state.known[key]) {
-    // Without a stored result it had found nothing.
-    const isStored = await findCheck(state.known[key]);
-    return isStored ? { ...reply, check: { index: best, runId: state.known[key] } } : { ...reply, skip: [...skip, best] };
-  }
+  // Also those from before a restart of the browser.
+  const stored = state.known[key]
+    ? await findCheck(state.known[key])
+    : (await listChecks()).find((check) => check.input.selectionText === text && !check.isPrivate);
+  if (stored && isCurrent(stored)) return { ...reply, check: { index: best, runId: stored.runId } };
+  // The user deleted it.
+  if (state.known[key] && !stored) return { ...reply, skip: [...skip, best] };
 
   const now = Date.now();
   const waitMs = waitFor(state, now);

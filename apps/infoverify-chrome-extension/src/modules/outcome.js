@@ -28,12 +28,19 @@ export function outcomeOf({ mode, failed, verdict, evidence = [], coverage, over
   return isCovered ? "covered" : "unclear";
 }
 
-// Whether to show the result of a check that the user did not ask for. A single denial may
-// be about something else.
+// Whether a check that the user did not ask for found something. A single denial may be
+// about something else.
 const MIN_DENYING = 2;
 
 export function isWorthInterrupting(result) {
   const outcome = outcomeOf(result);
   if (outcome === "covered") return true;
   return ["disputed", "mixed"].includes(outcome) && denyingCount(result) >= MIN_DENYING;
+}
+
+// An automatic check that found little is done again after a day: the news may have come.
+const LITTLE_IS_CURRENT_MS = 24 * 60 * 60 * 1000;
+
+export function isCurrent({ isAuto, state, result, startedAt }) {
+  return !isAuto || state !== "done" || isWorthInterrupting(result) || Date.now() - startedAt < LITTLE_IS_CURRENT_MS;
 }

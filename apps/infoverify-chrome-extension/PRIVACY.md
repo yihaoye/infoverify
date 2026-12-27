@@ -12,7 +12,7 @@ Automatic checks run only on websites you add yourself, in Settings, on the welc
 
 - The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.
 - At most one check starts every 15 seconds and 40 in an hour.
-- Results that found something are saved in your history like other checks; the others are kept in memory until the browser closes.
+- Results are saved in your history like other checks.
 - They never run in incognito windows, in Cloud AI mode, or on other websites. Removing a website stops them and gives its access back.
 
 The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows.
@@ -54,7 +54,7 @@ Cloud AI is **off by default** and only runs when you select Cloud AI mode in Se
 ## Storage
 
 - Extension settings are stored in Chrome sync/local storage. The optional Gemini API key is stored in local storage only (never synced).
-- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 are kept. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
+- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 checks you started and the newest 200 automatic ones are kept. When you open or reload a page that was checked, and the extension has access to it, the saved results are marked on its text again; this happens on your device. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
 - Downloaded website lists are kept in the browser's cache storage for the extension until you remove the extension.
 - Downloaded model files are kept in the browser's cache storage for the extension until you remove the extension. Turning off support / contradict labels in Settings deletes the model used for them.
 

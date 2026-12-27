@@ -4,14 +4,14 @@
 import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
 import { errorResult } from "./modules/normalize.js";
-import { deleteChecks, findCheck, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
+import { deleteChecks, findCheck, listChecks, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
 import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
 import { answerReader, noteFinished, noteModelReady, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
-import { isWorthInterrupting } from "./modules/outcome.js";
+import { isCurrent } from "./modules/outcome.js";
 import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
 import { buildImageView } from "./ocr/image_view.js";
 
@@ -88,7 +88,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  const answer = { AUTO_START: startReader, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
+  const answer = { AUTO_START: startReading, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
   if (answer) {
     void answer(sender).then(respond, () => respond(null));
     return true;
@@ -146,6 +146,39 @@ async function markOwnText(tabId, runId) {
   if (!(await chrome.tabs.sendMessage(tabId, { type: "MARK_SELECTION", runId }))) throw new Error("This page has no marks.");
 }
 
+// Chrome lets the extension back into a tab after a reload, until it shows another website,
+// and into the websites with automatic checks at any time. Elsewhere it does not say the
+// address, and nothing happens.
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  // Some pages change their address without loading a new page.
+  if (tab.url && (change.status === "complete" || change.url)) void restoreMarks(tab);
+});
+
+const pageOf = (url) => String(url || "").split("#")[0];
+
+// Puts the marks of earlier checks back on their texts. An edited text is not on the page.
+async function restoreMarks(tab) {
+  const page = pageOf(tab.url);
+  if (!/^https?:/.test(page)) return;
+  const checks = (await listChecks()).filter((check) => !check.input.edited && pageOf(check.input.url) === page && Boolean(check.isPrivate) === tab.incognito && isCurrent(check));
+  if (checks.length === 0) return;
+  const language = await getPreferredOutputLanguage();
+  const marks = checks.map((check) => ({ runId: check.runId, text: check.input.selectionText, isAuto: Boolean(check.isAuto), view: buildMark(check, language) }));
+  const target = { tabId: tab.id };
+  try {
+    await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"] });
+    await chrome.scripting.executeScript({ target, func: (list) => globalThis.infoverifyMarks.restore(list), args: [marks] });
+  } catch {
+    // The tab went on to another page, or Chrome does not allow it here.
+  }
+}
+
+// Before the page has loaded completely, which can take long.
+function startReading(sender) {
+  if (sender.tab) void restoreMarks(sender.tab);
+  return startReader(sender);
+}
+
 async function openCardWindow(runId) {
   await chrome.windows.create({ url: `src/card/window.html?run=${runId}`, type: "popup", width: 400, height: 560 });
 }
@@ -197,9 +230,7 @@ function updateCheck(runId, change) {
     const next = { ...current, ...change };
     if (next.state === "done") {
       delete next.found;
-      // Most automatic checks find little, which would push the others out of the history.
-      const isWorthKeeping = !next.isAuto || isWorthInterrupting(next.result);
-      const keep = isWorthKeeping && !next.isPrivate && await historyEnabled();
+      const keep = !next.isPrivate && await historyEnabled();
       if (next.isAuto) await noteFinished(next.result);
       await saveFinished(next, keep);
       const translationPending = next.result.coverage?.translationPending;

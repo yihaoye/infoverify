@@ -9,6 +9,7 @@ import { reportError } from "./logging.js";
 
 const PREFIX = "check:";
 const PENDING_PREFIX = "pending:";
+// Of the user's own checks, and as many automatic ones, so that neither pushes out the other.
 const MAX_SAVED = 200;
 // Finished checks that must not be saved stay until the browser closes, so that their
 // card still works.
@@ -86,7 +87,8 @@ async function storeFinished(check, keep) {
     return keepUntilClosed(check);
   }
   await chrome.storage.session.remove(keyOf(check.runId));
-  await removeOldest(chrome.storage.local, await readAll(chrome.storage.local), MAX_SAVED);
+  const sameKind = (await readAll(chrome.storage.local)).filter(({ isAuto }) => Boolean(isAuto) === Boolean(check.isAuto));
+  await removeOldest(chrome.storage.local, sameKind, MAX_SAVED);
 }
 
 export async function deleteChecks(runIds) {

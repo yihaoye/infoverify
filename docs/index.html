@@ -43,7 +43,7 @@
       <ul>
         <li>The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.</li>
         <li>At most one check starts every 15 seconds and 40 in an hour.</li>
-        <li>Results that found something are saved in your history like other checks; the others are kept in memory until the browser closes.</li>
+        <li>Results are saved in your history like other checks.</li>
         <li>They never run in incognito windows, in Cloud AI mode, or on other websites. Removing a website stops them and gives its access back.</li>
       </ul>
 
@@ -83,7 +83,7 @@
       <h2>Storage</h2>
       <ul>
         <li>Extension settings are stored locally in Chrome sync/local storage.</li>
-        <li>Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 are kept. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.</li>
+        <li>Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 checks you started and the newest 200 automatic ones are kept. When you open or reload a page that was checked, and the extension has access to it, the saved results are marked on its text again; this happens on your device. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.</li>
         <li>The optional Gemini API key is stored in local storage only and is not synced.</li>
         <li>Debug traces are shown only in the extension UI and are copied only when you click the copy button.</li>
       </ul>

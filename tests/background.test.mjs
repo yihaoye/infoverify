@@ -42,7 +42,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
     action: { onClicked: event() },
     contextMenus: { onClicked: event(), create() {} },
     permissions: { contains: async () => true, onRemoved: event() },
-    tabs: { sendMessage: async () => {}, query: async () => [] },
+    tabs: { onUpdated: event(), sendMessage: async () => {}, query: async () => [] },
     scripting: { getRegisteredContentScripts: async () => [], executeScript: async () => [] },
     offscreen: { createDocument: async () => {} }
   };
@@ -158,4 +158,31 @@ test("an image whose reading was cut off is reported as failed", async () => {
   const { chrome } = await startBackground({ session: { "image:a": image("a", { state: "reading" }), "image:b": image("b", { state: "reading" }) }, running: ["b"] });
   assert.equal(chrome.storage.session.stored["image:a"].state, "failed");
   assert.equal(chrome.storage.session.stored["image:b"].state, "reading");
+});
+
+test("after a reload, the marks of the checks of that page come back", async () => {
+  const url = "https://news.example/a";
+  const done = (runId, more = {}) => check(runId, { state: "done", startedAt: Date.now(), input: { selectionText: runId, url, title: "" }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 } }, ...more });
+  const twoDaysAgo = Date.now() - 48 * 60 * 60 * 1000;
+  const { chrome } = await startBackground({
+    local: {
+      "check:a": done("a"),
+      "check:other": done("other", { input: { selectionText: "other", url: "https://news.example/b", title: "" } }),
+      "check:old": done("old", { startedAt: twoDaysAgo }),
+      "check:oldAuto": done("oldAuto", { startedAt: twoDaysAgo, isAuto: true })
+    },
+    session: { "check:secret": done("secret", { isPrivate: true }) }
+  });
+  const restored = async (tab, change = { status: "complete" }) => {
+    let list = null;
+    chrome.scripting.executeScript = async ({ args }) => void (list = args?.[0] ?? list);
+    chrome.tabs.onUpdated.emit(1, change, { id: 1, incognito: false, ...tab });
+    await settle();
+    return list && list.map(({ runId }) => runId).sort();
+  };
+  assert.deepEqual(await restored({ url: `${url}#top` }), ["a", "old"]);
+  assert.deepEqual(await restored({ url, incognito: true }), ["secret"]);
+  // Chrome does not say the address of a page that the extension has no access to.
+  assert.equal(await restored({}), null);
+  assert.equal(await restored({ url }, { status: "loading" }), null);
 });
