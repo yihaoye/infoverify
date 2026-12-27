@@ -31,13 +31,13 @@ function element(tag, className, text) {
 function describeState({ state, stage, result }) {
   if (state !== "done") return { text: stage === "waiting" ? copy.waiting : copy.running };
   if (result.failed) return { text: copy.failed };
-  if (result.overall_score == null) return { text: copy.unscored };
-  return { text: String(Math.round(result.overall_score * 100)), isScore: true };
+  const publishers = result.coverage?.publishers ?? result.evidence.length;
+  return { text: copy.publishers(publishers), isCount: true };
 }
 
 function listItem(check) {
   const { runId, input, result, startedAt } = check;
-  const { text, isScore } = describeState(check);
+  const { text, isCount } = describeState(check);
   const button = element("button", "", "");
   button.type = "button";
   // The same colours as on the page.
@@ -46,7 +46,7 @@ function listItem(check) {
   // The sentence that was checked says more than the start of a long selection.
   button.append(
     element("span", "text", result?.checked || input.selectionText),
-    element("span", isScore ? "value" : "value none", text),
+    element("span", isCount ? "value" : "value none", text),
     element("span", "byline", [copy.outcomes[button.className], normalizeHostname(input.url), times.format(startedAt)].filter(Boolean).join(" · "))
   );
   button.addEventListener("click", () => select(runId));

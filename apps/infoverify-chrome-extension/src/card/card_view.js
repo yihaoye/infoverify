@@ -5,7 +5,7 @@ import { OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
 import { LISTS } from "../modules/site_lists.js";
 import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
-import { outcomeOf } from "../modules/outcome.js";
+import { denyingCount, outcomeOf } from "../modules/outcome.js";
 import { safeHref } from "../modules/utils.js";
 
 const MAX_ITEMS = 3;
@@ -31,7 +31,8 @@ export const CARD_COPY = {
     newsDeniedNote: "Right-click the text again and choose Allow.",
     newsFailed: "Google News could not be searched",
     newsFailedNote: "Please try again in a moment.",
-    denials: (count) => `${count} headline(s) call it false or a rumor.`,
+    covered: (publishers) => `Reported by ${plural(publishers, "publisher", "publishers")}`,
+    disputed: (denying, publishers) => `${denying} of ${plural(publishers, "publisher", "publishers")} call${denying === 1 ? "s" : ""} it false or a rumor`,
     stanceUnknown: "Whether these articles agree with the text was not checked.",
     translationPending: "Only the original wording was searched. Download the translation to add English news.",
     verdict: { supported: "Gemini: sources support it", contradicted: "Gemini: sources contradict it", unclear: "Gemini: unclear" },
@@ -41,7 +42,6 @@ export const CARD_COPY = {
     failed: "The check did not finish",
     tag: { support: "Supports", contradict: "Contradicts" },
     likelyTag: { support: "Likely supports", contradict: "Likely contradicts" },
-    allArticles: "All articles",
     moreResults: "More results",
     unrelated: "Probably unrelated",
     searchedFor: "Searched for",
@@ -69,7 +69,8 @@ export const CARD_COPY = {
     newsDeniedNote: "Haz clic derecho otra vez en el texto y elige Permitir.",
     newsFailed: "No se pudo buscar en Google News",
     newsFailedNote: "Vuelve a intentarlo en un momento.",
-    denials: (count) => `${count} titular(es) lo desmienten o lo llaman rumor.`,
+    covered: (publishers) => `Publicado por ${plural(publishers, "medio", "medios")}`,
+    disputed: (denying, publishers) => `${denying} de ${plural(publishers, "medio", "medios")} lo ${denying === 1 ? "desmiente" : "desmienten"} o lo ${denying === 1 ? "llama" : "llaman"} rumor`,
     stanceUnknown: "No se comprobó si estos artículos coinciden con el texto.",
     translationPending: "Solo se buscó con el texto original. Descarga la traducción para añadir noticias en inglés.",
     verdict: { supported: "Gemini: las fuentes lo apoyan", contradicted: "Gemini: las fuentes lo contradicen", unclear: "Gemini: no está claro" },
@@ -79,7 +80,6 @@ export const CARD_COPY = {
     failed: "La comprobación no terminó",
     tag: { support: "A favor", contradict: "En contra" },
     likelyTag: { support: "Quizá a favor", contradict: "Quizá en contra" },
-    allArticles: "Todos los artículos",
     moreResults: "Más resultados",
     unrelated: "Probablemente no relacionados",
     searchedFor: "Búsqueda",
@@ -107,7 +107,8 @@ export const CARD_COPY = {
     newsDeniedNote: "もう一度テキストを右クリックし、「許可」を選んでください。",
     newsFailed: "Google News を検索できませんでした",
     newsFailedNote: "しばらくしてからもう一度お試しください。",
-    denials: (count) => `${count} 件の見出しが、誤りまたはデマだとしています。`,
+    covered: (publishers) => `${publishers} 媒体が報じています`,
+    disputed: (denying, publishers) => `${publishers} 媒体のうち ${denying} 媒体が、誤りまたはデマだとしています`,
     stanceUnknown: "これらの記事が内容と一致しているかは確認していません。",
     translationPending: "原文だけで検索しました。翻訳をダウンロードすると、英語のニュースも検索します。",
     verdict: { supported: "Gemini：情報源が支持しています", contradicted: "Gemini：情報源が反論しています", unclear: "Gemini：判断できません" },
@@ -117,7 +118,6 @@ export const CARD_COPY = {
     failed: "確認を完了できませんでした",
     tag: { support: "支持", contradict: "反論" },
     likelyTag: { support: "支持の可能性", contradict: "反論の可能性" },
-    allArticles: "すべての記事",
     moreResults: "その他の結果",
     unrelated: "無関係と思われる結果",
     searchedFor: "検索語",
@@ -145,7 +145,8 @@ export const CARD_COPY = {
     newsDeniedNote: "请重新右键这段文字，然后选择“允许”。",
     newsFailed: "没能搜索 Google News",
     newsFailedNote: "请稍后再试一次。",
-    denials: (count) => `其中 ${count} 条标题在辟谣或否认。`,
+    covered: (publishers) => `有 ${publishers} 家媒体报道`,
+    disputed: (denying, publishers) => `${publishers} 家媒体里有 ${denying} 家辟谣或否认`,
     stanceUnknown: "没有判断这些报道是支持还是反对。",
     translationPending: "这次只用原文搜索。下载翻译后，可以补上英文新闻。",
     verdict: { supported: "Gemini 判断：来源支持这个说法", contradicted: "Gemini 判断：来源反对这个说法", unclear: "Gemini 判断：还不能确定" },
@@ -155,7 +156,6 @@ export const CARD_COPY = {
     failed: "核查没有完成",
     tag: { support: "支持", contradict: "反对" },
     likelyTag: { support: "可能支持", contradict: "可能反对" },
-    allArticles: "全部报道",
     moreResults: "更多结果",
     unrelated: "可能无关",
     searchedFor: "搜索词",
@@ -167,15 +167,20 @@ export const CARD_COPY = {
   }
 };
 
-function describeLocal({ related, publishers, filtered, labeled, denials, reason, translationPending, opinion }, copy, downloadFailed) {
+function describeLocal(result, copy, downloadFailed) {
+  const { related, publishers, filtered, labeled, reason, translationPending, opinion } = result.coverage;
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
   const pending = translationPending ? copy.translationPending : "";
   const action = translationPending ? copy.getTranslation : "";
   if (related === 0 && opinion) return { title: copy.opinion, notes: [copy.opinionNote] };
   if (related === 0) return { title: copy.none, notes: [copy.noneNote, pending], action };
   if (filtered) {
-    const note = denials > 0 ? copy.denials(denials) : labeled ? copy.foundNote : copy.stanceUnknown;
-    return { title: copy.found(related, publishers), notes: [note, pending], action };
+    // What the colour of the mark stands for comes first.
+    const outcome = outcomeOf(result);
+    const denyingPublishers = denyingCount(result);
+    if (denyingPublishers > 0) return { tone: outcome, title: copy.disputed(denyingPublishers, publishers), notes: [copy.found(related, publishers), pending], action };
+    const title = outcome === "covered" ? copy.covered(publishers) : copy.found(related, publishers);
+    return { tone: outcome, title, notes: [labeled ? copy.foundNote : copy.stanceUnknown, pending], action };
   }
   const cause = reason === "needsDownload" && downloadFailed ? "downloadFailed" : reason;
   return {
@@ -190,7 +195,7 @@ function describeCloud({ verdict, summary }, items, copy) {
   const count = (stance) => items.filter((item) => item.stance === stance).length;
   const [support, contradict] = [count("support"), count("contradict")];
   const stances = support + contradict > 0 ? ` · ${copy.cloudStances(support, contradict)}` : "";
-  return { title: copy.verdict[verdict], notes: [copy.cloudFound(items.length) + stances, summary] };
+  return { tone: outcomeOf({ mode: "cloud", verdict, evidence: items }), title: copy.verdict[verdict], notes: [copy.cloudFound(items.length) + stances, summary] };
 }
 
 const toPoints = (score) => Math.round(score * 100);
@@ -299,10 +304,10 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
   const related = sortByStance(evidence).map(toItem);
   const unrelated = result.evidence.filter(isUnrelated).map(toItem);
 
-  const text = mode === "cloud" ? describeCloud(result, evidence, copy) : describeLocal(result.coverage, copy, downloadFailed);
+  const text = mode === "cloud" ? describeCloud(result, evidence, copy) : describeLocal(result, copy, downloadFailed);
   const score = related.length > 0 ? describeScores(result, SCORE_COPY[language]) : null;
-  // Without scores the first articles are already in view, so only the rest folds.
-  const folded = score?.rules ? related : related.slice(MAX_ITEMS);
+  // The first articles are already in view, so only the rest folds.
+  const folded = related.slice(MAX_ITEMS);
   return {
     ...base,
     ...text,
@@ -311,7 +316,7 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
     items: related.slice(0, MAX_ITEMS),
     score,
     articles: {
-      label: score?.rules ? copy.allArticles : copy.moreResults,
+      label: copy.moreResults,
       related: folded,
       // The filter can be wrong, so what it removed stays reachable.
       unrelated,

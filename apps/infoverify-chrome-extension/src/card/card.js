@@ -61,18 +61,18 @@
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
     .tag { color: var(--accent); font-weight: 600; }
     .tag.contradict { color: var(--bad); }
-    .score { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-    .value { flex: none; font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-    .value small { color: var(--muted); font-size: 12px; font-weight: 500; }
-    .score strong { display: block; font-size: 13px; }
-    .score p, .about { color: var(--muted); font-size: 11.5px; }
+    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
+    .title.covered::before { background: #22a35a; }
+    .title.disputed::before { background: #e11d48; }
+    .score .rules { margin: 0 0 6px 10px; }
+    .about { color: var(--muted); font-size: 11.5px; }
     .insufficient { margin-top: 10px; color: var(--muted); font-weight: 600; }
     .rules { margin-top: 10px; border-top: 1px solid var(--line); }
     details { border-bottom: 1px solid var(--line); }
     summary { display: grid; grid-template-columns: 9.5em 1fr 2em 10px; align-items: center; gap: 8px; padding: 9px 0; cursor: pointer; font-weight: 550; list-style: none; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: "›"; color: var(--muted); transition: rotate 0.15s; }
-    details[open] summary::after { rotate: 90deg; }
+    details[open] > summary::after { rotate: 90deg; }
     summary:hover, summary:hover::after { color: var(--accent); }
     summary:focus-visible { outline: 2px solid var(--accent); }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -252,10 +252,10 @@
       return list;
     }
 
-    // A row that opens. Opening one closes the others, which keeps the card short.
-    function foldedRow(...summaryParts) {
+    // A row that opens. Opening one closes the others of its group, which keeps the card short.
+    function foldedRow(group, ...summaryParts) {
       const row = element("details");
-      row.name = "rows";
+      row.name = group;
       const summary = element("summary");
       summary.append(...summaryParts);
       row.append(summary);
@@ -276,14 +276,14 @@
     }
 
     // `label` stands in for the value of a rule without a score.
-    function ruleRow({ id, name, label, about, value, reasons = [], groups = [], quotes }, items) {
+    function ruleRow({ name, label, about, value, reasons = [], groups = [], quotes }) {
       const bar = element("span", "bar");
       const fill = element("i");
       fill.style.width = `${value}%`;
       bar.append(fill);
       const row = label
-        ? foldedRow(element("span", "", name), element("span", "unscored", label))
-        : foldedRow(element("span", "", name), bar, element("span", "number", String(value)));
+        ? foldedRow("rules", element("span", "", name), element("span", "unscored", label))
+        : foldedRow("rules", element("span", "", name), bar, element("span", "number", String(value)));
       row.append(element("p", "about", about));
       if (reasons.length) row.append(reasonList(reasons));
       for (const { heading, notes, reasons: own = [] } of groups) {
@@ -296,27 +296,26 @@
         texts.append(...quotes.texts.map((text) => element("li", "", text)));
         row.append(element("p", "group", quotes.heading), texts);
       }
-      // The articles are what the cross-validation score is based on.
-      if (id === "cross_validation" && items.length) row.append(itemList(items));
       return row;
     }
 
     function articlesRow({ label, related, unrelated, unrelatedLabel, query }) {
-      const row = foldedRow(element("span", "", label), element("span"), element("span", "number", String(related.length + unrelated.length)));
+      const row = foldedRow("rows", element("span", "", label), element("span"), element("span", "number", String(related.length + unrelated.length)));
       if (related.length) row.append(itemList(related));
       if (unrelated.length) row.append(element("p", "group", `${unrelatedLabel} (${unrelated.length})`), itemList(unrelated));
       if (query) row.append(element("p", "query", query));
       return row;
     }
 
-    function scoreParts(score, items) {
-      const overall = element("div", "score");
-      const value = element("div", "value", String(score.value));
-      value.append(element("small", "", "/100"));
-      const text = element("div");
-      text.append(element("strong", "", score.label), element("p", "", score.note));
-      overall.append(value, text);
-      return [overall, score.rules.map((rule) => ruleRow(rule, items))];
+    // Folded: well-reported news often gets no more than 60 points, which looks like a
+    // bad mark next to a green text.
+    function scoreRow(score) {
+      const row = foldedRow("rows", element("span", "", score.label), element("span"), element("span", "number", String(score.value)));
+      row.classList.add("score");
+      const rules = element("div", "rules");
+      rules.append(...score.rules.map(ruleRow));
+      row.append(element("p", "about", score.note), rules);
+      return row;
     }
 
     let finished = false;
@@ -325,20 +324,15 @@
       finished = !view.loading;
       card.lang = view.language;
       closeButton.setAttribute("aria-label", view.closeLabel);
-      const title = element("div", "title");
+      const title = element("div", `title ${view.tone || ""}`.trim());
       if (view.loading) title.append(element("span", "spinner"));
       title.append(element("span", "", view.title));
       const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
       if (view.checked) parts.push(checkedPart(view.checked));
       const rows = [];
-      if (view.score?.rules) {
-        const [overall, rules] = scoreParts(view.score, view.items);
-        parts.push(overall);
-        rows.push(...rules);
-      } else {
-        if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
-        if (view.items?.length) parts.push(itemList(view.items));
-      }
+      if (view.items?.length) parts.push(itemList(view.items));
+      if (view.score?.rules) rows.push(scoreRow(view.score));
+      else if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
       if (view.articles?.related.length || view.articles?.unrelated.length) rows.push(articlesRow(view.articles));
       if (rows.length) {
         const list = element("div", "rules");

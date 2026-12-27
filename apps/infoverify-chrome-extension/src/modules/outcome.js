@@ -12,13 +12,17 @@ const BY_VERDICT = { supported: "covered", contradicted: "disputed", unclear: "u
 // Reasons given by analysis.js.
 const NOT_SEARCHED = ["newsDenied", "newsFailed"];
 
+// How many publishers call it false. Checks saved by version 0.3.0 only have the articles.
+export function denyingCount({ evidence = [], coverage }) {
+  return coverage.denyingPublishers ?? evidence.filter(({ stance }) => stance === "contradict").length;
+}
+
 export function outcomeOf({ mode, failed, verdict, evidence = [], coverage, overall_score: overall }) {
   if (failed || NOT_SEARCHED.includes(coverage?.reason)) return "failed";
   if (mode === "cloud") return evidence.length > 0 ? BY_VERDICT[verdict] : "unclear";
   // Google's results as they came may be about something else.
   if (!coverage.filtered) return "unclear";
-  // Checks saved by earlier versions do not have the number of publishers.
-  const denying = coverage.denyingPublishers ?? evidence.filter(({ stance }) => stance === "contradict").length;
+  const denying = denyingCount({ evidence, coverage });
   if (denying > 0) return denying >= coverage.publishers * DISPUTED_SHARE ? "disputed" : "mixed";
   const isCovered = coverage.publishers >= COVERED.minPublishers && overall >= COVERED.minOverall;
   return isCovered ? "covered" : "unclear";
