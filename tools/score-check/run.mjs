@@ -4,7 +4,7 @@
 // the relevance filter on 2026-12-25, so results do not depend on today's news.
 import { readFile } from "node:fs/promises";
 import { findFacts } from "../../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/judgement.js";
+import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/denial.js";
 import { buildDeterministicRuleScores } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
 import { distinctDomains, stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
 import { MIN_SCORED_PUBLISHERS } from "../../apps/infoverify-chrome-extension/src/modules/weights.js";

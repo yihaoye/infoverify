@@ -16,7 +16,7 @@ export const HISTORY_COPY = {
     running: "Checking…",
     failed: "Did not finish",
     unscored: "Not scored",
-    outcomes: { covered: "Widely reported", disputed: "Disputed", unclear: "Unclear", failed: "Did not finish" },
+    outcomes: { covered: "Widely reported", disputed: "Disputed", mixed: "Partly disputed", unclear: "Unclear", failed: "Did not finish" },
     details: "Result"
   },
   es: {
@@ -35,7 +35,7 @@ export const HISTORY_COPY = {
     running: "Comprobando…",
     failed: "No terminó",
     unscored: "Sin puntuación",
-    outcomes: { covered: "Muy publicado", disputed: "Desmentido", unclear: "Sin confirmar", failed: "No terminó" },
+    outcomes: { covered: "Muy publicado", disputed: "Desmentido", mixed: "Desmentido en parte", unclear: "Sin confirmar", failed: "No terminó" },
     details: "Resultado"
   },
   ja: {
@@ -54,7 +54,7 @@ export const HISTORY_COPY = {
     running: "確認中…",
     failed: "未完了",
     unscored: "評価なし",
-    outcomes: { covered: "多数の報道", disputed: "否定あり", unclear: "不明", failed: "未完了" },
+    outcomes: { covered: "多数の報道", disputed: "否定あり", mixed: "一部に否定あり", unclear: "不明", failed: "未完了" },
     details: "結果"
   },
   zh: {
@@ -73,7 +73,7 @@ export const HISTORY_COPY = {
     running: "正在核查…",
     failed: "没有完成",
     unscored: "未评分",
-    outcomes: { covered: "多家报道", disputed: "有人否认", unclear: "无法确认", failed: "没有完成" },
+    outcomes: { covered: "多家报道", disputed: "有人否认", mixed: "少数否认", unclear: "无法确认", failed: "没有完成" },
     details: "结果"
   }
 };

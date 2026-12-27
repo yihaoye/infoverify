@@ -108,6 +108,11 @@ async function askWorker(name, pairs, signal) {
   }
 }
 
+// For a model that no longer answers: its next use starts a new worker.
+export function stopWorkers(error) {
+  for (const name of [...workers.keys()]) stopWorker(name, error);
+}
+
 // Loads a model ahead of its first use.
 export function preloadModel(name) {
   scorePairs(name, []).catch(() => {});

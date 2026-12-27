@@ -12,7 +12,7 @@ const MAX_ITEMS = 3;
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
-const CARD_COPY = {
+export const CARD_COPY = {
   en: {
     stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…", cloud: "Asking Gemini with Google Search…" },
     found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "publisher", "publishers")}`,
@@ -48,7 +48,7 @@ const CARD_COPY = {
     getTranslation: "Download translation",
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
-    mark: { progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
+    mark: { progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
     close: "Close"
   },
   es: {
@@ -86,7 +86,7 @@ const CARD_COPY = {
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
-    mark: { progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
+    mark: { progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
     close: "Cerrar"
   },
   ja: {
@@ -124,7 +124,7 @@ const CARD_COPY = {
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
-    mark: { progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
+    mark: { progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
     close: "閉じる"
   },
   zh: {
@@ -162,7 +162,7 @@ const CARD_COPY = {
     getTranslation: "下载翻译",
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
-    mark: { progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
+    mark: { progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
     close: "关闭"
   }
 };
@@ -327,7 +327,7 @@ export function buildMark({ state, stage, result }, outputLanguage) {
   const copy = CARD_COPY[resolveOutputLanguage(outputLanguage)].mark;
   if (state !== "done") return { state: stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);
-  if (outcome !== "covered") return { state: outcome === "failed" ? "unclear" : outcome, badge: outcome === "disputed" ? "!" : "?", label: copy[outcome] };
+  if (outcome !== "covered") return { state: outcome === "disputed" ? outcome : "unclear", badge: outcome === "disputed" ? "!" : "?", label: copy[outcome] };
   const publishers = result.coverage?.publishers ?? result.evidence.length;
   return { state: outcome, badge: String(publishers), label: copy.covered(publishers) };
 }
