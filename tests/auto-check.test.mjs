@@ -1,0 +1,123 @@
+// Automatic checks: which paragraphs are checked, where, and how often. Chrome is faked.
+import test, { beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { choose } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
+import { findSite, siteOf } from "../apps/infoverify-chrome-extension/src/auto/sites.js";
+import { AUTO_COPY } from "../apps/infoverify-chrome-extension/src/auto/auto_copy.js";
+import { buildMark } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
+
+const NEWS = "Tyson Foods announced on Monday that it is closing a beef plant in Nebraska with 3,200 workers.";
+const CHAT = "I think we should all just calm down and enjoy the weekend, because life is short.";
+
+test("a website is recognised in what the user types", () => {
+  for (const typed of ["https://www.bbc.com/news/1", "bbc.com", " WWW.BBC.com "]) assert.equal(siteOf(typed), "bbc.com");
+  assert.equal(siteOf("news.bbc.co.uk"), "news.bbc.co.uk");
+  for (const typed of ["", "news", "chrome://settings", "my news site", "10.0.0.1", "file:///a.html", "*.com"]) assert.equal(siteOf(typed), "", typed);
+});
+
+test("subdomains belong to a website, others do not", () => {
+  assert.equal(findSite(["bbc.com"], "https://news.bbc.com/a"), "bbc.com");
+  assert.equal(findSite(["bbc.com"], "https://notbbc.com/"), "");
+});
+
+test("the paragraph with the news is chosen, wherever it is", () => {
+  for (const place of [0, 1, 2]) {
+    const paragraphs = [CHAT, CHAT, CHAT].map((text, index) => ({ text: index === place ? NEWS : text, position: 0.5 }));
+    const { best, skip } = choose(paragraphs);
+    assert.equal(best, place);
+    assert.equal(skip.length, 2);
+  }
+  // Also when it comes after small talk in the same paragraph.
+  assert.equal(choose([{ text: `${CHAT} ${CHAT} ${NEWS}`, position: 0 }]).best, 0);
+});
+
+test("nothing is chosen from small talk", () => assert.deepEqual(choose([{ text: CHAT, position: 1 }]), { skip: [0], best: -1 }));
+
+test("only results worth seeing are shown", () => {
+  const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
+  assert.equal(buildMark({ isAuto: true, state: "loading", stage: "news" }, "en").isQuiet, true);
+  assert.equal(markOf({ publishers: 2, related: 2 }).isQuiet, true);
+  assert.equal(markOf({ reason: "newsFailed" }).isQuiet, true);
+  assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).isQuiet, false);
+  assert.equal(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }).isQuiet, false);
+  assert.equal(markOf({ publishers: 1, related: 1, denyingPublishers: 1 }).isQuiet, true);
+  assert.deepEqual(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6, checked: "One is here. Two is there." }).focus, ["One is here.", "Two is there."]);
+});
+
+for (const language of ["es", "ja", "zh"]) {
+  test(`AUTO_COPY ${language}`, () => assert.deepEqual(Object.keys(AUTO_COPY[language]), Object.keys(AUTO_COPY.en)));
+}
+
+// ---------- The background side ----------
+const { answerReader, noteFinished } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
+
+function area(stored) {
+  return {
+    stored,
+    get: async (query) => (typeof query === "string" ? { [query]: stored[query] } : Array.isArray(query) ? Object.fromEntries(query.map((key) => [key, stored[key]])) : Object.fromEntries(Object.entries(query).map(([key, value]) => [key, stored[key] ?? value]))),
+    getKeys: async () => Object.keys(stored),
+    set: async (values) => void Object.assign(stored, structuredClone(values))
+  };
+}
+
+let started = [];
+const start = async (check) => {
+  started.push(check);
+};
+const tab = { id: 3, url: "https://news.example.com/a", title: "News" };
+const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start);
+
+beforeEach(() => {
+  started = [];
+  globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
+  globalThis.chrome = {
+    storage: { local: area({ autoSites: ["example.com"], autoSeconds: 5 }), session: area({}), sync: area({}) },
+    action: { getBadgeText: async () => "", setBadgeText: async () => {}, setTitle: async () => {}, setBadgeBackgroundColor: async () => {} }
+  };
+});
+
+test("one check at a time, with a pause in between", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  const first = await read([CHAT, NEWS]);
+  assert.deepEqual([first.skip, first.check.index, started.length], [[0], 1, 1]);
+  const other = NEWS.replace("Tyson Foods", "Cargill");
+  assert.equal((await read([other])).check, undefined);
+  context.mock.timers.tick(15_001);
+  assert.equal((await read([other])).check.index, 0);
+  assert.equal(started.length, 2);
+});
+
+test("no more than 40 an hour", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  for (let count = 0; count < 60; count += 1) {
+    await read([NEWS.replace("3,200", String(1000 + count))]);
+    context.mock.timers.tick(16_000);
+  }
+  assert.equal(started.length, 40);
+});
+
+test("the same text is not searched again", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  const { check: { runId } } = await read([NEWS]);
+  context.mock.timers.tick(60_000);
+  // It had found nothing and was not kept.
+  assert.deepEqual((await read([NEWS])).skip, [0]);
+  chrome.storage.local.stored[`check:${runId}`] = { runId };
+  assert.equal((await read([NEWS])).check.runId, runId);
+  assert.equal(started.length, 1);
+});
+
+test("a pause after Google News did not answer", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  await noteFinished({ coverage: { reason: "newsFailed" } });
+  assert.equal((await read([NEWS])).waitMs, 15 * 60 * 1000);
+  assert.equal(started.length, 0);
+});
+
+test("never elsewhere, in incognito windows, or with Cloud AI", async () => {
+  assert.deepEqual(await read([NEWS], { url: "https://other.org/" }), { stop: true });
+  assert.deepEqual(await read([NEWS], { incognito: true }), { stop: true });
+  chrome.storage.sync.stored.analysisMode = "cloud";
+  assert.deepEqual(await read([NEWS]), { stop: true });
+  assert.equal(started.length, 0);
+});

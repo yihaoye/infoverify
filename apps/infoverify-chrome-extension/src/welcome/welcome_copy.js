@@ -12,7 +12,7 @@ export const WELCOME_COPY = {
     colorsHeading: "What the colours mean",
     colors: { covered: "Several publishers report it. That does not prove it is true.", disputed: "Publishers call it false or a rumor.", unclear: "Too few reports to tell, or a mixed picture." },
     privacyHeading: "What it can access",
-    privacy: ["Google News: it only reads search results. It never changes any of your data, there or anywhere else. Chrome uses the same fixed wording for every website access.", "Web pages: only the page where you choose “Fact Check the Info”.", "Short search queries go to Google News. The comparison with the articles runs on your device. No account needed."],
+    privacy: ["Google News: it only reads search results. It never changes any of your data, there or anywhere else. Chrome uses the same fixed wording for every website access.", "Web pages: only the page where you choose “Fact Check the Info”, and websites you add for automatic checks.", "Short search queries go to Google News. The comparison with the articles runs on your device. No account needed."],
     more: "Click the InfoVerify icon in the toolbar to see your earlier checks and the settings."
   },
   es: {
@@ -27,7 +27,7 @@ export const WELCOME_COPY = {
     colorsHeading: "Qué significan los colores",
     colors: { covered: "Varios medios lo publican. Eso no demuestra que sea cierto.", disputed: "Hay medios que lo desmienten o lo llaman rumor.", unclear: "Muy pocas noticias para saberlo, o no coinciden." },
     privacyHeading: "A qué tiene acceso",
-    privacy: ["Google News: solo lee resultados de búsqueda. Nunca cambia tus datos, ni allí ni en otro sitio. Chrome usa el mismo texto fijo para cualquier acceso a un sitio web.", "Páginas web: solo la página en la que eliges «Fact Check the Info».", "A Google News se envían búsquedas cortas. La comparación con los artículos se hace en tu dispositivo. No necesitas una cuenta."],
+    privacy: ["Google News: solo lee resultados de búsqueda. Nunca cambia tus datos, ni allí ni en otro sitio. Chrome usa el mismo texto fijo para cualquier acceso a un sitio web.", "Páginas web: solo la página en la que eliges «Fact Check the Info» y los sitios que añadas para las comprobaciones automáticas.", "A Google News se envían búsquedas cortas. La comparación con los artículos se hace en tu dispositivo. No necesitas una cuenta."],
     more: "Haz clic en el icono de InfoVerify en la barra de herramientas para ver tus comprobaciones anteriores y los ajustes."
   },
   ja: {
@@ -42,7 +42,7 @@ export const WELCOME_COPY = {
     colorsHeading: "色の意味",
     colors: { covered: "複数の媒体が報じています。正しいという証明ではありません。", disputed: "誤りまたはデマだとする媒体があります。", unclear: "判断できるだけの報道がないか、報道が分かれています。" },
     privacyHeading: "アクセスする範囲",
-    privacy: ["Google News：検索結果を読むだけです。Google News でもほかの場所でも、データを変更することはありません。Chrome は、サイトへのアクセスにはどれも同じ決まった文を表示します。", "ウェブページ：「Fact Check the Info」を選んだページだけです。", "短い検索語が Google News に送られます。記事との比較は端末内で行います。アカウントは不要です。"],
+    privacy: ["Google News：検索結果を読むだけです。Google News でもほかの場所でも、データを変更することはありません。Chrome は、サイトへのアクセスにはどれも同じ決まった文を表示します。", "ウェブページ：「Fact Check the Info」を選んだページと、自動確認に追加したサイトだけです。", "短い検索語が Google News に送られます。記事との比較は端末内で行います。アカウントは不要です。"],
     more: "ツールバーの InfoVerify アイコンをクリックすると、これまでの確認と設定を表示できます。"
   },
   zh: {
@@ -57,7 +57,7 @@ export const WELCOME_COPY = {
     colorsHeading: "颜色的意思",
     colors: { covered: "多家媒体报道，但不等于证实。", disputed: "有媒体否认或辟谣。", unclear: "报道太少，或者说法不一，无法判断。" },
     privacyHeading: "它能访问什么",
-    privacy: ["Google News：只读取搜索结果，不会修改你在那里或其他地方的任何数据。Chrome 对所有网站授权都用同一句固定的提示。", "网页：只有你选择“Fact Check the Info”的那个页面。", "简短的搜索词会发给 Google News，和报道的比较在你的设备上进行。不需要账号。"],
+    privacy: ["Google News：只读取搜索结果，不会修改你在那里或其他地方的任何数据。Chrome 对所有网站授权都用同一句固定的提示。", "网页：只有你选择“Fact Check the Info”的页面，以及你为自动核查添加的网站。", "简短的搜索词会发给 Google News，和报道的比较在你的设备上进行。不需要账号。"],
     more: "点击工具栏里的 InfoVerify 图标，可以看以前的核查和设置。"
   }
 };

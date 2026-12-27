@@ -116,6 +116,27 @@
       .help a:hover {
         text-decoration: underline;
       }
+      .autoForm {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .autoForm input {
+        flex: 1;
+      }
+      .autoSeconds {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+      }
+      .autoSeconds input {
+        width: 80px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 8px 10px;
+        font: inherit;
+      }
       .status {
         margin-top: 12px;
         font-size: 13px;
@@ -163,6 +184,11 @@
           The newest 200, with the selected text and the page address, never uploaded. Checks from incognito windows are not kept.
           Turning this off keeps what is already saved; delete it in the <a href="../history/history.html">history</a>.
         </div>
+      </div>
+
+      <div class="field" id="auto">
+        <div class="label" id="autoHeading"></div>
+        <div id="autoSettings"></div>
       </div>
 
       <fieldset class="cloudFields" id="localFields">

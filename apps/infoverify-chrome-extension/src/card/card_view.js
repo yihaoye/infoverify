@@ -5,8 +5,9 @@ import { OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
 import { LISTS } from "../modules/site_lists.js";
 import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
-import { denyingCount, outcomeOf } from "../modules/outcome.js";
+import { denyingCount, isWorthInterrupting, outcomeOf } from "../modules/outcome.js";
 import { safeHref } from "../modules/utils.js";
+import { splitSentences } from "../modules/keywords.js";
 
 const MAX_ITEMS = 3;
 
@@ -342,7 +343,25 @@ function describeBriefly({ mode, failed, evidence = [], coverage }, outcome, cop
 
 // The colour, badge and tooltip of the marked text. The badge has a symbol that says the
 // same as the colour, for those who cannot tell the colours apart, and the result in words.
-export function buildMark({ state, stage, result }, outputLanguage) {
+//
+// Automatic checks show themselves only when they found something: `quiet` ones stay
+// hidden. `focus` has the sentences that were checked, so that not the whole paragraph
+// is marked.
+export function buildMark(check, outputLanguage) {
+  const mark = describeMark(check, outputLanguage);
+  const { isAuto, state, result } = check;
+  if (!isAuto) return mark;
+  const outcome = state === "done" ? outcomeOf(result) : "";
+  return {
+    ...mark,
+    // Those that deny it are what a reader should not miss; the rest shows its text on hover.
+    isBrief: outcome === "covered",
+    isQuiet: state !== "done" || !isWorthInterrupting(result),
+    focus: result?.checked ? result.checked.split("\n").flatMap(splitSentences) : []
+  };
+}
+
+function describeMark({ state, stage, result }, outputLanguage) {
   const { mark: copy, badge: badgeCopy } = CARD_COPY[resolveOutputLanguage(outputLanguage)];
   if (state !== "done") return { state: stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);

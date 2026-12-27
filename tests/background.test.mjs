@@ -39,8 +39,9 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
     storage: { session: fakeArea(session), local: fakeArea(local), sync: fakeArea({}), onChanged: event() },
     action: { onClicked: event() },
     contextMenus: { onClicked: event(), create() {} },
-    permissions: { contains: async () => true },
+    permissions: { contains: async () => true, onRemoved: event() },
     tabs: { sendMessage: async () => {}, query: async () => [] },
+    scripting: { getRegisteredContentScripts: async () => [], executeScript: async () => [] },
     offscreen: { createDocument: async () => {} }
   };
   globalThis.chrome = chrome;
@@ -99,7 +100,6 @@ test("a check is remembered for a restart, except in an incognito window", async
   for (const incognito of [false, true]) {
     const { chrome, requests } = await startBackground({});
     chrome.permissions.request = async () => true;
-    chrome.scripting = { executeScript: async () => [] };
     chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "A text" }, { id: 1, url: "https://a.example/", title: "", incognito });
     await settle();
     assert.equal(requests.length, 1);

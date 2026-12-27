@@ -15,6 +15,7 @@
     "https://news.google.com/*"
   ],
   "optional_host_permissions": [
+    "*://*/*",
     "https://generativelanguage.googleapis.com/*"
   ],
   "content_security_policy": {

@@ -27,3 +27,13 @@ export function outcomeOf({ mode, failed, verdict, evidence = [], coverage, over
   const isCovered = coverage.publishers >= COVERED.minPublishers && overall >= COVERED.minOverall;
   return isCovered ? "covered" : "unclear";
 }
+
+// Whether to show the result of a check that the user did not ask for. A single denial may
+// be about something else.
+const MIN_DENYING = 2;
+
+export function isWorthInterrupting(result) {
+  const outcome = outcomeOf(result);
+  if (outcome === "covered") return true;
+  return ["disputed", "mixed"].includes(outcome) && denyingCount(result) >= MIN_DENYING;
+}

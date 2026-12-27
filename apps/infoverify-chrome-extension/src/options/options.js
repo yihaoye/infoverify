@@ -1,6 +1,7 @@
 import { deleteModel, isModelReady } from "../modules/local_models.js";
 import { downloadTranslation, getPreferredOutputLanguage, translationAvailability } from "../modules/language.js";
 import { historyEnabled, neededModels } from "../modules/settings.js";
+import { showAutoSettings } from "../auto/auto_settings.js";
 
 const GEMINI_ORIGIN = "https://generativelanguage.googleapis.com/*";
 const analysisModeEl = document.getElementById("analysisMode");
@@ -217,4 +218,10 @@ loadSettings().catch(() => {
 });
 void refreshModelStatus();
 void refreshTranslations();
+// This page is in English only.
+void showAutoSettings(document.getElementById("autoSettings"), "en").then((heading) => {
+  document.getElementById("autoHeading").textContent = heading;
+  // It was empty when Chrome looked for the place to scroll to.
+  if (location.hash === "#auto") document.getElementById("auto").scrollIntoView();
+});
 downloadMissingModels();

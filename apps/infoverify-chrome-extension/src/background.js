@@ -9,8 +9,12 @@ import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
+import { answerReader, noteFinished, startReader, toggleSite } from "./auto/auto_check.js";
+import { registerReader } from "./auto/sites.js";
+import { isWorthInterrupting } from "./modules/outcome.js";
 
 const MENU_ID_VERIFY = "infoverify.verifySelection";
+const MENU_ID_SITE = "infoverify.toggleSite";
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const HISTORY_PATH = "src/history/history.html";
 const WELCOME_PATH = "src/welcome/welcome.html";
@@ -21,21 +25,36 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     title: "Fact Check the Info",
     contexts: ["selection"]
   });
+  // In the menu of the toolbar icon.
+  chrome.contextMenus.create({
+    id: MENU_ID_SITE,
+    title: "Automatic checks on this website: on/off",
+    contexts: ["action"]
+  });
+  void registerReader();
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
   if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
 });
 
 // Continues a download that was cut off when the browser closed.
-chrome.runtime.onStartup.addListener(() => void downloadMissingModels());
+chrome.runtime.onStartup.addListener(() => {
+  void downloadMissingModels();
+  void registerReader();
+});
+
+// The user can take the access to a website back in Chrome's settings.
+chrome.permissions.onRemoved.addListener(() => void registerReader());
 
 chrome.action.onClicked.addListener(() => void chrome.tabs.create({ url: HISTORY_PATH }));
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "sync" && (changes.analysisMode || changes.stanceLabels)) void downloadMissingModels();
+  if (areaName === "local" && changes.autoSites) void registerReader();
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === MENU_ID_SITE) void toggleSite(tab?.url);
   if (!tab?.id || info.menuItemId !== MENU_ID_VERIFY || !info.selectionText?.trim()) return;
 
   // Granted when the extension is installed, and then Chrome asks nothing. The user can
@@ -59,7 +78,12 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   void startCheck({ runId, input, isPrivate: tab.incognito, shown, permission });
 });
 
-chrome.runtime.onMessage.addListener((message, sender) => {
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  const answer = { AUTO_START: startReader, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
+  if (answer) {
+    void answer(sender).then(respond, () => respond(null));
+    return true;
+  }
   if (message?.type === "CHECK_UPDATE") void updateCheck(message.runId, message.change);
   if (message?.type === "CARD_READY") void showStoredCheck(message.runId, sender);
   if (message?.type === "CHECK_AGAIN") void checkAgain(message, sender);
@@ -159,7 +183,10 @@ function updateCheck(runId, change) {
     const next = { ...current, ...change };
     if (next.state === "done") {
       delete next.found;
-      const keep = !next.isPrivate && await historyEnabled();
+      // Most automatic checks find little, which would push the others out of the history.
+      const isWorthKeeping = !next.isAuto || isWorthInterrupting(next.result);
+      const keep = isWorthKeeping && !next.isPrivate && await historyEnabled();
+      if (next.isAuto) await noteFinished(next.result);
       await saveFinished(next, keep);
       const translationPending = next.result.coverage?.translationPending;
       if (translationPending) await chrome.storage.session.set({ translationPending });
@@ -174,14 +201,15 @@ function updateCheck(runId, change) {
 const starting = new Set();
 
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
-async function startCheck({ runId, input, isPrivate, shown, permission }) {
+async function startCheck({ runId, input, isPrivate, isAuto = false, shown, permission }) {
   starting.add(runId);
   const mode = await getPreferredAnalysisMode();
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, runId, input, isPrivate };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, runId, input, isPrivate, isAuto };
     await setLive(check);
-    if (!isPrivate && await historyEnabled()) await setPending(check);
+    // Nobody waits for an automatic one after a restart.
+    if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);
   });
 
   // Picks up a model that is missing, e.g. after a failed download.
@@ -189,6 +217,10 @@ async function startCheck({ runId, input, isPrivate, shown, permission }) {
   await updateCheck(runId, { tabId: await shown.catch(() => null) });
   await permission;
   await runCheck({ runId, mode, input });
+}
+
+function startAutoCheck({ runId, input, tabId }) {
+  return startCheck({ runId, input, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
 }
 
 async function runCheck({ runId, mode, input }) {
