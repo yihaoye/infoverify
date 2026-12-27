@@ -15,8 +15,8 @@
   const AWAY_AFTER_MS = 60_000;
   // Of the height of the paragraph, or of the window for a tall one.
   const MIN_VISIBLE = 0.6;
-  const MIN_CHARS = 40;
-  const MIN_HAN_CHARS = 15;
+  const MIN_CHARS = 25;
+  const MIN_HAN_CHARS = 10;
   // Longer ones are a whole page in one element, not a paragraph.
   const MAX_CHARS = 3000;
   const MAX_NODES = 60_000;

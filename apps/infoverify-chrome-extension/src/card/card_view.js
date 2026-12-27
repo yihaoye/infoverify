@@ -7,7 +7,6 @@ import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
 import { denyingCount, isWorthInterrupting, outcomeOf } from "../modules/outcome.js";
 import { safeHref } from "../modules/utils.js";
-import { splitSentences } from "../modules/keywords.js";
 
 const MAX_ITEMS = 3;
 
@@ -343,10 +342,6 @@ function describeBriefly({ mode, failed, evidence = [], coverage }, outcome, cop
 
 // The colour, badge and tooltip of the marked text. The badge has a symbol that says the
 // same as the colour, for those who cannot tell the colours apart, and the result in words.
-//
-// Automatic checks show themselves only when they found something: `quiet` ones stay
-// hidden. `focus` has the sentences that were checked, so that not the whole paragraph
-// is marked.
 export function buildMark(check, outputLanguage) {
   const mark = describeMark(check, outputLanguage);
   const { isAuto, state, result } = check;
@@ -359,8 +354,7 @@ export function buildMark(check, outputLanguage) {
     ...mark,
     ...(!isWorth && mark.state === "disputed" ? { state: "unclear", badge: "?" } : {}),
     // Those that deny it are what a reader should not miss; the rest shows its text on hover.
-    isBrief: !isWorth || outcomeOf(result) === "covered",
-    focus: result.checked ? result.checked.split("\n").flatMap(splitSentences) : []
+    isBrief: !isWorth || outcomeOf(result) === "covered"
   };
 }
 

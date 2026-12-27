@@ -4,14 +4,14 @@
 import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
 import { errorResult } from "./modules/normalize.js";
-import { deleteChecks, findCheck, listChecks, listLiveChecks, listPending, saveFinished, setLive, setPending } from "./modules/history.js";
+import { deleteChecks, findCheck, giveTextIds, isOnPage, listChecks, listLiveChecks, listPending, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "./modules/history.js";
 import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
 import { answerReader, noteFinished, noteModelReady, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
-import { isCurrent } from "./modules/outcome.js";
+import { isCurrent, isReusable } from "./modules/outcome.js";
 import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
 import { buildImageView } from "./ocr/image_view.js";
 
@@ -42,6 +42,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   void registerReader();
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
+  if (reason === "update") void inOrder(giveTextIds);
   if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
 });
 
@@ -69,8 +70,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   // Granted when the extension is installed, and then Chrome asks nothing. The user can
   // take it back in Chrome's settings; Chrome then asks, but only in direct response to
   // the click, so this comes before anything is awaited.
-  const permission = requestGoogleNewsPermission();
-  const runId = crypto.randomUUID();
+  void checkSelection(info, tab, requestGoogleNewsPermission());
+});
+
+async function checkSelection(info, tab, permission) {
+  const runId = await runIdOf(info.selectionText, tab.incognito);
   // The welcome page has texts to try. It is not where they come from.
   const isOwnPage = Boolean(info.pageUrl?.startsWith(chrome.runtime.getURL("")));
   const marked = isOwnPage ? markOwnText(tab.id, runId) : markText(tab.id, runId);
@@ -83,12 +87,17 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     url: isOwnPage ? "" : tab.url || "",
     title: isOwnPage ? "" : tab.title || ""
   };
+  const settings = { mode: await getPreferredAnalysisMode(), stanceLabels: await stanceLabelsEnabled() };
+  if (isReusable(await findCheck(runId), settings)) {
+    await reuseCheck(runId, { url: input.url, tabId: await shown.catch(() => null), isAuto: false });
+    return;
+  }
   // Nothing from an incognito window is kept.
-  void startCheck({ runId, input, isPrivate: tab.incognito, shown, permission });
-});
+  await startCheck({ runId, input, isPrivate: tab.incognito, shown, permission });
+}
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  const answer = { AUTO_START: startReading, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck) }[message?.type];
+  const answer = { AUTO_START: startReading, AUTO_READ: (reader) => answerReader(reader, message.paragraphs, startAutoCheck, reuseCheck) }[message?.type];
   if (answer) {
     void answer(sender).then(respond, () => respond(null));
     return true;
@@ -154,16 +163,16 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
   if (tab.url && (change.status === "complete" || change.url)) void restoreMarks(tab);
 });
 
-const pageOf = (url) => String(url || "").split("#")[0];
+// The text that was selected, also when the user then had another one checked.
+const markedText = ({ input }) => input.original || (input.edited ? "" : input.selectionText);
 
-// Puts the marks of earlier checks back on their texts. An edited text is not on the page.
+// Puts the marks of earlier checks back on their texts. A text from an image is not on the page.
 async function restoreMarks(tab) {
-  const page = pageOf(tab.url);
-  if (!/^https?:/.test(page)) return;
-  const checks = (await listChecks()).filter((check) => !check.input.edited && pageOf(check.input.url) === page && Boolean(check.isPrivate) === tab.incognito && isCurrent(check));
+  if (!/^https?:/.test(tab.url)) return;
+  const checks = (await listChecks()).filter((check) => markedText(check) && isOnPage(check, tab.url) && Boolean(check.isPrivate) === tab.incognito && isCurrent(check));
   if (checks.length === 0) return;
   const language = await getPreferredOutputLanguage();
-  const marks = checks.map((check) => ({ runId: check.runId, text: check.input.selectionText, isAuto: Boolean(check.isAuto), view: buildMark(check, language) }));
+  const marks = checks.map((check) => ({ runId: check.runId, text: markedText(check), isAuto: Boolean(check.isAuto), view: buildMark(check, language) }));
   const target = { tabId: tab.id };
   try {
     await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"] });
@@ -196,7 +205,7 @@ async function updateCard(check) {
   const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
   const language = await getPreferredOutputLanguage();
   const view = buildCardView(check, language, modelDownload?.state === "failed");
-  await tellPages({ type: "CARD_VIEW", runId: check.runId, view, mark: buildMark(check, language) }, check.tabId);
+  await tellPages({ type: "CARD_VIEW", runId: check.runId, view, mark: buildMark(check, language) }, check.tabId, ...(check.otherTabs || []));
 }
 
 // For a card that was just opened, in the page of `sender` or in one of our own.
@@ -204,7 +213,7 @@ async function showStoredCheck(runId, sender) {
   const check = await findCheck(runId);
   const tabId = pageTabOf(sender);
   const image = check ? null : await findImage(runId);
-  if (check) await updateCard({ ...check, tabId });
+  if (check) await updateCard({ ...check, tabId, otherTabs: [] });
   else if (image) await showImage({ ...image, tabId });
   else await tellPages({ type: "CHECKS_GONE", runIds: [runId] }, tabId);
 }
@@ -249,9 +258,11 @@ const starting = new Set();
 async function startCheck({ runId, input, isPrivate, isAuto = false, shown, permission }) {
   starting.add(runId);
   const mode = await getPreferredAnalysisMode();
+  const stanceLabels = await stanceLabelsEnabled();
+  const pages = (await findCheck(runId))?.pages || [];
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, runId, input, isPrivate, isAuto };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), mode, stanceLabels, runId, input, pages, isPrivate, isAuto };
     await setLive(check);
     // Nobody waits for an automatic one after a restart.
     if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);
@@ -261,17 +272,26 @@ async function startCheck({ runId, input, isPrivate, isAuto = false, shown, perm
   void downloadMissingModels();
   await updateCheck(runId, { tabId: await shown.catch(() => null) });
   await permission;
-  await runCheck({ runId, mode, input });
+  await runCheck({ runId, mode, input, isAuto });
+}
+
+// The same text again: its check is shown in this tab too, and nothing is searched.
+async function reuseCheck(runId, { url, tabId, isAuto = true }) {
+  let check = null;
+  await inOrder(async () => {
+    check = await noteReadAgain(runId, { url, tabId, isAuto });
+  });
+  if (check) await updateCard({ ...check, tabId, otherTabs: [] });
 }
 
 function startAutoCheck({ runId, input, tabId }) {
   return startCheck({ runId, input, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
 }
 
-async function runCheck({ runId, mode, input }) {
+async function runCheck({ runId, mode, input, isAuto = false }) {
   starting.add(runId);
   try {
-    await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, settings: await getCheckSettings(mode) });
+    await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, isAuto, settings: await getCheckSettings(mode) });
   } catch (err) {
     await updateCheck(runId, { state: "done", result: errorResult({ mode, message: formatError(err) }) });
   } finally {
@@ -412,16 +432,16 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 // With `text`, checks what the user typed on the card, in the same card and in place
-// of the earlier result. With `newRunId`, checks an old text once more and keeps both.
+// of the earlier result. Without, checks the text once more.
 // Only offered once a check is done, so no late update of the earlier one can arrive.
-async function checkAgain({ runId, newRunId, text }, sender) {
+async function checkAgain({ runId, text }, sender) {
   const earlier = await findCheck(runId);
   if (earlier?.state !== "done") return;
-  const { isPrivate } = earlier;
+  const { isPrivate, input } = earlier;
   const selectionText = String(text || "").trim();
   await startCheck({
-    runId: newRunId || runId,
-    input: selectionText ? { ...earlier.input, selectionText, edited: true } : earlier.input,
+    runId,
+    input: selectionText ? { ...input, original: markedText(earlier), selectionText, edited: true } : input,
     isPrivate,
     shown: Promise.resolve(pageTabOf(sender)),
     permission: Promise.resolve()

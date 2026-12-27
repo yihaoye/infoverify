@@ -11,7 +11,7 @@ By default InfoVerify does not read pages by itself and does not run on any webs
 Automatic checks run only on websites you add yourself, in Settings, on the welcome page, or from the menu of the toolbar icon. Chrome asks for access to each of them. On these websites:
 
 - The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.
-- At most one check starts every 15 seconds and 40 in an hour.
+- At most one check starts every 5 seconds and 100 in an hour.
 - Results are saved in your history like other checks.
 - They never run in incognito windows, in Cloud AI mode, or on other websites. Removing a website stops them and gives its access back.
 
@@ -54,7 +54,7 @@ Cloud AI is **off by default** and only runs when you select Cloud AI mode in Se
 ## Storage
 
 - Extension settings are stored in Chrome sync/local storage. The optional Gemini API key is stored in local storage only (never synced).
-- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. Only the newest 200 checks you started and the newest 200 automatic ones are kept. When you open or reload a page that was checked, and the extension has access to it, the saved results are marked on its text again; this happens on your device. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
+- Finished checks are saved in local extension storage on this device, so that you can find them again: the selected text, the page address and title, the scores, and the articles found. They are never uploaded or synced. A text that was checked on several pages is saved once, with the addresses of up to 20 of them. Only the newest 200 checks you started and the newest 200 automatic ones are kept. When you open or reload a page that was checked, and the extension has access to it, the saved results are marked on its text again; this happens on your device. You can delete one or all of them on the history page, or turn saving off in Settings. So that a check goes on after the browser is closed, its text, page address and title are saved in the same place from the start. Checks started in an incognito window are not saved; until the browser closes, they and checks made while saving is off are kept in memory.
 - Downloaded website lists are kept in the browser's cache storage for the extension until you remove the extension.
 - Downloaded model files are kept in the browser's cache storage for the extension until you remove the extension. Turning off support / contradict labels in Settings deletes the model used for them.
 

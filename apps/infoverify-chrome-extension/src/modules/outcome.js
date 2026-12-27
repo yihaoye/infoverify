@@ -38,9 +38,17 @@ export function isWorthInterrupting(result) {
   return ["disputed", "mixed"].includes(outcome) && denyingCount(result) >= MIN_DENYING;
 }
 
-// An automatic check that found little is done again after a day: the news may have come.
-const LITTLE_IS_CURRENT_MS = 24 * 60 * 60 * 1000;
+// After a day the news may have come.
+const CURRENT_MS = 24 * 60 * 60 * 1000;
 
+// An automatic check that found little is then done again.
 export function isCurrent({ isAuto, state, result, startedAt }) {
-  return !isAuto || state !== "done" || isWorthInterrupting(result) || Date.now() - startedAt < LITTLE_IS_CURRENT_MS;
+  return !isAuto || state !== "done" || isWorthInterrupting(result) || (outcomeOf(result) !== "failed" && Date.now() - startedAt < CURRENT_MS);
+}
+
+// Whether a right-click on the same text may show the result that is there already. Not
+// after the settings changed, and not what the user typed in place of the text.
+export function isReusable(check, { mode, stanceLabels }) {
+  if (!check || check.input.edited || check.mode !== mode || Boolean(check.stanceLabels) !== stanceLabels) return false;
+  return check.state !== "done" || (outcomeOf(check.result) !== "failed" && Date.now() - check.startedAt < CURRENT_MS);
 }
