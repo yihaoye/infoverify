@@ -1,29 +1,13 @@
 // ---------- Worker that runs the local models, so the page stays responsive ----------
-import * as ort from "../vendor/ort.wasm.min.mjs";
 import { Tokenizer } from "../vendor/tokenizers.min.mjs";
-import { MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
+import { answerInOrder, loadFiles, ort } from "./worker_models.js";
 
 const MAX_TOKENS = 512;
 
-ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
-// Threads need cross-origin isolation (set in the manifest); without it one is used.
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.ceil(navigator.hardwareConcurrency / 2)) : 1;
-
 const models = new Map();
 
-async function createSession(response) {
-  return ort.InferenceSession.create(new Uint8Array(await response.arrayBuffer()), { executionProviders: ["wasm"] });
-}
-
 async function loadModel(name) {
-  const cache = await caches.open(MODEL_CACHE_NAME);
-  const files = {};
-  for (const { role, url } of modelFiles(name)) {
-    const response = await cache.match(url);
-    if (!response) throw new Error("The local model has not been downloaded.");
-    files[role] = url.endsWith(".onnx") ? await createSession(response) : await response.json();
-  }
-  const { tokenizer, config, ...sessions } = files;
+  const { tokenizer, config, ...sessions } = await loadFiles(name);
   return { tokenizer: new Tokenizer(tokenizer, config), ...sessions };
 }
 
@@ -64,14 +48,4 @@ async function score(name, pairs) {
   return results;
 }
 
-// Requests are handled in order; sessions cannot run concurrently.
-let queue = Promise.resolve();
-self.addEventListener("message", ({ data: { id, name, pairs } }) => {
-  queue = queue.then(async () => {
-    try {
-      self.postMessage({ id, result: await score(name, pairs) });
-    } catch (err) {
-      self.postMessage({ id, error: String(err?.message || err) });
-    }
-  });
-});
+answerInOrder(({ name, input }) => score(name, input));

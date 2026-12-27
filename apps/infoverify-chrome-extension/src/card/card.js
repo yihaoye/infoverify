@@ -107,14 +107,14 @@
     return node;
   }
 
-  // Shows the check `runId` next to the text in `range`. Without one it goes next to the
-  // focused field, or to a corner of the page.
-  function open({ runId, range = null }) {
+  // Shows the check `runId` next to the text in `range`, or next to the element `near`.
+  // Without either it goes next to the focused field, or to a corner of the page.
+  function open({ runId, range = null, near = null }) {
     globalThis.infoverifyCard.close();
 
     // ---------- Position ----------
     // Text fields, PDFs and embedded frames keep their selection to themselves.
-    const focused = document.activeElement === document.body ? null : document.activeElement;
+    const focused = near || (document.activeElement === document.body ? null : document.activeElement);
 
     function anchorRect() {
       for (const target of [range, focused]) {
@@ -201,32 +201,38 @@
       const editButton = element("button", "link", edit);
       part.append(shown, editButton);
       editButton.addEventListener("click", () => {
-        const form = element("form");
-        const field = element("label", "edit", question);
-        const input = element("textarea");
-        input.rows = 3;
-        input.value = text;
-        field.append(input);
-        form.append(field, element("button", "submit", submit));
-        form.addEventListener("submit", (event) => {
-          event.preventDefault();
-          if (!input.value.trim()) return;
-          try {
-            chrome.runtime.sendMessage({ type: "CHECK_AGAIN", runId, text: input.value }).catch(() => {});
-          } catch {
-            close();
-          }
-        });
-        input.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-          event.preventDefault();
-          form.requestSubmit();
-        });
+        const form = textForm({ type: "CHECK_AGAIN", submit, question, text, runId, rows: 3 });
         part.replaceWith(form);
-        input.focus();
+        form.querySelector("textarea").focus();
         place();
       });
       return part;
+    }
+
+    // A field with a text to check. Sends it in a message of the given `type`.
+    function textForm({ type, submit, question, text, runId, rows }) {
+      const form = element("form");
+      const field = element("label", "edit", question);
+      const input = element("textarea");
+      input.rows = rows;
+      input.value = text;
+      field.append(input);
+      form.append(field, element("button", "submit", submit));
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        try {
+          chrome.runtime.sendMessage({ type, runId, text: input.value }).catch(() => {});
+        } catch {
+          close();
+        }
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+        event.preventDefault();
+        form.requestSubmit();
+      });
+      return form;
     }
 
     // Without a usable address it stays plain text.
@@ -321,7 +327,8 @@
     let finished = false;
 
     function render(view) {
-      finished = !view.loading;
+      // A click elsewhere would lose what was typed.
+      finished = !view.loading && !view.form;
       card.lang = view.language;
       closeButton.setAttribute("aria-label", view.closeLabel);
       const title = element("div", `title ${view.tone || ""}`.trim());
@@ -329,6 +336,7 @@
       title.append(element("span", "", view.title));
       const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
       if (view.checked) parts.push(checkedPart(view.checked));
+      if (view.form) parts.push(textForm(view.form));
       const rows = [];
       if (view.items?.length) parts.push(itemList(view.items));
       if (view.score?.rules) rows.push(scoreRow(view.score));

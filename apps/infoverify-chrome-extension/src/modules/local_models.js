@@ -60,11 +60,14 @@ export async function removeOutdatedFiles() {
   }
 }
 
-// One worker per model, so that a slow one does not hold up the others.
+// One worker per model, so that a slow one does not hold up the others. The two models that
+// read images work together, in one.
+const WORKER_FILES = { imageText: "../ocr/ocr_worker.js" };
 const workers = new Map();
 let nextId = 0;
 
-function stopWorker(name, error) {
+export function stopWorker(name, error) {
+  if (!workers.has(name)) return;
   const { worker, pending, idleTimer } = workers.get(name);
   workers.delete(name);
   window.clearTimeout(idleTimer);
@@ -74,7 +77,7 @@ function stopWorker(name, error) {
 
 function getWorker(name) {
   if (workers.has(name)) return workers.get(name);
-  const worker = new Worker(new URL("./inference_worker.js", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL(WORKER_FILES[name] || "./inference_worker.js", import.meta.url), { type: "module" });
   const entry = { worker, pending: new Map(), idleTimer: 0 };
   worker.addEventListener("message", ({ data }) => {
     const request = entry.pending.get(data.id);
@@ -87,7 +90,7 @@ function getWorker(name) {
   return entry;
 }
 
-async function askWorker(name, pairs, signal) {
+export async function askWorker(name, input, signal) {
   signal?.throwIfAborted();
   const entry = getWorker(name);
   window.clearTimeout(entry.idleTimer);
@@ -96,7 +99,7 @@ async function askWorker(name, pairs, signal) {
   try {
     const result = await new Promise((resolve, reject) => {
       entry.pending.set(id, { resolve, reject });
-      entry.worker.postMessage({ id, name, pairs });
+      entry.worker.postMessage({ id, name, input });
     });
     signal?.throwIfAborted();
     return result;

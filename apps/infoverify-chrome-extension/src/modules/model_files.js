@@ -13,8 +13,22 @@ export const LOCAL_MODELS = {
     repo: "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
     revision: "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
     files: { model: ["onnx/model_quantized.onnx", 338679133], tokenizer: ["tokenizer.json", 16316151], config: ["tokenizer_config.json", 467] }
+  },
+  // Find the lines of text in an image, and read one line. Downloaded when first needed.
+  // Apache-2.0. The configuration of the second has the list of characters.
+  textFinder: {
+    repo: "PaddlePaddle/PP-OCRv6_small_det_onnx",
+    revision: "28fe5895c24fd108c19eb3e8479f4ab385fbfc62",
+    files: { model: ["inference.onnx", 9880512] }
+  },
+  textReader: {
+    repo: "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+    revision: "b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+    files: { model: ["inference.onnx", 21159378], config: ["inference.yml", 150579] }
   }
 };
+
+export const IMAGE_MODELS = ["textFinder", "textReader"];
 
 export function modelFiles(name) {
   const { repo, revision, files } = LOCAL_MODELS[name];

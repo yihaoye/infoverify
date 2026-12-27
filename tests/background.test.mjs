@@ -25,6 +25,7 @@ function fakeArea(stored) {
 let version = 0;
 async function startBackground({ session = {}, local = {}, running = [] }) {
   const requests = [];
+  const inputs = [];
   const chrome = {
     runtime: {
       onInstalled: event(), onStartup: event(), onMessage: event(), onConnect: event(),
@@ -33,6 +34,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
       sendMessage: async (message) => {
         if (message.type === "LIST_CHECKS") return running;
         if (message.type === "RUN_CHECK") requests.push(message.runId);
+        if (message.type === "RUN_CHECK") inputs.push(message.input);
         return true;
       }
     },
@@ -48,7 +50,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
   version += 1;
   await import(`../apps/infoverify-chrome-extension/src/background.js?${version}`);
   await settle();
-  return { chrome, requests };
+  return { chrome, requests, inputs };
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
@@ -129,4 +131,31 @@ test("a text on the welcome page is marked there, and the page does not count as
   assert.deepEqual(sent, [[7, "MARK_SELECTION"]]);
   const [{ input }] = Object.values(chrome.storage.session.stored);
   assert.deepEqual(input, { selectionText: "A text", url: "", title: "" });
+});
+
+const image = (runId, more = {}) => ({ runId, state: "ready", text: "Read text", input: { url: "https://example.com/", title: "" }, startedAt: 1, ...more });
+const card = { tab: { id: 7 }, url: "https://example.com/" };
+
+test("text of an image is checked once the user confirms it, and only once", async () => {
+  const { chrome, inputs } = await startBackground({ session: { "image:a": image("a") } });
+  assert.deepEqual(inputs, []);
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: " Corrected text " }, card, () => {});
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: " Corrected text " }, card, () => {});
+  await settle();
+  assert.deepEqual(inputs, [{ url: "https://example.com/", title: "", selectionText: "Corrected text", edited: true }]);
+  assert.equal(chrome.storage.session.stored["image:a"], undefined);
+});
+
+test("text of an image from an incognito window is not saved", async () => {
+  const { chrome } = await startBackground({ session: { "image:a": image("a", { isPrivate: true }) } });
+  chrome.runtime.onMessage.emit({ type: "CHECK_IMAGE_TEXT", runId: "a", text: "Text" }, card, () => {});
+  await settle();
+  assert.equal(chrome.storage.session.stored["check:a"].isPrivate, true);
+  assert.deepEqual(Object.keys(chrome.storage.local.stored), []);
+});
+
+test("an image whose reading was cut off is reported as failed", async () => {
+  const { chrome } = await startBackground({ session: { "image:a": image("a", { state: "reading" }), "image:b": image("b", { state: "reading" }) }, running: ["b"] });
+  assert.equal(chrome.storage.session.stored["image:a"].state, "failed");
+  assert.equal(chrome.storage.session.stored["image:b"].state, "reading");
 });
