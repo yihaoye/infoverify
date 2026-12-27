@@ -79,20 +79,33 @@ function download({ names }) {
 // ---------- Checks ----------
 
 // One at a time: they share the on-device model, so two at once would both be slow.
-let checks = Promise.resolve();
+let isRunning = false;
+const waiting = [];
 // Of the waiting checks and the running one, by run id.
 const controllers = new Map();
 // One that hangs must not hold up the others.
 const MAX_CHECK_MS = 3 * 60 * 1000;
 
+// The user's own go before automatic ones.
 function enqueue(check) {
   const controller = new AbortController();
   controllers.set(check.runId, controller);
-  checks = checks.then(async () => {
+  return new Promise((resolve) => {
+    const firstAuto = check.isAuto ? -1 : waiting.findIndex((other) => other.check.isAuto);
+    waiting.splice(firstAuto < 0 ? waiting.length : firstAuto, 0, { check, controller, resolve });
+    if (!isRunning) void runWaiting();
+  });
+}
+
+async function runWaiting() {
+  isRunning = true;
+  while (waiting.length > 0) {
+    const { check, controller, resolve } = waiting.shift();
     if (!controller.signal.aborted) await run(check, controller.signal);
     if (controllers.get(check.runId) === controller) controllers.delete(check.runId);
-  });
-  return checks;
+    resolve();
+  }
+  isRunning = false;
 }
 
 function stop({ runIds }) {

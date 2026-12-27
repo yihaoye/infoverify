@@ -1,28 +1,32 @@
 // ---------- Automatic checks, in the background script ----------
 // Answers the reader of a page (reader.js): which of the paragraphs that were read is
 // checked now. Google News may block someone who searches a lot, so there are limits.
-import { findCheck, listChecks, listLiveChecks } from "../modules/history.js";
+import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { isCurrent } from "../modules/outcome.js";
 import { getPreferredAnalysisMode } from "../modules/settings.js";
 import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
 
-// One check needs up to ten searches.
-const MIN_GAP_MS = 15_000;
-const MAX_PER_HOUR = 40;
+// One check needs up to ten searches. 158 checks in 21 minutes were not blocked, see
+// tools/auto-check/README.md.
+const MIN_GAP_MS = 5000;
+const MAX_PER_HOUR = 100;
+// Automatic checks that wait or run. More would be done long after the text was read.
+const MAX_UNFINISHED = 3;
 const HOUR_MS = 60 * 60 * 1000;
 // After Google News did not answer.
 const PAUSE_MS = 15 * 60 * 1000;
-// Texts that were checked since the browser started, so that a second visit costs nothing.
+// Run ids of the texts that were checked since the browser started, so that one that the
+// user deleted is not checked again.
 const MAX_KNOWN = 300;
 const ASK_AGAIN_MS = 1000;
 
 const STATE_KEY = "autoState";
 
-// { started: times of the last hour, pausedUntil, known: { key of the text: run id } }
+// { started: times of the last hour, pausedUntil, known: run ids }
 async function readState() {
-  const { [STATE_KEY]: state } = await chrome.storage.session.get({ [STATE_KEY]: { started: [], pausedUntil: 0, known: {} } });
+  const { [STATE_KEY]: state } = await chrome.storage.session.get({ [STATE_KEY]: { started: [], pausedUntil: 0, known: [] } });
   return state;
 }
 
@@ -34,11 +38,6 @@ function inOrder(work) {
   const result = queue.then(work);
   queue = result.catch(() => {});
   return result;
-}
-
-async function keyOf(text) {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(hash).subarray(0, 12)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 // Never in an incognito window. Not with Cloud AI either: it costs the user's own quota.
@@ -67,47 +66,47 @@ function waitFor({ started, pausedUntil }, now) {
   );
 }
 
-// `start` begins a check: { runId, input, tabId }.
-export async function answerReader(sender, paragraphs, start) {
+// `start` begins a check: { runId, input, tabId }. `reuse` shows one that is there already
+// in this page too: (runId, { url, tabId }).
+export async function answerReader(sender, paragraphs, start, reuse) {
   const settings = await settingsFor(sender);
   if (settings.stop) {
     if (sender.tab) await showOnIcon(sender.tab.id, "off");
     return settings;
   }
-  return inOrder(() => answer(sender.tab, paragraphs, settings, start));
+  return inOrder(() => answer(sender.tab, paragraphs, settings, start, reuse));
 }
 
-async function answer(tab, paragraphs, settings, start) {
+async function answer(tab, paragraphs, settings, start, reuse) {
   const { skip, best } = choose(paragraphs);
   const reply = { ...settings, skip, waitMs: ASK_AGAIN_MS };
   if (best < 0) return reply;
 
   const { text } = paragraphs[best];
   const state = await readState();
-  const key = await keyOf(text);
-  // Also those from before a restart of the browser.
-  const stored = state.known[key]
-    ? await findCheck(state.known[key])
-    : (await listChecks()).find((check) => check.input.selectionText === text && !check.isPrivate);
-  if (stored && isCurrent(stored)) return { ...reply, check: { index: best, runId: stored.runId } };
+  const runId = await runIdOf(text);
+  const known = await findCheck(runId);
+  if (known && isCurrent(known)) {
+    await reuse(runId, { url: tab.url, tabId: tab.id });
+    return { ...reply, check: { index: best, runId } };
+  }
   // The user deleted it.
-  if (state.known[key] && !stored) return { ...reply, skip: [...skip, best] };
+  if (!known && state.known.includes(runId)) return { ...reply, skip: [...skip, best] };
 
   const now = Date.now();
   const waitMs = waitFor(state, now);
   if (waitMs > 0) {
-    if (state.pausedUntil > now) await showOnIcon(tab.id, "paused");
+    await showOnIcon(tab.id, state.pausedUntil > now ? "paused" : waitMs > MIN_GAP_MS ? "limit" : "on");
     return { ...reply, waitMs };
   }
-  // The user's own checks go first, and without the filter every result would be grey.
-  const isBusy = (await listLiveChecks()).some((check) => check.state !== "done");
+  // The user's own checks go first (offscreen.js). Without the filter every result would be grey.
+  const isBusy = (await listLiveChecks()).filter((check) => check.isAuto && check.state !== "done").length >= MAX_UNFINISHED;
   const isReady = await isModelReady("relevance");
   if (!isReady) await showOnIcon(tab.id, "download");
-  if (isBusy || !isReady) return { ...reply, waitMs: MIN_GAP_MS / 5 };
+  if (isBusy || !isReady) return { ...reply, waitMs: ASK_AGAIN_MS };
 
-  const runId = crypto.randomUUID();
   state.started = [...state.started.filter((time) => now - time < HOUR_MS), now];
-  state.known = Object.fromEntries([...Object.entries(state.known), [key, runId]].slice(-MAX_KNOWN));
+  state.known = [...state.known.filter((id) => id !== runId), runId].slice(-MAX_KNOWN);
   await writeState(state);
   await countOnIcon(tab.id);
   // Without the title of the page: with it, any paragraph of an article would turn green
@@ -121,6 +120,7 @@ const ICON_STATES = {
   on: { text: "on", title: "automatic checks are on for this website. Nothing on this page was checked yet" },
   download: { text: "↓", title: "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
   paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
+  limit: { text: "!", title: `automatic checks pause, because ${MAX_PER_HOUR} were made in the last hour` },
   cloud: { text: "off", title: "automatic checks do not run in Cloud AI mode" },
   off: { text: "", title: "your checks" }
 };

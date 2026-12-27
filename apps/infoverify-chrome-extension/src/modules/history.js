@@ -17,6 +17,52 @@ const MAX_UNSAVED = 50;
 
 const keyOf = (runId) => PREFIX + runId;
 
+// ---------- One check per text ----------
+// The run id of a selected text is its hash, so that the same text is found again and is in
+// the history once, wherever it was read. Spaces and line breaks do not count: Chrome gives
+// them differently than the page. Incognito windows have ids of their own.
+const TEXT_ID = /^[tp]-/;
+const MAX_PAGES = 20;
+
+export async function runIdOf(text, isPrivate = false) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text.replace(/\s+/g, "")));
+  return (isPrivate ? "p-" : "t-") + [...new Uint8Array(hash).subarray(0, 16)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+const withoutHash = (url) => String(url || "").split("#")[0];
+
+// Whether the text of the check was read on the page `url`.
+export function isOnPage({ input, pages = [] }, url) {
+  return [input.url, ...pages].some((page) => withoutHash(page) === withoutHash(url));
+}
+
+// The check of a text that was read again, perhaps on another page.
+export async function noteReadAgain(runId, { url, tabId = null, isAuto }) {
+  const key = keyOf(runId);
+  const live = await chrome.storage.session.get(key);
+  const area = live[key] ? chrome.storage.session : chrome.storage.local;
+  const check = live[key] || (await area.get(key))[key];
+  if (!check) return null;
+  const next = { ...check, isAuto: Boolean(check.isAuto && isAuto) };
+  if (url && !isOnPage(check, url)) next.pages = [url, ...(check.pages || [])].slice(0, MAX_PAGES);
+  // The tab in which it was started still waits for it.
+  if (check.state !== "done" && tabId !== check.tabId) next.otherTabs = [...(check.otherTabs || []), tabId];
+  await area.set({ [key]: next });
+  return next;
+}
+
+// Checks saved by earlier versions had random ids: the newest of each text is kept.
+// Those of edited texts and of images belong to no selected text.
+export async function giveTextIds() {
+  const old = (await readAll(chrome.storage.local)).filter(({ runId, input }) => !TEXT_ID.test(runId) && !input.edited).sort(newestFirst);
+  for (const check of old) {
+    const runId = await runIdOf(check.input.selectionText);
+    const isKnown = await noteReadAgain(runId, { url: check.input.url, isAuto: check.isAuto });
+    if (!isKnown) await chrome.storage.local.set({ [keyOf(runId)]: { ...check, runId } });
+    await chrome.storage.local.remove(keyOf(check.runId));
+  }
+}
+
 export const isCheckKey = (key) => key.startsWith(PREFIX);
 
 async function readAll(area, prefix = PREFIX) {
@@ -78,7 +124,7 @@ export async function saveFinished(check, keep) {
 async function storeFinished(check, keep) {
   if (!keep) return keepUntilClosed(check);
   // The tab is gone after a restart, and its id may then belong to another one.
-  const { tabId, stage, isPrivate, restarts, ...saved } = check;
+  const { tabId, otherTabs, stage, isPrivate, restarts, ...saved } = check;
   try {
     await chrome.storage.local.set({ [keyOf(check.runId)]: saved });
   } catch (err) {

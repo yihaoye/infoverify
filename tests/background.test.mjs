@@ -186,3 +186,52 @@ test("after a reload, the marks of the checks of that page come back", async () 
   assert.equal(await restored({}), null);
   assert.equal(await restored({ url }, { status: "loading" }), null);
 });
+
+const right = (chrome, selectionText, url = "https://a.example/") => {
+  chrome.permissions.request = async () => true;
+  chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText }, { id: 1, url, title: "", incognito: false });
+  return settle();
+};
+const finish = (chrome, runId, result = {}) => {
+  chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId, change: { state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 }, ...result } } }, {});
+  return settle();
+};
+const savedChecks = (chrome) => Object.values(chrome.storage.local.stored).filter((entry) => entry?.state === "done");
+
+test("the same text is searched and saved once, and its pages are kept", async () => {
+  const { chrome, requests } = await startBackground({});
+  await right(chrome, "A text\nof two lines");
+  await finish(chrome, requests[0]);
+  await right(chrome, "A text of two lines", "https://b.example/");
+  assert.equal(requests.length, 1);
+  const [saved, ...others] = savedChecks(chrome);
+  assert.equal(others.length, 0);
+  assert.equal(saved.input.selectionText, "A text\nof two lines");
+  assert.deepEqual([saved.input.url, saved.pages], ["https://a.example/", ["https://b.example/"]]);
+  await right(chrome, "Another text");
+  assert.equal(requests.length, 2);
+});
+
+test("a failed check, or one after a change of the settings, is made again", async () => {
+  const { chrome, requests } = await startBackground({});
+  await right(chrome, "A text");
+  await finish(chrome, requests[0], { failed: true });
+  await right(chrome, "A text");
+  await finish(chrome, requests[0]);
+  chrome.storage.sync.stored.stanceLabels = true;
+  await right(chrome, "A text");
+  assert.equal(requests.length, 3);
+  await finish(chrome, requests[0]);
+  assert.equal(savedChecks(chrome).length, 1);
+});
+
+test("checks of earlier versions get the ids of their texts, the newest of each text stays", async () => {
+  const old = (runId, startedAt, input) => check(runId, { state: "done", startedAt, input: { selectionText: "A text", url: `https://${runId}.example/`, title: "", ...input } });
+  const { chrome } = await startBackground({ local: { "check:1": old("1", 1), "check:2": old("2", 2), "check:3": old("3", 3, { edited: true }) } });
+  chrome.runtime.onInstalled.emit({ reason: "update" });
+  await settle();
+  const saved = savedChecks(chrome).sort((left, right) => left.startedAt - right.startedAt);
+  assert.deepEqual(saved.map(({ startedAt }) => startedAt), [2, 3]);
+  assert.deepEqual(saved[0].pages, ["https://1.example/"]);
+  assert.equal(chrome.storage.local.stored[`check:${saved[0].runId}`].runId, saved[0].runId);
+});

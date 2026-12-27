@@ -171,7 +171,6 @@
           continue;
         }
         Object.assign(mark, { stored: "", range, text: range.toString() }, contextOf(range));
-        narrow(mark);
         continue;
       }
       mark.range = range;
@@ -194,11 +193,9 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label, isHidden = false, isBrief = false, focus = [] }) {
+  function update(runId, { state, badge, text = "", label, isHidden = false, isBrief = false }) {
     const mark = marks.get(runId);
     if (!mark) return;
-    mark.focus = focus;
-    narrow(mark);
     mark.isHidden = isHidden;
     mark.state = state;
     // Opening the card sends the same result again, which is no reason to write it out again.
@@ -249,52 +246,16 @@
   // For the paragraph `range` of an automatic check. It leaves the
   // user's selection alone.
   function startQuietly(runId, range) {
-    if ([...marks.values()].some((mark) => mark.range && overlap(mark.range, range))) return;
+    for (const [id, mark] of marks) {
+      if (!mark.range || !overlap(mark.range, range)) continue;
+      // Shown already, or the user's own. Otherwise the text has changed, as after "Show more".
+      if (id === runId || !mark.isAuto) return;
+      remove(id);
+    }
     remove(runId);
     add(runId, range.cloneRange(), true);
     // It may be an earlier check of the same text, which is finished.
     chrome.runtime.sendMessage({ type: "CARD_READY", runId }).catch(() => {});
-  }
-
-  // Leaves only the sentence that was checked, when it is in the paragraph.
-  function narrow(mark) {
-    if (!mark.isAuto || !mark.range || mark.isNarrow || mark.focus.length === 0) return;
-    mark.isNarrow = true;
-    for (const sentence of mark.focus) {
-      // A name may have been put in front: "OpenAI: It has confirmed the breach."
-      for (const text of [sentence, sentence.replace(/^[^:]{1,60}: /, "")]) {
-        const words = text.replace(/[.\s]+$/, "").split(/\s+/).map((word) => word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
-        const found = new RegExp(`${words.join("\\s+")}[.!?。！？]?["”’]?`, "u").exec(mark.text);
-        if (!found) continue;
-        mark.range = partOf(mark.range, found.index, found.index + found[0].length);
-        Object.assign(mark, { text: mark.range.toString() }, contextOf(mark.range));
-        return;
-      }
-    }
-  }
-
-  // The characters `from` to `to` of the text of `range`.
-  function partOf(range, from, to) {
-    const part = range.cloneRange();
-    const rootNode = range.commonAncestorContainer;
-    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
-    let passed = 0;
-    let isStarted = false;
-    for (let node = rootNode.nodeType === Node.TEXT_NODE ? rootNode : walker.nextNode(); node; node = walker.nextNode()) {
-      if (!range.intersectsNode(node)) continue;
-      const first = node === range.startContainer ? range.startOffset : 0;
-      const length = (node === range.endContainer ? range.endOffset : node.length) - first;
-      if (!isStarted && passed + length > from) {
-        part.setStart(node, first + from - passed);
-        isStarted = true;
-      }
-      if (passed + length >= to) {
-        part.setEnd(node, first + to - passed);
-        break;
-      }
-      passed += length;
-    }
-    return part;
   }
 
   // Marks the selected text. Where that is not possible, as in a text field, a PDF or an
@@ -312,6 +273,8 @@
       if (mark.range && overlap(mark.range, range)) remove(id);
     }
     globalThis.infoverifyCard.close();
+    // The same text elsewhere on the page: the mark goes to the one that was selected.
+    remove(runId);
     add(runId, range);
     // The selection would hide the mark.
     selection.removeAllRanges();

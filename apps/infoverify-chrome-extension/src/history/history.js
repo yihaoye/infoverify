@@ -43,9 +43,8 @@ function listItem(check) {
   // The same colours as on the page.
   button.className = isDone(check) ? outcomeOf(result) : "";
   button.setAttribute("aria-current", String(runId === selectedId));
-  // The sentence that was checked says more than the start of a long selection.
   button.append(
-    element("span", "text", result?.checked || input.selectionText),
+    element("span", "text", input.selectionText),
     element("span", isCount ? "value" : "value none", text),
     element("span", "byline", [copy.outcomes[button.className], normalizeHostname(input.url), times.format(startedAt)].filter(Boolean).join(" · "))
   );
@@ -110,9 +109,7 @@ byId("again").addEventListener("click", async () => {
   // Only asks if the user took the access back in Chrome's settings, and only in direct
   // response to the click.
   await chrome.permissions.request({ origins: [GOOGLE_NEWS_ORIGIN] }).catch(() => false);
-  const newRunId = crypto.randomUUID();
-  await send({ type: "CHECK_AGAIN", runId, newRunId });
-  select(newRunId);
+  await send({ type: "CHECK_AGAIN", runId });
 });
 
 byId("delete").addEventListener("click", () => {

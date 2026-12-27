@@ -1,6 +1,7 @@
 // Automatic checks: which paragraphs are checked, where, and how often. Chrome is faked.
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { runIdOf } from "../apps/infoverify-chrome-extension/src/modules/history.js";
 import { choose } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
 import { findSite, siteOf } from "../apps/infoverify-chrome-extension/src/auto/sites.js";
 import { AUTO_COPY } from "../apps/infoverify-chrome-extension/src/auto/auto_copy.js";
@@ -42,7 +43,6 @@ test("grey unless many report it or several deny it", () => {
   assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).state, "covered");
   assert.equal(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }).state, "disputed");
   assert.equal(markOf({ publishers: 1, related: 1, denyingPublishers: 1 }).state, "unclear");
-  assert.deepEqual(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6, checked: "One is here. Two is there." }).focus, ["One is here.", "Two is there."]);
 });
 
 for (const language of ["es", "ja", "zh"]) {
@@ -62,15 +62,17 @@ function area(stored) {
 }
 
 let started = [];
+let reused = [];
 let badge = "";
 const start = async (check) => {
   started.push(check);
 };
 const tab = { id: 3, url: "https://news.example.com/a", title: "News" };
-const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start);
+const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start, async (runId, page) => void reused.push([runId, page]));
 
 beforeEach(() => {
   started = [];
+  reused = [];
   badge = "";
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
   globalThis.chrome = {
@@ -85,18 +87,18 @@ test("one check at a time, with a pause in between", async (context) => {
   assert.deepEqual([first.skip, first.check.index, started.length], [[0], 1, 1]);
   const other = NEWS.replace("Tyson Foods", "Cargill");
   assert.equal((await read([other])).check, undefined);
-  context.mock.timers.tick(15_001);
+  context.mock.timers.tick(5001);
   assert.equal((await read([other])).check.index, 0);
   assert.equal(started.length, 2);
 });
 
-test("no more than 40 an hour", async (context) => {
+test("no more than 100 an hour", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
-  for (let count = 0; count < 60; count += 1) {
+  for (let count = 0; count < 130; count += 1) {
     await read([NEWS.replace("3,200", String(1000 + count))]);
     context.mock.timers.tick(16_000);
   }
-  assert.equal(started.length, 40);
+  assert.equal(started.length, 100);
 });
 
 test("the same text is not searched again", async (context) => {
@@ -105,22 +107,40 @@ test("the same text is not searched again", async (context) => {
   context.mock.timers.tick(60_000);
   // The user deleted it.
   assert.deepEqual((await read([NEWS])).skip, [0]);
-  chrome.storage.local.stored[`check:${runId}`] = { runId, startedAt: Date.now(), input: { selectionText: NEWS } };
-  assert.equal((await read([NEWS])).check.runId, runId);
   assert.equal(started.length, 1);
 });
 
 test("a result from before a restart of the browser is used again, one that found little only for a day", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
-  const old = (more = {}) => ({ runId: "old", isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...more }, overall_score: 0.6 } });
-  chrome.storage.local.stored["check:old"] = old();
-  assert.equal((await read([NEWS])).check.runId, "old");
-  context.mock.timers.tick(25 * 60 * 60 * 1000);
-  chrome.storage.local.stored["check:old"] = old({ publishers: 8 });
-  assert.equal((await read([NEWS])).check.runId, "old");
-  chrome.storage.local.stored["check:old"] = old();
-  assert.notEqual((await read([NEWS])).check.runId, "old");
+  const runId = await runIdOf(NEWS);
+  const store = (coverage = {}) => {
+    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
+  };
+  store({ reason: "newsFailed" });
+  assert.equal((await read([NEWS])).check.index, 0);
   assert.equal(started.length, 1);
+  store();
+  // Read on another page, with other spaces.
+  assert.equal((await read([NEWS.replace(" ", "  ")], { url: "https://example.com/b" })).check.runId, runId);
+  assert.deepEqual(reused, [[runId, { url: "https://example.com/b", tabId: 3 }]]);
+  context.mock.timers.tick(25 * 60 * 60 * 1000);
+  store({ publishers: 8 });
+  await read([NEWS]);
+  assert.equal(started.length, 1);
+  store();
+  await read([NEWS]);
+  assert.equal(started.length, 2);
+});
+
+test("several can wait, but not many", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  for (let count = 0; count < 5; count += 1) {
+    await read([NEWS.replace("3,200", String(1000 + count))]);
+    const { runId } = started.at(-1);
+    chrome.storage.session.stored[`check:${runId}`] = { runId, isAuto: true, state: "loading" };
+    context.mock.timers.tick(6000);
+  }
+  assert.equal(started.length, 3);
 });
 
 test("a pause after Google News did not answer", async (context) => {

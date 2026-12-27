@@ -8,7 +8,7 @@ const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const PERSONAL = /\b(?:I|me|[Mm]y|mine|[Ww]e|us|[Oo]ur|[Yy]ou|[Yy]our)\b(?!\.)/;
 const MIN_CONTENT_WORDS = 4;
 // Set on paragraphs of real articles, see tools/auto-check/README.md.
-export const MIN_WORTH = 3;
+export const MIN_WORTH = 2;
 // The middle of the window decides only between similar ones.
 const POSITION_WEIGHT = 1;
 
