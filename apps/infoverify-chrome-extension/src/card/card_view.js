@@ -356,7 +356,8 @@ export function buildMark(check, outputLanguage) {
   return {
     ...mark,
     // Those that deny it are what a reader should not miss; the rest shows its text on hover.
-    isBrief: outcomeOf(result) === "covered",
+    isBrief: outcomeOf(result) === "covered" || !isWorthInterrupting(result),
+    // Found little: a faint badge, so that the reader can still see what was checked.
     isQuiet: !isWorthInterrupting(result),
     focus: result.checked ? result.checked.split("\n").flatMap(splitSentences) : []
   };
