@@ -110,7 +110,7 @@ test("the same text is not searched again", async (context) => {
   assert.equal(started.length, 1);
 });
 
-test("a result from before a restart of the browser is used again, one that found little only for a day", async (context) => {
+test("a result from before a restart of the browser is used again, but none for good", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   const runId = await runIdOf(NEWS);
   const store = (coverage = {}) => {
@@ -123,13 +123,26 @@ test("a result from before a restart of the browser is used again, one that foun
   // Read on another page, with other spaces.
   assert.equal((await read([NEWS.replace(" ", "  ")], { url: "https://example.com/b" })).check.runId, runId);
   assert.deepEqual(reused, [[runId, { url: "https://example.com/b", tabId: 3 }]]);
-  context.mock.timers.tick(25 * 60 * 60 * 1000);
+  const HOUR = 60 * 60 * 1000;
+  context.mock.timers.tick(5 * HOUR);
   store({ publishers: 8 });
-  await read([NEWS]);
+  // The page asks again when the result ends to count.
+  assert.equal((await read([NEWS])).check.validMs, HOUR);
   assert.equal(started.length, 1);
-  store();
+  context.mock.timers.tick(2 * HOUR);
   await read([NEWS]);
   assert.equal(started.length, 2);
+  // Little was found, or many deny it.
+  for (const coverage of [{}, { publishers: 5, denyingPublishers: 3 }]) {
+    store(coverage);
+    const before = started.length;
+    await read([NEWS]);
+    assert.equal(started.length, before);
+  }
+  context.mock.timers.tick(18 * HOUR);
+  store({ publishers: 5, denyingPublishers: 3 });
+  await read([NEWS]);
+  assert.equal(started.length, 3);
 });
 
 test("several can wait, but not many", async (context) => {

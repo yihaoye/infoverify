@@ -3,7 +3,7 @@
 // checked now. Google News may block someone who searches a lot, so there are limits.
 import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
-import { isCurrent } from "../modules/outcome.js";
+import { SHORTEST_VALID_MS, expiryOf, isCurrent } from "../modules/outcome.js";
 import { isFilterDeleted } from "../modules/settings.js";
 import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
@@ -89,7 +89,9 @@ async function answer(tab, paragraphs, settings, start, reuse) {
   const known = await findCheck(runId);
   if (known && isCurrent(known)) {
     await reuse(runId, { url: tab.url, tabId: tab.id });
-    return { ...reply, check: { index: best, runId } };
+    // What the user had checked is not checked again by itself.
+    const validMs = known.isAuto && known.state === "done" ? expiryOf(known) - Date.now() : SHORTEST_VALID_MS;
+    return { ...reply, check: { index: best, runId, validMs } };
   }
   // The user deleted it.
   if (!known && state.known.includes(runId)) return { ...reply, skip: [...skip, best] };
@@ -113,7 +115,7 @@ async function answer(tab, paragraphs, settings, start, reuse) {
   // Without the title of the page: with it, any paragraph of an article would turn green
   // because the headline is widely reported.
   await start({ runId, tabId: tab.id, input: { selectionText: text, url: tab.url, title: "" } });
-  return { ...reply, check: { index: best, runId }, waitMs: MIN_GAP_MS };
+  return { ...reply, check: { index: best, runId, validMs: SHORTEST_VALID_MS }, waitMs: MIN_GAP_MS };
 }
 
 // ---------- The toolbar icon ----------

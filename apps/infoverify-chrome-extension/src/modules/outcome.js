@@ -39,13 +39,25 @@ export function isWorthInterrupting(result) {
   return ["disputed", "mixed"].includes(outcome) && denyingCount(result) >= MIN_DENYING;
 }
 
-// After a day the news may have come.
-const CURRENT_MS = 24 * 60 * 60 * 1000;
+// ---------- How long a result counts ----------
+// News changes, so no result counts for good. A denial often comes hours after the first
+// reports, so green, which is the worst to be wrong about, counts for the shortest time.
+// Not measured: a choice between old results and more searches. A text is only searched
+// again when it is read again.
+const HOUR_MS = 60 * 60 * 1000;
+const VALID_MS = { covered: 6 * HOUR_MS, disputed: 24 * HOUR_MS, mixed: 24 * HOUR_MS, unclear: 24 * HOUR_MS, failed: 0 };
+export const SHORTEST_VALID_MS = VALID_MS.covered;
 
-// An automatic check that found little is then done again.
-export function isCurrent({ isAuto, state, result, startedAt }) {
-  return !isAuto || state !== "done" || isWorthInterrupting(result) || (outcomeOf(result) !== "failed" && Date.now() - startedAt < CURRENT_MS);
-}
+// When the result of a finished check ends to count, in the time of Date.now().
+export const expiryOf = ({ result, startedAt }) => startedAt + VALID_MS[outcomeOf(result)];
+
+const isFresh = (check) => check.state !== "done" || Date.now() < expiryOf(check);
+
+// Whether a mark is still shown. What the user had checked stays theirs; the mark then says
+// how old it is.
+export const isCurrent = (check) => !check.isAuto || isFresh(check);
+
+export const isOutdated = (check) => !isFresh(check);
 
 // Whether a right-click on the same text may show the result that is there already. Not
 // after the settings changed, and not what the user typed in place of the text.
@@ -53,5 +65,5 @@ export function isReusable(check, { stanceLabels }) {
   if (!check || check.input.edited || Boolean(check.stanceLabels) !== stanceLabels) return false;
   // The filter may be there now.
   if (check.result?.coverage?.reason === "needsDownload") return false;
-  return check.state !== "done" || (outcomeOf(check.result) !== "failed" && Date.now() - check.startedAt < CURRENT_MS);
+  return isFresh(check);
 }

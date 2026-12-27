@@ -60,7 +60,7 @@
   // By run id: { range, text, before, after, state, excerpts, parts, badge, searchAt, shownAt }.
   // `range` is null while the text is not on the page, `shownAt` is when its result came
   // into view. `excerpts` are the words that were checked, null for the whole text, and
-  // `parts` their ranges.
+  // `parts` their ranges. After `expiresAt` a mark is taken away.
   const marks = new Map();
 
   const host = document.createElement("div");
@@ -203,6 +203,11 @@
     let page = null;
     let changed = false;
     for (const [runId, mark] of marks) {
+      // The reader offers the text again when it is read again.
+      if (Date.now() > mark.expiresAt) {
+        remove(runId);
+        continue;
+      }
       if (!mark.stored && mark.range?.toString() === mark.text) continue;
       if (!mark.range && Date.now() < mark.searchAt) continue;
       page ??= textNodes();
@@ -239,12 +244,13 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label, excerpts = null, isHidden = false, isBrief = false }) {
+  function update(runId, { state, badge, text = "", label, excerpts = null, expiresAt = Infinity, isHidden = false, isBrief = false }) {
     const mark = marks.get(runId);
     if (!mark) return;
     mark.isHidden = isHidden;
     mark.state = state;
     mark.excerpts = excerpts;
+    mark.expiresAt = expiresAt;
     mark.parts = findParts(mark);
     // Opening the card sends the same result again, which is no reason to write it out again.
     const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;

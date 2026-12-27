@@ -5,7 +5,7 @@ import { OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
 import { LISTS } from "../modules/site_lists.js";
 import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
-import { denyingCount, isWorthInterrupting, outcomeOf } from "../modules/outcome.js";
+import { denyingCount, expiryOf, isOutdated, isWorthInterrupting, outcomeOf } from "../modules/outcome.js";
 import { safeHref } from "../modules/utils.js";
 
 const MAX_ITEMS = 3;
@@ -44,7 +44,7 @@ export const CARD_COPY = {
     getTranslation: "Download translation",
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
-    mark: { part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
+    mark: { outdated: (date) => `Checked on ${date}. There may be newer reports.`, part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
     badge: { publishersOfPart: (count) => `${plural(count, "publisher", "publishers")} for part of this`, publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
@@ -79,7 +79,7 @@ export const CARD_COPY = {
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
-    mark: { part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
+    mark: { outdated: (date) => `Comprobado el ${date}. Puede haber noticias más recientes.`, part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
     badge: { publishersOfPart: (count) => `${plural(count, "medio", "medios")} sobre una parte`, publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
@@ -114,7 +114,7 @@ export const CARD_COPY = {
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
-    mark: { part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
+    mark: { outdated: (date) => `${date} に確認。その後の報道があるかもしれません。`, part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
     badge: { publishersOfPart: (count) => `一部を ${count} 媒体が報道`, publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
@@ -149,7 +149,7 @@ export const CARD_COPY = {
     getTranslation: "下载翻译",
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
-    mark: { part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
+    mark: { outdated: (date) => `这是 ${date} 的结果，之后可能有新的报道。`, part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
     badge: { publishersOfPart: (count) => `${count} 家媒体报道了其中一部分`, publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
@@ -330,8 +330,11 @@ export function buildMark(check, outputLanguage) {
   if (state !== "done") return { ...mark, state: "waiting" };
   // A single denial may be about something else, so it is not shown in red.
   const isWorth = isWorthInterrupting(result);
+  const expiresAt = expiryOf(check);
   return {
     ...mark,
+    // One that failed is shown until the page is left. It is not used again.
+    ...(expiresAt > check.startedAt ? { expiresAt } : {}),
     ...(!isWorth && mark.state === "disputed" ? { state: "unclear", badge: "?" } : {}),
     // Those that deny it are what a reader should not miss; the rest shows its text on hover.
     isBrief: !isWorth || outcomeOf(result) === "covered"
@@ -346,8 +349,10 @@ function excerptsOf(result, input) {
   return result.excerpts ?? (input?.edited ? [input.selectionText] : []);
 }
 
-function describeMark({ state, stage, result, input }, outputLanguage) {
-  const { mark: copy, badge: badgeCopy } = CARD_COPY[resolveOutputLanguage(outputLanguage)];
+function describeMark(check, outputLanguage) {
+  const { state, stage, result, input, startedAt } = check;
+  const language = resolveOutputLanguage(outputLanguage);
+  const { mark: copy, badge: badgeCopy } = CARD_COPY[language];
   if (state !== "done") return { state: stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);
   const excerpts = result.failed ? null : excerptsOf(result, input);
@@ -359,7 +364,11 @@ function describeMark({ state, stage, result, input }, outputLanguage) {
     state: ["covered", "disputed"].includes(outcome) ? outcome : "unclear",
     badge: isCovered ? String(publishers) : outcome === "disputed" ? "!" : "?",
     text,
-    label: excerpts ? `${copy.part(checkedText(result, input))}\n${about}` : about,
+    label: [
+      excerpts && copy.part(checkedText(result, input)),
+      about,
+      !result.failed && isOutdated(check) && copy.outdated(new Date(startedAt).toLocaleDateString(language, { dateStyle: "medium" }))
+    ].filter(Boolean).join("\n"),
     excerpts
   };
 }
