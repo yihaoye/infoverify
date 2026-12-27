@@ -4,7 +4,7 @@
 import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { isCurrent } from "../modules/outcome.js";
-import { getPreferredAnalysisMode } from "../modules/settings.js";
+import { getPreferredAnalysisMode, isFilterDeleted } from "../modules/settings.js";
 import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
 
@@ -47,11 +47,13 @@ async function settingsFor({ tab }) {
   return isOn ? { seconds } : { stop: true };
 }
 
+const missingState = async () => (await isFilterDeleted() ? "deleted" : "download");
+
 // Says on the icon that it is running, or why it is not: otherwise nobody could tell.
 export async function startReader(sender) {
   const settings = await settingsFor(sender);
   const { tab } = sender;
-  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("relevance") ? "on" : "download");
+  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("relevance") ? "on" : await missingState());
   else if (tab && await getPreferredAnalysisMode() === "cloud") await showOnIcon(tab.id, "cloud");
   return settings;
 }
@@ -102,7 +104,7 @@ async function answer(tab, paragraphs, settings, start, reuse) {
   // The user's own checks go first (offscreen.js). Without the filter every result would be grey.
   const isBusy = (await listLiveChecks()).filter((check) => check.isAuto && check.state !== "done").length >= MAX_UNFINISHED;
   const isReady = await isModelReady("relevance");
-  if (!isReady) await showOnIcon(tab.id, "download");
+  if (!isReady) await showOnIcon(tab.id, await missingState());
   if (isBusy || !isReady) return { ...reply, waitMs: ASK_AGAIN_MS };
 
   state.started = [...state.started.filter((time) => now - time < HOUR_MS), now];
@@ -119,6 +121,7 @@ async function answer(tab, paragraphs, settings, start, reuse) {
 const ICON_STATES = {
   on: { text: "on", title: "automatic checks are on for this website. Nothing on this page was checked yet" },
   download: { text: "↓", title: "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
+  deleted: { text: "off", title: "automatic checks need the article filter, which is not downloaded. Download it in Settings" },
   paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
   limit: { text: "!", title: `automatic checks pause, because ${MAX_PER_HOUR} were made in the last hour` },
   cloud: { text: "off", title: "automatic checks do not run in Cloud AI mode" },
@@ -133,8 +136,8 @@ async function writeOnIcon(tabId, text, title) {
   ]).catch(() => {});
 }
 
-// Pages that were waiting for the model.
-export async function noteModelReady() {
+// Pages that were waiting for the model, or lose it.
+export async function noteModelChange() {
   const { sites } = await getAutoSettings();
   if (sites.length === 0) return;
   const tabs = await chrome.tabs.query({ url: sites.map(patternOf) });

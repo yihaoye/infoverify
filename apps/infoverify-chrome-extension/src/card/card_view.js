@@ -21,6 +21,7 @@ export const CARD_COPY = {
     unfilteredNote: {
       needsDownload: "Not filtered yet: the filter model is still downloading. Some may be about something else.",
       downloadFailed: "Not filtered: the filter model could not be downloaded. Some may be about something else.",
+      filterDeleted: "Not filtered: the filter model is not downloaded. Some may be about something else.",
       failed: "The filter could not run this time, so some may be about something else."
     },
     none: "No article clearly about this was found",
@@ -60,6 +61,7 @@ export const CARD_COPY = {
     unfilteredNote: {
       needsDownload: "Aún sin filtrar: el modelo todavía se está descargando. Algunos pueden tratar de otra cosa.",
       downloadFailed: "Sin filtrar: no se pudo descargar el modelo. Algunos pueden tratar de otra cosa.",
+      filterDeleted: "Sin filtrar: el modelo no está descargado. Algunos pueden tratar de otra cosa.",
       failed: "El filtro no pudo ejecutarse esta vez: algunos pueden tratar de otra cosa."
     },
     none: "No se encontró ningún artículo que trate claramente de esto",
@@ -99,6 +101,7 @@ export const CARD_COPY = {
     unfilteredNote: {
       needsDownload: "選別モデルをダウンロード中のため、まだ選別していません。別の話題が含まれる場合があります。",
       downloadFailed: "選別モデルをダウンロードできなかったため、選別していません。別の話題が含まれる場合があります。",
+      filterDeleted: "選別モデルがダウンロードされていないため、選別していません。別の話題が含まれる場合があります。",
       failed: "今回は選別できなかったため、別の話題が含まれる場合があります。"
     },
     none: "明らかにこの内容に関する記事は見つかりませんでした",
@@ -138,6 +141,7 @@ export const CARD_COPY = {
     unfilteredNote: {
       needsDownload: "筛选模型还在下载，这次没有筛选，可能有无关的内容。",
       downloadFailed: "筛选模型没有下载成功，这次没有筛选，可能有无关的内容。",
+      filterDeleted: "筛选模型没有下载，这次没有筛选，可能有无关的内容。",
       failed: "这次没能筛选，可能有无关的内容。"
     },
     none: "没有找到明确讲这件事的报道",
@@ -171,7 +175,10 @@ export const CARD_COPY = {
   }
 };
 
-function describeLocal(result, copy, downloadFailed) {
+// Why the filter is missing, by its state in Settings.
+const CAUSES = { failed: "downloadFailed", deleted: "filterDeleted" };
+
+function describeLocal(result, copy, filterState) {
   const { related, publishers, filtered, labeled, reason, translationPending, opinion } = result.coverage;
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
   const pending = translationPending ? copy.translationPending : "";
@@ -186,11 +193,11 @@ function describeLocal(result, copy, downloadFailed) {
     const title = outcome === "covered" ? copy.covered(publishers) : copy.found(related, publishers);
     return { tone: outcome, title, notes: [labeled ? copy.foundNote : copy.stanceUnknown, pending], action };
   }
-  const cause = reason === "needsDownload" && downloadFailed ? "downloadFailed" : reason;
+  const cause = (reason === "needsDownload" && CAUSES[filterState]) || reason;
   return {
     title: copy.unfiltered(related, publishers),
     notes: [copy.unfilteredNote[cause], pending],
-    action: action || (cause === "downloadFailed" ? copy.settings : "")
+    action: action || (Object.values(CAUSES).includes(cause) ? copy.settings : "")
   };
 }
 
@@ -282,7 +289,7 @@ function describeChecked({ checked }, input, runId, copy) {
   return text ? { ...copy.checked, text, runId } : null;
 }
 
-export function buildCardView(verification, outputLanguage, downloadFailed = false) {
+export function buildCardView(verification, outputLanguage, filterState = "") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
   const base = { language, closeLabel: copy.close };
@@ -308,7 +315,7 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
   const related = sortByStance(evidence).map(toItem);
   const unrelated = result.evidence.filter(isUnrelated).map(toItem);
 
-  const text = mode === "cloud" ? describeCloud(result, evidence, copy) : describeLocal(result, copy, downloadFailed);
+  const text = mode === "cloud" ? describeCloud(result, evidence, copy) : describeLocal(result, copy, filterState);
   const score = related.length > 0 ? describeScores(result, SCORE_COPY[language]) : null;
   // The first articles are already in view, so only the rest folds.
   const folded = related.slice(MAX_ITEMS);

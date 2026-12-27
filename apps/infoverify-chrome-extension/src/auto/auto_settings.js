@@ -1,12 +1,7 @@
 // ---------- Settings for automatic checks, on the Settings and the welcome page ----------
+import { element } from "../options/element.js";
 import { AUTO_COPY } from "./auto_copy.js";
 import { addSite, clampSeconds, getAutoSettings, MAX_SECONDS, MIN_SECONDS, removeSite, requestAccess, siteOf } from "./sites.js";
-
-function element(tag, properties = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-}
 
 // Fills `container`. The page styles it.
 export async function showAutoSettings(container, language) {
@@ -22,7 +17,10 @@ export async function showAutoSettings(container, language) {
     element("p", { className: "help", textContent: copy.privacy }),
     formEl, messageEl, listEl,
     element("label", { className: "autoSeconds" }, element("span", { textContent: copy.seconds }), secondsEl),
-    element("p", { className: "help", textContent: copy.limits })
+    element("details", {},
+      element("summary", { textContent: copy.how }),
+      element("p", { className: "help", textContent: copy.marks }),
+      element("p", { className: "help", textContent: copy.limits }))
   );
 
   async function refresh() {

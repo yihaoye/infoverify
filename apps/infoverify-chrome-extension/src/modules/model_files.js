@@ -28,7 +28,13 @@ export const LOCAL_MODELS = {
   }
 };
 
-export const IMAGE_MODELS = ["textFinder", "textReader"];
+// What Settings shows as one model. The two that read images are only useful together.
+const PARTS = { imageText: ["textFinder", "textReader"] };
+export const MANAGED_MODELS = ["relevance", "imageText", "stance"];
+
+export const filesOf = (name) => (PARTS[name] ?? [name]).flatMap(modelFiles);
+
+export const sizeOf = (name) => filesOf(name).reduce((sum, file) => sum + file.bytes, 0);
 
 export function modelFiles(name) {
   const { repo, revision, files } = LOCAL_MODELS[name];

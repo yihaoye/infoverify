@@ -6,7 +6,8 @@ import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
 import { normalizeResult, errorResult } from "../modules/normalize.js";
 import { runLocalAnalysis } from "../modules/analysis.js";
-import { downloadModels, isModelReady, removeOutdatedFiles, stopWorkers } from "../modules/local_models.js";
+import { stopWorkers } from "../modules/local_models.js";
+import { fetchModel, listDownloads, removeModel } from "./model_jobs.js";
 import { listImagesInWork, readImageText } from "../ocr/image_jobs.js";
 import { runCloudAnalysis } from "../modules/cloud.js";
 
@@ -15,7 +16,14 @@ let activeJobs = 0;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys(), ...listImagesInWork()]);
-  const job = { RUN_CHECK: enqueue, STOP_CHECKS: stop, DOWNLOAD_MODELS: download, READ_IMAGE: readImageText }[message?.type];
+  if (message?.type === "LIST_DOWNLOADS") sendResponse(listDownloads());
+  const job = {
+    RUN_CHECK: enqueue,
+    STOP_CHECKS: stop,
+    DOWNLOAD_MODEL: ({ name }) => fetchModel(name).catch(() => {}),
+    DELETE_MODEL: ({ name }) => removeModel(name),
+    READ_IMAGE: readImageText
+  }[message?.type];
   if (!job) return;
   sendResponse(true);
   void whileActive(() => job(message));
@@ -41,39 +49,6 @@ async function whileActive(job) {
     activeJobs -= 1;
     if (activeJobs === 0) idleTimer = window.setTimeout(() => window.close(), googleNewsCacheTtlMs);
   }
-}
-
-// ---------- Downloads ----------
-// One at a time: a request that comes while one runs finds nothing left to do.
-let downloads = Promise.resolve();
-
-function download({ names }) {
-  downloads = downloads.then(async () => {
-    const ready = await Promise.all(names.map(isModelReady));
-    const missing = names.filter((_, index) => !ready[index]);
-    if (missing.length === 0) {
-      await removeOutdatedFiles().catch((err) => reportError("model cleanup", err));
-      return;
-    }
-    let percent = 0;
-    const report = (state) => chrome.runtime.sendMessage({ type: "MODEL_DOWNLOAD", download: { state, percent } }).catch(() => {});
-    report("running");
-    try {
-      await downloadModels(missing, {
-        onProgress: (value) => {
-          if (value === percent) return;
-          percent = value;
-          report("running");
-        }
-      });
-      await removeOutdatedFiles();
-      report("done");
-    } catch (err) {
-      reportError("model download", err);
-      report("failed");
-    }
-  });
-  return downloads;
 }
 
 // ---------- Checks ----------

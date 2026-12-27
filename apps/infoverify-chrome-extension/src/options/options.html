@@ -3,245 +3,162 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>InfoVerify Options</title>
+    <title>InfoVerify</title>
     <style>
-      body {
-        font: 14px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-        padding: 20px;
-        max-width: 680px;
-        margin: 0 auto;
-        color: #111;
+      * { box-sizing: border-box; margin: 0; }
+      [hidden] { display: none !important; }
+      html {
+        color-scheme: light dark;
+        --text: light-dark(#0f172a, #e8ecff);
+        --muted: light-dark(#55617a, #a8b0d6);
+        --line: light-dark(#e2e8f0, #2a3560);
+        --accent: light-dark(#0f766e, #2dd4bf);
+        --bad: light-dark(#be123c, #fb7185);
+        --surface: light-dark(#ffffff, #121a33);
+        --page: light-dark(#f6f8fa, #0b1020);
       }
-      h1 {
-        margin: 0 0 12px;
-        font-size: 24px;
-      }
-      .card {
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        padding: 16px;
-        background: #fff;
-      }
-      .muted {
-        color: #6b7280;
-      }
-      .list {
-        margin: 12px 0 0;
-        padding-left: 20px;
-      }
-      .list li + li {
-        margin-top: 6px;
-      }
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: #eef2ff;
-        color: #4338ca;
-        font-size: 12px;
-        font-weight: 600;
-      }
-      .field {
-        margin-top: 16px;
-      }
-      label,
-      .label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      select,
-      input[type="text"],
-      input[type="password"] {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d1d5db;
-        border-radius: 12px;
-        padding: 10px 12px;
-        font: inherit;
-        background: #fff;
-      }
-      .cloudFields {
-        margin: 0;
-        padding: 0;
-        border: 0;
-        min-width: 0;
-      }
+      body { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; background: var(--page); color: var(--text); font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      header { display: flex; align-items: center; gap: 10px; }
+      h1 { flex: 1; font-size: 24px; line-height: 1.3; }
+      h2 { margin: 32px 0 10px; font-size: 16px; }
+      h3 { font-size: 14px; font-weight: 600; }
+      a { color: var(--accent); font-weight: 600; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header a { flex: none; }
+      header a + a { margin-left: 8px; }
+      .help { color: var(--muted); font-size: 13px; }
+      .error { color: var(--bad); }
+      .card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+      .item { padding: 14px 18px; }
+      .item + .item { border-top: 1px solid var(--line); }
+      .line { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .line > :first-child { flex: 1; min-width: 0; }
+      .titled { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        min-height: 36px;
-      }
-      .row + .row {
-        border-top: 1px solid #e5e7eb;
-      }
-      progress {
-        width: 100%;
-        accent-color: #4338ca;
-      }
-      button {
-        border: 1px solid #d1d5db;
-        border-radius: 10px;
-        padding: 6px 12px;
-        background: #fff;
-        color: #4338ca;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
+      button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { border-color: var(--accent); }
+      button.danger { color: var(--bad); }
+      button.danger:hover { border-color: var(--bad); }
+      button:disabled { opacity: 0.6; cursor: default; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      select, input:not([type="checkbox"]) { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--text); font: inherit; }
+      select { max-width: 260px; }
+      .field { display: block; }
+      .field input { width: 100%; margin: 6px 0; }
+      .switch { flex: none; appearance: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: light-dark(#94a3b8, #55617a); cursor: pointer; transition: background 0.15s; }
+      .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+      .switch:checked { background: var(--accent); }
+      .switch:checked::after { translate: 16px; }
+      progress { display: block; width: 100%; margin-top: 10px; accent-color: var(--accent); }
 
-      .checkbox input {
-        margin-right: 6px;
-      }
+      .size { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+      .state { margin-top: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+      .state.ready { color: var(--accent); }
+      .state.missing { color: var(--muted); }
+      .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+      .confirm { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--page); }
+      .confirm .buttons { margin-top: 10px; }
 
-      /* Each group only matters in its own analysis mode. */
-      .cloudFields:disabled {
-        opacity: 0.45;
-      }
+      #cloud { border-top: 1px solid var(--line); }
 
-      .help {
-        margin-top: 8px;
-        color: #6b7280;
-        font-size: 13px;
-      }
-      .help a {
-        color: #4338ca;
-        font-weight: 600;
-        text-decoration: none;
-      }
-      .help a:hover {
-        text-decoration: underline;
-      }
-      .autoForm {
-        display: flex;
-        gap: 8px;
-        margin-top: 12px;
-      }
-      .autoForm input {
-        flex: 1;
-      }
-      .autoSeconds {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 12px;
-      }
-      .autoSeconds input {
-        width: 80px;
-        border: 1px solid #d1d5db;
-        border-radius: 12px;
-        padding: 8px 10px;
-        font: inherit;
-      }
-      .status {
-        margin-top: 12px;
-        font-size: 13px;
-        color: #059669;
-        min-height: 1.2em;
-      }
+      /* Drawn by auto_settings.js. */
+      #autoSettings { padding: 14px 18px; }
+      #autoPaused { padding-bottom: 0; }
+      #autoSettings > * + * { margin-top: 12px; }
+      .autoForm { display: flex; gap: 8px; }
+      .autoForm input { flex: 1; min-width: 0; }
+      .autoSites .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+      .autoSites .row + .row { border-top: 1px solid var(--line); }
+      .autoSeconds { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .autoSeconds input { width: 80px; }
+
+      summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+      #advanced { margin-top: 32px; }
+      #advanced > summary { font-size: 16px; color: var(--text); }
+      #advanced > .card { margin-top: 10px; }
+      #saved { position: fixed; bottom: 24px; left: 50%; translate: -50%; padding: 8px 16px; border-radius: 8px; background: var(--text); color: var(--page); font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+      #saved.shown { opacity: 1; }
+      @media (max-width: 520px) { .line:has(select) { flex-direction: column; align-items: stretch; gap: 8px; } select { max-width: none; } }
     </style>
   </head>
   <body>
-    <h1>InfoVerify Settings</h1>
-    <div class="card">
-      <div class="tag">Local AI by default</div>
-      <p class="muted">
-        By default InfoVerify searches Google News for the selected claim, and for the page title when it is about the same, and uses small models on this device
-        to filter out unrelated articles. It lists what was reported; it does not decide whether a claim is true.
-      </p>
-      <ul class="list">
-        <li>Select text on a page, then use the right-click menu to verify that selection.</li>
-        <li>Right-click an image to check the text in it. The first time, this downloads a reader (31 MB) that runs on this device.</li>
-        <li>Results are scored by cross-validation, source reputation, and detail.</li>
-      </ul>
-      <div class="field">
-        <label for="outputLanguage">Output language</label>
+    <header>
+      <img src="../../assets/icon32.png" alt="" width="28" height="28" />
+      <h1 data-text="heading"></h1>
+      <a href="../welcome/welcome.html" data-text="guide"></a>
+      <a href="../history/history.html" data-text="history"></a>
+    </header>
+
+    <h2 data-text="general"></h2>
+    <section class="card">
+      <div class="item line">
+        <div>
+          <label for="outputLanguage"><h3 data-text="language"></h3></label>
+          <p class="help" data-text="languageHelp"></p>
+        </div>
         <select id="outputLanguage">
-          <option value="auto">Auto (browser language)</option>
-          <option value="en">English</option>
-          <option value="es">Spanish</option>
-          <option value="ja">Japanese</option>
-          <option value="zh">Chinese</option>
+          <option value="auto" data-text="languageAuto"></option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="zh" lang="zh">中文</option>
         </select>
-        <div class="help">Language of the conclusion and the score explanations. Headlines stay in their original language.</div>
       </div>
-
-      <div class="field">
-        <label for="analysisMode">Analysis mode</label>
-        <select id="analysisMode">
-          <option value="local">Local AI (Google News + a small model on this device)</option>
-          <option value="cloud">Cloud AI (Gemini + Google Search, needs an API key)</option>
-        </select>
-        <div class="help">Used for every “Fact Check the Info” run.</div>
-      </div>
-
-      <div class="field">
-        <label class="checkbox"><input id="keepHistory" type="checkbox" /> Keep the results of my checks on this device</label>
-        <div class="help">
-          The newest 200 you started and the newest 200 automatic ones, with the selected text and the page address, never uploaded. Checks from incognito windows are not kept.
-          Turning this off keeps what is already saved; delete it in the <a href="../history/history.html">history</a>.
+      <div class="item line">
+        <div>
+          <label for="keepHistory"><h3 data-text="keep"></h3></label>
+          <p class="help" data-text="keepHelp"></p>
         </div>
+        <input id="keepHistory" class="switch" type="checkbox" role="switch" />
       </div>
+    </section>
 
-      <div class="field" id="auto">
-        <div class="label" id="autoHeading"></div>
-        <div id="autoSettings"></div>
-      </div>
+    <div class="titled"><h2 data-text="models"></h2><span id="modelTotal" class="help"></span></div>
+    <section id="models" class="card"></section>
 
-      <fieldset class="cloudFields" id="localFields">
-      <div class="field">
-        <div class="label">Local AI: on-device models</div>
-        <div class="row">
-          <span id="modelStatus" aria-live="polite">Checking…</span>
-          <button id="modelRetry" type="button" hidden>Try again</button>
-        </div>
-        <progress id="modelProgress" max="100" hidden></progress>
-        <div class="help">A model filters out unrelated articles and helps to find the main point of longer English text (303 MB). It downloads by itself, once, and runs on this device. Until it is ready you see unfiltered results.</div>
-      </div>
-
-      <div class="field" id="translationField">
-        <div class="label">Local AI: translation to English</div>
+    <div id="translation">
+      <h2 data-text="translation"></h2>
+      <section class="card">
         <div id="translations"></div>
-        <div class="help">Lets text in these languages also find English news. Chrome translates on this device and only downloads a language after you click.</div>
-      </div>
-
-      <div class="field">
-        <label class="checkbox"><input id="stanceLabels" type="checkbox" /> Local AI: mark headlines that likely support or contradict the claim</label>
-        <div class="help">
-          Experimental, off by default. Turning it on downloads another model (355 MB).
-          It reads headlines only, leaves most of them unmarked, and can be wrong. Turning it off deletes that model.
-        </div>
-      </div>
-      </fieldset>
-
-      <fieldset class="cloudFields" id="cloudFields">
-      <div class="field">
-        <label for="cloudApiKey">Cloud AI — Gemini API key</label>
-        <input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
-        <div class="help">
-          Don’t have a key?
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Create one in Google AI Studio</a>,
-          then paste it here. Google Search on Gemini 3 and newer models, including the default,
-          requires a key from a project with billing enabled.
-        </div>
-        <div class="help">
-          Required for the Cloud AI analysis mode. Cloud AI sends the selected text and page URL/title
-          to Google’s Gemini API using your key, and uses Google Search for cross-validation. Your key
-          is stored locally on this device only (never synced).
-        </div>
-      </div>
-      <div class="field">
-        <label for="cloudModel">Cloud AI — model</label>
-        <input id="cloudModel" type="text" autocomplete="off" spellcheck="false" placeholder="gemini-3.5-flash-lite" />
-        <div class="help">Any Gemini model id your key can access. Defaults to gemini-3.5-flash-lite.</div>
-      </div>
-      </fieldset>
-      <div class="status" id="saveStatus" aria-live="polite"></div>
+        <p class="item help" data-text="translationHelp"></p>
+      </section>
     </div>
+
+    <div id="auto">
+      <h2 id="autoHeading"></h2>
+      <section class="card">
+        <p id="autoPaused" class="item error" hidden></p>
+        <div id="autoSettings"></div>
+      </section>
+    </div>
+
+    <details id="advanced">
+      <summary data-text="advanced"></summary>
+      <section class="card">
+        <div class="item line">
+          <div>
+            <label for="analysisMode"><h3 data-text="mode"></h3></label>
+            <p id="modeHelp" class="help" role="status"></p>
+          </div>
+          <select id="analysisMode">
+            <option value="local" data-text="modeLocal"></option>
+            <option value="cloud" data-text="modeCloud"></option>
+          </select>
+        </div>
+        <div id="cloud" hidden>
+          <div class="item">
+            <label class="field"><h3 data-text="key"></h3><input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /></label>
+            <p class="help"><span data-text="keyHelp"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-text="keyLink"></a></p>
+          </div>
+          <div class="item">
+            <label class="field"><h3 data-text="cloudModel"></h3><input id="cloudModel" type="text" autocomplete="off" spellcheck="false" /></label>
+            <p class="help" data-text="cloudModelHelp"></p>
+          </div>
+        </div>
+      </section>
+    </details>
+
+    <div id="saved" role="status"></div>
     <script type="module" src="./options.js"></script>
   </body>
 </html>

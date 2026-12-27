@@ -5,11 +5,11 @@ import { GOOGLE_NEWS_ORIGIN } from "./modules/constants.js";
 import { getPreferredOutputLanguage } from "./modules/language.js";
 import { errorResult } from "./modules/normalize.js";
 import { deleteChecks, findCheck, giveTextIds, isOnPage, listChecks, listLiveChecks, listPending, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "./modules/history.js";
-import { deleteModel } from "./modules/local_models.js";
-import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
+import { isModelReady, removeOutdatedFiles } from "./modules/local_models.js";
+import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, isFilterDeleted, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
 import { buildCardView, buildMark } from "./card/card_view.js";
-import { answerReader, noteFinished, noteModelReady, startReader, toggleSite } from "./auto/auto_check.js";
+import { answerReader, noteFinished, noteModelChange, startReader, toggleSite } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { isCurrent, isReusable } from "./modules/outcome.js";
 import { findImage, listImages, removeImage, setImage } from "./ocr/image_store.js";
@@ -42,6 +42,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   void registerReader();
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
+  void removeOutdatedFiles().catch(() => {});
   if (reason === "update") void inOrder(giveTextIds);
   if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
 });
@@ -59,6 +60,8 @@ chrome.action.onClicked.addListener(() => void chrome.tabs.create({ url: HISTORY
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "sync" && (changes.analysisMode || changes.stanceLabels)) void downloadMissingModels();
+  // Also when they were turned off on another computer.
+  if (areaName === "sync" && changes.stanceLabels && !changes.stanceLabels.newValue) void sendToOffscreen({ type: "DELETE_MODEL", name: "stance" });
   if (areaName === "local" && changes.autoSites) void registerReader();
 });
 
@@ -110,7 +113,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type === "DELETE_CHECKS") void removeChecks(message.runIds);
   if (message?.type === "OPEN_SETTINGS") void chrome.runtime.openOptionsPage();
   if (message?.type === "DOWNLOAD_MISSING_MODELS") void downloadMissingModels();
-  if (message?.type === "MODEL_DOWNLOAD") void onModelDownload(message.download);
+  if (message?.type === "ADD_MODEL") void addModel(message.name);
+  if (message?.type === "REMOVE_MODEL") void removeModel(message.name);
+  if (message?.type === "MODEL_DOWNLOAD") void onModelDownload(message.name, message.download);
 });
 
 function requestGoogleNewsPermission() {
@@ -121,23 +126,59 @@ function requestGoogleNewsPermission() {
   }
 }
 
-// ---------- Model download ----------
-// Runs in the offscreen document, since it takes longer than this script lives.
+// ---------- Models ----------
+// Downloaded in the offscreen document, since it takes longer than this script lives.
+// One at a time, the most useful first: the next one starts when this one is done.
 async function downloadMissingModels() {
   try {
-    const names = await neededModels();
-    if (names.length > 0) await sendToOffscreen({ type: "DOWNLOAD_MODELS", names });
+    for (const name of await neededModels()) {
+      if (await isModelReady(name)) continue;
+      await sendToOffscreen({ type: "DOWNLOAD_MODEL", name });
+      return;
+    }
   } catch (err) {
     console.error("[InfoVerify] model download did not start", err);
   }
 }
 
-// `download`: { state: "running" | "done" | "failed", percent }, shown in Settings.
-async function onModelDownload(download) {
-  await chrome.storage.session.set({ modelDownload: download });
-  if (download.state === "done") await noteModelReady();
-  // The labels may have been turned off while their model was downloading.
-  if (download.state === "done" && !(await stanceLabelsEnabled())) await deleteModel("stance");
+// The user's choice is stored, so that a deleted model does not come back by itself. The
+// one that reads images has none: it is downloaded when an image is checked.
+const saveChoice = {
+  relevance: (isWanted) => chrome.storage.local.set({ filterDeleted: !isWanted }),
+  stance: (isWanted) => chrome.storage.sync.set({ stanceLabels: isWanted })
+};
+
+async function addModel(name) {
+  await saveChoice[name]?.(true);
+  await sendToOffscreen({ type: "DOWNLOAD_MODEL", name });
+}
+
+async function removeModel(name) {
+  await saveChoice[name]?.(false);
+  await sendToOffscreen({ type: "DELETE_MODEL", name });
+}
+
+// `download`: { state: "running" | "done" | "failed" | "deleted", percent }, by model.
+async function onModelDownload(name, download) {
+  await inOrder(async () => {
+    const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
+    await chrome.storage.session.set({ modelDownloads: { ...modelDownloads, [name]: download } });
+  });
+  if (name === "relevance" && ["done", "deleted"].includes(download.state)) await noteModelChange();
+  if (download.state === "done") await downloadMissingModels();
+}
+
+// Downloads that ended with the offscreen document. The next check or a visit to Settings
+// starts those again that are needed.
+async function failLostDownloads() {
+  const known = await chrome.runtime.sendMessage({ type: "LIST_DOWNLOADS" }).catch(() => null) || [];
+  await inOrder(async () => {
+    const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
+    const lost = Object.entries(modelDownloads).filter(([name, { state }]) => state === "running" && !known.includes(name));
+    if (lost.length === 0) return;
+    const failed = Object.fromEntries(lost.map(([name, download]) => [name, { ...download, state: "failed" }]));
+    await chrome.storage.session.set({ modelDownloads: { ...modelDownloads, ...failed } });
+  });
 }
 
 // ---------- Where the result is shown ----------
@@ -202,9 +243,9 @@ function tellPages(message, ...tabIds) {
 }
 
 async function updateCard(check) {
-  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
+  const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
   const language = await getPreferredOutputLanguage();
-  const view = buildCardView(check, language, modelDownload?.state === "failed");
+  const view = buildCardView(check, language, await isFilterDeleted() ? "deleted" : modelDownloads.relevance?.state);
   await tellPages({ type: "CARD_VIEW", runId: check.runId, view, mark: buildMark(check, language) }, check.tabId, ...(check.otherTabs || []));
 }
 
@@ -400,6 +441,7 @@ const MAX_RESTARTS = 1;
 async function resumeLostChecks() {
   const known = await chrome.runtime.sendMessage({ type: "LIST_CHECKS" }).catch(() => null) || [];
   await failLostImages(known);
+  await failLostDownloads();
   const lost = [];
   await inOrder(async () => {
     const live = await listLiveChecks();
