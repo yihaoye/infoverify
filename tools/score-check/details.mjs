@@ -4,12 +4,12 @@
 // than the points for "who" and "what".
 import { readFile } from "node:fs/promises";
 import { findFacts } from "../../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { buildDeterministicRuleScores } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
+import { scoreByRules } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const { filler } = await read("../fact-eval/no-facts.json");
 const explain = (text) => {
-  const { scores, details } = buildDeterministicRuleScores(findFacts({ original: text }), [], null);
+  const { scores, details } = scoreByRules(findFacts({ original: text }), [], null);
   return { score: Math.round(scores.detail_richness * 100), parts: details.detail_richness };
 };
 

@@ -48,29 +48,6 @@ export function formatError(err) {
   return `Analysis unavailable: ${message}`;
 }
 
-export function sanitizeModelText(value) {
-  const text = String(value || "")
-    .replace(/^﻿/, "")
-    .trim();
-  if (!text) return "";
-
-  const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  const candidate = fenced ? fenced[1].trim() : text;
-  try {
-    const parsed = JSON.parse(candidate);
-    if (Array.isArray(parsed)) {
-      return parsed.map((item) => sanitizeModelText(item)).filter(Boolean).join(" ");
-    }
-    if (parsed && typeof parsed === "object") {
-      return sanitizeModelText(parsed.summary || parsed.rationale || parsed.message || parsed.text || "");
-    }
-    if (typeof parsed === "string") return parsed.trim();
-  } catch {
-    // Plain text is the expected UI format.
-  }
-  return text;
-}
-
 export async function safeReadText(resp) {
   try {
     return await resp.text();

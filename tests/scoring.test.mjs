@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { assessVerdict, buildDeterministicRuleScores } from "../apps/infoverify-chrome-extension/src/modules/scoring.js";
+import { scoreByRules } from "../apps/infoverify-chrome-extension/src/modules/scoring.js";
 import { DETAIL_WEIGHTS, OVERALL_WEIGHTS } from "../apps/infoverify-chrome-extension/src/modules/weights.js";
 
 const TEXT = "Boeing fired 2,000 workers in Seattle.";
@@ -12,7 +12,7 @@ const articles = (count, more = {}) => Array.from({ length: count }, (_, index) 
 }));
 const rated = (level) => ({ site: { ratings: [{ level, list: "en" }] } });
 const page = (level) => ({ url: "https://page.example/", ratings: level ? [{ level, list: "en" }] : [] });
-const score = (items, { found = FOUND, own = page(), ...more } = {}) => buildDeterministicRuleScores(found, items, own, more);
+const score = (items, { found = FOUND, own = page() } = {}) => scoreByRules(found, items, own);
 
 test("the shares add up", () => {
   const sum = (values) => Math.round(values.reduce((total, value) => total + value, 0) * 100) / 100;
@@ -73,19 +73,3 @@ test("a publisher that denies the text does not lend it its reputation", () => {
   assert.equal(score(articles(2, { ...rated("reliable"), stance: "contradict" })).scores.source_reputation, null);
 });
 
-test("the model's judgement of the details is averaged with the rules", () => {
-  const rules = score([]).scores.detail_richness;
-  assert.equal(Math.round(score([], { modelSpecificity: 1 }).scores.detail_richness * 100), Math.round((rules + 1) / 2 * 100));
-});
-
-test("the verdict follows the publishers", () => {
-  const verdict = (items, modelVerdict) => {
-    const { scores, overall } = score(items);
-    return assessVerdict({ modelVerdict, ruleScores: scores, overall, items }).verdict;
-  };
-  assert.equal(verdict(articles(4, { stance: "support" })), "supported");
-  assert.equal(verdict(articles(2, { stance: "contradict" })), "contradicted");
-  assert.equal(verdict(articles(4)), "unclear");
-  assert.equal(verdict([], "supported"), "unclear");
-  assert.equal(verdict(articles(4, { stance: "support" }), "contradicted"), "unclear");
-});

@@ -2,7 +2,7 @@
 // The background script downloads and deletes them; this shows how far it is.
 import { isModelReady } from "../modules/local_models.js";
 import { MANAGED_MODELS, sizeOf } from "../modules/model_files.js";
-import { getPreferredAnalysisMode, isFilterDeleted, neededModels } from "../modules/settings.js";
+import { isFilterDeleted, neededModels } from "../modules/settings.js";
 import { element } from "./element.js";
 
 const send = (type, name) => chrome.runtime.sendMessage({ type, name }).catch(() => {});
@@ -12,8 +12,8 @@ const send = (type, name) => chrome.runtime.sendMessage({ type, name }).catch(()
 //   waiting: it is needed, but its download has not started
 // `note` says why a model is of no use at the moment, and it is then not offered.
 export async function readModels() {
-  const [{ modelDownloads }, needed, mode, filterDeleted] = await Promise.all([
-    chrome.storage.session.get({ modelDownloads: {} }), neededModels(), getPreferredAnalysisMode(), isFilterDeleted()
+  const [{ modelDownloads }, needed, filterDeleted] = await Promise.all([
+    chrome.storage.session.get({ modelDownloads: {} }), neededModels(), isFilterDeleted()
   ]);
   return Promise.all(MANAGED_MODELS.map(async (name) => {
     const { state, percent = 0 } = modelDownloads[name] ?? {};
@@ -23,7 +23,7 @@ export async function readModels() {
       : isRunning ? "running"
         : state === "failed" && (name === "imageText" || needed.includes(name)) ? "failed"
           : needed.includes(name) ? "waiting" : "missing";
-    const note = name === "imageText" ? "" : mode === "cloud" ? "cloud" : name === "stance" && filterDeleted ? "filter" : "";
+    const note = name === "stance" && filterDeleted ? "filter" : "";
     return { name, state: current, percent, note };
   }));
 }
@@ -102,7 +102,7 @@ export async function showModels({ container, totalEl, copy, language }) {
     totalEl.textContent = copy.total(format(models.filter(({ state }) => state === "ready").reduce((sum, { name }) => sum + sizeOf(name), 0)));
   }
   chrome.storage.onChanged.addListener((changes) => {
-    if (["modelDownloads", "analysisMode", "stanceLabels", "filterDeleted"].some((key) => key in changes)) void refresh();
+    if (["modelDownloads", "stanceLabels", "filterDeleted"].some((key) => key in changes)) void refresh();
   });
   await refresh();
 }

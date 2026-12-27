@@ -1,12 +1,10 @@
-// ---------- Deterministic rule scores (both modes) and the cloud verdict ----------
+// ---------- Rule scores ----------
 import { clamp, normalizeHostname } from "./utils.js";
-import { normalizeVerdict } from "./normalize.js";
 import {
   DETAIL_WEIGHTS as DW,
   CROSS_VALIDATION_WEIGHTS as CW,
   SITE_RATING_SCORES,
   OWN_WEBSITE_SHARE,
-  VERDICT_THRESHOLDS as VT,
   OVERALL_WEIGHTS,
   capped,
   part
@@ -18,20 +16,12 @@ import { stanceStats, distinctDates } from "./stance.js";
 // overall }. A score is null for sources without a rating and for details that could
 // not be judged. `found` comes from findFacts in facts.js; `page` and the `site` of
 // each article from site_rating.js.
-// `modelSpecificity` (cloud mode) is the model's own 0-1 specificity judgement; when present
-// it is averaged with the rules so neither one dominates.
-export function buildDeterministicRuleScores(found, items, page, { modelSpecificity } = {}) {
+export function scoreByRules(found, items, page) {
   const reputation = judgeSources(page, items);
   const details = {
     cross_validation: explainCrossValidation(items, found.details, page?.url),
     detail_richness: explainDetail(found)
   };
-  const model = modelSpecificity == null || modelSpecificity === "" ? Number.NaN : Number(modelSpecificity);
-  if (Number.isFinite(model)) {
-    const judged = clamp(model, 0, 1);
-    if (details.detail_richness) details.detail_richness.push(part("modelAverage", (judged - scoreOf(details.detail_richness)) / 2));
-    else details.detail_richness = [part("modelOnly", judged)];
-  }
   const scores = Object.fromEntries(Object.entries(details).map(([rule, parts]) => [rule, parts && scoreOf(parts)]));
   scores.source_reputation = reputation.score;
   return { scores, details, reputation, overall: combine(scores, reputation) };
@@ -144,31 +134,4 @@ function judgeSources(page, items) {
 function combine(scores, { own, confirmed }) {
   const overall = overallScore(scores);
   return own == null && !confirmed ? Math.min(overall, overallScore({ ...scores, source_reputation: null })) : overall;
-}
-
-// The verdict and the headline score. The verdict only looks at what publishers report:
-// a short true claim is not less supported for having few details.
-//
-// - contradicted: more independent publishers contradict than support, or the
-//   model says contradicted and few publishers report it.
-// - supported: at least one publisher supports it, enough of them report it,
-//   and the model does not object.
-// - otherwise unclear. Thin or off-topic evidence is "unclear", never
-//   "contradicted".
-export function assessVerdict({ modelVerdict, ruleScores, overall, items }) {
-  const evidence = ruleScores.cross_validation;
-  const stats = stanceStats(items);
-  const model = modelVerdict ? normalizeVerdict(modelVerdict) : "";
-
-  let verdict = "unclear";
-  if (stats.contradictDomains > stats.supportDomains) {
-    verdict = "contradicted";
-  } else if (model === "contradicted" && evidence < VT.modelContradictedBelow) {
-    verdict = "contradicted";
-  } else if (model !== "contradicted" && stats.supportDomains > 0 && evidence >= VT.supportedMin) {
-    verdict = "supported";
-  }
-
-  const confidence = verdict === "contradicted" ? Math.min(overall, VT.contradictedCap) : overall;
-  return { verdict, confidence: clamp(confidence, 0, 1) };
 }

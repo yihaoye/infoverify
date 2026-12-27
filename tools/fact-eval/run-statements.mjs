@@ -41,15 +41,15 @@ const page = await context.newPage();
 await page.goto(`chrome-extension://${new URL(worker.url()).host}/src/options/options.html`);
 const rows = await page.evaluate(async (passages) => {
   const { downloadModel, scorePairs } = await import("../modules/local_models.js");
-  const { runLocalAnalysis } = await import("../modules/analysis.js");
+  const { runAnalysis } = await import("../modules/analysis.js");
   const { RELEVANCE_THRESHOLD } = await import("../modules/judgement.js");
   await downloadModel("relevance");
   await scorePairs("relevance", [["a", "b"]]);
-  const settings = { outputLanguage: "en", stanceLabels: false, googleNewsAllowed: true };
+  const settings = { stanceLabels: false, googleNewsAllowed: true };
   const results = [];
   for (const { text, claim } of passages) {
     const from = performance.now();
-    const { checked, evidence } = await runLocalAnalysis({ selectionText: text, title: "", url: "" }, settings, new AbortController().signal, () => {});
+    const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, settings, new AbortController().signal, () => {});
     const ms = Math.round(performance.now() - from);
     const shown = evidence.filter(({ stance }) => stance !== "irrelevant");
     const scores = await scorePairs("relevance", shown.map(({ title }) => [claim, title]));

@@ -28,7 +28,7 @@ export const OPTIONS_COPY = {
         failed: "The download did not finish. Check the connection and free disk space.",
         missing: "Not downloaded"
       },
-      notes: { cloud: "Not used in Cloud AI mode", filter: "Needs the article filter" },
+      notes: { filter: "Needs the article filter" },
       names: {
         relevance: {
           title: "Article filter",
@@ -57,19 +57,7 @@ export const OPTIONS_COPY = {
       missing: "Not downloaded",
       unavailable: "Not available in this browser"
     },
-    autoPaused: { cloud: "Paused: automatic checks do not run in Cloud AI mode.", filter: "Paused: automatic checks need the article filter, which is not downloaded. You can download it above." },
-    advanced: "Advanced",
-    mode: "Analysis mode",
-    modeLocal: "Local AI",
-    modeCloud: "Cloud AI (Gemini)",
-    modeLocalHelp: "Searches Google News and filters the results with the models on this device. It does not decide whether a claim is true.",
-    modeCloudHelp: "Sends the selected text and the page’s address and title to Google’s Gemini API with your key, and uses Google Search. Needs an API key.",
-    modeDeclined: "Cloud AI needs permission to connect to the Gemini API, so Local AI stays on.",
-    key: "Gemini API key",
-    keyHelp: "Stored on this device only, never synced. Google Search on Gemini 3 and newer models, including the default, requires a key from a project with billing enabled.",
-    keyLink: "Create a key in Google AI Studio",
-    cloudModel: "Gemini model",
-    cloudModelHelp: "Any Gemini model your key can use. Leave it empty for the default."
+    autoPaused: "Paused: automatic checks need the article filter, which is not downloaded. You can download it above."
   },
   es: {
     heading: "Ajustes",
@@ -99,7 +87,7 @@ export const OPTIONS_COPY = {
         failed: "La descarga no terminó. Comprueba la conexión y el espacio en disco.",
         missing: "Sin descargar"
       },
-      notes: { cloud: "No se usa en el modo Cloud AI", filter: "Necesita el filtro de artículos" },
+      notes: { filter: "Necesita el filtro de artículos" },
       names: {
         relevance: {
           title: "Filtro de artículos",
@@ -128,19 +116,7 @@ export const OPTIONS_COPY = {
       missing: "Sin descargar",
       unavailable: "No disponible en este navegador"
     },
-    autoPaused: { cloud: "En pausa: las comprobaciones automáticas no funcionan en el modo Cloud AI.", filter: "En pausa: las comprobaciones automáticas necesitan el filtro de artículos, que no está descargado. Puedes descargarlo más arriba." },
-    advanced: "Avanzado",
-    mode: "Modo de análisis",
-    modeLocal: "Local AI",
-    modeCloud: "Cloud AI (Gemini)",
-    modeLocalHelp: "Busca en Google News y filtra los resultados con los modelos de este dispositivo. No decide si una afirmación es cierta.",
-    modeCloudHelp: "Envía el texto seleccionado y la dirección y el título de la página a la API de Gemini de Google con tu clave, y usa Google Search. Necesita una clave de API.",
-    modeDeclined: "Cloud AI necesita permiso para conectarse a la API de Gemini, así que se mantiene Local AI.",
-    key: "Clave de API de Gemini",
-    keyHelp: "Se guarda solo en este dispositivo y nunca se sincroniza. Google Search en Gemini 3 y modelos posteriores, incluido el predeterminado, exige una clave de un proyecto con facturación activada.",
-    keyLink: "Crear una clave en Google AI Studio",
-    cloudModel: "Modelo de Gemini",
-    cloudModelHelp: "Cualquier modelo de Gemini que admita tu clave. Déjalo vacío para usar el predeterminado."
+    autoPaused: "En pausa: las comprobaciones automáticas necesitan el filtro de artículos, que no está descargado. Puedes descargarlo más arriba."
   },
   ja: {
     heading: "設定",
@@ -170,7 +146,7 @@ export const OPTIONS_COPY = {
         failed: "ダウンロードが完了しませんでした。接続とディスクの空き容量を確認してください。",
         missing: "未ダウンロード"
       },
-      notes: { cloud: "Cloud AI では使いません", filter: "記事フィルターが必要です" },
+      notes: { filter: "記事フィルターが必要です" },
       names: {
         relevance: {
           title: "記事フィルター",
@@ -199,19 +175,7 @@ export const OPTIONS_COPY = {
       missing: "未ダウンロード",
       unavailable: "このブラウザーでは使えません"
     },
-    autoPaused: { cloud: "停止中：Cloud AI では自動確認は動きません。", filter: "停止中：自動確認に必要な記事フィルターがダウンロードされていません。上でダウンロードできます。" },
-    advanced: "詳細設定",
-    mode: "分析モード",
-    modeLocal: "Local AI",
-    modeCloud: "Cloud AI（Gemini）",
-    modeLocalHelp: "Google News を検索し、この端末のモデルで結果を選別します。内容が正しいかどうかは判断しません。",
-    modeCloudHelp: "選択した文章とページのアドレス・タイトルを、あなたのキーで Google の Gemini API に送り、Google 検索を使います。API キーが必要です。",
-    modeDeclined: "Cloud AI には Gemini API への接続の許可が必要なため、Local AI のままにしました。",
-    key: "Gemini API キー",
-    keyHelp: "この端末にだけ保存し、同期しません。既定のモデルを含む Gemini 3 以降で Google 検索を使うには、課金が有効なプロジェクトのキーが必要です。",
-    keyLink: "Google AI Studio でキーを作成",
-    cloudModel: "Gemini のモデル",
-    cloudModelHelp: "キーで使える Gemini のモデルを指定できます。空欄の場合は既定のモデルを使います。"
+    autoPaused: "停止中：自動確認に必要な記事フィルターがダウンロードされていません。上でダウンロードできます。"
   },
   zh: {
     heading: "设置",
@@ -241,7 +205,7 @@ export const OPTIONS_COPY = {
         failed: "没有下载完。请检查网络和磁盘空间。",
         missing: "未下载"
       },
-      notes: { cloud: "云端 AI 模式下不使用", filter: "需要先有报道筛选模型" },
+      notes: { filter: "需要先有报道筛选模型" },
       names: {
         relevance: {
           title: "报道筛选",
@@ -270,18 +234,6 @@ export const OPTIONS_COPY = {
       missing: "未下载",
       unavailable: "这个浏览器不支持"
     },
-    autoPaused: { cloud: "已暂停：云端 AI 模式下不会自动核查。", filter: "已暂停：自动核查需要报道筛选模型，现在还没有下载。可以在上面下载。" },
-    advanced: "高级",
-    mode: "分析模式",
-    modeLocal: "本地 AI",
-    modeCloud: "云端 AI（Gemini）",
-    modeLocalHelp: "搜索 Google News，用本机模型筛选结果。不判断说法是真是假。",
-    modeCloudHelp: "用你的密钥把选中的文字、网页地址和标题发给 Google 的 Gemini API，并使用 Google 搜索。需要 API 密钥。",
-    modeDeclined: "云端 AI 需要连接 Gemini API 的权限，所以仍使用本地 AI。",
-    key: "Gemini API 密钥",
-    keyHelp: "只保存在本机，不会同步。Gemini 3 及更新的模型（包括默认模型）使用 Google 搜索时，密钥所属的项目必须开通付费。",
-    keyLink: "在 Google AI Studio 创建密钥",
-    cloudModel: "Gemini 模型",
-    cloudModelHelp: "可以填你的密钥能用的任何 Gemini 模型，留空则用默认模型。"
+    autoPaused: "已暂停：自动核查需要报道筛选模型，现在还没有下载。可以在上面下载。"
   }
 };

@@ -14,7 +14,7 @@ export const AUTO_COPY = {
     invalid: "Enter the address of a website, such as bbc.com.",
     declined: (site) => `${site} was not added, because Chrome did not get your permission.`,
     added: (site) => `Added ${site}.`,
-    limits: "At most one check every 5 seconds and 100 an hour, so that Google News does not block you. Not used with Cloud AI."
+    limits: "At most one check every 5 seconds and 100 an hour, so that Google News does not block you."
   },
   es: {
     heading: "Comprobaciones automáticas mientras lees (opcional)",
@@ -30,7 +30,7 @@ export const AUTO_COPY = {
     invalid: "Escribe la dirección de un sitio web, como bbc.com.",
     declined: (site) => `No se añadió ${site} porque Chrome no recibió tu permiso.`,
     added: (site) => `Se añadió ${site}.`,
-    limits: "Como máximo una comprobación cada 5 segundos y 100 por hora, para que Google News no te bloquee. No se usa con Cloud AI."
+    limits: "Como máximo una comprobación cada 5 segundos y 100 por hora, para que Google News no te bloquee."
   },
   ja: {
     heading: "読んでいる間の自動確認（任意）",
@@ -46,7 +46,7 @@ export const AUTO_COPY = {
     invalid: "bbc.com のようなサイトのアドレスを入力してください。",
     declined: (site) => `Chrome で許可されなかったため、${site} は追加されませんでした。`,
     added: (site) => `${site} を追加しました。`,
-    limits: "Google News に制限されないよう、5 秒に 1 回、1 時間に 100 回までです。Cloud AI では使いません。"
+    limits: "Google News に制限されないよう、5 秒に 1 回、1 時間に 100 回までです。"
   },
   zh: {
     heading: "阅读时自动核查（可选）",
@@ -62,6 +62,6 @@ export const AUTO_COPY = {
     invalid: "请输入网站地址，例如 bbc.com。",
     declined: (site) => `Chrome 没有得到你的授权，所以没有添加 ${site}。`,
     added: (site) => `已添加 ${site}。`,
-    limits: "最多每 5 秒查一次、每小时 100 次，以免被 Google News 限制。云端 AI 模式下不使用。"
+    limits: "最多每 5 秒查一次、每小时 100 次，以免被 Google News 限制。"
   }
 };

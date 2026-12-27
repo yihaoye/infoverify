@@ -35,7 +35,7 @@ test("the paragraph with the news is chosen, wherever it is", () => {
 test("nothing is chosen from small talk", () => assert.deepEqual(choose([{ text: CHAT, position: 1 }]), { skip: [0], best: -1 }));
 
 test("grey unless many report it or several deny it", () => {
-  const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
+  const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
   const running = buildMark({ isAuto: true, state: "loading", stage: "news" }, "en");
   assert.equal(running.state, "waiting");
   assert.equal(markOf({ publishers: 2, related: 2 }).state, "unclear");
@@ -114,7 +114,7 @@ test("a result from before a restart of the browser is used again, one that foun
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   const runId = await runIdOf(NEWS);
   const store = (coverage = {}) => {
-    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
+    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
   };
   store({ reason: "newsFailed" });
   assert.equal((await read([NEWS])).check.index, 0);
@@ -150,11 +150,9 @@ test("a pause after Google News did not answer", async (context) => {
   assert.equal(started.length, 0);
 });
 
-test("never elsewhere, in incognito windows, or with Cloud AI", async () => {
+test("never elsewhere or in incognito windows", async () => {
   assert.deepEqual(await read([NEWS], { url: "https://other.org/" }), { stop: true });
   assert.deepEqual(await read([NEWS], { incognito: true }), { stop: true });
-  chrome.storage.sync.stored.analysisMode = "cloud";
-  assert.deepEqual(await read([NEWS]), { stop: true });
   assert.equal(started.length, 0);
 });
 

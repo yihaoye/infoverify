@@ -57,7 +57,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, running = 
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
-const check = (runId, more = {}) => ({ runId, mode: "local", state: "loading", stage: "waiting", startedAt: 1, input: { selectionText: runId, url: "", title: "" }, ...more });
+const check = (runId, more = {}) => ({ runId, state: "loading", stage: "waiting", startedAt: 1, input: { selectionText: runId, url: "", title: "" }, ...more });
 
 test("checks queued before a restart of the browser go on, in order", async () => {
   const { chrome, requests } = await startBackground({ local: { "pending:b": check("b", { startedAt: 2 }), "pending:a": check("a", { startedAt: 1 }) } });
@@ -94,7 +94,7 @@ test("finishing or deleting a check also removes its pending entry", async () =>
     local: { "pending:a": check("a"), "pending:b": check("b") },
     running: ["a", "b"]
   });
-  chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId: "a", change: { state: "done", result: { mode: "local", failed: true, summary: "" } } }, {});
+  chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId: "a", change: { state: "done", result: { failed: true, summary: "" } } }, {});
   chrome.runtime.onMessage.emit({ type: "DELETE_CHECKS", runIds: ["b"] }, {});
   await settle();
   assert.deepEqual(Object.keys(chrome.storage.local.stored), ["check:a"]);
@@ -165,7 +165,7 @@ test("an image whose reading was cut off is reported as failed", async () => {
 
 test("after a reload, the marks of the checks of that page come back", async () => {
   const url = "https://news.example/a";
-  const done = (runId, more = {}) => check(runId, { state: "done", startedAt: Date.now(), input: { selectionText: runId, url, title: "" }, result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 } }, ...more });
+  const done = (runId, more = {}) => check(runId, { state: "done", startedAt: Date.now(), input: { selectionText: runId, url, title: "" }, result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 } }, ...more });
   const twoDaysAgo = Date.now() - 48 * 60 * 60 * 1000;
   const { chrome } = await startBackground({
     local: {
@@ -196,7 +196,7 @@ const right = (chrome, selectionText, url = "https://a.example/") => {
   return settle();
 };
 const finish = (chrome, runId, result = {}) => {
-  chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId, change: { state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 }, ...result } } }, {});
+  chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId, change: { state: "done", result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 }, ...result } } }, {});
   return settle();
 };
 const savedChecks = (chrome) => Object.values(chrome.storage.local.stored).filter((entry) => entry?.state === "done");
@@ -237,6 +237,27 @@ test("checks of earlier versions get the ids of their texts, the newest of each 
   assert.deepEqual(saved.map(({ startedAt }) => startedAt), [2, 3]);
   assert.deepEqual(saved[0].pages, ["https://1.example/"]);
   assert.equal(chrome.storage.local.stored[`check:${saved[0].runId}`].runId, saved[0].runId);
+});
+
+test("an update removes what Cloud AI left behind, and its texts can be checked again", async () => {
+  const cloud = check("t-1", { state: "done", mode: "cloud", result: { mode: "cloud", verdict: "supported", evidence: [{ title: "Reuters" }] } });
+  const { chrome, requests } = await startBackground({
+    local: { "check:t-1": cloud, "check:t-2": check("t-2", { state: "done", mode: "local", result: { failed: true } }), "pending:p": check("p", { mode: "cloud" }), cloudApiKey: "secret", cloudModel: "gemini" },
+    sync: { analysisMode: "cloud", outputLanguage: "es" }
+  });
+  const removed = [];
+  chrome.permissions.remove = async ({ origins }) => removed.push(...origins) > 0;
+  chrome.runtime.onInstalled.emit({ reason: "update" });
+  await settle();
+  const { local, sync } = chrome.storage;
+  assert.deepEqual(sync.stored, { outputLanguage: "es" });
+  assert.equal("cloudApiKey" in local.stored || "cloudModel" in local.stored, false);
+  assert.deepEqual(removed, ["https://generativelanguage.googleapis.com/*"]);
+  assert.equal(local.stored["check:t-1"].result.failed, true);
+  assert.equal(local.stored["check:t-1"].input.selectionText, "t-1");
+  assert.equal(local.stored["check:t-2"].mode, "local");
+  // One that was waiting is made on this device.
+  assert.deepEqual(requests, ["p"]);
 });
 
 const settingsPage = { url: "chrome-extension://id/src/options/options.html" };

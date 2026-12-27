@@ -93,7 +93,7 @@ test("a failed download says so and can be tried again", async () => {
 
 test("the card says why the articles are not filtered", () => {
   const coverage = { related: 3, publishers: 3, filtered: false, labeled: false, reason: "needsDownload", translationPending: "" };
-  const check = { runId: "a", state: "done", mode: "local", input: { selectionText: "a" }, result: { mode: "local", evidence: [], coverage } };
+  const check = { runId: "a", state: "done", input: { selectionText: "a" }, result: { evidence: [], coverage } };
   const view = (state) => buildCardView(check, "en", state);
   assert.match(view("running").notes[0], /still downloading/);
   assert.match(view("failed").notes[0], /could not be downloaded/);

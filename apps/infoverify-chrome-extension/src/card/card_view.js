@@ -14,7 +14,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export const CARD_COPY = {
   en: {
-    stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…", cloud: "Asking Gemini with Google Search…" },
+    stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…" },
     found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "publisher", "publishers")}`,
     foundNote: "Related does not mean confirmed. Open them and compare.",
     unfiltered: (articles, publishers) => `Google News returned ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
@@ -36,13 +36,8 @@ export const CARD_COPY = {
     disputed: (denying, publishers) => `${denying} of ${plural(publishers, "publisher", "publishers")} call${denying === 1 ? "s" : ""} it false or a rumor`,
     stanceUnknown: "Whether these articles agree with the text was not checked.",
     translationPending: "Only the original wording was searched. Download the translation to add English news.",
-    verdict: { supported: "Gemini: sources support it", contradicted: "Gemini: sources contradict it", unclear: "Gemini: unclear" },
-    cloudFound: (sources) => `Gemini found ${plural(sources, "source", "sources")}`,
-    cloudNone: "Gemini found no sources for this",
-    cloudStances: (support, contradict) => `${support} support, ${contradict} contradict`,
     failed: "The check did not finish",
-    tag: { support: "Supports", contradict: "Contradicts" },
-    likelyTag: { support: "Likely supports", contradict: "Likely contradicts" },
+    tag: { support: "Likely supports", contradict: "Likely contradicts" },
     moreResults: "More results",
     unrelated: "Probably unrelated",
     searchedFor: "Searched for",
@@ -50,11 +45,11 @@ export const CARD_COPY = {
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
     mark: { progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
-    badge: { publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, sources: (count) => plural(count, "source", "sources"), none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
+    badge: { publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
   es: {
-    stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…", cloud: "Consultando a Gemini con Google Search…" },
+    stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…" },
     found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "medio", "medios")}`,
     foundNote: "Relacionado no significa confirmado. Ábrelos y compáralos.",
     unfiltered: (articles, publishers) => `Google News devolvió ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
@@ -76,13 +71,8 @@ export const CARD_COPY = {
     disputed: (denying, publishers) => `${denying} de ${plural(publishers, "medio", "medios")} lo ${denying === 1 ? "desmiente" : "desmienten"} o lo ${denying === 1 ? "llama" : "llaman"} rumor`,
     stanceUnknown: "No se comprobó si estos artículos coinciden con el texto.",
     translationPending: "Solo se buscó con el texto original. Descarga la traducción para añadir noticias en inglés.",
-    verdict: { supported: "Gemini: las fuentes lo apoyan", contradicted: "Gemini: las fuentes lo contradicen", unclear: "Gemini: no está claro" },
-    cloudFound: (sources) => `Gemini encontró ${plural(sources, "fuente", "fuentes")}`,
-    cloudNone: "Gemini no encontró fuentes sobre esto",
-    cloudStances: (support, contradict) => `${support} a favor, ${contradict} en contra`,
     failed: "La comprobación no terminó",
-    tag: { support: "A favor", contradict: "En contra" },
-    likelyTag: { support: "Quizá a favor", contradict: "Quizá en contra" },
+    tag: { support: "Quizá a favor", contradict: "Quizá en contra" },
     moreResults: "Más resultados",
     unrelated: "Probablemente no relacionados",
     searchedFor: "Búsqueda",
@@ -90,11 +80,11 @@ export const CARD_COPY = {
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
     mark: { progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
-    badge: { publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, sources: (count) => plural(count, "fuente", "fuentes"), none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
+    badge: { publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
   ja: {
-    stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…", cloud: "Gemini が Google 検索で調べています…" },
+    stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…" },
     found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 媒体）見つかりました`,
     foundNote: "関連があっても、正しいとは限りません。記事を開いて比べてください。",
     unfiltered: (articles, publishers) => `Google News で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
@@ -116,13 +106,8 @@ export const CARD_COPY = {
     disputed: (denying, publishers) => `${publishers} 媒体のうち ${denying} 媒体が、誤りまたはデマだとしています`,
     stanceUnknown: "これらの記事が内容と一致しているかは確認していません。",
     translationPending: "原文だけで検索しました。翻訳をダウンロードすると、英語のニュースも検索します。",
-    verdict: { supported: "Gemini：情報源が支持しています", contradicted: "Gemini：情報源が反論しています", unclear: "Gemini：判断できません" },
-    cloudFound: (sources) => `Gemini が情報源を ${sources} 件見つけました`,
-    cloudNone: "Gemini は情報源を見つけられませんでした",
-    cloudStances: (support, contradict) => `支持 ${support} 件、反論 ${contradict} 件`,
     failed: "確認を完了できませんでした",
-    tag: { support: "支持", contradict: "反論" },
-    likelyTag: { support: "支持の可能性", contradict: "反論の可能性" },
+    tag: { support: "支持の可能性", contradict: "反論の可能性" },
     moreResults: "その他の結果",
     unrelated: "無関係と思われる結果",
     searchedFor: "検索語",
@@ -130,11 +115,11 @@ export const CARD_COPY = {
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
     mark: { progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
-    badge: { publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, sources: (count) => `情報源 ${count} 件`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
+    badge: { publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
   zh: {
-    stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…", cloud: "Gemini 正在用 Google 搜索核查…" },
+    stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…" },
     found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 家媒体`,
     foundNote: "相关不等于证实，请打开对照。",
     unfiltered: (articles, publishers) => `Google News 返回 ${articles} 篇报道，来自 ${publishers} 家媒体`,
@@ -156,13 +141,8 @@ export const CARD_COPY = {
     disputed: (denying, publishers) => `${publishers} 家媒体里有 ${denying} 家辟谣或否认`,
     stanceUnknown: "没有判断这些报道是支持还是反对。",
     translationPending: "这次只用原文搜索。下载翻译后，可以补上英文新闻。",
-    verdict: { supported: "Gemini 判断：来源支持这个说法", contradicted: "Gemini 判断：来源反对这个说法", unclear: "Gemini 判断：还不能确定" },
-    cloudFound: (sources) => `Gemini 找到 ${sources} 个来源`,
-    cloudNone: "Gemini 没有找到相关来源",
-    cloudStances: (support, contradict) => `${support} 个支持，${contradict} 个反对`,
     failed: "核查没有完成",
-    tag: { support: "支持", contradict: "反对" },
-    likelyTag: { support: "可能支持", contradict: "可能反对" },
+    tag: { support: "可能支持", contradict: "可能反对" },
     moreResults: "更多结果",
     unrelated: "可能无关",
     searchedFor: "搜索词",
@@ -170,7 +150,7 @@ export const CARD_COPY = {
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
     mark: { progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
-    badge: { publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, sources: (count) => `${count} 个来源`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
+    badge: { publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
 };
@@ -178,7 +158,7 @@ export const CARD_COPY = {
 // Why the filter is missing, by its state in Settings.
 const CAUSES = { failed: "downloadFailed", deleted: "filterDeleted" };
 
-function describeLocal(result, copy, filterState) {
+function describeResult(result, copy, filterState) {
   const { related, publishers, filtered, labeled, reason, translationPending, opinion } = result.coverage;
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
   const pending = translationPending ? copy.translationPending : "";
@@ -199,14 +179,6 @@ function describeLocal(result, copy, filterState) {
     notes: [copy.unfilteredNote[cause], pending],
     action: action || (Object.values(CAUSES).includes(cause) ? copy.settings : "")
   };
-}
-
-function describeCloud({ verdict, summary }, items, copy) {
-  if (items.length === 0) return { title: copy.cloudNone, notes: [summary] };
-  const count = (stance) => items.filter((item) => item.stance === stance).length;
-  const [support, contradict] = [count("support"), count("contradict")];
-  const stances = support + contradict > 0 ? ` · ${copy.cloudStances(support, contradict)}` : "";
-  return { tone: outcomeOf({ mode: "cloud", verdict, evidence: items }), title: copy.verdict[verdict], notes: [copy.cloudFound(items.length) + stances, summary] };
 }
 
 const toPoints = (score) => Math.round(score * 100);
@@ -262,11 +234,11 @@ const MAX_EXAMPLES = 10;
 const someOf = (items = []) => (items.length > MAX_EXAMPLES ? [...items.slice(0, MAX_EXAMPLES), "…"] : items);
 
 // The overall score and the three rules, each with the reasons it is made of.
-function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, rule_notes: notes, reputation, facts }, copy) {
+function describeScores({ overall_score: overall, rule_scores: scores, score_details: details, reputation, facts }, copy) {
   if (overall == null) return { insufficient: copy.insufficient };
   const describeRule = (id) => {
     if (id === "source_reputation") return describeReputation(reputation, copy);
-    const about = notes?.[id] || copy.about[id];
+    const about = copy.about[id];
     const reasons = (details[id] || [])
       // What the text lacks is worth knowing; for the news rules it is only noise.
       .filter(({ points }) => points !== 0 || id === "detail_richness")
@@ -293,21 +265,21 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
   const base = { language, closeLabel: copy.close };
-  const { state, mode, stage, result, found = [], input, runId } = verification;
+  const { state, stage, result, found = [], input, runId } = verification;
   const toItem = ({ title, url, byline, stance, ratings = [] }) => ({
     title,
     url: safeHref(url).replace(/^#$/, ""),
     byline: [byline, describeRatings(ratings, SCORE_COPY[language])].filter(Boolean).join(" · "),
     stance: stance in copy.tag ? stance : "",
-    // Local labels come from a small model, so they are hedged.
-    tag: (mode === "cloud" ? copy.tag : copy.likelyTag)[stance] || ""
+    // The labels come from a small model, so they are hedged.
+    tag: copy.tag[stance] || ""
   });
   if (state !== "done") {
-    const title = copy.stage[mode === "cloud" && stage !== "waiting" ? "cloud" : stage] || copy.stage.prepare;
+    const title = copy.stage[stage] || copy.stage.prepare;
     return { ...base, loading: true, title, items: sortByStance(found).slice(0, MAX_ITEMS).map(toItem) };
   }
   if (result.failed) {
-    return { ...base, title: copy.failed, notes: [result.summary], action: result.needs_settings ? copy.settings : "" };
+    return { ...base, title: copy.failed, notes: [result.summary] };
   }
 
   const isUnrelated = (item) => item.stance === "irrelevant";
@@ -315,7 +287,7 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   const related = sortByStance(evidence).map(toItem);
   const unrelated = result.evidence.filter(isUnrelated).map(toItem);
 
-  const text = mode === "cloud" ? describeCloud(result, evidence, copy) : describeLocal(result, copy, filterState);
+  const text = describeResult(result, copy, filterState);
   const score = related.length > 0 ? describeScores(result, SCORE_COPY[language]) : null;
   // The first articles are already in view, so only the rest folds.
   const folded = related.slice(MAX_ITEMS);
@@ -338,10 +310,9 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
 }
 
 // The result in a few words, for the badge.
-function describeBriefly({ mode, failed, evidence = [], coverage }, outcome, copy, denying) {
+function describeBriefly({ failed, coverage }, outcome, copy, denying) {
   if (failed) return copy.notFinished;
   if (outcome === "failed") return copy.notSearched;
-  if (mode === "cloud") return evidence.length > 0 ? copy.sources(evidence.length) : copy.none;
   if (coverage.related === 0) return coverage.opinion ? copy.opinion : copy.none;
   if (!coverage.filtered) return copy.unfiltered;
   return denying > 0 ? copy.denied(denying, coverage.publishers) : copy.publishers(coverage.publishers);
@@ -371,6 +342,6 @@ function describeMark({ state, stage, result }, outputLanguage) {
   const outcome = outcomeOf(result);
   const text = describeBriefly(result, outcome, badgeCopy, result.coverage ? denyingCount(result) : 0);
   if (outcome !== "covered") return { state: outcome === "disputed" ? outcome : "unclear", badge: outcome === "disputed" ? "!" : "?", text, label: `${text}. ${copy[outcome]}` };
-  const publishers = result.coverage?.publishers ?? result.evidence.length;
+  const publishers = result.coverage.publishers;
   return { state: outcome, badge: String(publishers), text, label: copy.covered(publishers) };
 }

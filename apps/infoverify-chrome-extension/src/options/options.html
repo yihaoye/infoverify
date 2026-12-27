@@ -59,8 +59,6 @@
       .confirm { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--page); }
       .confirm .buttons { margin-top: 10px; }
 
-      #cloud { border-top: 1px solid var(--line); }
-
       /* Drawn by auto_settings.js. */
       #autoSettings { padding: 14px 18px; }
       #autoPaused { padding-bottom: 0; }
@@ -73,9 +71,6 @@
       .autoSeconds input { width: 80px; }
 
       summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-      #advanced { margin-top: 32px; }
-      #advanced > summary { font-size: 16px; color: var(--text); }
-      #advanced > .card { margin-top: 10px; }
       #saved { position: fixed; bottom: 24px; left: 50%; translate: -50%; padding: 8px 16px; border-radius: 8px; background: var(--text); color: var(--page); font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
       #saved.shown { opacity: 1; }
       @media (max-width: 520px) { .line:has(select) { flex-direction: column; align-items: stretch; gap: 8px; } select { max-width: none; } }
@@ -131,32 +126,6 @@
         <div id="autoSettings"></div>
       </section>
     </div>
-
-    <details id="advanced">
-      <summary data-text="advanced"></summary>
-      <section class="card">
-        <div class="item line">
-          <div>
-            <label for="analysisMode"><h3 data-text="mode"></h3></label>
-            <p id="modeHelp" class="help" role="status"></p>
-          </div>
-          <select id="analysisMode">
-            <option value="local" data-text="modeLocal"></option>
-            <option value="cloud" data-text="modeCloud"></option>
-          </select>
-        </div>
-        <div id="cloud" hidden>
-          <div class="item">
-            <label class="field"><h3 data-text="key"></h3><input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" /></label>
-            <p class="help"><span data-text="keyHelp"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-text="keyLink"></a></p>
-          </div>
-          <div class="item">
-            <label class="field"><h3 data-text="cloudModel"></h3><input id="cloudModel" type="text" autocomplete="off" spellcheck="false" /></label>
-            <p class="help" data-text="cloudModelHelp"></p>
-          </div>
-        </div>
-      </section>
-    </details>
 
     <div id="saved" role="status"></div>
     <script type="module" src="./options.js"></script>
