@@ -37,18 +37,19 @@ function clauseRuns(sentence) {
   return runs;
 }
 
-function claimParts(text) {
+function claimParts(text, limit) {
   const parts = splitSentences(text).flatMap((sentence) =>
     textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence]);
   const unique = [...new Set(parts.map((part) => part.trim()))].filter((part) => textUnits(part) >= 3);
   if (unique.length === 0) return [text];
-  return unique.sort((left, right) => newsworthiness(right) - newsworthiness(left) || right.length - left.length).slice(0, MAX_CLAIM_PARTS);
+  return unique.sort((left, right) => newsworthiness(right) - newsworthiness(left) || right.length - left.length).slice(0, limit);
 }
 
-// One score per article: its best match with any part of the claim.
-export async function scoreRelevance(claim, items, signal) {
+// One score per article: its best match with any part of the claim. Fewer `parts` take
+// less time.
+export async function scoreRelevance(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
-    claimParts(claimFor(claim, item)).map((part) => ({ index, pair: [part, item.title] })));
+    claimParts(claimFor(claim, item), parts).map((part) => ({ index, pair: [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
   const scores = items.map(() => -Infinity);

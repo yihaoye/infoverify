@@ -1,7 +1,6 @@
 // ---------- Worker that runs the local models, so the page stays responsive ----------
 import * as ort from "../vendor/ort.wasm.min.mjs";
 import { Tokenizer } from "../vendor/tokenizers.min.mjs";
-import { splitSentences } from "./keywords.js";
 import { MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
 
 const MAX_TOKENS = 512;
@@ -65,75 +64,12 @@ async function score(name, pairs) {
   return results;
 }
 
-// ---------- Writing a summary ----------
-// Settings of the BART summary models (config.json, generation_config.json).
-// Without the leading space the summaries are clearly worse.
-const TEXT_PREFIX = " ";
-const START_TOKEN = 2;
-const FIRST_TOKEN = 0;
-const END_TOKEN = 2;
-const NO_REPEAT_TOKENS = 3;
-const MAX_SUMMARY_TOKENS = 56;
-
-// The most likely next token that does not repeat three tokens in a row.
-function pickToken(logits, written) {
-  const banned = new Set();
-  const last = written.slice(1 - NO_REPEAT_TOKENS);
-  for (let i = 0; i + NO_REPEAT_TOKENS <= written.length; i += 1) {
-    if (last.every((token, offset) => written[i + offset] === token)) banned.add(written[i + NO_REPEAT_TOKENS - 1]);
-  }
-  let best = -1;
-  for (let token = 0; token < logits.length; token += 1) {
-    if ((best < 0 || logits[token] > logits[best]) && !banned.has(token)) best = token;
-  }
-  return best;
-}
-
-// The first `sentences` sentences of a summary. Stops once the next one begins,
-// which saves the time for the rest.
-async function summarize(name, text, sentences) {
-  const { tokenizer, encoder, decoder } = await getModel(name);
-  const all = tokenizer.encode(TEXT_PREFIX + text).ids;
-  const ids = all.length > MAX_TOKENS ? [...all.slice(0, MAX_TOKENS - 1), END_TOKEN] : all;
-  const mask = idTensor(ids.map(() => 1));
-  const { last_hidden_state: encoded } = await encoder.run({ input_ids: idTensor(ids), attention_mask: mask });
-
-  // What the decoder computed for earlier tokens, so that each step reads one token.
-  const past = {};
-  for (const input of decoder.inputNames.filter((input) => input.startsWith("past_key_values"))) {
-    past[input] = new ort.Tensor("float32", new Float32Array(0), [1, 16, 0, 64]);
-  }
-  const written = [START_TOKEN];
-  let next = START_TOKEN;
-  let summary = "";
-  while (written.length < MAX_SUMMARY_TOKENS) {
-    const isFirst = written.length === 1;
-    const output = await decoder.run({
-      input_ids: idTensor([next]),
-      encoder_attention_mask: mask,
-      encoder_hidden_states: encoded,
-      use_cache_branch: new ort.Tensor("bool", [!isFirst], [1]),
-      ...past
-    });
-    for (const input of Object.keys(past)) {
-      // The encoder part is computed in the first step only.
-      if (isFirst || !input.includes(".encoder.")) past[input] = output[input.replace("past_key_values", "present")];
-    }
-    next = isFirst ? FIRST_TOKEN : pickToken(output.logits.data, written);
-    if (next === END_TOKEN) break;
-    written.push(next);
-    summary = tokenizer.decode(written, { skip_special_tokens: true });
-    if (splitSentences(summary).length > sentences) break;
-  }
-  return splitSentences(summary).slice(0, sentences);
-}
-
 // Requests are handled in order; sessions cannot run concurrently.
 let queue = Promise.resolve();
-self.addEventListener("message", ({ data: { id, name, pairs, text, sentences } }) => {
+self.addEventListener("message", ({ data: { id, name, pairs } }) => {
   queue = queue.then(async () => {
     try {
-      self.postMessage({ id, result: pairs ? await score(name, pairs) : await summarize(name, text, sentences) });
+      self.postMessage({ id, result: await score(name, pairs) });
     } catch (err) {
       self.postMessage({ id, error: String(err?.message || err) });
     }

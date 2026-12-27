@@ -65,11 +65,14 @@ function cleanQueryTokens(value) {
   return tokens;
 }
 
+// Capitalized only because a sentence starts with them.
+const SHORT_WORDS = /^(?:An?|As|At|By|He|I|If|In|Is|It|My|No|Of|On|Or|So|To|Up|We)$/;
+
 // Runs of capitalized words, with a number that belongs to them ("Apollo 8"),
 // most frequent first. A capital that only starts a sentence does not count.
 export function findNames(text) {
   const lowercaseWords = new Set(text.match(/\b\p{Ll}[\p{L}-]+/gu) || []);
-  const isCapitalized = (token) => /^\p{Lu}[\p{L}\p{N}.’-]*$/u.test(token);
+  const isCapitalized = (token) => !SHORT_WORDS.test(token) && /^\p{Lu}[\p{L}\p{N}.’-]*$/u.test(token);
   const counts = new Map();
   for (const sentence of splitSentences(text)) {
     let run = [];
@@ -136,6 +139,11 @@ export function buildEnglishQueries(text) {
   // A single long sentence has no later one: continue where `opening` stopped.
   const rest = contentWords(normalized).slice(MAX_QUERY_TOKENS, MAX_QUERY_TOKENS * 2).join(" ");
   return { opening, topic, detail: detail ? toQuery(detail) : rest };
+}
+
+// How many words of a sentence say what it is about.
+export function countContentWords(sentence) {
+  return cleanQueryTokens(sentence).filter((token) => !isStopword(token) && !GENERIC_WORDS.has(token.toLowerCase()) && !DATE_WORDS.has(token.toLowerCase())).length;
 }
 
 // The words of a sentence worth searching for, wherever they are in it: names, then

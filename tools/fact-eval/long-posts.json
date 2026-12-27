@@ -1,5 +1,5 @@
 {
- "about": "Long posts on events from context.json, with the point placed at the start, in the middle or at the end. \"far\" also puts the filler in front. Written by Claude, not reviewed. The first set was used to choose the method, the second written afterwards.",
+ "about": "Long posts on events from context.json, with the point placed at the start, in the middle or at the end. \"far\" also puts the filler in front. Written by Claude, not reviewed. The first set was used to choose the method, the second written afterwards. The third is on news of 2026-12-26 and 27, written after the sentences to check were chosen by searching for them.",
  "filler": [
   "I have been writing this newsletter for almost six years, usually on Sunday mornings before the kids wake up. Some weeks there is a clear subject and some weeks I just empty my notebook. Thanks to everyone who wrote back about the bread recipe. The version with rye flour is better, and I was wrong about the oven temperature.",
   "We also spent two days painting the hallway, which took longer than planned because the old wallpaper refused to come off. My neighbor lent us a steamer. If you ever move into a house from the seventies, look behind the wallpaper before you sign anything. The colour is called morning fog and it looks grey to me.",
@@ -166,6 +166,188 @@
     "All of this runs on computers that belong to somebody else. Tickets, bags, crews and weather live in a cloud in a building that no passenger will ever see. It is cheaper that way. It is also one more thing that can stop."
    ],
    "point": "It stopped. IndiGo cancelled more than 200 flights after a Microsoft outage. At Mumbai the staff wrote boarding passes by hand."
+  },
+  {
+   "id": "hynix",
+   "set": 3,
+   "claim": "SK Hynix started production of HBM4E memory chips.",
+   "need": [
+    "HBM4E",
+    "SK Hynix"
+   ],
+   "background": [
+    "Walk through Icheon and you notice how much of the city lives from one employer. The bakery opens at five because the night shift ends at six. Two new apartment towers went up last year, and the bus to the factory runs every eight minutes.",
+    "Memory used to be the boring part of a computer. Prices went up and down like those of pork or onions, and three companies were left in the end. Micron spent $9 billion on a plant in Idaho, and Samsung changed the head of its chip division twice in three years.",
+    "Gamers are the ones who suffer. A set of 32 gigabytes costs three times what it did in 2024, and shops in Berlin limit customers to two each. My nephew has postponed his new computer until the summer."
+   ],
+   "point": "What I wanted to write about is something else. SK Hynix has begun to make its HBM4E chips. They sit next to the processors that train AI models, and Samsung wants the same customers."
+  },
+  {
+   "id": "chipbill",
+   "set": 3,
+   "claim": "China threatens retaliation over a US bill on AI chip exports.",
+   "need": [
+    "China|Beijing",
+    "\\bbill\\b|\\blaw\\b"
+   ],
+   "background": [
+    "My father sold machine tools to factories in Shenzhen for thirty years. He always said that trade is a marriage without love: nobody is happy, and nobody can afford to leave. He retired in 2019 and still reads the customs statistics.",
+    "Nvidia sold chips for $17 billion in China in one year, before the rules changed for the first time. Huawei now fills some of the gap. In Hong Kong you can still rent almost anything by the hour, and a court in Singapore charged three men with fraud over servers.",
+    "Congress had a long autumn. It passed a budget at the last minute, argued about daylight saving time for a week and renamed two post offices. Most members have gone home for the holidays."
+   ],
+   "point": "One vote did not go unnoticed abroad. Beijing says it will hit back if the American bill that limits exports of AI chips becomes law. The commerce ministry did not say how."
+  },
+  {
+   "id": "chad",
+   "set": 3,
+   "claim": "A Boko Haram attack killed 56 Chadian soldiers.",
+   "need": [
+    "Boko Haram",
+    "56"
+   ],
+   "background": [
+    "Lake Chad has shrunk to a fraction of its size since the 1960s, although some scientists say that it is growing again. Fishermen from four countries share what is left. On the islands there are no roads, only reeds and narrow channels.",
+    "The capital N'Djamena got a new bridge and a new market hall last year. Sudan's war has pushed more than a million people over the eastern border, and food has become expensive. The World Food Programme cut its rations in half in the spring.",
+    "France left its last base in the country in January 2025. The Americans had already gone. Officers I spoke to said at the time that they would manage alone, and for a few months it was quiet."
+   ],
+   "point": "It is not quiet any more. Boko Haram fighters attacked an army position and killed 56 Chadian soldiers. Another 145 were wounded."
+  },
+  {
+   "id": "orlando",
+   "set": 3,
+   "claim": "Orlando Health confirmed a cyberattack disrupted its systems.",
+   "need": [
+    "Orlando Health",
+    "cyberattack"
+   ],
+   "background": [
+    "Central Florida is growing faster than almost any other part of the country. Orlando got 1,500 new residents a week last year, a third theme park is being built, and the airport opened a new terminal. The lines at the coffee shop on my corner have grown too.",
+    "Everybody has a story about paper forms. My mother filled in the same one four times in one morning in 2022, for four different desks. Software was supposed to end that. Hospitals in the United States spent billions on electronic records, and doctors now type more than they talk.",
+    "AI is on both sides now. Banks use it to find fraud, and scammers use it to copy voices. A company in Texas lost $2 million in March because an employee believed that his boss was on the phone."
+   ],
+   "point": "I found out why my appointment was cancelled. Orlando Health has confirmed that a cyberattack disrupted its systems. The attackers used a tool called ARTEX that runs on AI."
+  },
+  {
+   "id": "curiosity",
+   "set": 3,
+   "claim": "NASA's Curiosity became the longest-serving rover on Mars.",
+   "need": [
+    "Curiosity",
+    "longer|longest|5,?253"
+   ],
+   "background": [
+    "I built a model of Sojourner out of a cereal box when I was nine. It had six wheels from a broken toy truck and a solar panel of kitchen foil. My teacher put it on the windowsill, where the sun bleached it within a month.",
+    "The space agency had a rough year. Its budget was cut, 4,000 people left, and a spacewalk went wrong. The Artemis II crew flew around the Moon in April and came home safely, which was the best day by far.",
+    "China brought rocks back from the far side of the Moon in 2024 and wants to do the same from Mars. Europe is still building its own rover, which was supposed to fly in 2022. SpaceX talks about people on Mars every year."
+   ],
+   "point": "Old machines deserve some love as well. After 5,253 days, Curiosity has now worked on Mars longer than any other rover. It took the record from Opportunity, and it is still climbing its mountain."
+  },
+  {
+   "id": "ebola",
+   "set": 3,
+   "claim": "Ebola deaths in Congo's outbreak passed 7,000.",
+   "need": [
+    "Ebola",
+    "7,000"
+   ],
+   "background": [
+    "Kinshasa is a city of music. On Saturday nights you hear rumba from every second bar, and the generators hum underneath. I spent four months there in 2017 and still have the shirts.",
+    "The east of the country is another world. M23 rebels took Goma and Bukavu in early 2025, and a peace deal signed in Washington changed little on the ground. Miners dig for coltan with shovels. A trader told me that the price doubled last year.",
+    "Aid has shrunk. The United States closed its development agency, Germany cut its budget by a third, and clinics that used to have three nurses have one. Some have none. Vaccines exist but need freezers, and freezers need power."
+   ],
+   "point": "All of that comes together now. More than 7,000 people have died of Ebola in Congo, and no outbreak there has ever grown this fast. Health workers cannot reach many villages because of the fighting."
+  },
+  {
+   "id": "measles",
+   "set": 3,
+   "claim": "The CDC announced a strategy to regain US measles elimination status.",
+   "need": [
+    "CDC",
+    "measles"
+   ],
+   "background": [
+    "Our school nurse retired in June after 31 years. She knew every allergy by heart and kept a jar of buttons for the ones who cried. Her replacement comes on Tuesdays and Thursdays and looks after three other schools.",
+    "Health officials had a lot to explain this year. The flu season was the worst since 2018, the rules for COVID shots changed twice, and the head of an advisory panel quit in August. Pharmacies in Ohio ran out of RSV vaccines in October.",
+    "Canada lost its status in November 2025, after a year with more than 5,000 cases. In Texas two children died. Parents there drove for hours to find a doctor who had ever seen the rash."
+   ],
+   "point": "So I read the new plan from start to finish. The CDC has presented a strategy to win back the country's measles elimination status. It wants faster tracing and more vaccinations in places with low rates."
+  },
+  {
+   "id": "sudan",
+   "set": 3,
+   "claim": "Sudan calls Ethiopia's support for the RSF a declaration of war.",
+   "need": [
+    "Khartoum|Sudan",
+    "Ethiopia",
+    "aggression|declaration of war"
+   ],
+   "background": [
+    "The two Niles meet in Khartoum, one of them blue and one of them brown. Before the war, families had picnics there on Fridays. A friend of mine sold tea on the bank and sent two daughters to university with it.",
+    "Ethiopia opened its great dam in September 2025, after fourteen years of work, and Egypt has complained ever since. The country also wants a harbor on the Red Sea. Eritrea moved troops to the border last spring, and flights to Asmara were stopped again.",
+    "More than 12 million people have fled their homes since April 2023. The RSF took el-Fasher after a siege of 500 days. The United Nations received less than a third of the money that it asked for."
+   ],
+   "point": "Things may get even worse. Khartoum accuses its neighbor Ethiopia of aggression through the RSF. The government called that a declaration of war."
+  },
+  {
+   "id": "stampede",
+   "set": 3,
+   "claim": "Twenty women were killed in a stampede at a Christmas food distribution in Nigeria.",
+   "need": [
+    "Nigeria",
+    "women",
+    "crush|stampede"
+   ],
+   "background": [
+    "Rice is the real currency of December. My aunt in Enugu buys two bags in October because she knows what happens to the price. This year a bag cost 70,000 naira, almost three times as much as in 2022.",
+    "President Tinubu ended the fuel subsidy on his first day in office, and the naira lost most of its value. The economy grew by 3.9% last year, says the statistics office. The people at my aunt's church have not met that growth yet.",
+    "Churches, politicians and rich men hand out food before the holidays. In 2024 children died in Ibadan at a school fair, and the organizers were arrested. The police announced new rules for such events afterwards."
+   ],
+   "point": "It has happened again, for the second time this month. Twenty women were killed in a crush in Nigeria while food was being given out for Christmas. Most of them had waited since before dawn."
+  },
+  {
+   "id": "accounts",
+   "set": 3,
+   "claim": "One million Trump Accounts were claimed in one day after a SpaceX gift.",
+   "need": [
+    "Trump Accounts",
+    "million"
+   ],
+   "background": [
+    "My grandparents opened a savings book for me on the day I was born. It had a blue cover and a drawing of a squirrel. When I turned eighteen there were 412 dollars in it, and I bought a used guitar.",
+    "SpaceX went public in the summer and is now one of the ten most valuable companies in the world. Tesla sold fewer cars than the year before. Elon Musk moved another office to Texas and lost a case about his tweets in Delaware.",
+    "Half of American families have less than a month of expenses in the bank. Baby bonds were tried in Connecticut in 2023, where the state puts $3,200 aside for poor children. Economists disagree about what such money changes."
+   ],
+   "point": "The new idea has a different name on it. Parents claimed a million Trump Accounts in a single day. That was right after SpaceX and its founder gave $2.8 billion for them."
+  },
+  {
+   "id": "cameras",
+   "set": 3,
+   "claim": "Los Angeles speed cameras began issuing fines.",
+   "need": [
+    "speed cameras",
+    "fines"
+   ],
+   "background": [
+    "I moved to Los Angeles for a job that lasted eleven weeks and stayed for the light. You learn the city by its streets: the one with the good tacos, the one with the potholes, the one where everybody honks.",
+    "The city is getting ready for the Olympics in 2028. A new train line to the airport opened, the convention center is being rebuilt for $2.6 billion, and hotel workers won a higher minimum wage. The World Cup in the summer brought 180,000 visitors.",
+    "San Francisco was the first in California, in March 2025. Drivers there slowed down within weeks, says the transport agency. New York has had them near schools since 2013 and earned more than a billion dollars."
+   ],
+   "point": "My neighbor got the first letter on our street. The speed cameras in Los Angeles have started to send out fines, because the warning period is over. It starts at $50 for eleven miles over the limit."
+  },
+  {
+   "id": "steamdeck",
+   "set": 3,
+   "claim": "Steam Deck sales fell an estimated 76% in 2026.",
+   "need": [
+    "Steam Deck",
+    "76%"
+   ],
+   "background": [
+    "Long train rides made me a gamer again. Between Hamburg and Munich there are six hours, two tunnels with bad reception and a restaurant car that is usually closed. I finished three games that way last winter.",
+    "Nintendo sold 10 million of its Switch 2 in four months in 2025 and raised the price in the autumn. Microsoft put its name on a handheld from Asus. Sony is said to be working on one too, and a Chinese company launches a new model every six weeks.",
+    "Memory and storage are the problem for everybody who builds small computers. Data centers buy all they can get. Framework raised its prices three times this year, and Raspberry Pi did it twice."
+   ],
+   "point": "The machine that started it all is hit the hardest. Sales of the Steam Deck are down by an estimated 76% this year. Valve has been sold out for months at a time."
   }
  ]
 }

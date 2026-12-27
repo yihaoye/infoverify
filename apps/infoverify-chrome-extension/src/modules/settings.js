@@ -19,7 +19,7 @@ export async function stanceLabelsEnabled() {
 // The local models the current settings need, the most useful one first.
 export async function neededModels() {
   if (await getPreferredAnalysisMode() === "cloud") return [];
-  return ["relevance", "summary", ...(await stanceLabelsEnabled() ? ["stance"] : [])];
+  return ["relevance", ...(await stanceLabelsEnabled() ? ["stance"] : [])];
 }
 
 const isAllowed = (origin) => chrome.permissions.contains({ origins: [origin] });

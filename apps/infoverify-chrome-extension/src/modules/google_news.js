@@ -67,25 +67,33 @@ async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   return bundle;
 }
 
-// Adds what one search per sentence of the statement finds (see statement.js).
-// The first searches stay as they are when these fail.
-export async function searchStatement(news, sentences, input, signal) {
-  const done = new Set(news.query.split(QUERY_SEPARATOR));
-  const queries = sentences.map(keyWords).filter((query) => query && !done.has(query));
-  if (news.denied || queries.length === 0) return news;
+// One search per English sentence, for its most important words. Returns the articles
+// of each: { query, items }. One that fails has none.
+export async function searchSentences(sentences, input, signal) {
   const anchorDate = extractAnchorDate(input);
-  try {
-    const results = await Promise.all(queries.map((query) => fetchGoogleNewsItems(query, signal)));
-    const lists = results.map(({ items }) => rankGoogleNewsItems(items, anchorDate)
-      .slice(0, FIRST_QUERY_ITEMS)
-      .map((item) => ({ ...item, language: "en" })));
-    const items = mergeNewsItems([...lists, news.items]).slice(0, MAX_CANDIDATES);
-    return { ...news, items, query: joinQueries([news.query, ...queries]), errorMessage: items.length > 0 ? "" : news.errorMessage };
-  } catch (err) {
-    if (signal?.aborted) throw err;
-    reportError("searchStatement", err);
-    return news;
-  }
+  return await Promise.all(sentences.map(async (sentence) => {
+    const query = keyWords(sentence);
+    if (!query) return { query, items: [] };
+    try {
+      const { items } = await fetchGoogleNewsItems(query, signal);
+      return { query, items: rankGoogleNewsItems(items, anchorDate).slice(0, FIRST_QUERY_ITEMS).map((item) => ({ ...item, language: "en" })) };
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      reportError("searchSentences", err);
+      return { query, items: [] };
+    }
+  }));
+}
+
+// `news` with the articles of `searches` before its own.
+export function addSearches(news, searches) {
+  const items = mergeNewsItems([...searches.map((search) => search.items), news.items]).slice(0, MAX_CANDIDATES);
+  return {
+    ...news,
+    items,
+    query: joinQueries([...(news.query ? news.query.split(QUERY_SEPARATOR) : []), ...searches.map(({ query }) => query)]),
+    errorMessage: items.length > 0 ? "" : news.errorMessage
+  };
 }
 
 const QUERY_SEPARATOR = " · ";
