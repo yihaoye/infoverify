@@ -1,5 +1,6 @@
 // ---------- Downloads and deletes models, in the offscreen document ----------
 import { reportError } from "../modules/logging.js";
+import { partsOf } from "../modules/model_files.js";
 import { deleteModel, downloadModel, isModelReady, stopWorker } from "../modules/local_models.js";
 
 // Work on the same model happens in order; different models do not wait for each other.
@@ -64,7 +65,7 @@ export function removeModel(name) {
   downloads.delete(name);
   return inLine(name, async () => {
     // A check that is using it goes on without it.
-    stopWorker(name, new Error("The model was deleted."));
+    for (const worker of [name, ...partsOf(name)]) stopWorker(worker, new Error("The model was deleted."));
     await deleteModel(name);
     report(name, "deleted");
   });

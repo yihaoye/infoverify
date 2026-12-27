@@ -5,7 +5,7 @@ import { noteFinished } from "../auto/auto_check.js";
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { deleteChecks, findCheck, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
 import { failedResult, isReusable } from "../modules/outcome.js";
-import { getCheckSettings, historyEnabled, stanceLabelsEnabled } from "../modules/settings.js";
+import { getCheckSettings, historyEnabled } from "../modules/settings.js";
 import { formatError } from "../modules/utils.js";
 import { downloadMissingModels } from "./models.js";
 import { sendToOffscreen, starting } from "./offscreen.js";
@@ -34,8 +34,7 @@ export async function checkSelection(info, tab, permission) {
     url: isOwnPage ? "" : tab.url || "",
     title: isOwnPage ? "" : tab.title || ""
   };
-  const settings = { stanceLabels: await stanceLabelsEnabled() };
-  if (isReusable(await findCheck(runId), settings)) {
+  if (isReusable(await findCheck(runId))) {
     await reuseCheck(runId, { url: input.url, tabId: await shown.catch(() => null), isAuto: false });
     return;
   }
@@ -66,11 +65,10 @@ export function updateCheck(runId, change) {
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
 export async function startCheck({ runId, input, isPrivate, isAuto = false, shown, permission }) {
   starting.add(runId);
-  const stanceLabels = await stanceLabelsEnabled();
   const pages = (await findCheck(runId))?.pages || [];
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), stanceLabels, runId, input, pages, isPrivate, isAuto };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), runId, input, pages, isPrivate, isAuto };
     await setLive(check);
     // Nobody waits for an automatic one after a restart.
     if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);

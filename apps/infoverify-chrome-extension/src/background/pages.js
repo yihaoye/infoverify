@@ -60,6 +60,6 @@ export function tellPages(message, ...tabIds) {
 export async function updateCard(check) {
   const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
   const language = await getPreferredOutputLanguage();
-  const view = buildCardView(check, language, await isFilterDeleted() ? "deleted" : modelDownloads.relevance?.state);
+  const view = buildCardView(check, language, await isFilterDeleted() ? "deleted" : modelDownloads.news?.state);
   await tellPages({ type: "CARD_VIEW", runId: check.runId, view, mark: buildMark(check, language) }, check.tabId, ...(check.otherTabs || []));
 }

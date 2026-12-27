@@ -19,7 +19,6 @@ export const OPTIONS_COPY = {
       cancel: "Cancel",
       delete: "Delete",
       keep: "Keep it",
-      separator: " · ",
       states: {
         ready: "Ready",
         running: (percent) => `Downloading… ${percent}%`,
@@ -28,22 +27,16 @@ export const OPTIONS_COPY = {
         failed: "The download did not finish. Check the connection and free disk space.",
         missing: "Not downloaded"
       },
-      notes: { filter: "Needs the article filter" },
       names: {
-        relevance: {
-          title: "Article filter",
-          about: "Removes unrelated articles and finds the main point of longer English text. Recommended.",
-          without: "Without it, results are unfiltered and get no score or colour, and automatic checks and support / contradict labels stop. It is not downloaded again until you ask for it here."
+        news: {
+          title: "Article comparison",
+          about: "Removes unrelated articles, compares headlines with the text, and finds the main point of longer English text. Recommended.",
+          without: "Without it, results are unfiltered and get no score or colour, and automatic checks stop. It is not downloaded again until you ask for it here."
         },
         imageText: {
           title: "Image reader",
           about: "Reads the text in an image when you right-click it.",
           without: "It is downloaded again the next time you check an image."
-        },
-        stance: {
-          title: "Support / contradict labels",
-          about: "Optional and experimental. Marks headlines that likely support or contradict the text. It reads headlines only, leaves most unmarked, and can be wrong.",
-          without: "Headlines are then no longer labeled. Everything else stays the same."
         }
       }
     },
@@ -57,7 +50,7 @@ export const OPTIONS_COPY = {
       missing: "Not downloaded",
       unavailable: "Not available in this browser"
     },
-    autoPaused: "Paused: automatic checks need the article filter, which is not downloaded. You can download it above."
+    autoPaused: "Paused: automatic checks need the article comparison, which is not downloaded. You can download it above."
   },
   es: {
     heading: "Ajustes",
@@ -78,7 +71,6 @@ export const OPTIONS_COPY = {
       cancel: "Cancelar",
       delete: "Eliminar",
       keep: "Conservar",
-      separator: " · ",
       states: {
         ready: "Listo",
         running: (percent) => `Descargando… ${percent}%`,
@@ -87,22 +79,16 @@ export const OPTIONS_COPY = {
         failed: "La descarga no terminó. Comprueba la conexión y el espacio en disco.",
         missing: "Sin descargar"
       },
-      notes: { filter: "Necesita el filtro de artículos" },
       names: {
-        relevance: {
-          title: "Filtro de artículos",
-          about: "Quita los artículos no relacionados y encuentra lo principal de los textos largos en inglés. Recomendado.",
-          without: "Sin él, los resultados no se filtran ni tienen puntuación o color, y se detienen las comprobaciones automáticas y las etiquetas a favor / en contra. No se vuelve a descargar hasta que lo pidas aquí."
+        news: {
+          title: "Comparación de artículos",
+          about: "Quita los artículos no relacionados, compara los titulares con el texto y encuentra lo principal de los textos largos en inglés. Recomendado.",
+          without: "Sin él, los resultados no se filtran ni tienen puntuación o color, y se detienen las comprobaciones automáticas. No se vuelve a descargar hasta que lo pidas aquí."
         },
         imageText: {
           title: "Lector de imágenes",
           about: "Lee el texto de una imagen cuando haces clic derecho en ella.",
           without: "Se descarga de nuevo la próxima vez que compruebes una imagen."
-        },
-        stance: {
-          title: "Etiquetas a favor / en contra",
-          about: "Opcional y experimental. Marca los titulares que probablemente apoyan o contradicen el texto. Solo lee titulares, deja la mayoría sin marcar y puede equivocarse.",
-          without: "Los titulares dejan de llevar etiquetas. Lo demás no cambia."
         }
       }
     },
@@ -116,7 +102,7 @@ export const OPTIONS_COPY = {
       missing: "Sin descargar",
       unavailable: "No disponible en este navegador"
     },
-    autoPaused: "En pausa: las comprobaciones automáticas necesitan el filtro de artículos, que no está descargado. Puedes descargarlo más arriba."
+    autoPaused: "En pausa: las comprobaciones automáticas necesitan la comparación de artículos, que no está descargada. Puedes descargarla más arriba."
   },
   ja: {
     heading: "設定",
@@ -137,7 +123,6 @@ export const OPTIONS_COPY = {
       cancel: "キャンセル",
       delete: "削除",
       keep: "残す",
-      separator: "・",
       states: {
         ready: "準備完了",
         running: (percent) => `ダウンロード中… ${percent}%`,
@@ -146,22 +131,16 @@ export const OPTIONS_COPY = {
         failed: "ダウンロードが完了しませんでした。接続とディスクの空き容量を確認してください。",
         missing: "未ダウンロード"
       },
-      notes: { filter: "記事フィルターが必要です" },
       names: {
-        relevance: {
-          title: "記事フィルター",
-          about: "無関係な記事を除き、英語の長文の要点を見つけます。推奨。",
-          without: "削除すると、結果は選別されず、評価も色も付きません。自動確認と支持・反論のラベルも止まります。ここでダウンロードするまで、自動では再ダウンロードしません。"
+        news: {
+          title: "記事の比較",
+          about: "無関係な記事を除き、見出しと内容を比べ、英語の長文の要点を見つけます。推奨。",
+          without: "削除すると、結果は選別されず、評価も色も付きません。自動確認も止まります。ここでダウンロードするまで、自動では再ダウンロードしません。"
         },
         imageText: {
           title: "画像の文字の読み取り",
           about: "画像を右クリックしたときに、画像内の文字を読み取ります。",
           without: "次に画像を確認するときに、もう一度ダウンロードします。"
-        },
-        stance: {
-          title: "支持・反論のラベル",
-          about: "任意の試験的な機能です。内容を支持または反論していそうな見出しに印を付けます。見出しだけを読むため、多くには印が付かず、間違えることもあります。",
-          without: "見出しにラベルが付かなくなります。ほかの機能は変わりません。"
         }
       }
     },
@@ -175,7 +154,7 @@ export const OPTIONS_COPY = {
       missing: "未ダウンロード",
       unavailable: "このブラウザーでは使えません"
     },
-    autoPaused: "停止中：自動確認に必要な記事フィルターがダウンロードされていません。上でダウンロードできます。"
+    autoPaused: "停止中：自動確認に必要な「記事の比較」がダウンロードされていません。上でダウンロードできます。"
   },
   zh: {
     heading: "设置",
@@ -196,7 +175,6 @@ export const OPTIONS_COPY = {
       cancel: "取消",
       delete: "删除",
       keep: "保留",
-      separator: " · ",
       states: {
         ready: "已下载",
         running: (percent) => `正在下载… ${percent}%`,
@@ -205,22 +183,16 @@ export const OPTIONS_COPY = {
         failed: "没有下载完。请检查网络和磁盘空间。",
         missing: "未下载"
       },
-      notes: { filter: "需要先有报道筛选模型" },
       names: {
-        relevance: {
-          title: "报道筛选",
-          about: "去掉无关的报道，并找出英文长文的重点。建议保留。",
-          without: "删除后，结果不再筛选，也没有评分和颜色；自动核查和支持/反对标签会停用。除非你在这里重新下载，否则不会自动下载。"
+        news: {
+          title: "报道对照",
+          about: "去掉无关的报道，对照标题和原文，并找出英文长文的重点。建议保留。",
+          without: "删除后，结果不再筛选，也没有评分和颜色；自动核查会停用。除非你在这里重新下载，否则不会自动下载。"
         },
         imageText: {
           title: "图片文字识别",
           about: "在图片上点右键核查时，认出图片里的文字。",
           without: "下次核查图片时会重新下载。"
-        },
-        stance: {
-          title: "支持/反对标签",
-          about: "可选的实验功能。标出可能支持或反对这段文字的新闻标题。它只看标题，多数不会标，也可能标错。",
-          without: "删除后，新闻标题不再带标签，其他功能不变。"
         }
       }
     },
@@ -234,6 +206,6 @@ export const OPTIONS_COPY = {
       missing: "未下载",
       unavailable: "这个浏览器不支持"
     },
-    autoPaused: "已暂停：自动核查需要报道筛选模型，现在还没有下载。可以在上面下载。"
+    autoPaused: "已暂停：自动核查需要“报道对照”模型，现在还没有下载。可以在上面下载。"
   }
 };

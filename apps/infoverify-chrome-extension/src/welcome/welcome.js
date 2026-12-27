@@ -35,9 +35,9 @@ function sample(text) {
 }
 
 async function showModelState() {
-  const ready = !(await neededModels()).includes("relevance") || await isModelReady("relevance");
+  const ready = !(await neededModels()).includes("news") || await isModelReady("news");
   const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
-  const { state, percent = 0 } = modelDownloads.relevance ?? {};
+  const { state, percent = 0 } = modelDownloads.news ?? {};
   const failed = !ready && state === "failed";
   byId("statusText").textContent = ready ? copy.ready : failed ? copy.failed : copy.preparing(percent);
   byId("progress").hidden = ready || failed;

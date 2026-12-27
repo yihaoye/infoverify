@@ -2,6 +2,7 @@
 import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
+import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { markDenials } from "./denial.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
@@ -40,10 +41,10 @@ async function filterArticles(claim, items, signal) {
   }
 }
 
-// `labeled` is false when labels are off, not downloaded, or failed. Losing them
+// `labeled` is false when their model is not downloaded yet, or failed. Losing the labels
 // never discards the articles.
-async function labelArticles(claim, articles, canLabel, signal, onUpdate) {
-  if (!canLabel || !articles.filtered || articles.related.length === 0) return { ...articles, labeled: false };
+async function labelArticles(claim, articles, signal, onUpdate) {
+  if (!articles.filtered || articles.related.length === 0 || !(await isModelReady("stance"))) return { ...articles, labeled: false };
   onUpdate({ stage: "labeling" });
   try {
     return { ...articles, related: await labelStances(claim, articles.related, signal), labeled: true };
@@ -57,10 +58,12 @@ async function labelArticles(claim, articles, canLabel, signal, onUpdate) {
 // What was found, never whether the claim is true. `translationPending` is the
 // language Chrome still has to download, or "". `opinion`: the text states no fact.
 function describeCoverage({ related, filtered, labeled, reason }, news, translationPending, opinion) {
+  const { supportDomains, contradictDomains } = stanceStats(related);
   return {
     related: related.length,
     publishers: distinctDomains(related),
-    denyingPublishers: stanceStats(related).contradictDomains,
+    supportingPublishers: supportDomains,
+    denyingPublishers: contradictDomains,
     filtered,
     labeled,
     reason: news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
@@ -120,7 +123,7 @@ async function findStatement(original, headline, input, signal) {
 // `onUpdate` receives each stage as it starts, and the articles found so far.
 export async function runAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
-  void isModelReady("relevance").then((ready) => ready && preloadModel("relevance"));
+  for (const name of partsOf("news")) void isModelReady(name).then((ready) => ready && preloadModel(name));
 
   // May download the website lists, so it runs next to everything else.
   const rate = startRating(signal);
@@ -166,8 +169,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     }
   }
   filtered ??= await filterArticles(claim, news.items, signal);
-  const canLabel = settings.stanceLabels && await isModelReady("stance");
-  const articles = await labelArticles(claim, filtered, canLabel, signal, onUpdate);
+  const articles = await labelArticles(claim, filtered, signal, onUpdate);
   const { page, items: related } = await rateSources(rate, input.url, markDenials({ original, english }, articles.related));
   // Only related articles count towards the scores.
   const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });

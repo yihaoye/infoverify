@@ -8,13 +8,13 @@ import { checkAgain, removeChecks, reuseCheck, startAutoCheck, updateCheck } fro
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
-import { sendToOffscreen } from "./background/offscreen.js";
 import { inOrder } from "./background/order.js";
 import { restoreMarks } from "./background/pages.js";
 import { resumeLostChecks } from "./background/recovery.js";
 import { removeCloudMode } from "./modules/cloud_removal.js";
 import { giveTextIds } from "./modules/history.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
+import { removeOldSettings } from "./modules/settings.js";
 
 const HISTORY_PATH = "src/history/history.html";
 const WELCOME_PATH = "src/welcome/welcome.html";
@@ -28,6 +28,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   void downloadMissingModels();
   void removeOutdatedFiles().catch(() => {});
   if (reason === "update") void inOrder(giveTextIds);
+  if (reason === "update") void removeOldSettings();
   if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
 });
 
@@ -52,9 +53,6 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && changes.stanceLabels) void downloadMissingModels();
-  // Also when they were turned off on another computer.
-  if (areaName === "sync" && changes.stanceLabels && !changes.stanceLabels.newValue) void sendToOffscreen({ type: "DELETE_MODEL", name: "stance" });
   if (areaName === "local" && changes.autoSites) void registerReader();
 });
 

@@ -2,7 +2,7 @@
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { historyEnabled, isFilterDeleted } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
-import { getAutoSettings } from "../auto/sites.js";
+import { getSites } from "../auto/sites.js";
 import { showModels } from "./models.js";
 import { showTranslations } from "./translations.js";
 import { OPTIONS_COPY } from "./options_copy.js";
@@ -26,7 +26,7 @@ function showSaved() {
 
 // Automatic checks need the article filter.
 async function showAutoPaused() {
-  const { sites } = await getAutoSettings();
+  const sites = await getSites();
   byId("autoPaused").textContent = copy.autoPaused;
   byId("autoPaused").hidden = sites.length === 0 || !(await isFilterDeleted());
 }

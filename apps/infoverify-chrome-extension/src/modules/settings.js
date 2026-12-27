@@ -3,37 +3,30 @@
 // chrome.storage or chrome.permissions, so a check receives them from here.
 import { GOOGLE_NEWS_ORIGIN } from "./constants.js";
 
-// Support / contradict labels are off by default (Settings).
-export async function stanceLabelsEnabled() {
-  const { stanceLabels } = await chrome.storage.sync.get({ stanceLabels: false });
-  return stanceLabels === true;
-}
-
 // Finished checks are kept on this device unless turned off (Settings).
 export async function historyEnabled() {
   const { keepHistory } = await chrome.storage.local.get({ keepHistory: true });
   return keepHistory !== false;
 }
 
-// The user deleted the model that filters the articles, on this device. It is not
-// downloaded again until they ask for it.
+// The user deleted the models that compare articles with a text, on this device. They are
+// not downloaded again until the user asks for them.
 export async function isFilterDeleted() {
   const { filterDeleted } = await chrome.storage.local.get({ filterDeleted: false });
   return filterDeleted === true;
 }
 
-// The local models the current settings need, the most useful one first. The labels are
-// only given to filtered articles.
+// The local models to download without being asked.
 export async function neededModels() {
-  if (await isFilterDeleted()) return [];
-  return ["relevance", ...(await stanceLabelsEnabled() ? ["stance"] : [])];
+  return await isFilterDeleted() ? [] : ["news"];
 }
 
 // Everything a check needs to know.
 export async function getCheckSettings() {
-  const [stanceLabels, googleNewsAllowed] = await Promise.all([
-    stanceLabelsEnabled(),
-    chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] })
-  ]);
-  return { stanceLabels, googleNewsAllowed };
+  return { googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }) };
+}
+
+// What earlier versions let the user choose.
+export async function removeOldSettings() {
+  await Promise.all([chrome.storage.sync.remove("stanceLabels"), chrome.storage.local.remove("autoSeconds")]);
 }

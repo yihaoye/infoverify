@@ -29,7 +29,7 @@ beforeEach(() => {
     requests.push(url);
     return new Promise((resolve, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason));
-      const { bytes } = Object.values(["relevance", "stance", "imageText"].flatMap(filesOf)).find((file) => file.url === url);
+      const { bytes } = Object.values(["news", "imageText"].flatMap(filesOf)).find((file) => file.url === url);
       // A body that only claims its size.
       const chunk = { byteLength: bytes };
       const body = { pipeThrough: ({ readable, writable }) => {
@@ -62,33 +62,40 @@ test("two that need the same model share its download", async () => {
 });
 
 test("a cancelled download leaves nothing, and can start again", async () => {
-  const first = fetchModel("relevance");
+  const first = fetchModel("news");
   await settle();
   arrive.shift()();
   await settle();
   assert.equal(stored.size, 1);
-  const removed = removeModel("relevance");
-  const second = fetchModel("relevance");
+  const removed = removeModel("news");
+  const second = fetchModel("news");
   await assert.rejects(first);
   await removed;
   assert.equal(stored.size, 0);
-  assert.ok(!states.includes("relevance failed"));
+  assert.ok(!states.includes("news failed"));
   await arriveAll();
   await second;
-  assert.equal(stored.size, filesOf("relevance").length);
-  assert.equal(states.at(-1), "relevance done");
+  assert.equal(stored.size, filesOf("news").length);
+  assert.equal(states.at(-1), "news done");
 });
 
 test("a failed download says so and can be tried again", async () => {
   const works = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 503 });
-  await assert.rejects(fetchModel("stance"));
-  assert.equal(states.at(-1), "stance failed");
+  await assert.rejects(fetchModel("news"));
+  assert.equal(states.at(-1), "news failed");
   globalThis.fetch = works;
-  const again = fetchModel("stance");
+  const again = fetchModel("news");
   await arriveAll();
   await again;
-  assert.equal(states.at(-1), "stance done");
+  assert.equal(states.at(-1), "news done");
+});
+
+test("the part that filters comes first, so that checks can use it early", () => {
+  const isFilter = ({ url }) => url.includes("reranker");
+  const files = filesOf("news").map(isFilter);
+  assert.deepEqual(files, files.toSorted((left, right) => right - left));
+  assert.ok(files.includes(true) && files.includes(false));
 });
 
 test("the card says why the articles are not filtered", () => {

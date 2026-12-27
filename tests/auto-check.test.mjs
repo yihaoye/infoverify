@@ -35,7 +35,7 @@ test("the paragraph with the news is chosen, wherever it is", () => {
 test("nothing is chosen from small talk", () => assert.deepEqual(choose([{ text: CHAT, position: 1 }]), { skip: [0], best: -1 }));
 
 test("grey unless many report it or several deny it", () => {
-  const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
+  const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, supportingPublishers: 1, denyingPublishers: 0, ...coverage }, ...more } }, "en");
   const running = buildMark({ isAuto: true, state: "loading", stage: "news" }, "en");
   assert.equal(running.state, "waiting");
   assert.equal(markOf({ publishers: 2, related: 2 }).state, "unclear");
@@ -76,7 +76,7 @@ beforeEach(() => {
   badge = "";
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
   globalThis.chrome = {
-    storage: { local: area({ autoSites: ["example.com"], autoSeconds: 5 }), session: area({}), sync: area({}) },
+    storage: { local: area({ autoSites: ["example.com"] }), session: area({}), sync: area({}) },
     action: { getBadgeText: async () => badge, setBadgeText: async ({ text }) => void (badge = text), setTitle: async () => {}, setBadgeBackgroundColor: async () => {} }
   };
 });
@@ -114,7 +114,7 @@ test("a result from before a restart of the browser is used again, but none for 
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   const runId = await runIdOf(NEWS);
   const store = (coverage = {}) => {
-    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { evidence: [], coverage: { filtered: true, publishers: 1, related: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
+    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { evidence: [], coverage: { filtered: true, publishers: 1, related: 1, supportingPublishers: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
   };
   store({ reason: "newsFailed" });
   assert.equal((await read([NEWS])).check.index, 0);

@@ -81,8 +81,10 @@ export const MIN_SCORED_PUBLISHERS = 2;
 
 // When a checked text is marked as covered (see outcome.js). What separates reported
 // events from rumors best is how many publishers write about them; the overall score
-// alone does not (tools/score-check/outcomes.mjs).
-export const COVERED = { minPublishers: 5, minOverall: 0.45 };
+// alone does not (tools/score-check/outcomes.mjs). News with one fact changed finds the same
+// articles as the real news, so a headline must also say the same as the text. Asking for two
+// would lose half of the true news (tools/auto-check/README.md).
+export const COVERED = { minPublishers: 5, minOverall: 0.45, minSupporting: 1 };
 
 // From this share of the publishers on, a text is marked as disputed. One of eight that
 // denies something is often about a side of the story.

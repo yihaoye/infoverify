@@ -22,8 +22,7 @@ export async function downloadMissingModels() {
 // The user's choice is stored, so that a deleted model does not come back by itself. The
 // one that reads images has none: it is downloaded when an image is checked.
 const saveChoice = {
-  relevance: (isWanted) => chrome.storage.local.set({ filterDeleted: !isWanted }),
-  stance: (isWanted) => chrome.storage.sync.set({ stanceLabels: isWanted })
+  news: (isWanted) => chrome.storage.local.set({ filterDeleted: !isWanted })
 };
 
 export async function addModel(name) {
@@ -42,7 +41,7 @@ export async function onModelDownload(name, download) {
     const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
     await chrome.storage.session.set({ modelDownloads: { ...modelDownloads, [name]: download } });
   });
-  if (name === "relevance" && ["done", "deleted"].includes(download.state)) await noteModelChange();
+  if (name === "news" && ["done", "deleted"].includes(download.state)) await noteModelChange();
   if (download.state === "done") await downloadMissingModels();
 }
 
