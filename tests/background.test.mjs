@@ -23,9 +23,10 @@ function fakeArea(stored) {
 
 // Starts the background script with what is stored; returns what it asked for.
 let version = 0;
-async function startBackground({ session = {}, local = {}, running = [] }) {
+async function startBackground({ session = {}, local = {}, sync = {}, running = [] }) {
   const requests = [];
   const inputs = [];
+  const models = [];
   const chrome = {
     runtime: {
       onInstalled: event(), onStartup: event(), onMessage: event(), onConnect: event(),
@@ -33,12 +34,14 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
       getContexts: async () => [{}],
       sendMessage: async (message) => {
         if (message.type === "LIST_CHECKS") return running;
+        if (message.type === "LIST_DOWNLOADS") return [];
+        if (/_MODEL$/.test(message.type)) models.push(`${message.type} ${message.name}`);
         if (message.type === "RUN_CHECK") requests.push(message.runId);
         if (message.type === "RUN_CHECK") inputs.push(message.input);
         return true;
       }
     },
-    storage: { session: fakeArea(session), local: fakeArea(local), sync: fakeArea({}), onChanged: event() },
+    storage: { session: fakeArea(session), local: fakeArea(local), sync: fakeArea(sync), onChanged: event() },
     action: { onClicked: event() },
     contextMenus: { onClicked: event(), create() {} },
     permissions: { contains: async () => true, onRemoved: event() },
@@ -50,7 +53,7 @@ async function startBackground({ session = {}, local = {}, running = [] }) {
   version += 1;
   await import(`../apps/infoverify-chrome-extension/src/background.js?${version}`);
   await settle();
-  return { chrome, requests, inputs };
+  return { chrome, requests, inputs, models };
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
@@ -234,4 +237,44 @@ test("checks of earlier versions get the ids of their texts, the newest of each 
   assert.deepEqual(saved.map(({ startedAt }) => startedAt), [2, 3]);
   assert.deepEqual(saved[0].pages, ["https://1.example/"]);
   assert.equal(chrome.storage.local.stored[`check:${saved[0].runId}`].runId, saved[0].runId);
+});
+
+const settingsPage = { url: "chrome-extension://id/src/options/options.html" };
+
+test("missing models are downloaded one after another, the filter first", async () => {
+  const { chrome, models } = await startBackground({ sync: { stanceLabels: true } });
+  chrome.runtime.onStartup.emit();
+  await settle();
+  assert.deepEqual(models, ["DOWNLOAD_MODEL relevance"]);
+});
+
+test("a deleted filter stays deleted until the user asks for it", async () => {
+  const { chrome, models } = await startBackground({ sync: { stanceLabels: true } });
+  chrome.runtime.onMessage.emit({ type: "REMOVE_MODEL", name: "relevance" }, settingsPage, () => {});
+  await settle();
+  chrome.runtime.onStartup.emit();
+  chrome.runtime.onInstalled.emit({ reason: "update" });
+  chrome.runtime.onMessage.emit({ type: "DOWNLOAD_MISSING_MODELS" }, settingsPage, () => {});
+  chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "Some text" }, { id: 7, url: "https://example.com/", title: "" });
+  await settle();
+  assert.deepEqual(models, ["DELETE_MODEL relevance"]);
+  chrome.runtime.onMessage.emit({ type: "ADD_MODEL", name: "relevance" }, settingsPage, () => {});
+  await settle();
+  assert.equal(models[1], "DOWNLOAD_MODEL relevance");
+  assert.equal(chrome.storage.local.stored.filterDeleted, false);
+});
+
+test("the labels are on while their model is there, also after a change on another computer", async () => {
+  const { chrome, models } = await startBackground({});
+  chrome.runtime.onMessage.emit({ type: "ADD_MODEL", name: "stance" }, settingsPage, () => {});
+  await settle();
+  assert.equal(chrome.storage.sync.stored.stanceLabels, true);
+  chrome.storage.onChanged.emit({ stanceLabels: { newValue: false } }, "sync");
+  await settle();
+  assert.ok(models.includes("DELETE_MODEL stance"));
+});
+
+test("downloads are shown by model, and one that was cut off as failed", async () => {
+  const { chrome } = await startBackground({ session: { modelDownloads: { relevance: { state: "running", percent: 40 }, imageText: { state: "done", percent: 100 } } } });
+  assert.deepEqual(chrome.storage.session.stored.modelDownloads, { relevance: { state: "failed", percent: 40 }, imageText: { state: "done", percent: 100 } });
 });

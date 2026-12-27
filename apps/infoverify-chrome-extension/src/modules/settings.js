@@ -22,9 +22,17 @@ export async function historyEnabled() {
   return keepHistory !== false;
 }
 
-// The local models the current settings need, the most useful one first.
+// The user deleted the model that filters the articles, on this device. It is not
+// downloaded again until they ask for it.
+export async function isFilterDeleted() {
+  const { filterDeleted } = await chrome.storage.local.get({ filterDeleted: false });
+  return filterDeleted === true;
+}
+
+// The local models the current settings need, the most useful one first. The labels are
+// only given to filtered articles.
 export async function neededModels() {
-  if (await getPreferredAnalysisMode() === "cloud") return [];
+  if (await getPreferredAnalysisMode() === "cloud" || await isFilterDeleted()) return [];
   return ["relevance", ...(await stanceLabelsEnabled() ? ["stance"] : [])];
 }
 

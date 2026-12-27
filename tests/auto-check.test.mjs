@@ -50,7 +50,7 @@ for (const language of ["es", "ja", "zh"]) {
 }
 
 // ---------- The background side ----------
-const { answerReader, noteFinished, noteModelReady, startReader } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
+const { answerReader, noteFinished, noteModelChange, startReader } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
 
 function area(stored) {
   return {
@@ -179,6 +179,6 @@ test("the icon says that the model is still missing", async () => {
   assert.equal(started.length, 0);
   caches.open = async () => ({ match: async () => ({}), keys: async () => [] });
   chrome.tabs = { query: async () => [tab] };
-  await noteModelReady();
+  await noteModelChange();
   assert.equal(badge, "on");
 });

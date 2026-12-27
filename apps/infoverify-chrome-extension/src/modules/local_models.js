@@ -2,15 +2,15 @@
 // Model files are data, fetched once from Hugging Face into Cache Storage and
 // read from there afterwards. Revisions are pinned: the thresholds in
 // judgement.js were fitted to exactly these weights.
-import { LOCAL_MODELS, MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
+import { LOCAL_MODELS, MODEL_CACHE_NAME, filesOf, modelFiles } from "./model_files.js";
 
 // A worker holds hundreds of MB once a model is loaded; drop it when unused.
 const WORKER_IDLE_MS = 5 * 60 * 1000;
 
 async function missingFiles(name) {
   const cache = await caches.open(MODEL_CACHE_NAME);
-  const stored = await Promise.all(modelFiles(name).map((file) => cache.match(file.url)));
-  return modelFiles(name).filter((_, index) => !stored[index]);
+  const stored = await Promise.all(filesOf(name).map((file) => cache.match(file.url)));
+  return filesOf(name).filter((_, index) => !stored[index]);
 }
 
 export async function isModelReady(name) {
@@ -21,18 +21,18 @@ export async function isModelReady(name) {
   }
 }
 
-// Downloads whatever is missing of `names`. `onProgress` receives an integer
+// Downloads whatever is missing of a model. `onProgress` receives an integer
 // percentage. A file is stored only once it arrived completely, so an
 // interrupted download never leaves a broken model behind.
-export async function downloadModels(names, { onProgress } = {}) {
-  const files = (await Promise.all(names.map(missingFiles))).flat();
+export async function downloadModel(name, { signal, onProgress } = {}) {
+  const files = await missingFiles(name);
   const total = files.reduce((sum, file) => sum + file.bytes, 0);
   const cache = await caches.open(MODEL_CACHE_NAME);
   // Asks Chrome not to evict the models when disk space runs low.
   await navigator.storage?.persist?.().catch(() => false);
   let received = 0;
   for (const file of files) {
-    const response = await fetch(file.url, { credentials: "omit", referrerPolicy: "no-referrer" });
+    const response = await fetch(file.url, { credentials: "omit", referrerPolicy: "no-referrer", signal });
     if (!response.ok || !response.body) throw new Error(`Model download failed: HTTP ${response.status}`);
     let fileBytes = 0;
     const counted = response.body.pipeThrough(new TransformStream({
@@ -47,6 +47,7 @@ export async function downloadModels(names, { onProgress } = {}) {
       }
     }));
     await cache.put(file.url, new Response(counted));
+    signal?.throwIfAborted();
   }
 }
 
@@ -123,7 +124,7 @@ export function preloadModel(name) {
 
 export async function deleteModel(name) {
   const cache = await caches.open(MODEL_CACHE_NAME);
-  await Promise.all(modelFiles(name).map((file) => cache.delete(file.url)));
+  await Promise.all(filesOf(name).map((file) => cache.delete(file.url)));
 }
 
 // Raw model outputs for `pairs` of [first, second] texts, one array per pair. One check

@@ -2,7 +2,9 @@
 export const AUTO_COPY = {
   en: {
     heading: "Automatic checks while you read (optional)",
-    about: "Off until you add a website. There, a paragraph that stays on your screen for a while is checked by itself, if it says something the news could report. It is pale yellow during the check, and then it is marked green, red or grey, as after a right-click. The InfoVerify icon says “on” on these websites, then how many paragraphs were checked.",
+    about: "Off until you add a website. There, a paragraph that stays on your screen for a while is checked by itself, if it says something the news could report.",
+    how: "How it works",
+    marks: "The paragraph is pale yellow during the check, and then it is marked green, red or grey, as after a right-click. The InfoVerify icon says “on” on these websites, then how many paragraphs were checked.",
     privacy: "On these websites, search words from what you read go to Google News without a click. Nothing is sent for other websites or incognito windows. Chrome asks for access to each website you add.",
     placeholder: "Website, e.g. bbc.com",
     add: "Add",
@@ -16,7 +18,9 @@ export const AUTO_COPY = {
   },
   es: {
     heading: "Comprobaciones automáticas mientras lees (opcional)",
-    about: "Desactivadas hasta que añadas un sitio web. En él, un párrafo que permanece un rato en pantalla se comprueba solo, si dice algo que las noticias podrían publicar. Se ve en amarillo claro durante la comprobación y después queda en verde, rojo o gris, como tras un clic derecho. En estos sitios, el icono de InfoVerify muestra «on» y después cuántos párrafos se comprobaron.",
+    about: "Desactivadas hasta que añadas un sitio web. En él, un párrafo que permanece un rato en pantalla se comprueba solo, si dice algo que las noticias podrían publicar.",
+    how: "Cómo funciona",
+    marks: "El párrafo se ve en amarillo claro durante la comprobación y después queda en verde, rojo o gris, como tras un clic derecho. En estos sitios, el icono de InfoVerify muestra «on» y después cuántos párrafos se comprobaron.",
     privacy: "En estos sitios, palabras de lo que lees se envían a Google News sin que hagas clic. No se envía nada de otros sitios ni de ventanas de incógnito. Chrome pide acceso para cada sitio que añadas.",
     placeholder: "Sitio web, p. ej. bbc.com",
     add: "Añadir",
@@ -30,7 +34,9 @@ export const AUTO_COPY = {
   },
   ja: {
     heading: "読んでいる間の自動確認（任意）",
-    about: "サイトを追加するまではオフです。追加したサイトでは、画面にしばらく表示された段落のうち、ニュースになりそうな内容を自動で確認します。確認中は薄い黄色になり、確認が終わると、段落に右クリックのときと同じ緑・赤・灰色の印が付きます。これらのサイトでは InfoVerify アイコンに「on」と表示され、その後は確認した段落の数になります。",
+    about: "サイトを追加するまではオフです。追加したサイトでは、画面にしばらく表示された段落のうち、ニュースになりそうな内容を自動で確認します。",
+    how: "しくみ",
+    marks: "確認中は薄い黄色になり、確認が終わると、段落に右クリックのときと同じ緑・赤・灰色の印が付きます。これらのサイトでは InfoVerify アイコンに「on」と表示され、その後は確認した段落の数になります。",
     privacy: "これらのサイトでは、読んでいる内容の検索語が、クリックしなくても Google News に送られます。ほかのサイトやシークレットウィンドウの内容は送りません。サイトを追加するたびに、Chrome がアクセスの許可を求めます。",
     placeholder: "サイト（例：bbc.com）",
     add: "追加",
@@ -44,7 +50,9 @@ export const AUTO_COPY = {
   },
   zh: {
     heading: "阅读时自动核查（可选）",
-    about: "添加网站之前都是关闭的。在你添加的网站上，一段文字在屏幕上停留一会儿后，如果讲的是新闻可能报道的事，就会自动核查。核查时那段文字是浅黄色，查完后，整段会标成绿、红或灰色，和右键核查一样。在这些网站上，InfoVerify 图标先显示“on”，之后显示这一页查过几段。",
+    about: "添加网站之前都是关闭的。在你添加的网站上，一段文字在屏幕上停留一会儿后，如果讲的是新闻可能报道的事，就会自动核查。",
+    how: "怎么运作",
+    marks: "核查时那段文字是浅黄色，查完后，整段会标成绿、红或灰色，和右键核查一样。在这些网站上，InfoVerify 图标先显示“on”，之后显示这一页查过几段。",
     privacy: "在这些网站上，你读到的内容会有搜索词自动发给 Google News，不用你点击。其他网站和无痕窗口不会发送。每添加一个网站，Chrome 都会请你授权。",
     placeholder: "网站，例如 bbc.com",
     add: "添加",

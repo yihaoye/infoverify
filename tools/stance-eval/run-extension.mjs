@@ -26,7 +26,8 @@ const evaluate = (cases) => page.evaluate(async (cases) => {
   const models = await import("../modules/local_models.js");
   const judgement = await import("../modules/judgement.js");
   const { findFacts, focusOnFacts, isLongText } = await import("../modules/facts.js");
-  await models.downloadModels(["relevance", "stance"]);
+  await models.downloadModel("relevance");
+  await models.downloadModel("stance");
   await models.scorePairs("relevance", [["a", "b"]]);
   await models.scorePairs("stance", [["a", "b"]]);
   const rows = [];

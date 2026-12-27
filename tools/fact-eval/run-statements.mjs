@@ -40,10 +40,10 @@ const worker = context.serviceWorkers()[0] || await context.waitForEvent("servic
 const page = await context.newPage();
 await page.goto(`chrome-extension://${new URL(worker.url()).host}/src/options/options.html`);
 const rows = await page.evaluate(async (passages) => {
-  const { downloadModels, scorePairs } = await import("../modules/local_models.js");
+  const { downloadModel, scorePairs } = await import("../modules/local_models.js");
   const { runLocalAnalysis } = await import("../modules/analysis.js");
   const { RELEVANCE_THRESHOLD } = await import("../modules/judgement.js");
-  await downloadModels(["relevance"]);
+  await downloadModel("relevance");
   await scorePairs("relevance", [["a", "b"]]);
   const settings = { outputLanguage: "en", stanceLabels: false, googleNewsAllowed: true };
   const results = [];

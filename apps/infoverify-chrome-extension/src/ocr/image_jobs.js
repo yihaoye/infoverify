@@ -1,14 +1,14 @@
 // ---------- Reading images, in the offscreen document ----------
 import { reportError } from "../modules/logging.js";
-import { IMAGE_MODELS } from "../modules/model_files.js";
-import { askWorker, downloadModels, isModelReady, stopWorker } from "../modules/local_models.js";
+import { askWorker, isModelReady, stopWorker } from "../modules/local_models.js";
+import { fetchModel } from "../offscreen/model_jobs.js";
 
 const MAX_READ_MS = 90 * 1000;
 
 const inWork = new Set();
 export const listImagesInWork = () => [...inWork];
 
-// One after another: two that need the models would both download them.
+// One after another, since they share the models.
 let jobs = Promise.resolve();
 
 // `image`: { dataUrl, crop, isPart }. `crop` is the part to read, or null for all.
@@ -18,7 +18,10 @@ export function readImageText({ runId, image }) {
     const onUpdate = (change) => chrome.runtime.sendMessage({ type: "IMAGE_UPDATE", runId, change }).catch(() => {});
     let failure = "download";
     try {
-      await ensureModels(onUpdate);
+      if (!(await isModelReady("imageText"))) {
+        onUpdate({ stage: "download", percent: 0 });
+        await fetchModel("imageText", (percent) => onUpdate({ stage: "download", percent }));
+      }
       failure = "read";
       onUpdate({ stage: "reading" });
       onUpdate({ state: "ready", text: await read(image) });
@@ -30,18 +33,6 @@ export function readImageText({ runId, image }) {
     }
   });
   return jobs;
-}
-
-async function ensureModels(onUpdate) {
-  if ((await Promise.all(IMAGE_MODELS.map(isModelReady))).every(Boolean)) return;
-  let shown = -1;
-  await downloadModels(IMAGE_MODELS, {
-    onProgress: (percent) => {
-      if (percent === shown) return;
-      shown = percent;
-      onUpdate({ stage: "download", percent });
-    }
-  });
 }
 
 // `x`, `y`, `width` and `height` are measured on a page `viewWidth` wide. The picture of it

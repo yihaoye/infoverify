@@ -50,5 +50,7 @@ export function isCurrent({ isAuto, state, result, startedAt }) {
 // after the settings changed, and not what the user typed in place of the text.
 export function isReusable(check, { mode, stanceLabels }) {
   if (!check || check.input.edited || check.mode !== mode || Boolean(check.stanceLabels) !== stanceLabels) return false;
+  // The filter may be there now.
+  if (check.result?.coverage?.reason === "needsDownload") return false;
   return check.state !== "done" || (outcomeOf(check.result) !== "failed" && Date.now() - check.startedAt < CURRENT_MS);
 }

@@ -35,10 +35,10 @@ function sample(text) {
 }
 
 async function showModelState() {
-  const ready = (await Promise.all((await neededModels()).map(isModelReady))).every(Boolean);
-  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
-  const failed = !ready && modelDownload?.state === "failed";
-  const percent = modelDownload?.percent ?? 0;
+  const ready = !(await neededModels()).includes("relevance") || await isModelReady("relevance");
+  const { modelDownloads } = await chrome.storage.session.get({ modelDownloads: {} });
+  const { state, percent = 0 } = modelDownloads.relevance ?? {};
+  const failed = !ready && state === "failed";
   byId("statusText").textContent = ready ? copy.ready : failed ? copy.failed : copy.preparing(percent);
   byId("progress").hidden = ready || failed;
   byId("progress").value = percent;
@@ -54,7 +54,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 
 byId("retry").addEventListener("click", () => void chrome.runtime.sendMessage({ type: "DOWNLOAD_MISSING_MODELS" }).catch(() => {}));
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.modelDownload) void showModelState();
+  if (changes.modelDownloads) void showModelState();
 });
 
 document.documentElement.lang = language;
