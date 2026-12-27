@@ -106,3 +106,27 @@ test("a check is remembered for a restart, except in an incognito window", async
     assert.equal(Object.keys(chrome.storage.local.stored).some((key) => key.startsWith("pending:")), !incognito);
   }
 });
+
+test("the welcome page opens after the installation, not after an update", async () => {
+  for (const [reason, count] of [["install", 1], ["update", 0]]) {
+    const { chrome } = await startBackground({});
+    const opened = [];
+    chrome.tabs.create = async ({ url }) => opened.push(url);
+    chrome.runtime.onInstalled.emit({ reason });
+    await settle();
+    assert.equal(opened.length, count);
+  }
+});
+
+test("a text on the welcome page is marked there, and the page does not count as its source", async () => {
+  const { chrome } = await startBackground({});
+  const sent = [];
+  chrome.permissions.request = async () => true;
+  chrome.tabs.sendMessage = async (tabId, message) => sent.push([tabId, message.type]) > 0;
+  const url = "chrome-extension://id/src/welcome/welcome.html";
+  chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "A text", pageUrl: url }, { id: 7, url, title: "Welcome" });
+  await settle();
+  assert.deepEqual(sent, [[7, "MARK_SELECTION"]]);
+  const [{ input }] = Object.values(chrome.storage.session.stored);
+  assert.deepEqual(input, { selectionText: "A text", url: "", title: "" });
+});

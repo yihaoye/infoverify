@@ -49,6 +49,7 @@ export const CARD_COPY = {
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
     mark: { progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers call this false or a rumor. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
+    badge: { publishers: (count) => plural(count, "publisher", "publishers"), denied: (denying, publishers) => `Called false by ${denying} of ${publishers}`, sources: (count) => plural(count, "source", "sources"), none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
   es: {
@@ -87,6 +88,7 @@ export const CARD_COPY = {
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
     mark: { progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
+    badge: { publishers: (count) => plural(count, "medio", "medios"), denied: (denying, publishers) => `${denying} de ${publishers} lo ${denying === 1 ? "desmiente" : "desmienten"}`, sources: (count) => plural(count, "fuente", "fuentes"), none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
   ja: {
@@ -125,6 +127,7 @@ export const CARD_COPY = {
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
     mark: { progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "誤りまたはデマだとする媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
+    badge: { publishers: (count) => `${count} 媒体が報道`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, sources: (count) => `情報源 ${count} 件`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
   zh: {
@@ -163,6 +166,7 @@ export const CARD_COPY = {
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
     mark: { progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认或辟谣。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
+    badge: { publishers: (count) => `${count} 家媒体报道`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家否认`, sources: (count) => `${count} 个来源`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
 };
@@ -326,13 +330,24 @@ export function buildCardView(verification, outputLanguage, downloadFailed = fal
   };
 }
 
-// The colour, badge and tooltip of the marked text. The badge says the same as the
-// colour, for those who cannot tell the colours apart.
+// The result in a few words, for the badge.
+function describeBriefly({ mode, failed, evidence = [], coverage }, outcome, copy, denying) {
+  if (failed) return copy.notFinished;
+  if (outcome === "failed") return copy.notSearched;
+  if (mode === "cloud") return evidence.length > 0 ? copy.sources(evidence.length) : copy.none;
+  if (coverage.related === 0) return coverage.opinion ? copy.opinion : copy.none;
+  if (!coverage.filtered) return copy.unfiltered;
+  return denying > 0 ? copy.denied(denying, coverage.publishers) : copy.publishers(coverage.publishers);
+}
+
+// The colour, badge and tooltip of the marked text. The badge has a symbol that says the
+// same as the colour, for those who cannot tell the colours apart, and the result in words.
 export function buildMark({ state, stage, result }, outputLanguage) {
-  const copy = CARD_COPY[resolveOutputLanguage(outputLanguage)].mark;
+  const { mark: copy, badge: badgeCopy } = CARD_COPY[resolveOutputLanguage(outputLanguage)];
   if (state !== "done") return { state: stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);
-  if (outcome !== "covered") return { state: outcome === "disputed" ? outcome : "unclear", badge: outcome === "disputed" ? "!" : "?", label: copy[outcome] };
+  const text = describeBriefly(result, outcome, badgeCopy, result.coverage ? denyingCount(result) : 0);
+  if (outcome !== "covered") return { state: outcome === "disputed" ? outcome : "unclear", badge: outcome === "disputed" ? "!" : "?", text, label: `${text}. ${copy[outcome]}` };
   const publishers = result.coverage?.publishers ?? result.evidence.length;
-  return { state: outcome, badge: String(publishers), label: copy.covered(publishers) };
+  return { state: outcome, badge: String(publishers), text, label: copy.covered(publishers) };
 }
