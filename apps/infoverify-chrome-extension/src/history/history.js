@@ -107,7 +107,8 @@ byId("open").addEventListener("click", () => window.open(linkToText(selectedChec
 
 byId("again").addEventListener("click", async () => {
   const { runId } = selectedCheck();
-  // Chrome shows the prompt only in direct response to the click.
+  // Only asks if the user took the access back in Chrome's settings, and only in direct
+  // response to the click.
   await chrome.permissions.request({ origins: [GOOGLE_NEWS_ORIGIN] }).catch(() => false);
   const newRunId = crypto.randomUUID();
   await send({ type: "CHECK_AGAIN", runId, newRunId });

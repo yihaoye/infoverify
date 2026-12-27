@@ -16,13 +16,21 @@
   // Enough to tell two copies of a text on a page apart.
   const CONTEXT_CHARS = 40;
   const MAX_PAGE_CHARS = 3_000_000;
+  // A result is written out for this long once it is in view. Then only its symbol stays,
+  // so that it does not cover the text around it.
+  const SHOW_RESULT_MS = 10_000;
 
   const STYLES = `
     button {
       position: fixed; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0;
       border: 2px solid #ffffff; border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
-      color: #ffffff; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+      color: #ffffff; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
     }
+    button .text { display: none; }
+    button:is(.open, :hover, :focus-visible) .text { display: inline; }
+    button:is(.open, :hover, :focus-visible) .symbol.replaced { display: none; }
+    button .symbol:not(:empty, .replaced) + .text:not(:empty) { margin-left: 5px; }
+    button > span { grid-row: 1; }
     button::before { content: ""; position: absolute; inset: -6px; }
     button:focus-visible { outline: 3px solid #0f766e; outline-offset: 1px; }
     .waiting { background: #a16207; }
@@ -41,8 +49,8 @@
   markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
-  // By run id: { range, text, before, after, state, badge, searchAt }. `range` is null
-  // while the text is not on the page.
+  // By run id: { range, text, before, after, state, badge, searchAt, shownAt }. `range` is
+  // null while the text is not on the page, `shownAt` is when its result came into view.
   const marks = new Map();
 
   const host = document.createElement("div");
@@ -109,12 +117,17 @@
   const visibleRects = (range) => [...range.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
 
   // At the upper right corner of the last line.
-  function place({ range, badge }) {
+  function place(mark) {
+    const { range, badge } = mark;
     const rect = range && visibleRects(range).at(-1);
     const isShown = rect && rect.top > -20 && rect.top < innerHeight + 20;
     badge.style.display = isShown ? "" : "none";
     if (!isShown) return;
-    badge.style.left = `${Math.min(rect.right - 4, document.documentElement.clientWidth - 30)}px`;
+    if (badge.classList.contains("open") && !document.hidden) {
+      mark.shownAt ??= Date.now();
+      if (Date.now() - mark.shownAt > SHOW_RESULT_MS) badge.classList.remove("open");
+    }
+    badge.style.left = `${Math.max(0, Math.min(rect.right - 4, document.documentElement.clientWidth - badge.offsetWidth - 6))}px`;
     badge.style.top = `${rect.top - 11}px`;
   }
 
@@ -152,12 +165,22 @@
     paint();
   }
 
-  function update(runId, { state, badge, label }) {
+  function update(runId, { state, badge, text = "", label }) {
     const mark = marks.get(runId);
     if (!mark) return;
     mark.state = state;
-    mark.badge.className = state;
-    mark.badge.textContent = badge;
+    // Opening the card sends the same result again, which is no reason to write it out again.
+    const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;
+    const [symbolEl, textEl] = mark.badge.children;
+    symbolEl.textContent = badge;
+    // "8" becomes "8 publishers"; "?" stays in front of its text.
+    symbolEl.className = text.includes(badge) ? "symbol replaced" : "symbol";
+    textEl.textContent = text;
+    if (isNew) {
+      mark.badge.className = text ? `${state} open` : state;
+      mark.badge.dataset.text = text;
+      mark.shownAt = null;
+    }
     mark.badge.title = label;
     mark.badge.setAttribute("aria-label", label);
     paint();
@@ -180,6 +203,8 @@
     }
     const badge = document.createElement("button");
     badge.type = "button";
+    badge.append(document.createElement("span"), document.createElement("span"));
+    badge.lastChild.className = "text";
     badge.addEventListener("click", () => openCard(runId));
     root.append(badge);
     marks.set(runId, { range, text, ...contextOf(range), badge });
@@ -210,6 +235,8 @@
   }
 
   chrome.runtime.onMessage.addListener(onMessage);
+  // Hovering makes a badge wider, which could push it out of the window.
+  root.addEventListener("pointerover", placeAll, { signal });
   addEventListener("click", onClick, { capture: true, signal });
   addEventListener("scroll", placeAll, { capture: true, passive: true, signal });
   addEventListener("resize", placeAll, { signal });

@@ -13,8 +13,9 @@ import { buildCardView, buildMark } from "./card/card_view.js";
 const MENU_ID_VERIFY = "infoverify.verifySelection";
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const HISTORY_PATH = "src/history/history.html";
+const WELCOME_PATH = "src/welcome/welcome.html";
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
   chrome.contextMenus.create({
     id: MENU_ID_VERIFY,
     title: "Fact Check the Info",
@@ -22,6 +23,7 @@ chrome.runtime.onInstalled.addListener(() => {
   });
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
+  if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
 });
 
 // Continues a download that was cut off when the browser closed.
@@ -36,18 +38,22 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!tab?.id || info.menuItemId !== MENU_ID_VERIFY || !info.selectionText?.trim()) return;
 
-  // Chrome shows the permission prompt only in direct response to the click, so
-  // it is called before anything is awaited.
+  // Granted when the extension is installed, and then Chrome asks nothing. The user can
+  // take it back in Chrome's settings; Chrome then asks, but only in direct response to
+  // the click, so this comes before anything is awaited.
   const permission = requestGoogleNewsPermission();
   const runId = crypto.randomUUID();
-  const shown = markText(tab.id, runId).then(() => tab.id, async () => {
+  // The welcome page has texts to try. It is not where they come from.
+  const isOwnPage = Boolean(info.pageUrl?.startsWith(chrome.runtime.getURL("")));
+  const marked = isOwnPage ? markOwnText(tab.id, runId) : markText(tab.id, runId);
+  const shown = marked.then(() => (isOwnPage ? null : tab.id), async () => {
     await openCardWindow(runId);
     return null;
   });
   const input = {
     selectionText: info.selectionText.trim(),
-    url: tab.url || "",
-    title: tab.title || ""
+    url: isOwnPage ? "" : tab.url || "",
+    title: isOwnPage ? "" : tab.title || ""
   };
   // Nothing from an incognito window is kept.
   void startCheck({ runId, input, isPrivate: tab.incognito, shown, permission });
@@ -96,6 +102,12 @@ async function markText(tabId, runId) {
   const target = { tabId };
   await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"], injectImmediately: true });
   await chrome.scripting.executeScript({ target, func: (id) => globalThis.infoverifyMarks.start(id), args: [runId], injectImmediately: true });
+}
+
+// Chrome injects nothing into the extension's own pages. The welcome page has the scripts
+// already; the others do not answer.
+async function markOwnText(tabId, runId) {
+  if (!(await chrome.tabs.sendMessage(tabId, { type: "MARK_SELECTION", runId }))) throw new Error("This page has no marks.");
 }
 
 async function openCardWindow(runId) {
