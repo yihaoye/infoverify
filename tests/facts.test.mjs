@@ -3,7 +3,7 @@
 // number here may go up, and only goes down for a reason that is written down.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractFacts, findFacts, focusOnFacts, newsworthiness, shorten, tellingParts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
+import { extractFacts, findFacts, focusOnFacts, newsworthiness, pastOf, shorten, tellingParts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
 import { longPosts, readData } from "./helpers/data.mjs";
 
 const textsOf = (facts) => facts.map(({ text }) => text).join("\n");
@@ -42,6 +42,10 @@ test("news counts more than its background", () => {
   const now = new Date("2026-12-27");
   assert.ok(newsworthiness(NEWS, now) > newsworthiness("Tyson Foods opened a beef plant in Nebraska in 1996.", now));
   assert.ok(newsworthiness(NEWS, now) > newsworthiness(TALK, now));
+});
+
+test("old years in the background do not make news a text about the past", () => {
+  for (const { id, text } of longPosts("middle")) assert.equal(pastOf(text), null, id);
 });
 
 test("last year's date is news in January, not in December", () => {

@@ -2,8 +2,9 @@
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
-import { tellingParts } from "./facts.js";
-import { chineseQuery, englishQueries, keyWords } from "./keywords.js";
+import { hasNews, isWithin, pastPeriod, recentDay, searchLimit, withoutDates } from "./dates.js";
+import { isLongText, pastOf, tellingParts } from "./facts.js";
+import { MAX_ENGLISH_QUERIES, chineseQuery, englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -15,12 +16,12 @@ function emptyNewsBundle(errorMessage) {
 // than are shown, because unrelated ones are filtered out afterwards. Failures are
 // returned as `errorMessage`, never thrown; only an aborted run throws.
 export async function searchGoogleNews(input, found, signal, { googleNewsAllowed }) {
-  const anchorDate = extractAnchorDate(input);
+  const anchorTime = extractAnchorTime(input);
   try {
     if (!googleNewsAllowed) {
       return { ...emptyNewsBundle("Google News access was not granted."), denied: true };
     }
-    return await fetchGoogleNewsBundle(input, found, anchorDate, signal);
+    return await fetchGoogleNewsBundle(input, found, anchorTime, signal);
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("searchGoogleNews", err, {
@@ -30,31 +31,32 @@ export async function searchGoogleNews(input, found, signal, { googleNewsAllowed
   }
 }
 
-async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
+async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
   // The selection is the claim to verify; page text is intentionally not used.
   const claim = String(input?.selectionText || "").trim();
   const [mainPoint] = tellingParts(claim, Infinity, 1);
-  const inEnglish = englishQueries(claim, found.english.length > 0 || !mainPoint ? found.english : [{ text: mainPoint }]);
+  const englishFacts = found.english.length > 0 || !mainPoint ? found.english : [{ text: mainPoint }];
+  const inEnglish = englishQueries(claim, englishFacts);
   const localLanguage = detectClaimLanguage(input);
   const localQueries = localLanguage
     ? await buildLocalNewsQueries(input, found, inEnglish[0], localLanguage, signal)
     : [];
-  const query = joinQueries([...localQueries, ...inEnglish]);
+  const original = String(input?.sourceSelectionText || claim);
+  const searches = [
+    ...addDatedSearch(localQueries, localLanguage, original, found.inOriginalWords ? found.topic : null, (text) => cleanLocalQuery(chineseQuery(text, "") || text)),
+    ...addDatedSearch(inEnglish, "en", claim, englishFacts, keyWords).slice(0, MAX_ENGLISH_QUERIES)
+  ];
+  const query = joinQueries(searches.map((search) => search.query));
   if (!query) return emptyNewsBundle("");
 
-  const cacheKey = buildGoogleNewsCacheKey(input, query, anchorDate);
+  const cacheKey = buildGoogleNewsCacheKey(input, query, anchorTime);
   const cached = getGoogleNewsCachedBundle(cacheKey);
   if (cached) return cached;
 
-  const search = async (searchQuery, index, language) => {
-    const { items, errorMessage } = await fetchGoogleNewsItems(searchQuery, signal, NEWS_EDITIONS[language]);
-    const kept = rankGoogleNewsItems(items, anchorDate).slice(0, index === 0 ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS);
-    return { items: kept.map((item) => ({ ...item, language })), errorMessage };
-  };
-  const results = await Promise.all([
-    ...localQueries.map((text, index) => search(text, index, localLanguage)),
-    ...inEnglish.map((text, index) => search(text, index, "en"))
-  ]);
+  const results = await Promise.all(searches.map(async ({ query: text, language, period, isMain }) => {
+    const { items, errorMessage } = await fetchGoogleNewsItems(text, signal, NEWS_EDITIONS[language]);
+    return { items: keepBest(items, language, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), errorMessage };
+  }));
   const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
   const bundle = {
     query,
@@ -67,21 +69,45 @@ async function fetchGoogleNewsBundle(input, found, anchorDate, signal) {
   return bundle;
 }
 
-// One search per English sentence, for its most important words. Returns the articles
-// of each: { query, items }. One that fails has none.
+// `queries` as searches, and for a text about the past one more, second in order, that is
+// limited to the time of the event. That one leaves the date out of its words: news on
+// the day seldom names it.
+function addDatedSearch(queries, language, text, facts, toQuery) {
+  const [main, ...others] = queries.map((query, index) => ({ query, language, period: pastOf(text), isMain: index === 0 }));
+  if (!main || !main.period) return main ? [main, ...others] : [];
+  const about = isLongText(text) ? facts?.find((fact) => pastPeriod(fact.text))?.text ?? facts?.[0]?.text ?? "" : text;
+  const period = pastPeriod(about) ?? main.period;
+  const words = toQuery(withoutDates(about));
+  if (!words || !hasNews(period)) return [main, ...others];
+  return [main, { query: `${words} ${searchLimit(period)}`, language, period, isMain: true }, ...others];
+}
+
+// `inPeriod`: published when the event in the text is said to have happened.
+function keepBest(items, language, anchorTime, period, count) {
+  return rankGoogleNewsItems(items, anchorTime).slice(0, count)
+    .map((item) => ({ ...item, language, inPeriod: isWithin(period, getItemDate(item)) }));
+}
+
+// One search per English sentence, for its most important words, and another in its
+// `period` if it has one. Returns the articles of each: { query, items }. One that fails
+// has none.
 export async function searchSentences(sentences, input, signal) {
-  const anchorDate = extractAnchorDate(input);
-  return await Promise.all(sentences.map(async (sentence) => {
-    const query = keyWords(sentence);
-    if (!query) return { query, items: [] };
+  const anchorTime = extractAnchorTime(input);
+  const search = async (query, period) => {
+    if (!query) return [];
     try {
       const { items } = await fetchGoogleNewsItems(query, signal);
-      return { query, items: rankGoogleNewsItems(items, anchorDate).slice(0, FIRST_QUERY_ITEMS).map((item) => ({ ...item, language: "en" })) };
+      return keepBest(items, "en", anchorTime, period, FIRST_QUERY_ITEMS);
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
-      return { query, items: [] };
+      return [];
     }
+  };
+  return await Promise.all(sentences.map(async ({ text, period = null }) => {
+    const words = period && keyWords(withoutDates(text));
+    const queries = [words && `${words} ${searchLimit(period)}`, keyWords(text)].filter(Boolean);
+    return { query: joinQueries(queries), items: mergeNewsItems(await Promise.all(queries.map((query) => search(query, period)))) };
   }));
 }
 
@@ -182,11 +208,11 @@ function mergeNewsItems(lists) {
   });
 }
 
-function buildGoogleNewsCacheKey(input, query, anchorDate) {
+function buildGoogleNewsCacheKey(input, query, anchorTime) {
   return [
     normalizeHostname(input?.url || ""),
     String(query || "").trim().toLowerCase(),
-    String(anchorDate ? anchorDate.toISOString().slice(0, 10) : ""),
+    String(anchorTime ?? ""),
     String(input?.selectionText || "").trim().slice(0, 120),
     String(input?.title || "").trim().slice(0, 120)
   ].join("::");
@@ -272,41 +298,9 @@ function normalizeGoogleNewsItem(item) {
   };
 }
 
-function extractAnchorDate(input) {
-  const text = [input?.selectionText, input?.title].filter(Boolean).join(" ");
-  const patterns = [
-    /(\d{4})[/-](\d{1,2})[/-](\d{1,2})/,
-    /(\d{4})年(\d{1,2})月(\d{1,2})日/,
-    /(\d{1,2})\/(\d{1,2})\/(\d{4})/
-  ];
-
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (!match) continue;
-
-    let year;
-    let month;
-    let day;
-
-    if (pattern.source.includes("\\d{4})[/-]")) {
-      year = Number(match[1]);
-      month = Number(match[2]);
-      day = Number(match[3]);
-    } else if (pattern.source.includes("年")) {
-      year = Number(match[1]);
-      month = Number(match[2]);
-      day = Number(match[3]);
-    } else {
-      month = Number(match[1]);
-      day = Number(match[2]);
-      year = Number(match[3]);
-    }
-
-    const date = new Date(Date.UTC(year, month - 1, day));
-    if (!Number.isNaN(date.getTime())) return date;
-  }
-
-  return null;
+// The page's title can give the day too.
+function extractAnchorTime(input) {
+  return recentDay([input?.selectionText, input?.title].filter(Boolean).join(" "));
 }
 
 // With a date in the claim, how far down Google's ranking to look, and how close
@@ -318,11 +312,10 @@ const ANCHOR_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 // and then keeping only a few drops the most relevant articles. When the claim
 // names a date, relevant articles published around it come first; both groups
 // stay in Google's order.
-function rankGoogleNewsItems(items, anchorDate) {
+function rankGoogleNewsItems(items, anchorTime) {
   const list = Array.isArray(items) ? items : [];
-  if (!anchorDate) return [...list];
+  if (anchorTime === null) return [...list];
 
-  const anchorTime = anchorDate.getTime();
   const isNear = (item) => Math.abs(getItemDate(item) - anchorTime) <= ANCHOR_WINDOW_MS;
   const candidates = list.slice(0, ANCHOR_CANDIDATES);
   return [

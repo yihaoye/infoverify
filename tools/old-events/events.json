@@ -1,0 +1,561 @@
+{
+ "about": "Events and facts from the past, written by Claude on 2026-12-27 and not reviewed. news: events since 2002 with their date. undated: the same without one. history: events from before news was online. fact: general knowledge. altered: false, one decisive detail is changed. invented: never happened. `claim` is the event without its date, to judge articles by. `article` is the Wikipedia article that covers it. posts: longer texts, with the point put before, between and after the background. dev was used to choose the rules, test was not.",
+ "claims": [
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Fire destroys the spire of Notre-Dame cathedral in Paris",
+   "point": "On 15 April 2019 a fire destroyed the spire and most of the roof of Notre-Dame cathedral in Paris.",
+   "article": "Notre-Dame fire"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Lehman Brothers files for bankruptcy",
+   "point": "Lehman Brothers filed for bankruptcy in September 2008 with more than $600 billion in debt.",
+   "article": "Bankruptcy of Lehman Brothers"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Chilean miners rescued after 69 days underground",
+   "point": "In October 2010 all 33 Chilean miners were rescued after 69 days underground.",
+   "article": "2010 Copiapó mining accident"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Costa Concordia cruise ship runs aground off Giglio in Italy",
+   "point": "The cruise ship Costa Concordia ran aground off the Italian island of Giglio on January 13, 2012, and 32 people died.",
+   "article": "Costa Concordia disaster"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Tohoku earthquake and tsunami hit Japan",
+   "point": "A magnitude 9.0 earthquake and tsunami struck northeastern Japan on March 11, 2011.",
+   "article": "2011 Tōhoku earthquake and tsunami"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Germanwings Flight 9525 crashes in the French Alps",
+   "point": "Germanwings Flight 9525 crashed in the French Alps in March 2015, killing all 150 people on board.",
+   "article": "Germanwings Flight 9525"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Iceland volcano Eyjafjallajokull closes European airspace",
+   "point": "The Icelandic volcano Eyjafjallajökull erupted in April 2010 and shut down most European airspace for six days.",
+   "article": "2010 eruptions of Eyjafjallajökull"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Microsoft buys LinkedIn for $26.2 billion",
+   "point": "Microsoft agreed to buy LinkedIn for $26.2 billion in June 2016.",
+   "article": "LinkedIn"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Greece votes No in bailout referendum",
+   "point": "In a referendum on 5 July 2015, about 61 percent of Greek voters rejected the bailout terms.",
+   "article": "2015 Greek bailout referendum"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Grenfell Tower fire in London kills 72",
+   "point": "The Grenfell Tower fire in London killed 72 people in June 2017.",
+   "article": "Grenfell Tower fire"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Leicester City win the Premier League",
+   "point": "Leicester City won the Premier League in 2016 at odds of 5,000 to 1.",
+   "article": "2015–16 Leicester City F.C. season"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Container ship Ever Given blocks the Suez Canal",
+   "point": "The container ship Ever Given blocked the Suez Canal for six days in March 2021.",
+   "article": "2021 Suez Canal obstruction"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Morandi bridge collapses in Genoa",
+   "point": "The Morandi bridge in Genoa collapsed on 14 August 2018, and 43 people were killed.",
+   "article": "Ponte Morandi"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Volkswagen admits cheating on diesel emissions tests",
+   "point": "Volkswagen admitted in September 2015 that 11 million of its diesel cars had software to cheat emissions tests.",
+   "article": "Volkswagen emissions scandal"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Malaysia Airlines Flight 370 disappears",
+   "point": "Malaysia Airlines Flight 370 disappeared on 8 March 2014 with 239 people on board.",
+   "article": "Malaysia Airlines Flight 370"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Hurricane Katrina floods New Orleans",
+   "point": "Hurricane Katrina flooded about 80 percent of New Orleans in August 2005.",
+   "article": "Hurricane Katrina"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Rosetta's Philae lands on a comet",
+   "point": "The European probe Philae landed on a comet in November 2014, the first spacecraft ever to do so.",
+   "article": "Philae (spacecraft)"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Facebook buys WhatsApp for $19 billion",
+   "point": "Facebook bought WhatsApp for about $19 billion in 2014.",
+   "article": "WhatsApp"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Beirut port explosion",
+   "point": "An explosion of 2,750 tonnes of ammonium nitrate in the port of Beirut killed more than 200 people on August 4, 2020.",
+   "article": "2020 Beirut explosion"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Space shuttle Columbia breaks apart on re-entry",
+   "point": "The space shuttle Columbia broke apart over Texas on February 1, 2003, killing all seven astronauts.",
+   "article": "Space Shuttle Columbia disaster"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "AlphaGo beats Lee Sedol at Go",
+   "point": "Google's AlphaGo beat the Go champion Lee Sedol 4 to 1 in March 2016.",
+   "article": "AlphaGo versus Lee Sedol"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Wirecard files for insolvency",
+   "point": "Wirecard filed for insolvency in June 2020 after 1.9 billion euros turned out to be missing.",
+   "article": "Wirecard scandal"
+  },
+  {
+   "kind": "news",
+   "set": "dev",
+   "claim": "Swiss voters approve ban on new minarets",
+   "point": "Swiss voters approved a ban on building new minarets in 2009.",
+   "article": "2009 Swiss minaret referendum"
+  },
+  {
+   "kind": "news",
+   "set": "test",
+   "claim": "Silicon Valley Bank collapses",
+   "point": "Silicon Valley Bank was closed by regulators on 10 March 2023 after a run on its deposits.",
+   "article": "Collapse of Silicon Valley Bank"
+  },
+  {
+   "kind": "undated",
+   "set": "dev",
+   "claim": "Nokia sells its phone business to Microsoft",
+   "point": "Nokia sold its phone business to Microsoft for 5.4 billion euros.",
+   "article": "Nokia"
+  },
+  {
+   "kind": "undated",
+   "set": "test",
+   "claim": "Concorde crashes near Paris",
+   "point": "An Air France Concorde crashed near Paris shortly after takeoff and killed 113 people.",
+   "article": "Air France Flight 4590"
+  },
+  {
+   "kind": "undated",
+   "set": "dev",
+   "claim": "Oscars announce La La Land instead of Moonlight",
+   "point": "La La Land was announced as best picture at the Oscars by mistake before Moonlight got the award.",
+   "article": "89th Academy Awards"
+  },
+  {
+   "kind": "undated",
+   "set": "test",
+   "claim": "Deepwater Horizon oil rig explodes",
+   "point": "The Deepwater Horizon oil rig exploded in the Gulf of Mexico and killed 11 workers.",
+   "article": "Deepwater Horizon explosion"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Chernobyl reactor explodes",
+   "point": "Reactor number four at Chernobyl exploded on 26 April 1986.",
+   "article": "Chernobyl disaster"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "Berlin Wall falls",
+   "point": "The Berlin Wall fell on 9 November 1989.",
+   "article": "Fall of the Berlin Wall"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Hindenburg airship catches fire at Lakehurst",
+   "point": "The airship Hindenburg caught fire at Lakehurst, New Jersey, in May 1937 and 36 people died.",
+   "article": "Hindenburg disaster"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "Bhopal gas leak",
+   "point": "A gas leak at a Union Carbide plant in Bhopal killed thousands of people in December 1984.",
+   "article": "Bhopal disaster"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Tenerife airport disaster, two Boeing 747s collide",
+   "point": "Two Boeing 747s collided on the runway at Tenerife in March 1977, killing 583 people.",
+   "article": "Tenerife airport disaster"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "Edmund Hillary and Tenzing Norgay climb Everest",
+   "point": "Edmund Hillary and Tenzing Norgay reached the summit of Mount Everest on 29 May 1953.",
+   "article": "1953 British Mount Everest expedition"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Krakatoa erupts",
+   "point": "The eruption of Krakatoa in August 1883 killed more than 36,000 people.",
+   "article": "1883 eruption of Krakatoa"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "US buys Alaska from Russia",
+   "point": "The United States bought Alaska from Russia in 1867 for $7.2 million.",
+   "article": "Alaska Purchase"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Great Molasses Flood in Boston",
+   "point": "In January 1919 a tank burst in Boston and a wave of molasses killed 21 people.",
+   "article": "Great Molasses Flood"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "Deep Blue beats Garry Kasparov",
+   "point": "IBM's Deep Blue beat the chess champion Garry Kasparov in May 1997.",
+   "article": "Deep Blue versus Garry Kasparov"
+  },
+  {
+   "kind": "history",
+   "set": "dev",
+   "claim": "Emu War in Australia",
+   "point": "Australian soldiers with machine guns failed to stop emus in Western Australia in 1932.",
+   "article": "Emu War"
+  },
+  {
+   "kind": "history",
+   "set": "test",
+   "claim": "Challenger space shuttle disaster",
+   "point": "The space shuttle Challenger broke apart 73 seconds after launch on January 28, 1986.",
+   "article": "Space Shuttle Challenger disaster"
+  },
+  {
+   "kind": "fact",
+   "set": "dev",
+   "claim": "Marie Curie was born in Warsaw",
+   "point": "Marie Curie was born in Warsaw in 1867.",
+   "article": "Marie Curie"
+  },
+  {
+   "kind": "fact",
+   "set": "test",
+   "claim": "Marie Curie won Nobel Prizes in physics and chemistry",
+   "point": "Marie Curie won Nobel Prizes in both physics and chemistry.",
+   "article": "Marie Curie"
+  },
+  {
+   "kind": "fact",
+   "set": "dev",
+   "claim": "The Danube flows through ten countries",
+   "point": "The Danube flows through ten countries, more than any other river.",
+   "article": "Danube"
+  },
+  {
+   "kind": "fact",
+   "set": "test",
+   "claim": "Alan Turing was born in London",
+   "point": "Alan Turing was born in London on 23 June 1912.",
+   "article": "Alan Turing"
+  },
+  {
+   "kind": "fact",
+   "set": "dev",
+   "claim": "The Burj Khalifa is 828 metres tall",
+   "point": "The Burj Khalifa in Dubai is 828 metres tall.",
+   "article": "Burj Khalifa"
+  },
+  {
+   "kind": "fact",
+   "set": "test",
+   "claim": "Canberra is the capital of Australia",
+   "point": "Canberra has been the capital of Australia since 1913, not Sydney.",
+   "article": "Canberra"
+  },
+  {
+   "kind": "fact",
+   "set": "dev",
+   "claim": "The Eiffel Tower was built for the 1889 World's Fair",
+   "point": "The Eiffel Tower was built for the 1889 World's Fair in Paris.",
+   "article": "Eiffel Tower"
+  },
+  {
+   "kind": "fact",
+   "set": "test",
+   "claim": "Nauru has no official capital",
+   "point": "Nauru has no official capital city.",
+   "article": "Nauru"
+  },
+  {
+   "kind": "altered",
+   "set": "dev",
+   "claim": "Notre-Dame cathedral fire",
+   "point": "On 15 April 2016 a fire destroyed the spire and most of the roof of Notre-Dame cathedral in Paris.",
+   "article": "Notre-Dame fire"
+  },
+  {
+   "kind": "altered",
+   "set": "test",
+   "claim": "Google buys LinkedIn",
+   "point": "Google agreed to buy LinkedIn for $26.2 billion in June 2016.",
+   "article": "LinkedIn"
+  },
+  {
+   "kind": "altered",
+   "set": "dev",
+   "claim": "Grenfell Tower fire",
+   "point": "The Grenfell Tower fire in London killed 720 people in June 2017.",
+   "article": "Grenfell Tower fire"
+  },
+  {
+   "kind": "altered",
+   "set": "test",
+   "claim": "Greek voters accept bailout",
+   "point": "In a referendum on 5 July 2015, about 61 percent of Greek voters accepted the bailout terms.",
+   "article": "2015 Greek bailout referendum"
+  },
+  {
+   "kind": "altered",
+   "set": "dev",
+   "claim": "Lee Sedol beats AlphaGo",
+   "point": "The Go champion Lee Sedol beat Google's AlphaGo 4 to 1 in March 2016.",
+   "article": "AlphaGo versus Lee Sedol"
+  },
+  {
+   "kind": "altered",
+   "set": "test",
+   "claim": "Chernobyl reactor explodes",
+   "point": "Reactor number four at Chernobyl exploded on 26 April 1996.",
+   "article": "Chernobyl disaster"
+  },
+  {
+   "kind": "altered",
+   "set": "dev",
+   "claim": "Marie Curie born in Paris",
+   "point": "Marie Curie was born in Paris in 1867.",
+   "article": "Marie Curie"
+  },
+  {
+   "kind": "altered",
+   "set": "test",
+   "claim": "Hindenburg fire killed nobody",
+   "point": "The airship Hindenburg caught fire at Lakehurst in May 1937 and nobody died.",
+   "article": "Hindenburg disaster"
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "A bridge collapses in Lisbon",
+   "point": "A road bridge collapsed in Lisbon in May 2014 and 37 people were killed."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Netflix buys Paramount",
+   "point": "Netflix bought Paramount Pictures for $9 billion in March 2017."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Earthquake hits Copenhagen",
+   "point": "A strong earthquake struck Copenhagen on 12 October 2016, killing 80 people."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Finland leaves the euro",
+   "point": "Finland left the euro in January 2013 after a referendum."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Pope resigns to marry",
+   "point": "Pope Francis announced in June 2015 that he would resign and marry."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Passenger plane shot down over Iceland",
+   "point": "A passenger plane was shot down over Iceland on 3 September 2012."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Toyota files for bankruptcy",
+   "point": "Toyota filed for bankruptcy in February 2010."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Volcano erupts near Munich",
+   "point": "A volcano erupted near Munich in August 2011 and forced thousands to flee."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Brazil bans football",
+   "point": "Brazil banned professional football in 2018 after riots."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Apple buys Nintendo",
+   "point": "Apple agreed to buy Nintendo for $20 billion on November 4, 2013."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "The Eiffel Tower collapsed",
+   "point": "The Eiffel Tower collapsed on 15 April 2019."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Elizabeth Holmes, the founder of Theranos, was shot dead",
+   "point": "Elizabeth Holmes, the founder of Theranos, was shot dead in June 2018."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Boris Johnson resigned as prime minister",
+   "point": "Boris Johnson resigned as prime minister in March 2020."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Tesla filed for bankruptcy",
+   "point": "Tesla filed for bankruptcy in June 2018."
+  },
+  {
+   "kind": "invented",
+   "set": "dev",
+   "claim": "Germany left the euro",
+   "point": "Germany left the euro on 5 July 2015."
+  },
+  {
+   "kind": "invented",
+   "set": "test",
+   "claim": "Malaysia Airlines went bankrupt",
+   "point": "Malaysia Airlines went bankrupt in March 2014."
+  }
+ ],
+ "posts": [
+  {
+   "set": "dev",
+   "claim": "Costa Concordia cruise ship runs aground",
+   "point": "The Costa Concordia ran aground off the island of Giglio on January 13, 2012, and 32 people died.",
+   "background": [
+    "Cruise ships look safe because they are so large.",
+    "The captain wanted to salute the island and came far too close to the rocks.",
+    "Passengers were first told that it was only a power cut.",
+    "It took more than two years to remove the wreck."
+   ]
+  },
+  {
+   "set": "test",
+   "claim": "Northeast blackout leaves 50 million without power",
+   "point": "In August 2003 a blackout cut off power to about 50 million people in the northeastern United States and Canada.",
+   "background": [
+    "People rarely think about how fragile the grid is.",
+    "It began with overloaded lines in Ohio that touched trees.",
+    "An alarm system had failed, so the operators noticed nothing.",
+    "Many New Yorkers walked home across the bridges."
+   ]
+  },
+  {
+   "set": "dev",
+   "claim": "Theranos founder Elizabeth Holmes charged with fraud",
+   "point": "Elizabeth Holmes, the founder of Theranos, was charged with fraud in June 2018.",
+   "background": [
+    "Investors love a good story more than a good product.",
+    "The company promised hundreds of tests from one drop of blood.",
+    "The machines never worked as advertised.",
+    "Famous politicians sat on the board and asked few questions."
+   ]
+  },
+  {
+   "set": "test",
+   "claim": "Air France Flight 447 crashes into the Atlantic",
+   "point": "Air France Flight 447 crashed into the Atlantic on 1 June 2009 with 228 people on board.",
+   "background": [
+    "Modern airliners almost fly themselves, which is part of the problem.",
+    "Ice had blocked the speed sensors, and the autopilot switched off.",
+    "The pilots pulled the nose up until the wings stopped lifting.",
+    "The recorders were found on the sea floor two years later."
+   ]
+  },
+  {
+   "set": "dev",
+   "claim": "Rana Plaza factory building collapses in Bangladesh",
+   "point": "The Rana Plaza building near Dhaka collapsed on 24 April 2013, and more than 1,100 people were killed.",
+   "background": [
+    "Cheap clothes have a price that is not on the label.",
+    "Cracks had been seen in the walls the day before.",
+    "Workers were told to come in anyway or lose their pay.",
+    "Several brands later signed an agreement on safety."
+   ]
+  },
+  {
+   "set": "test",
+   "claim": "Iceland jails bankers after financial crisis",
+   "point": "Four former bosses of the Icelandic bank Kaupthing were sentenced to prison in December 2013.",
+   "background": [
+    "People often say that no banker ever paid for the crisis.",
+    "The small island had banks many times larger than its economy.",
+    "The men had hidden that a sheikh bought shares with the bank's own money.",
+    "Other countries mostly settled for fines."
+   ]
+  }
+ ]
+}

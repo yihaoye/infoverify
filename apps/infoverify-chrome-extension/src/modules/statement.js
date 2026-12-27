@@ -4,7 +4,8 @@
 // background is not. So a few promising sentences are searched, wherever they are in
 // the text, and the one that the news covers best is checked. Compared with letting a
 // model write the point in tools/fact-eval.
-import { isLongText, newsworthiness } from "./facts.js";
+import { isLongText, newsworthiness, pastOf } from "./facts.js";
+import { hasNews, pastPeriod } from "./dates.js";
 import { countContentWords, findNames, splitSentences } from "./keywords.js";
 import { isModelReady, scorePairs } from "./local_models.js";
 
@@ -28,6 +29,7 @@ export async function canFindPoint(text, language) {
 const MAX_CANDIDATES = 6;
 // The headline of the page already says what the text is about; fewer take less time.
 const MAX_CANDIDATES_WITH_HEADLINE = 3;
+const MAX_SEARCHES = 6;
 const NEWS_QUESTION = "What happened this week?";
 const QUESTION_WEIGHT = 0.5;
 // "This week brought a new turn" is recent but says nothing. One point less for each
@@ -51,21 +53,35 @@ function withSubject(sentence, before, names) {
   return name ? `${name}: ${sentence}` : sentence;
 }
 
-// The sentences that look most like the news, best first: { text, sentence, score }.
-// `sentence` is `text` as it stands in the text, without an added name.
+// The first `count`, or fewer when their searches would be too many: a sentence with an
+// old date is also searched in that time.
+function withinSearches(candidates, count) {
+  let searches = 0;
+  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= MAX_SEARCHES);
+}
+
+// The sentences that look most like the news, best first: { text, sentence, score, period }.
+// `sentence` is `text` as it stands in the text, without an added name. `period` is the
+// time to search in when the text is about the past, or null.
 export async function findCandidates(text, hasHeadline, signal) {
   const sentences = splitSentences(text);
+  const isPast = Boolean(pastOf(text));
+  const periodOf = (sentence) => {
+    const period = isPast ? pastPeriod(sentence) : null;
+    return hasNews(period) ? period : null;
+  };
   const names = findNames(text);
   const answers = await scorePairs("relevance", sentences.map((sentence) => [NEWS_QUESTION, sentence]), signal);
-  return sentences
+  const candidates = sentences
     .map((sentence, index) => ({
       sentence,
       text: withSubject(sentence, sentences.slice(Math.max(0, index - SENTENCES_BEFORE), index).join(" "), names),
-      score: newsworthiness(sentence) + QUESTION_WEIGHT * answers[index][0]
+      period: periodOf(sentence),
+      score: newsworthiness(sentence, new Date(), isPast) + QUESTION_WEIGHT * answers[index][0]
         - (PERSONAL.test(sentence) ? 1 : 0) - Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence))
     }))
-    .sort((left, right) => right.score - left.score)
-    .slice(0, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES);
+    .sort((left, right) => right.score - left.score);
+  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES);
 }
 
 const COVERAGE_WEIGHT = 1.5;

@@ -103,9 +103,9 @@ const PARTS_FOR_CHOICE = 1;
 async function findStatement(original, headline, input, signal) {
   try {
     const candidates = await findCandidates(original, Boolean(headline), signal);
-    const sentences = [...(headline ? [headline] : []), ...candidates.map(({ text }) => text)];
+    const sentences = [...(headline ? [{ text: headline }] : []), ...candidates];
     const searches = await searchSentences(sentences, input, signal);
-    const results = sentences.map((text, index) => ({ text, search: searches[index] }));
+    const results = sentences.map(({ text }, index) => ({ text, search: searches[index] }));
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
     for (const [index, { text, search }] of results.entries()) {

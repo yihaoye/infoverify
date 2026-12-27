@@ -69,10 +69,35 @@ test("articles are read with their publisher, and repeated ones dropped", async 
 });
 
 test("the order of Google News stays, except for articles near the date in the text", async () => {
-  const answer = () => [article("New"), article("Then", "then.com", "Tue, 03 Mar 2026 08:00:00 GMT")];
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const answer = () => [article("New", "new.com", daysAgo(0).toUTCString()), article("Then", "then.com", daysAgo(29).toUTCString())];
   fakeNews(answer);
   assert.equal((await search("NASA tested a rocket")).items[0].title, "New");
-  assert.equal((await search("NASA tested a rocket on 2026-03-02")).items[0].title, "Then");
+  assert.equal((await search(`NASA tested a rocket on ${daysAgo(30).toISOString().slice(0, 10)}`)).items[0].title, "Then");
+});
+
+test("an old event is also searched in its time, wherever the text names it", async () => {
+  const point = "The Morandi bridge in Genoa collapsed on 14 August 2018, and 43 people were killed.";
+  const about = ["Many bridges of that age have never been checked from the inside.", "The road had carried far more lorries than its builders had expected."];
+  for (const text of [point, ...[0, 1, 2].map((place) => about.toSpliced(place, 0, point).join(" "))]) {
+    const searches = fakeNews(({ query }) => [article("Bridge", query.includes("after:") ? "then.com" : "now.com", query.includes("after:") ? "Tue, 14 Aug 2018 12:00:00 GMT" : "Tue, 01 Dec 2026 08:00:00 GMT")]);
+    const { items } = await search(text, { language: "en" });
+    assert.match(searches[1].query, /^Morandi bridge Genoa collapsed (?:43 )?after:2018-08-12 before:2018-08-22$/);
+    assert.ok(searches.length <= 3);
+    assert.deepEqual(items.map(({ inPeriod }) => inPeriod).sort(), [false, true]);
+  }
+});
+
+test("news with old dates in its background is searched as before", async () => {
+  const searches = fakeNews(() => []);
+  await search("Boeing fired 2,000 workers in Seattle on Monday. The plant opened in March 2011 after years of planning.", { language: "en" });
+  assert.ok(searches.every(({ query }) => !query.includes("after:")), JSON.stringify(searches));
+});
+
+test("an old event in Chinese is searched in its time too", async () => {
+  const searches = fakeNews(() => []);
+  await search("2008年9月15日，雷曼兄弟申请破产。", { language: "zh" });
+  assert.ok(searches.some(({ query, language }) => language === "zh-CN" && query.startsWith("雷曼") && query.endsWith("after:2008-09-13 before:2008-09-23")), JSON.stringify(searches));
 });
 
 test("a failure is reported, and not remembered", async () => {
@@ -87,7 +112,7 @@ test("a failure is reported, and not remembered", async () => {
 
 test("one search that fails does not lose the others", async () => {
   fakeNews(({ query }) => (query.includes("Boeing") ? 503 : [article("NASA finds ice")]));
-  const found = await quietly(() => searchSentences(["Boeing fired workers", "NASA finds ice on Mars"], {}));
+  const found = await quietly(() => searchSentences([{ text: "Boeing fired workers" }, { text: "NASA finds ice on Mars" }], {}));
   assert.deepEqual(found.map(({ items }) => items.length), [0, 1]);
 });
 
