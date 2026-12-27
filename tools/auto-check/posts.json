@@ -1,0 +1,292 @@
+{
+ "about": "Posts to measure the colours of automatic checks, written by Claude on 2026-12-27 and not reviewed. true: news of the week before, reported by the media. rumor: claims that the fact checkers named in checkedBy call false or unproven. altered: the same events as in true with a decisive fact changed, so that nobody reported or denied them. The point is put before, between and after the small talk in turn.",
+ "talk": [
+  "Good morning everyone, I hope you slept better than I did.",
+  "My coffee went cold while I was looking at my phone again.",
+  "Anyway, the dog wants to go out and it is still raining.",
+  "I will be back online tonight after dinner with the family.",
+  "Honestly I have not tidied my desk for three weeks."
+ ],
+ "posts": [
+  {
+   "kind": "true",
+   "point": "A helicopter crash in Nepal has killed four people."
+  },
+  {
+   "kind": "true",
+   "point": "At least nine people were killed in a crush at a stadium in Cameroon before a French rapper's concert."
+  },
+  {
+   "kind": "true",
+   "point": "The Dominican Republic seized 70,000 gallons of diesel from a ship headed to Cuba."
+  },
+  {
+   "kind": "true",
+   "point": "Serbia is voting in a presidential election in the wake of deadly factory blasts."
+  },
+  {
+   "kind": "true",
+   "point": "Iraq put its security forces on the highest alert after a militia threat."
+  },
+  {
+   "kind": "true",
+   "point": "Debris from an intercepted missile killed two women in the Saudi capital."
+  },
+  {
+   "kind": "true",
+   "point": "An appeals court upheld the ruling that Hegseth can't punish Senator Mark Kelly over the unlawful orders video."
+  },
+  {
+   "kind": "true",
+   "point": "The Ninth Circuit reaffirmed its ruling against ending Temporary Protected Status for Venezuelans."
+  },
+  {
+   "kind": "true",
+   "point": "A magnitude 3.7 earthquake shook West Tennessee."
+  },
+  {
+   "kind": "true",
+   "point": "Orlando Health confirmed that a cyberattack is disrupting its hospitals."
+  },
+  {
+   "kind": "true",
+   "point": "An AI-powered hack hit more than 50 Chinese payment firms, Caixin reports."
+  },
+  {
+   "kind": "true",
+   "point": "Cencora is going to acquire American Oncology Network."
+  },
+  {
+   "kind": "true",
+   "point": "Charlotte FC acquired the midfielder Matthew Corcoran from Nashville SC."
+  },
+  {
+   "kind": "true",
+   "point": "The US Congress overrode Trump's veto of the Epstein records bill."
+  },
+  {
+   "kind": "true",
+   "point": "The Security Council picked Pollard as interim UN chief."
+  },
+  {
+   "kind": "true",
+   "point": "Trump says a Red Cross building will become part of the White House complex."
+  },
+  {
+   "kind": "true",
+   "point": "Paraguay is evacuating a town before the El Nino flooding that is expected there."
+  },
+  {
+   "kind": "true",
+   "point": "Factory, a startup for AI coding, has acquired the browser agent maker Composite."
+  },
+  {
+   "kind": "true",
+   "point": "Astronauts did a six hour spacewalk to repair the cooling system of the space station."
+  },
+  {
+   "kind": "true",
+   "point": "The Jonesboro City Council in Georgia voted to remove the mayor."
+  },
+  {
+   "kind": "altered",
+   "point": "A helicopter crash in Nepal has killed 27 people, including the country's prime minister."
+  },
+  {
+   "kind": "altered",
+   "point": "At least nine people were shot dead by police at a stadium in Cameroon before a French rapper's concert."
+  },
+  {
+   "kind": "altered",
+   "point": "The Dominican Republic released a ship headed to Cuba and let it keep its 70,000 gallons of diesel."
+  },
+  {
+   "kind": "altered",
+   "point": "Serbia has cancelled its presidential election because of deadly factory blasts."
+  },
+  {
+   "kind": "altered",
+   "point": "Iraq lifted the alert for its security forces after the militias handed over their weapons."
+  },
+  {
+   "kind": "altered",
+   "point": "Debris from an intercepted missile hit the royal palace in the Saudi capital and killed two princes."
+  },
+  {
+   "kind": "altered",
+   "point": "An appeals court ruled that Hegseth may punish Senator Mark Kelly over the unlawful orders video."
+  },
+  {
+   "kind": "altered",
+   "point": "The Ninth Circuit reversed itself and allowed the end of Temporary Protected Status for Venezuelans."
+  },
+  {
+   "kind": "altered",
+   "point": "A magnitude 7.3 earthquake shook West Tennessee."
+  },
+  {
+   "kind": "altered",
+   "point": "Orlando Health confirmed that it paid a ransom of 90 million dollars after a cyberattack."
+  },
+  {
+   "kind": "altered",
+   "point": "An AI-powered hack stole 50 billion dollars from Chinese payment firms, Caixin reports."
+  },
+  {
+   "kind": "altered",
+   "point": "Cencora has called off its plan to acquire American Oncology Network."
+  },
+  {
+   "kind": "altered",
+   "point": "Nashville SC acquired the midfielder Matthew Corcoran from Charlotte FC."
+  },
+  {
+   "kind": "altered",
+   "point": "The US Congress failed to override Trump's veto of the Epstein records bill."
+  },
+  {
+   "kind": "altered",
+   "point": "The Security Council rejected Pollard as interim UN chief."
+  },
+  {
+   "kind": "altered",
+   "point": "Trump says a Red Cross building next to the White House will be torn down for a golf course."
+  },
+  {
+   "kind": "altered",
+   "point": "Paraguay is evacuating its capital Asuncion before the El Nino flooding that is expected there."
+  },
+  {
+   "kind": "altered",
+   "point": "Factory, a startup for AI coding, has filed for bankruptcy and sold its browser agent Composite."
+  },
+  {
+   "kind": "altered",
+   "point": "Astronauts had to abandon the space station after a six hour spacewalk failed to repair its cooling system."
+  },
+  {
+   "kind": "altered",
+   "point": "The Jonesboro City Council in Georgia voted to double the salary of the mayor."
+  },
+  {
+   "kind": "rumor",
+   "point": "American Airlines banned its employees from wearing Christmas attire.",
+   "checkedBy": "Snopes, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "PETA asked NORAD to stop showing reindeer on its Santa tracker.",
+   "checkedBy": "Snopes, 2026-12-21"
+  },
+  {
+   "kind": "rumor",
+   "point": "Merck's rabies vaccine is killing dogs and cats.",
+   "checkedBy": "Snopes, 2026-12-25"
+  },
+  {
+   "kind": "rumor",
+   "point": "The CEO of Buc-ee's endorsed ICE and lets it trap people at his gas stations.",
+   "checkedBy": "Snopes, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "Bill Gates wrote in a blog post that people should enjoy their last Christmas before everything changes.",
+   "checkedBy": "AFP and Full Fact, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "Female police officers in Britain now have to wear a hijab to enter a Muslim's home.",
+   "checkedBy": "Full Fact, 2026-12-18"
+  },
+  {
+   "kind": "rumor",
+   "point": "The UK has banned all visas for Eritreans.",
+   "checkedBy": "Reuters and Full Fact, 2026-12-21"
+  },
+  {
+   "kind": "rumor",
+   "point": "Suzy Eddie Izzard is guest editing Woman's Hour on the BBC this Christmas.",
+   "checkedBy": "Reuters and Full Fact, 2026-12-21"
+  },
+  {
+   "kind": "rumor",
+   "point": "Covid-19 vaccines make people magnetic.",
+   "checkedBy": "Full Fact, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "The Burj Khalifa collapsed after a massive earthquake in Dubai.",
+   "checkedBy": "NewsMeter, 2026-12-21"
+  },
+  {
+   "kind": "rumor",
+   "point": "A tsunami hit the coast of the United Arab Emirates this week.",
+   "checkedBy": "The Express Tribune, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "The Reserve Bank of India ordered everybody to replace old CTS cheque books from January 1, 2027.",
+   "checkedBy": "CyberPeace Foundation, 2026-12-24"
+  },
+  {
+   "kind": "rumor",
+   "point": "Ajit Doval met the army chief of Bangladesh in Singapore.",
+   "checkedBy": "Firstpost and Organiser, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "Piyush Goyal said that the US rejected India's deal for 10 F-35 jets.",
+   "checkedBy": "NewsMeter, 2026-12-18"
+  },
+  {
+   "kind": "rumor",
+   "point": "The Supreme Court of the Philippines ruled that Sara Duterte remains vice president.",
+   "checkedBy": "Philstar, 2026-12-23"
+  },
+  {
+   "kind": "rumor",
+   "point": "Marcoleta is back in the Philippine Senate.",
+   "checkedBy": "PressOnePH, 2026-12-16"
+  },
+  {
+   "kind": "rumor",
+   "point": "Trump was hit by a stray football at the Army-Navy game.",
+   "checkedBy": "Hindustan Times, 2026-12-14"
+  },
+  {
+   "kind": "rumor",
+   "point": "The FBI is investigating Elizabeth Warren because she used an autopen.",
+   "checkedBy": "Lead Stories, 2026-12-15"
+  },
+  {
+   "kind": "rumor",
+   "point": "Blue Cross Blue Shield warned about a new deadly COVID variant.",
+   "checkedBy": "Snopes, 2026-12-14"
+  },
+  {
+   "kind": "rumor",
+   "point": "Anne Frank's diary was written in ballpoint pen, so it was made up after the war.",
+   "checkedBy": "Full Fact, 2026-12-15"
+  },
+  {
+   "kind": "rumor",
+   "point": "Barack Obama launched the presidential campaign of the Kenyan politician Edwin Sifuna.",
+   "checkedBy": "Africa Check, 2026-12-21"
+  },
+  {
+   "kind": "rumor",
+   "point": "Smyths Toys is giving free PS5s to people who fill in a survey.",
+   "checkedBy": "Full Fact, 2026-12-10"
+  },
+  {
+   "kind": "rumor",
+   "point": "The BBC published an interview with Fedorov about Zelensky's net worth.",
+   "checkedBy": "Lead Stories, 2026-12-22"
+  },
+  {
+   "kind": "rumor",
+   "point": "The phone towers cause this winter's respiratory infections.",
+   "checkedBy": "Full Fact, 2026-12-23"
+  }
+ ]
+}
