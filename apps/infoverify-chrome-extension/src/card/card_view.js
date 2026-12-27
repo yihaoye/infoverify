@@ -351,13 +351,14 @@ export function buildMark(check, outputLanguage) {
   const mark = describeMark(check, outputLanguage);
   const { isAuto, state, result } = check;
   if (!isAuto) return mark;
-  const outcome = state === "done" ? outcomeOf(result) : "";
+  // Pale all the time, because nobody asked for it.
+  if (state !== "done") return { ...mark, state: "waiting", isQuiet: false };
   return {
     ...mark,
     // Those that deny it are what a reader should not miss; the rest shows its text on hover.
-    isBrief: outcome === "covered",
-    isQuiet: state !== "done" || !isWorthInterrupting(result),
-    focus: result?.checked ? result.checked.split("\n").flatMap(splitSentences) : []
+    isBrief: outcomeOf(result) === "covered",
+    isQuiet: !isWorthInterrupting(result),
+    focus: result.checked ? result.checked.split("\n").flatMap(splitSentences) : []
   };
 }
 

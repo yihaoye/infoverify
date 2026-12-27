@@ -35,7 +35,8 @@ test("nothing is chosen from small talk", () => assert.deepEqual(choose([{ text:
 
 test("only results worth seeing are shown", () => {
   const markOf = (coverage, more) => buildMark({ isAuto: true, state: "done", result: { mode: "local", evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0, ...coverage }, ...more } }, "en");
-  assert.equal(buildMark({ isAuto: true, state: "loading", stage: "news" }, "en").isQuiet, true);
+  const running = buildMark({ isAuto: true, state: "loading", stage: "news" }, "en");
+  assert.deepEqual([running.state, running.isQuiet], ["waiting", false]);
   assert.equal(markOf({ publishers: 2, related: 2 }).isQuiet, true);
   assert.equal(markOf({ reason: "newsFailed" }).isQuiet, true);
   assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).isQuiet, false);
@@ -49,7 +50,7 @@ for (const language of ["es", "ja", "zh"]) {
 }
 
 // ---------- The background side ----------
-const { answerReader, noteFinished } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
+const { answerReader, noteFinished, noteModelReady, startReader } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
 
 function area(stored) {
   return {
@@ -61,6 +62,7 @@ function area(stored) {
 }
 
 let started = [];
+let badge = "";
 const start = async (check) => {
   started.push(check);
 };
@@ -69,10 +71,11 @@ const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, te
 
 beforeEach(() => {
   started = [];
+  badge = "";
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
   globalThis.chrome = {
     storage: { local: area({ autoSites: ["example.com"], autoSeconds: 5 }), session: area({}), sync: area({}) },
-    action: { getBadgeText: async () => "", setBadgeText: async () => {}, setTitle: async () => {}, setBadgeBackgroundColor: async () => {} }
+    action: { getBadgeText: async () => badge, setBadgeText: async ({ text }) => void (badge = text), setTitle: async () => {}, setBadgeBackgroundColor: async () => {} }
   };
 });
 
@@ -120,4 +123,29 @@ test("never elsewhere, in incognito windows, or with Cloud AI", async () => {
   chrome.storage.sync.stored.analysisMode = "cloud";
   assert.deepEqual(await read([NEWS]), { stop: true });
   assert.equal(started.length, 0);
+});
+
+test("the icon says whether it is running, and why not", async () => {
+  await startReader({ tab });
+  assert.equal(badge, "on");
+  await read([NEWS]);
+  assert.equal(badge, "1");
+  // The number stays when the scripts are started again.
+  await startReader({ tab });
+  assert.equal(badge, "1");
+  chrome.storage.local.stored.autoSites = [];
+  await read([NEWS]);
+  assert.equal(badge, "");
+});
+
+test("the icon says that the model is still missing", async () => {
+  caches.open = async () => ({ match: async () => undefined, keys: async () => [] });
+  await startReader({ tab });
+  assert.equal(badge, "↓");
+  assert.equal((await read([NEWS])).check, undefined);
+  assert.equal(started.length, 0);
+  caches.open = async () => ({ match: async () => ({}), keys: async () => [] });
+  chrome.tabs = { query: async () => [tab] };
+  await noteModelReady();
+  assert.equal(badge, "on");
 });
