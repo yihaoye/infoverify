@@ -8,7 +8,7 @@ import { deleteChecks, findCheck, listLiveChecks, saveFinished, setLive } from "
 import { deleteModel } from "./modules/local_models.js";
 import { getCheckSettings, getPreferredAnalysisMode, historyEnabled, neededModels, stanceLabelsEnabled } from "./modules/settings.js";
 import { formatError } from "./modules/utils.js";
-import { buildCardView } from "./card/card_view.js";
+import { buildCardView, buildMark } from "./card/card_view.js";
 
 const MENU_ID_VERIFY = "infoverify.verifySelection";
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
@@ -40,7 +40,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   // it is called before anything is awaited.
   const permission = requestGoogleNewsPermission();
   const runId = crypto.randomUUID();
-  const shown = showCard(tab.id).then(() => tab.id, async () => {
+  const shown = markText(tab.id, runId).then(() => tab.id, async () => {
     await openCardWindow(runId);
     return null;
   });
@@ -55,7 +55,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "CHECK_UPDATE") void updateCheck(message.runId, message.change);
-  if (message?.type === "CARD_READY") void showStoredCheck(message.runId);
+  if (message?.type === "CARD_READY") void showStoredCheck(message.runId, sender);
   if (message?.type === "CHECK_AGAIN") void checkAgain(message, sender);
   if (message?.type === "DELETE_CHECKS") void removeChecks(message.runIds);
   if (message?.type === "OPEN_SETTINGS") void chrome.runtime.openOptionsPage();
@@ -92,33 +92,43 @@ async function onModelDownload(download) {
 // ---------- Where the result is shown ----------
 // Needs no access to websites: the right-click grants it for this page only.
 // Fails on Chrome's own pages and the Web Store, where no extension may draw.
-async function showCard(tabId) {
-  await chrome.scripting.executeScript({
-    target: { tabId },
-    files: ["src/card/card.js"],
-    injectImmediately: true
-  });
+async function markText(tabId, runId) {
+  const target = { tabId };
+  await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"], injectImmediately: true });
+  await chrome.scripting.executeScript({ target, func: (id) => globalThis.infoverifyMarks.start(id), args: [runId], injectImmediately: true });
 }
 
 async function openCardWindow(runId) {
   await chrome.windows.create({ url: `src/card/window.html?run=${runId}`, type: "popup", width: 400, height: 560 });
 }
 
-// `cardTab` is the tab whose page shows the card. The small window and the history page
-// hear every update and pick theirs. Either fails when nobody listens.
-async function updateCard(check) {
-  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
-  const view = buildCardView(check, await getPreferredOutputLanguage(), modelDownload?.state === "failed");
-  const message = { type: "CARD_VIEW", runId: check.runId, view };
-  await Promise.all([
+// `tabIds` are the tabs with the marked text, or null. The small window and the history
+// page hear every message and pick theirs. Either fails when nobody listens.
+function tellPages(message, ...tabIds) {
+  return Promise.all([
     chrome.runtime.sendMessage(message).catch(() => {}),
-    check.cardTab == null ? null : chrome.tabs.sendMessage(check.cardTab, message, { frameId: 0 }).catch(() => {})
+    ...tabIds.filter((id) => id != null).map((id) => chrome.tabs.sendMessage(id, message, { frameId: 0 }).catch(() => {}))
   ]);
 }
 
-async function showStoredCheck(runId) {
+async function updateCard(check) {
+  const { modelDownload } = await chrome.storage.session.get({ modelDownload: null });
+  const language = await getPreferredOutputLanguage();
+  const view = buildCardView(check, language, modelDownload?.state === "failed");
+  await tellPages({ type: "CARD_VIEW", runId: check.runId, view, mark: buildMark(check, language) }, check.tabId);
+}
+
+// For a card that was just opened, in the page of `sender` or in one of our own.
+async function showStoredCheck(runId, sender) {
   const check = await findCheck(runId);
-  if (check) await updateCard({ ...check, cardTab: null });
+  const tabId = pageTabOf(sender);
+  if (check) await updateCard({ ...check, tabId });
+  else await tellPages({ type: "CHECKS_GONE", runIds: [runId] }, tabId);
+}
+
+// null for the history page and the small window.
+function pageTabOf(sender) {
+  return sender.url?.startsWith(chrome.runtime.getURL("")) ? null : sender.tab?.id ?? null;
 }
 
 // ---------- The checks ----------
@@ -148,7 +158,7 @@ function updateCheck(runId, change) {
   });
 }
 
-// `shown` resolves to the tab with the card, or to null when it is elsewhere.
+// `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
 async function startCheck({ runId, input, isPrivate, shown, permission }) {
   const mode = await getPreferredAnalysisMode();
   await inOrder(async () => {
@@ -159,23 +169,12 @@ async function startCheck({ runId, input, isPrivate, shown, permission }) {
   // Picks up a model that is missing, e.g. after a failed download.
   void downloadMissingModels();
   try {
-    await showOnCard(runId, await shown);
+    await updateCheck(runId, { tabId: await shown });
     await permission;
     await sendToOffscreen({ type: "RUN_CHECK", runId, mode, input, settings: await getCheckSettings(mode) });
   } catch (err) {
     await updateCheck(runId, { state: "done", result: errorResult({ mode, message: formatError(err) }) });
   }
-}
-
-// A page has one card, and the newest check gets it. The earlier ones still finish.
-async function showOnCard(runId, cardTab) {
-  await inOrder(async () => {
-    if (cardTab == null) return;
-    for (const check of await listLiveChecks()) {
-      if (check.cardTab === cardTab && check.runId !== runId) await setLive({ ...check, cardTab: null });
-    }
-  });
-  await updateCheck(runId, { cardTab });
 }
 
 // With `text`, checks what the user typed on the card, in the same card and in place
@@ -186,18 +185,20 @@ async function checkAgain({ runId, newRunId, text }, sender) {
   if (earlier?.state !== "done") return;
   const { isPrivate } = earlier;
   const selectionText = String(text || "").trim();
-  const isOwnPage = sender.url?.startsWith(chrome.runtime.getURL(""));
   await startCheck({
     runId: newRunId || runId,
     input: selectionText ? { ...earlier.input, selectionText, edited: true } : earlier.input,
     isPrivate,
-    shown: Promise.resolve(isOwnPage ? null : sender.tab?.id ?? null),
+    shown: Promise.resolve(pageTabOf(sender)),
     permission: Promise.resolve()
   });
 }
 
 async function removeChecks(runIds) {
   await inOrder(() => deleteChecks(runIds));
+  // Saved checks do not say which tab they were made in, so every tab is told.
+  const tabs = await chrome.tabs.query({});
+  await tellPages({ type: "CHECKS_GONE", runIds }, ...tabs.map((tab) => tab.id));
   // Only one that is waiting or running has something to stop.
   const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
   if (contexts.length > 0) await chrome.runtime.sendMessage({ type: "STOP_CHECKS", runIds }).catch(() => {});

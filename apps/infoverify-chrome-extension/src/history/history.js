@@ -3,6 +3,7 @@
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { isCheckKey, listChecks } from "../modules/history.js";
 import { getPreferredOutputLanguage } from "../modules/language.js";
+import { outcomeOf } from "../modules/outcome.js";
 import { historyEnabled } from "../modules/settings.js";
 import { normalizeHostname, safeHref } from "../modules/utils.js";
 import { HISTORY_COPY } from "./history_copy.js";
@@ -39,12 +40,14 @@ function listItem(check) {
   const { text, isScore } = describeState(check);
   const button = element("button", "", "");
   button.type = "button";
+  // The same colours as on the page.
+  button.className = isDone(check) ? outcomeOf(result) : "";
   button.setAttribute("aria-current", String(runId === selectedId));
   // The sentence that was checked says more than the start of a long selection.
   button.append(
     element("span", "text", result?.checked || input.selectionText),
     element("span", isScore ? "value" : "value none", text),
-    element("span", "byline", [normalizeHostname(input.url), times.format(startedAt)].filter(Boolean).join(" · "))
+    element("span", "byline", [copy.outcomes[button.className], normalizeHostname(input.url), times.format(startedAt)].filter(Boolean).join(" · "))
   );
   button.addEventListener("click", () => select(runId));
   const item = document.createElement("li");

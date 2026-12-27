@@ -79,6 +79,11 @@ export const OVERALL_WEIGHTS = {
 // Fewer publishers than this say too little for a score (local mode).
 export const MIN_SCORED_PUBLISHERS = 2;
 
+// When a checked text is marked as covered (see outcome.js). What separates reported
+// events from rumors best is how many publishers write about them; the overall score
+// alone does not (tools/score-check/outcomes.mjs).
+export const COVERED = { minPublishers: 5, minOverall: 0.45 };
+
 export const VERDICT_THRESHOLDS = {
   // Minimum cross-validation for "supported" (plus at least one supporting publisher
   // and no model objection).
