@@ -38,6 +38,7 @@
     .covered { background: #15803d; }
     .disputed { background: #be123c; }
     .unclear { background: #55617a; }
+    .faint:not(:hover, :focus-visible) { min-width: 16px; height: 16px; padding: 0 3px; font-size: 9px; opacity: 0.6; }
     @keyframes pulse { 50% { opacity: 0.45; } }
     @media (prefers-reduced-motion: reduce) { .running { animation: none; } }
   `;
@@ -49,7 +50,8 @@
   markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
-  // Those of automatic checks have `isAuto`, and `isQuiet` when they are not shown.
+  // Those of automatic checks have `isAuto`, and `isQuiet` when
+  // only their badge is shown, faintly, and the text keeps its look. `isHidden`: no badge yet.
   // By run id: { range, text, before, after, state, badge, searchAt, shownAt }. `range` is
   // null while the text is not on the page, `shownAt` is when its result came into view.
   const marks = new Map();
@@ -120,7 +122,7 @@
   // At the upper right corner of the last line.
   function place(mark) {
     const { range, badge } = mark;
-    const rect = range && !mark.isQuiet && visibleRects(range).at(-1);
+    const rect = range && !mark.isHidden && visibleRects(range).at(-1);
     const isShown = rect && rect.top > -20 && rect.top < innerHeight + 20;
     badge.style.display = isShown ? "" : "none";
     if (!isShown) return;
@@ -166,7 +168,7 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label, isQuiet = false, isBrief = false, focus = [] }) {
+  function update(runId, { state, badge, text = "", label, isQuiet = false, isHidden = false, isBrief = false, focus = [] }) {
     const mark = marks.get(runId);
     if (!mark) return;
     if (mark.isAuto && focus.length > 0 && !mark.isNarrow) {
@@ -174,6 +176,7 @@
       narrow(mark, focus);
     }
     mark.isQuiet = isQuiet;
+    mark.isHidden = isHidden;
     mark.state = state;
     // Opening the card sends the same result again, which is no reason to write it out again.
     const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;
@@ -187,6 +190,7 @@
       mark.badge.dataset.text = text;
       mark.shownAt = null;
     }
+    mark.badge.classList.toggle("faint", isQuiet);
     mark.badge.title = label;
     mark.badge.setAttribute("aria-label", label);
     paint();
@@ -204,11 +208,12 @@
     root.append(badge);
     marks.set(runId, { range, text: range.toString(), ...contextOf(range), badge, ...more });
     if (!host.isConnected) document.documentElement.append(host);
-    update(runId, { state: "waiting", badge: "…", label: "InfoVerify", isQuiet: Boolean(more.isQuiet) });
+    update(runId, { state: "waiting", badge: "…", label: "InfoVerify", isQuiet: Boolean(more.isQuiet), isHidden: Boolean(more.isQuiet) });
   }
 
   // For the paragraph `range` of an automatic check. Shown while it is
-  // checked, and afterwards only when something was found.
+  // checked, and afterwards by its
+  // badge alone unless something was found.
   function startQuietly(runId, range) {
     if ([...marks.values()].some((mark) => mark.range && overlap(mark.range, range))) return;
     add(runId, range.cloneRange(), { isAuto: true, isQuiet: true });
