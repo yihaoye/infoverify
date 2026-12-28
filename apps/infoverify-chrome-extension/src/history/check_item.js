@@ -1,0 +1,45 @@
+// ---------- One check in a list ----------
+// The same on the history page and in the side panel.
+import { getPreferredOutputLanguage } from "../modules/language.js";
+import { outcomeOf } from "../modules/outcome.js";
+import { HISTORY_COPY } from "./history_copy.js";
+
+export const language = await getPreferredOutputLanguage();
+export const copy = HISTORY_COPY[language];
+const times = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
+
+export const isDone = (check) => check?.state === "done";
+export const formatTime = (time) => times.format(time);
+
+export function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function describeState({ state, stage, result }) {
+  if (state !== "done") return { text: stage === "waiting" ? copy.waiting : copy.running };
+  if (result.failed) return { text: copy.failed };
+  const publishers = result.coverage.publishers;
+  return { text: copy.publishers(publishers), isCount: true };
+}
+
+export function checkItem(check, onClick) {
+  const { runId, input, result, startedAt } = check;
+  const { text, isCount } = describeState(check);
+  // The same colours as on the page.
+  const outcome = isDone(check) ? outcomeOf(result) : "";
+  const button = element("button", `check ${outcome}`, "");
+  button.type = "button";
+  button.dataset.id = runId;
+  button.append(
+    element("span", "text", input.selectionText),
+    element("span", isCount ? "value" : "value none", text),
+    element("span", "byline", [copy.outcomes[outcome], formatTime(startedAt)].filter(Boolean).join(" · "))
+  );
+  button.addEventListener("click", () => onClick(check));
+  const item = document.createElement("li");
+  item.append(button);
+  return item;
+}

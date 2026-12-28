@@ -2,19 +2,14 @@
 // Checks in progress are listed too. The result itself is the usual card, in a frame.
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { isCheckKey, listChecks } from "../modules/history.js";
-import { getPreferredOutputLanguage } from "../modules/language.js";
 import { outcomeOf } from "../modules/outcome.js";
 import { historyEnabled } from "../modules/settings.js";
 import { normalizeHostname, safeHref } from "../modules/utils.js";
-import { HISTORY_COPY } from "./history_copy.js";
+import { checkItem, copy, element, formatTime, isDone, language } from "./check_item.js";
 import { groupByPage } from "./page_groups.js";
 
 const byId = (id) => document.getElementById(id);
 const [mainEl, listEl, detailEl, cardEl, clearEl] = ["main", "list", "detail", "card", "clear"].map(byId);
-
-const language = await getPreferredOutputLanguage();
-const copy = HISTORY_COPY[language];
-const times = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" });
 
 let checks = [];
 let selectedId = "";
@@ -22,39 +17,10 @@ let selectedId = "";
 const openPages = new Set();
 
 const send = (message) => chrome.runtime.sendMessage(message).catch(() => {});
-const isDone = (check) => check?.state === "done";
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
-
-function describeState({ state, stage, result }) {
-  if (state !== "done") return { text: stage === "waiting" ? copy.waiting : copy.running };
-  if (result.failed) return { text: copy.failed };
-  const publishers = result.coverage.publishers;
-  return { text: copy.publishers(publishers), isCount: true };
-}
 
 function listItem(check) {
-  const { runId, input, result, startedAt } = check;
-  const { text, isCount } = describeState(check);
-  const button = element("button", "", "");
-  button.type = "button";
-  button.dataset.id = runId;
-  // The same colours as on the page.
-  button.className = isDone(check) ? outcomeOf(result) : "";
-  button.setAttribute("aria-current", String(runId === selectedId));
-  button.append(
-    element("span", "text", input.selectionText),
-    element("span", isCount ? "value" : "value none", text),
-    element("span", "byline", [copy.outcomes[button.className], times.format(startedAt)].filter(Boolean).join(" · "))
-  );
-  button.addEventListener("click", () => select(runId));
-  const item = document.createElement("li");
-  item.append(button);
+  const item = checkItem(check, () => select(check.runId));
+  item.firstChild.setAttribute("aria-current", String(check.runId === selectedId));
   return item;
 }
 
@@ -74,7 +40,7 @@ function pageItem({ url, title, checks: onPage }) {
   heading.dataset.id = url;
   heading.append(
     element("span", "text", title || copy.noPage),
-    element("span", "byline", [normalizeHostname(url), times.format(onPage[0].startedAt)].filter(Boolean).join(" · ")),
+    element("span", "byline", [normalizeHostname(url), formatTime(onPage[0].startedAt)].filter(Boolean).join(" · ")),
     summary(onPage)
   );
   const list = document.createElement("ul");
