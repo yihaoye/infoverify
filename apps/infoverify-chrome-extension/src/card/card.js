@@ -36,18 +36,18 @@
     .close { width: 28px; height: 28px; margin: -4px -6px -4px 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; }
     .close:hover { color: var(--text); }
     .title { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
-    .spinner { flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .spinner { flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--evidence); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(1turn); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
     .note { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
     .checked { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 12px; }
     .checked p { flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     .checked b, .edit { color: var(--muted); font-weight: 600; }
-    .link { flex: none; padding: 0; background: none; color: var(--text); font-weight: 600; text-decoration: underline var(--off); text-underline-offset: 3px; }
-    .link:hover { text-decoration-color: currentcolor; }
+    .link { flex: none; padding: 0; background: none; color: var(--evidence); font-weight: 600; }
+    .link:hover { text-decoration: underline; }
     .edit { display: block; margin-top: 8px; font-size: 12px; }
     textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
-    .primary { padding: 6px 12px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 500; }
+    .primary { padding: 6px 12px; background: var(--evidence); color: var(--surface); font-size: 12px; font-weight: 500; }
     ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
     li { padding: 8px 0; border-bottom: 1px solid var(--line); }
     a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
@@ -58,7 +58,7 @@
     .tag.contradict { color: var(--disputed); }
     ${signs}
     .score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; font-weight: 600; }
-    .score b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .score b { color: var(--evidence); font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .score small { color: var(--muted); font-size: 12px; font-weight: 500; }
     .score.none { color: var(--muted); }
     .about { color: var(--muted); font-size: 11.5px; }
@@ -71,7 +71,7 @@
     summary:hover { color: var(--muted); }
     summary:focus-visible { outline: 2px solid var(--accent); }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--text); }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--evidence); }
     .unscored { grid-column: 2 / 4; text-align: right; color: var(--muted); font-weight: 500; }
     details .about { padding-bottom: 8px; }
     dt a { font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }

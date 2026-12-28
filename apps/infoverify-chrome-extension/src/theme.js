@@ -4,9 +4,11 @@
 // that they can be read and told apart.
 (() => {
   // The interface is black, white and grey. Blue is for switches, progress and the focus.
-  // Results have their own colours, and "disputed" is also used for errors and for what
-  // deletes something. On black, muted colours of the same brightness look alike, so there
-  // they are stronger and the grey is darker.
+  // On the card, the scores and what can be clicked are teal: a bluish one, because a score is
+  // no result and must not look like a green one. Results have their own colours, and
+  // "disputed" is also used for errors and for what deletes something. On black, muted
+  // colours of the same brightness look alike, so there they are stronger and the grey is
+  // darker.
   const tokens = `
     color-scheme: light dark;
     --text: light-dark(#191919, #ededed);
@@ -17,6 +19,7 @@
     --surface: light-dark(#ffffff, #191919);
     --accent: light-dark(#2370cd, #407bd9);
     --knob: light-dark(#ffffff, #ffffff);
+    --evidence: light-dark(#0e7490, #4cc3d9);
     --covered: light-dark(#55735a, #84d696);
     --disputed: light-dark(#9b5049, #f0887e);
     --unclear: light-dark(#8c8983, #828282);
