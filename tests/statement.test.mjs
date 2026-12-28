@@ -63,3 +63,21 @@ test("a second sentence stays when it led to the same articles", () => {
   assert.deepEqual(choosePoints([other, one, same]).map(({ text }) => text), ["one", "same"]);
   assert.deepEqual(choosePoints([other, one]).map(({ text }) => text), ["one"]);
 });
+
+test("old dates count against a sentence in news, not in a text about the past", async () => {
+  const point = "The Rana Plaza building near Dhaka collapsed on 24 April 2013, and more than 1,100 people were killed.";
+  const about = ["Cheap clothes have a price that is not on the label.", "Cracks had been seen in the walls the day before."];
+  for (const place of [0, 1, 2]) {
+    const [best] = await findCandidates(about.toSpliced(place, 0, point).join(" "), false);
+    assert.equal(best.sentence, point);
+    assert.ok(best.period);
+  }
+  const inNews = await findCandidates([point, LONG].join(" "), false);
+  assert.equal(inNews[0].sentence, LONG);
+  assert.ok(inNews.every(({ period }) => period === null));
+});
+
+test("searches in the past take the place of other sentences", async () => {
+  const sentences = Array.from({ length: 8 }, (_, index) => `Boeing fired ${index + 2},000 workers in Seattle in March 201${index}.`);
+  assert.equal((await findCandidates(sentences.join(" "), false)).length, 3);
+});

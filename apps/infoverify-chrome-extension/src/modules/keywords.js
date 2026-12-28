@@ -171,7 +171,7 @@ export function keyWords(sentence) {
 
 // Up to three searches. A long text is searched by its facts, clearest first, which
 // skips hooks and opinions; the topic of the whole text fills a free place.
-const MAX_ENGLISH_QUERIES = 3;
+export const MAX_ENGLISH_QUERIES = 3;
 
 export function englishQueries(text, facts) {
   const { opening, topic, detail } = buildEnglishQueries(text);

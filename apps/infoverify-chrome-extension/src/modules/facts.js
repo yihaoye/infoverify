@@ -1,6 +1,7 @@
 // ---------- Statements in a text that can be checked, as opposed to opinions ----------
 // They are what gets searched. Rules, not a model: they take no time and no download. Compared with models in tools/fact-eval.
 import { chineseKeyWords, findNames, headlineOf, sharesTopic, splitSentences } from "./keywords.js";
+import { pastPeriod } from "./dates.js";
 import { findDetails } from "./details.js";
 import { textUnits } from "./utils.js";
 
@@ -73,10 +74,11 @@ function isLongAgo(sentence, now) {
   return LONG_AGO.test(sentence) || (sentence.match(YEAR) || []).some((year) => Number(year) < oldest);
 }
 
-// How much an English sentence looks like the news in a text.
-export function newsworthiness(sentence, now = new Date()) {
+// How much an English sentence looks like the news in a text. In a text about the past
+// (`isPast`) an old date is part of the event, not a sign of background.
+export function newsworthiness(sentence, now = new Date(), isPast = false) {
   const reported = REPORTED.test(sentence) && !FIRST_PERSON.test(sentence) && OPINION.test(sentence);
-  return describe(sentence).score + (reported ? 1.5 : 0) + (RECENT.test(sentence) ? 1.5 : 0) + (UNDER_WAY.test(sentence) ? 0.5 : 0) - (isLongAgo(sentence, now) ? 1.5 : 0);
+  return describe(sentence).score + (reported ? 1.5 : 0) + (RECENT.test(sentence) ? 1.5 : 0) + (UNDER_WAY.test(sentence) ? 0.5 : 0) - (!isPast && isLongAgo(sentence, now) ? 1.5 : 0);
 }
 
 // Below this a statement counts as an opinion. Checked in tools/fact-eval.
@@ -283,6 +285,13 @@ export function findFacts({ original, english = "", language = "", title = "" })
 // A text up to this many words is a claim already.
 const SHORT_TEXT_UNITS = 20;
 export const isLongText = (text) => textUnits(text) > SHORT_TEXT_UNITS;
+
+// The time in the past that a whole text is about, or null. In a long one a year alone is
+// in the background of news as often as in a text about the past.
+export function pastOf(text) {
+  const period = pastPeriod(text);
+  return isLongText(text) && period?.exactness === 0 ? null : period;
+}
 
 // Each headline costs time in proportion to the length of what it is compared with.
 const MAX_COMPARED_CHARS = 600;
