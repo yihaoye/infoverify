@@ -10,9 +10,9 @@ export const WELCOME_COPY = {
     retry: "Try again",
     ready: "Ready to try.",
     colorsHeading: "What the colours mean",
-    colors: { covered: "Several publishers report it, and a headline says the same. That does not prove it is true.", disputed: "Publishers deny it or report the opposite.", unclear: "Too few reports, or no headline clearly says the same." },
+    colors: { covered: "Several publishers report it and a headline says the same, or Wikipedia does. That does not prove it is true.", disputed: "Publishers deny it or report the opposite.", unclear: "Too few reports, or no headline clearly says the same." },
     privacyHeading: "What it can access",
-    privacy: ["Google News: it only reads search results. It never changes any of your data, there or anywhere else. Chrome uses the same fixed wording for every website access.", "Web pages: only the page where you choose “Fact Check the Info”, and websites you add for automatic checks.", "Short search queries go to Google News. The comparison with the articles runs on your device. No account needed."],
+    privacy: ["Google News: it only reads search results. It never changes any of your data, there or anywhere else. Chrome uses the same fixed wording for every website access.", "Web pages: only the page where you choose “Fact Check the Info”, and websites you add for automatic checks.", "Short search queries go to Google News, and a few key words to English Wikipedia when you start a check yourself. The comparison with the articles runs on your device. No account needed."],
     more: "Click the InfoVerify icon in the toolbar to see your earlier checks and the settings."
   },
   es: {
@@ -25,9 +25,9 @@ export const WELCOME_COPY = {
     retry: "Reintentar",
     ready: "Listo para probar.",
     colorsHeading: "Qué significan los colores",
-    colors: { covered: "Varios medios lo publican y un titular dice lo mismo. Eso no demuestra que sea cierto.", disputed: "Hay medios que lo desmienten o publican lo contrario.", unclear: "Muy pocas noticias, o ningún titular dice claramente lo mismo." },
+    colors: { covered: "Varios medios lo publican y un titular dice lo mismo, o lo dice Wikipedia. Eso no demuestra que sea cierto.", disputed: "Hay medios que lo desmienten o publican lo contrario.", unclear: "Muy pocas noticias, o ningún titular dice claramente lo mismo." },
     privacyHeading: "A qué tiene acceso",
-    privacy: ["Google News: solo lee resultados de búsqueda. Nunca cambia tus datos, ni allí ni en otro sitio. Chrome usa el mismo texto fijo para cualquier acceso a un sitio web.", "Páginas web: solo la página en la que eliges «Fact Check the Info» y los sitios que añadas para las comprobaciones automáticas.", "A Google News se envían búsquedas cortas. La comparación con los artículos se hace en tu dispositivo. No necesitas una cuenta."],
+    privacy: ["Google News: solo lee resultados de búsqueda. Nunca cambia tus datos, ni allí ni en otro sitio. Chrome usa el mismo texto fijo para cualquier acceso a un sitio web.", "Páginas web: solo la página en la que eliges «Fact Check the Info» y los sitios que añadas para las comprobaciones automáticas.", "A Google News se envían búsquedas cortas y, cuando inicias tú la comprobación, algunas palabras clave a la Wikipedia en inglés. La comparación con los artículos se hace en tu dispositivo. No necesitas una cuenta."],
     more: "Haz clic en el icono de InfoVerify en la barra de herramientas para ver tus comprobaciones anteriores y los ajustes."
   },
   ja: {
@@ -40,9 +40,9 @@ export const WELCOME_COPY = {
     retry: "再試行",
     ready: "準備ができました。",
     colorsHeading: "色の意味",
-    colors: { covered: "複数の媒体が報じ、同じ内容の見出しがあります。正しいという証明ではありません。", disputed: "否定する媒体や、反対の内容を報じる媒体があります。", unclear: "報道が少ないか、同じ内容だと言える見出しがありません。" },
+    colors: { covered: "複数の媒体が報じて同じ内容の見出しがあるか、ウィキペディアに同じ内容があります。正しいという証明ではありません。", disputed: "否定する媒体や、反対の内容を報じる媒体があります。", unclear: "報道が少ないか、同じ内容だと言える見出しがありません。" },
     privacyHeading: "アクセスする範囲",
-    privacy: ["Google News：検索結果を読むだけです。Google News でもほかの場所でも、データを変更することはありません。Chrome は、サイトへのアクセスにはどれも同じ決まった文を表示します。", "ウェブページ：「Fact Check the Info」を選んだページと、自動確認に追加したサイトだけです。", "短い検索語が Google News に送られます。記事との比較は端末内で行います。アカウントは不要です。"],
+    privacy: ["Google News：検索結果を読むだけです。Google News でもほかの場所でも、データを変更することはありません。Chrome は、サイトへのアクセスにはどれも同じ決まった文を表示します。", "ウェブページ：「Fact Check the Info」を選んだページと、自動確認に追加したサイトだけです。", "短い検索語が Google News に送られ、自分で確認を始めたときは、いくつかのキーワードが英語版ウィキペディアにも送られます。記事との比較は端末内で行います。アカウントは不要です。"],
     more: "ツールバーの InfoVerify アイコンをクリックすると、これまでの確認と設定を表示できます。"
   },
   zh: {
@@ -55,9 +55,9 @@ export const WELCOME_COPY = {
     retry: "重试",
     ready: "已准备好，可以试了。",
     colorsHeading: "颜色的意思",
-    colors: { covered: "多家媒体报道，而且有标题说了同样的事，但不等于证实。", disputed: "有媒体否认、辟谣，或报道相反。", unclear: "报道太少，或者没有标题明确说同样的事。" },
+    colors: { covered: "多家媒体报道，而且有标题说了同样的事，或者维基百科里有同样的说法，但不等于证实。", disputed: "有媒体否认、辟谣，或报道相反。", unclear: "报道太少，或者没有标题明确说同样的事。" },
     privacyHeading: "它能访问什么",
-    privacy: ["Google News：只读取搜索结果，不会修改你在那里或其他地方的任何数据。Chrome 对所有网站授权都用同一句固定的提示。", "网页：只有你选择“Fact Check the Info”的页面，以及你为自动核查添加的网站。", "简短的搜索词会发给 Google News，和报道的比较在你的设备上进行。不需要账号。"],
+    privacy: ["Google News：只读取搜索结果，不会修改你在那里或其他地方的任何数据。Chrome 对所有网站授权都用同一句固定的提示。", "网页：只有你选择“Fact Check the Info”的页面，以及你为自动核查添加的网站。", "简短的搜索词会发给 Google News；你自己点核查时，还会把几个关键词发给英文维基百科。和报道的比较在你的设备上进行。不需要账号。"],
     more: "点击工具栏里的 InfoVerify 图标，可以看以前的核查和设置。"
   }
 };
