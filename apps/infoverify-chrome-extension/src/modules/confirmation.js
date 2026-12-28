@@ -3,28 +3,20 @@
 // rounded, older, or about something else (in 91 real headlines all 8 differences were
 // of that kind). So details are confirmed or not mentioned, never refuted.
 import { findDetails } from "./details.js";
+import { readNumber, sameValue } from "./figures.js";
 import { normalizeHostname } from "./utils.js";
 
-const SCALES = [[/trillion|万亿|萬億|兆/i, 1e12], [/billion|\dbn\b/i, 1e9], [/亿|億/, 1e8], [/million|\dM\b/, 1e6], [/万|萬/, 1e4], [/thousand|\dk\b/i, 1e3]];
 const SCALE_WORDS = /trillion|billion|million|thousand|bn\b|[万萬亿億兆]/giu;
 const PERCENT = /%|percent|per cent/i;
 const CURRENCY = /[$€£¥₹]|dollar|euro|pound|美元|欧元|日元|元|円/i;
 
 function readAmount(text) {
-  const number = text.replace(/,(?=\d{3})/g, "").match(/\d+(?:\.\d+)?/)?.[0];
+  const number = readNumber(text);
   // Numbers in words come without what they count.
   if (!number) return null;
-  const scale = SCALES.find(([pattern]) => pattern.test(text))?.[1] || 1;
   const kind = PERCENT.test(text) ? "%" : CURRENCY.test(text) ? "money" : "";
   const unit = kind || text.replace(SCALE_WORDS, "").replace(/[\d.,\s-]/g, "").toLowerCase().replace(/s$/, "");
-  return { value: Number(number) * scale, digits: number.replace(/\D/g, "").replace(/^0+|0+$/g, "").length, kind, unit };
-}
-
-// "$1.66 billion" and "$1.7 billion" agree: one is the other, rounded.
-function sameValue(left, right) {
-  if (left.value === right.value) return true;
-  const digits = Math.min(left.digits, right.digits);
-  return digits >= 2 && Number(left.value.toPrecision(digits)) === Number(right.value.toPrecision(digits));
+  return { ...number, kind, unit };
 }
 
 // Small numbers turn up everywhere, so they must also count the same thing.
