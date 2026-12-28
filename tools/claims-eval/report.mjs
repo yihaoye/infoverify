@@ -34,7 +34,7 @@ for (const [name, colorOf] of Object.entries(RULES)) {
     for (const truth of unique("truth")) {
       const group = rows.filter((row) => row.truth === truth);
       show(`${form} ${truth}`, group);
-      for (const set of ["tune", "held"]) show(`  set ${set}`, group.filter((row) => row.set === set));
+      for (const set of ["tune", "held", "check"]) show(`  set ${set}`, group.filter((row) => row.set === set));
       for (const source of unique("source")) show(`  ${source}`, group.filter((row) => row.source === source));
     }
   }

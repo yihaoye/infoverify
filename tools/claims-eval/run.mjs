@@ -1,7 +1,8 @@
 // Checks the claims in cases.json with the shipped extension and live Google News searches.
-// Usage (repo root): node tools/claims-eval/run.mjs results.json [short|long] [part/parts]
+// Usage (repo root): node tools/claims-eval/run.mjs results.json [short|long] [part/parts] [set]
 //   short: each claim as a post with small talk, as in tools/auto-check.
 //   long: only the events and their altered versions, inside about 220 words of filler.
+//   set: only the cases of this set: tune, held or check.
 //   PROFILE=dir keeps the models. Every result is saved at once, and a run that was
 //   stopped goes on where it was. Then: node tools/claims-eval/report.mjs results.json
 // Needs Playwright.
@@ -16,7 +17,7 @@ const MAX_TRIES = 4;
 const DATA_SET = "https://huggingface.co/datasets/TrustworthyComp/ClaimReview2025Q4/resolve/main/claim_review_2025q4.json";
 const PLACES = ["start", "middle", "end"];
 
-const [file, form = "short", share = "1/1"] = process.argv.slice(2);
+const [file, form = "short", share = "1/1", set] = process.argv.slice(2);
 const [part, parts] = share.split("/").map(Number);
 const read = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url)));
 const { cases } = await read("cases.json");
@@ -51,7 +52,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = existsSync(file) ? JSON.parse(await readFile(file)) : [];
 const done = new Set(results.map(({ id }) => id));
 const rows = (await withTexts(cases))
-  .filter(({ source }) => form === "short" || ["events", "altered"].includes(source))
+  .filter((row) => (!set || row.set === set) && (form === "short" || ["events", "altered"].includes(row.source)))
   .map((row, index) => ({ row, ...toText(row, index) }))
   .filter(({ row }, index) => index % parts === part - 1 && !done.has(row.id));
 

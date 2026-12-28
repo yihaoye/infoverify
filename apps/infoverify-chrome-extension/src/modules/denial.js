@@ -121,5 +121,8 @@ export function markDenials(claim, items) {
   // The headlines these rules read are English.
   const text = claim.english || claim.original;
   const isDenial = (title) => CALLS_FALSE.test(title) || deniesText(title, text) || rejects(FALSE_CLAIM, title, text) || rejects(NO_EVIDENCE, title, text) || callsHoax(title, text);
-  return items.map((item) => (item.stance === "related" && isDenial(closestStory(item.title, all)) ? { ...item, stance: "contradict" } : item));
+  // The model takes "Fact check: did he say X?" for support of X. When it and the words
+  // disagree, the headline counts for neither side.
+  const marked = { related: "contradict", support: "related" };
+  return items.map((item) => (marked[item.stance] && isDenial(closestStory(item.title, all)) ? { ...item, stance: marked[item.stance] } : item));
 }

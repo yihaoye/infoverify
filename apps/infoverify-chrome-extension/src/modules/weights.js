@@ -47,6 +47,11 @@ export const CROSS_VALIDATION_WEIGHTS = {
   // for one publisher. Agreement on details is hard to fake.
   detailStep: 0.08,
   detailCap: 0.2,
+  // Publishers can only confirm what a text says, so for a text with few details they count
+  // for less: from this share for none at all, up to all of it from `enoughDetail` on, which
+  // a quarter of the claims in tools/claims-eval reach.
+  sparseShare: 0.5,
+  enoughDetail: 0.28,
   // Subtracted per contradicting publisher domain.
   contradictStep: 0.2,
   contradictCap: 0.4
