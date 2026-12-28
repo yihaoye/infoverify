@@ -1,6 +1,7 @@
 // ---------- Text in images ----------
 // Only on request, never for automatic checks. The user confirms the text that was read,
 // and that text is then checked like any other.
+import { CARD_SCRIPTS } from "../modules/constants.js";
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { findImage, listImages, removeImage, setImage } from "../ocr/image_store.js";
 import { buildImageView } from "../ocr/image_view.js";
@@ -52,7 +53,7 @@ async function getImage({ srcUrl, frameId = 0 }, { id: tabId, windowId }) {
 
 async function openCardNearImage(tabId, runId, { srcUrl, frameId }) {
   const target = { tabId };
-  await chrome.scripting.executeScript({ target, files: ["src/card/card.js"], injectImmediately: true });
+  await chrome.scripting.executeScript({ target, files: CARD_SCRIPTS, injectImmediately: true });
   await chrome.scripting.executeScript({
     target,
     func: (id, url) => globalThis.infoverifyCard.open({ runId: id, near: url && globalThis.infoverifyImage.find(url) }),

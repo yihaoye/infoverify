@@ -1,6 +1,7 @@
 // ---------- Marks and cards in the pages ----------
 // Needs no access to websites: the right-click grants it for this page only.
 import { buildCardView, buildMark } from "../card/card_view.js";
+import { MARK_SCRIPTS } from "../modules/constants.js";
 import { listChecksOn } from "../modules/history.js";
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isCurrent } from "../modules/outcome.js";
@@ -10,7 +11,7 @@ import { isFilterDeleted } from "../modules/settings.js";
 // Fails on Chrome's own pages and the Web Store, where no extension may draw.
 export async function markText(tabId, runId) {
   const target = { tabId };
-  await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"], injectImmediately: true });
+  await chrome.scripting.executeScript({ target, files: MARK_SCRIPTS, injectImmediately: true });
   await chrome.scripting.executeScript({ target, func: (id) => globalThis.infoverifyMarks.start(id), args: [runId], injectImmediately: true });
 }
 
@@ -34,7 +35,7 @@ export async function restoreMarks(tab) {
   const marks = checks.map((check) => storedMark(check, language));
   const target = { tabId: tab.id };
   try {
-    await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"] });
+    await chrome.scripting.executeScript({ target, files: MARK_SCRIPTS });
     await chrome.scripting.executeScript({ target, func: (list) => globalThis.infoverifyMarks.restore(list), args: [marks] });
   } catch {
     // The tab went on to another page, or Chrome does not allow it here.
@@ -46,7 +47,7 @@ export async function restoreMarks(tab) {
 export async function showOnPage(tabId, check) {
   const mark = storedMark(check, await getPreferredOutputLanguage());
   // The welcome page has the scripts already, and Chrome injects nothing there.
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["src/card/card.js", "src/page/marks.js"], injectImmediately: true }).catch(() => {});
+  await chrome.scripting.executeScript({ target: { tabId }, files: MARK_SCRIPTS, injectImmediately: true }).catch(() => {});
   return Boolean(await chrome.tabs.sendMessage(tabId, { type: "SHOW_CHECK", mark }, { frameId: 0 }).catch(() => false));
 }
 

@@ -1,7 +1,7 @@
 // ---------- Marks on the checked text ----------
-// Injected into the page on right-click only, after card.js. Marks the selected text
-// while it is checked, shows the outcome by its colour and a small badge with the score, and
-// opens the card on a click. Nothing in the page itself is changed.
+// Injected into the page on right-click only, after theme.js and card.js. Marks the selected
+// text while it is checked, shows the outcome by its colour and a small badge with the score,
+// and opens the card on a click. Nothing in the page itself is changed.
 (() => {
   // A new right-click finds the marks still there. After an update of the extension the
   // old script cannot be reached any more, so this one takes its place.
@@ -17,34 +17,25 @@
   const CONTEXT_CHARS = 40;
   const MAX_PAGE_CHARS = 3_000_000;
 
+  const { badges, marks: markColors, onBadge, onMark, shadow } = globalThis.infoverifyTheme;
   const STYLES = `
     button {
       position: fixed; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0;
-      border: 2px solid #ffffff; border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
-      color: #ffffff; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
+      border: 2px solid ${onBadge}; border-radius: 10px; box-shadow: 0 1px 4px ${shadow};
+      color: ${onBadge}; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
     }
     button::before { content: ""; position: absolute; inset: -6px; }
-    button:focus-visible { outline: 3px solid #0f766e; outline-offset: 1px; }
-    .waiting { background: #a16207; }
-    .running { background: #a16207; animation: pulse 1.2s ease-in-out infinite; }
-    .covered { background: #15803d; }
-    .disputed { background: #be123c; }
-    .unclear { background: #55617a; }
+    button:focus-visible { outline: 3px solid ${onMark}; box-shadow: 0 0 0 5px ${onBadge}; }
+    ${Object.entries(badges).map(([state, color]) => `.${state} { background: ${color}; }`).join("\n")}
+    .running { animation: pulse 1.2s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: 0.45; } }
     @media (prefers-reduced-motion: reduce) { .running { animation: none; } }
   `;
 
-  // How the browser paints the marked text: the part that was checked, and paler what
-  // surrounds it. The dark letters keep it readable on dark pages too.
-  const MARK_COLORS = {
-    waiting: "#fef9c3", running: "#fde047",
-    covered: "#86efac", "covered-around": "#dcfce7",
-    disputed: "#fda4af", "disputed-around": "#ffe4e6",
-    unclear: "#c3c9d4", "unclear-around": "#eceef2"
-  };
+  // The end of the names of the colours for what surrounds the checked part.
   const AROUND = "-around";
   const markSheet = new CSSStyleSheet();
-  markSheet.replaceSync(Object.entries(MARK_COLORS).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: #111827; }`).join("\n"));
+  markSheet.replaceSync(Object.entries(markColors).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: ${onMark}; }`).join("\n"));
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
   // Those of automatic checks have `isAuto`, and `isHidden` until
@@ -152,7 +143,7 @@
 
   // ---------- Drawing ----------
   function paint() {
-    const ranges = Object.fromEntries(Object.keys(MARK_COLORS).map((name) => [name, []]));
+    const ranges = Object.fromEntries(Object.keys(markColors).map((name) => [name, []]));
     for (const { range, isHidden, state, excerpts, parts } of marks.values()) {
       if (!range || isHidden) continue;
       ranges[excerpts ? state + AROUND : state].push(range);

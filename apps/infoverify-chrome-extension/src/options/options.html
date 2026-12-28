@@ -4,30 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>InfoVerify</title>
+    <script src="../theme.js"></script>
     <style>
       * { box-sizing: border-box; margin: 0; }
       [hidden] { display: none !important; }
-      html {
-        color-scheme: light dark;
-        --text: light-dark(#0f172a, #e8ecff);
-        --muted: light-dark(#55617a, #a8b0d6);
-        --line: light-dark(#e2e8f0, #2a3560);
-        --accent: light-dark(#0f766e, #2dd4bf);
-        --bad: light-dark(#be123c, #fb7185);
-        --surface: light-dark(#ffffff, #121a33);
-        --page: light-dark(#f6f8fa, #0b1020);
-      }
       body { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; background: var(--page); color: var(--text); font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       header { display: flex; align-items: center; gap: 10px; }
       h1 { flex: 1; font-size: 24px; line-height: 1.3; }
       h2 { margin: 32px 0 10px; font-size: 16px; }
       h3 { font-size: 14px; font-weight: 600; }
-      a { color: var(--accent); font-weight: 600; text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a { color: var(--text); font-weight: 600; text-decoration: underline var(--off); text-underline-offset: 3px; }
+      a:hover { text-decoration-color: currentcolor; }
       header a { flex: none; }
       header a + a { margin-left: 8px; }
       .help { color: var(--muted); font-size: 13px; }
-      .error { color: var(--bad); }
+      .error { color: var(--disputed); }
       .card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
       .item { padding: 14px 18px; }
       .item + .item { border-top: 1px solid var(--line); }
@@ -35,25 +26,25 @@
       .line > :first-child { flex: 1; min-width: 0; }
       .titled { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 
-      button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
-      button:hover { border-color: var(--accent); }
-      button.danger { color: var(--bad); }
-      button.danger:hover { border-color: var(--bad); }
+      button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { border-color: var(--text); }
+      button.danger { color: var(--disputed); }
+      button.danger:hover { border-color: var(--disputed); }
       button:disabled { opacity: 0.6; cursor: default; }
-      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
       select, input:not([type="checkbox"]) { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--text); font: inherit; }
       select { max-width: 260px; }
       .field { display: block; }
       .field input { width: 100%; margin: 6px 0; }
-      .switch { flex: none; appearance: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: light-dark(#94a3b8, #55617a); cursor: pointer; transition: background 0.15s; }
-      .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
-      .switch:checked { background: var(--accent); }
+      .switch { flex: none; appearance: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--off); cursor: pointer; transition: background 0.15s; }
+      .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
+      .switch:checked { background: var(--text); }
       .switch:checked::after { translate: 16px; }
-      progress { display: block; width: 100%; margin-top: 10px; accent-color: var(--accent); }
+      progress { display: block; width: 100%; margin-top: 10px; accent-color: var(--text); }
 
       .size { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
       .state { margin-top: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
-      .state.ready { color: var(--accent); }
+      .state.ready { color: var(--covered); }
       .state.missing { color: var(--muted); }
       .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
       .confirm { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--page); }
@@ -68,7 +59,7 @@
       .autoSites .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
       .autoSites .row + .row { border-top: 1px solid var(--line); }
 
-      summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+      summary { cursor: pointer; color: var(--text); font-weight: 600; }
       #saved { position: fixed; bottom: 24px; left: 50%; translate: -50%; padding: 8px 16px; border-radius: 8px; background: var(--text); color: var(--page); font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
       #saved.shown { opacity: 1; }
       @media (max-width: 520px) { .line:has(select) { flex-direction: column; align-items: stretch; gap: 8px; } select { max-width: none; } }
