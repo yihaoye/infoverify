@@ -15,6 +15,7 @@ import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidence } from "./evidence.js";
 import { findExcerpts } from "./excerpts.js";
+import { claimToLookUp, findInWikipedia } from "./wikipedia.js";
 
 // Most related articles listed and counted; the search returns more candidates
 // than that so the relevance filter has something to choose from.
@@ -103,9 +104,9 @@ const PARTS_FOR_CHOICE = 1;
 async function findStatement(original, headline, input, signal) {
   try {
     const candidates = await findCandidates(original, Boolean(headline), signal);
-    const sentences = [...(headline ? [headline] : []), ...candidates.map(({ text }) => text)];
+    const sentences = [...(headline ? [{ text: headline }] : []), ...candidates];
     const searches = await searchSentences(sentences, input, signal);
-    const results = sentences.map((text, index) => ({ text, search: searches[index] }));
+    const results = sentences.map(({ text }, index) => ({ text, search: searches[index] }));
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
     for (const [index, { text, search }] of results.entries()) {
@@ -139,6 +140,17 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     ? findStatement(original, englishHeadlineOf(original, input.title), preparedInput, signal)
     : null;
   choosing?.catch(() => {});
+  // Text that could not be translated stays as it is.
+  const isEnglish = english !== original || !language || /^(?:en|unknown)/.test(language);
+  const lookUp = (chosen) => {
+    const text = settings.useWikipedia && isEnglish && !found.opinion ? claimToLookUp(english, found.english, chosen) : "";
+    const looking = text ? findInWikipedia(text, signal) : Promise.resolve(null);
+    // Rejects only when the check is stopped, which the search below notices too.
+    looking.catch(() => {});
+    return looking;
+  };
+  // Next to the news search when the claim is known already.
+  let wikipedia = choosing ? null : lookUp();
   let news = await searchGoogleNews(preparedInput, found, signal, settings);
 
   onUpdate({ stage: "filtering" });
@@ -168,6 +180,8 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
       }
     }
   }
+  // With a headline of the page in front, that is the clearest.
+  wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
   const articles = await labelArticles(claim, filtered, signal, onUpdate);
   const { page, items: related } = await rateSources(rate, input.url, markDenials({ original, english }, articles.related));
@@ -186,6 +200,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     excerpts: parts && findExcerpts(original, parts, related),
     overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
+    wikipedia: await wikipedia,
     news_query: news.query
   };
 }

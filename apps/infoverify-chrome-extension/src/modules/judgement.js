@@ -1,4 +1,5 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
+import { withoutDates } from "./dates.js";
 import { newsworthiness } from "./facts.js";
 import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
@@ -7,6 +8,11 @@ import { textUnits } from "./utils.js";
 // Fitted on tools/stance-eval/dataset.json and checked on dataset-news.json with
 // tools/stance-eval/run-extension.mjs. Refit when a model in model_files.js changes.
 export const RELEVANCE_THRESHOLD = 1.558;
+
+// An article that came out in the days that the claim names needs less of a match. Set on
+// tools/old-events: at 0 and above, such headlines were about the event, and for invented
+// events there were none.
+const PERIOD_BONUS = RELEVANCE_THRESHOLD;
 
 // The claim in the headline's language when a translation exists: matching
 // across languages is the relevance model's weak spot.
@@ -54,7 +60,7 @@ export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) 
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
   const matches = items.map(() => ({ score: -Infinity, part: "" }));
   pairs.forEach(({ index, pair: [part] }, i) => {
-    const [score] = logits[i];
+    const score = logits[i][0] + (items[index].inPeriod ? PERIOD_BONUS : 0);
     if (score > matches[index].score) matches[index] = { score, part };
   });
   return matches;
@@ -120,7 +126,9 @@ function stanceFromLogits([entailment, neutral, contradiction]) {
 }
 
 export async function labelStances(claim, items, signal) {
-  // The headline is the premise, the claim the hypothesis.
-  const logits = await scorePairs("stance", items.map((item) => [item.title, claimFor(claim, item)]), signal);
+  // The headline is the premise, the claim the hypothesis. Headlines of the day do not name
+  // the day, so to the model a claim with its date says more than they do.
+  const hypothesis = (item) => item.inPeriod ? withoutDates(claimFor(claim, item)) : claimFor(claim, item);
+  const logits = await scorePairs("stance", items.map((item) => [item.title, hypothesis(item)]), signal);
   return items.map((item, index) => ({ ...item, stance: stanceFromLogits(logits[index]) }));
 }

@@ -6,11 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export async function openExtension() {
+// `source`: another version of the extension, to compare with.
+export async function openExtension(source = fileURLToPath(new URL("../../apps/infoverify-chrome-extension", import.meta.url))) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   // A copy, so that a run does not mix with changes made meanwhile.
   const extension = await mkdtemp(join(tmpdir(), "infoverify-extension-"));
-  await cp(fileURLToPath(new URL("../../apps/infoverify-chrome-extension", import.meta.url)), extension, { recursive: true });
+  await cp(source, extension, { recursive: true });
   const context = await chromium.launchPersistentContext(process.env.PROFILE || await mkdtemp(join(tmpdir(), "infoverify-")), {
     channel: "chromium",
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]

@@ -1,0 +1,165 @@
+{
+ "about": "Claims to test the quotes from Wikipedia with, written by Claude on 2026-12-28 after the threshold was set, and not reviewed. event and fact are true, altered has one decisive detail changed, invented never happened.",
+ "claims": [
+  {
+   "kind": "event",
+   "point": "The Titanic sank in April 1912 after hitting an iceberg, and more than 1,500 people died."
+  },
+  {
+   "kind": "event",
+   "point": "The first heart transplant was carried out in Cape Town by Christiaan Barnard in December 1967."
+  },
+  {
+   "kind": "event",
+   "point": "Mount St. Helens erupted on 18 May 1980 and killed 57 people."
+  },
+  {
+   "kind": "event",
+   "point": "The Tacoma Narrows Bridge collapsed in strong wind in November 1940."
+  },
+  {
+   "kind": "event",
+   "point": "Dolly the sheep was cloned at the Roslin Institute in Scotland in 1996."
+  },
+  {
+   "kind": "event",
+   "point": "The euro replaced the German mark as cash in January 2002."
+  },
+  {
+   "kind": "event",
+   "point": "Sweden switched from driving on the left to driving on the right in September 1967."
+  },
+  {
+   "kind": "event",
+   "point": "Laika was the first dog in orbit, on Sputnik 2 in November 1957."
+  },
+  {
+   "kind": "event",
+   "point": "The Exxon Valdez ran aground in Alaska in March 1989 and spilled millions of gallons of oil."
+  },
+  {
+   "kind": "event",
+   "point": "Pluto was reclassified as a dwarf planet in August 2006."
+  },
+  {
+   "kind": "event",
+   "point": "The Mona Lisa was stolen from the Louvre in 1911."
+  },
+  {
+   "kind": "event",
+   "point": "Kodak filed for bankruptcy protection in January 2012."
+  },
+  {
+   "kind": "fact",
+   "point": "Honey bees have five eyes."
+  },
+  {
+   "kind": "fact",
+   "point": "Lake Baikal is the deepest lake in the world."
+  },
+  {
+   "kind": "fact",
+   "point": "Iceland has no standing army."
+  },
+  {
+   "kind": "fact",
+   "point": "Venus rotates in the opposite direction to most planets."
+  },
+  {
+   "kind": "fact",
+   "point": "The Great Wall of China is not visible from the Moon with the naked eye."
+  },
+  {
+   "kind": "fact",
+   "point": "Mozart was born in Salzburg in 1756."
+  },
+  {
+   "kind": "fact",
+   "point": "Octopuses have three hearts."
+  },
+  {
+   "kind": "fact",
+   "point": "Bolivia has two capitals, Sucre and La Paz."
+  },
+  {
+   "kind": "fact",
+   "point": "The human body has 206 bones in adulthood."
+  },
+  {
+   "kind": "fact",
+   "point": "Freddie Mercury was born in Zanzibar."
+  },
+  {
+   "kind": "fact",
+   "point": "Mount Kilimanjaro is the highest mountain in Africa."
+  },
+  {
+   "kind": "fact",
+   "point": "Gold has the chemical symbol Au."
+  },
+  {
+   "kind": "altered",
+   "point": "The Titanic sank in April 1912 and everybody on board survived."
+  },
+  {
+   "kind": "altered",
+   "point": "The first heart transplant was carried out in New York in December 1967."
+  },
+  {
+   "kind": "altered",
+   "point": "Mount St. Helens erupted on 18 May 1990 and killed 57 people."
+  },
+  {
+   "kind": "altered",
+   "point": "Mozart was born in Vienna in 1756."
+  },
+  {
+   "kind": "altered",
+   "point": "Octopuses have five hearts."
+  },
+  {
+   "kind": "altered",
+   "point": "Lake Victoria is the deepest lake in the world."
+  },
+  {
+   "kind": "altered",
+   "point": "The Mona Lisa was stolen from the Prado in 1911."
+  },
+  {
+   "kind": "altered",
+   "point": "Freddie Mercury was born in London."
+  },
+  {
+   "kind": "invented",
+   "point": "The Colosseum in Rome collapsed in March 1987."
+  },
+  {
+   "kind": "invented",
+   "point": "Charles Darwin was a professional boxer before he became a scientist."
+  },
+  {
+   "kind": "invented",
+   "point": "Norway sold Svalbard to Canada in 1954."
+  },
+  {
+   "kind": "invented",
+   "point": "Marie Curie robbed a bank in Paris in 1905."
+  },
+  {
+   "kind": "invented",
+   "point": "Microsoft bought Coca-Cola for $90 billion in 2009."
+  },
+  {
+   "kind": "invented",
+   "point": "A meteorite destroyed the city of Lyon in 1923."
+  },
+  {
+   "kind": "invented",
+   "point": "Albert Einstein won an Olympic medal in fencing."
+  },
+  {
+   "kind": "invented",
+   "point": "Ferrari built submarines for the Italian navy in 1978."
+  }
+ ]
+}
