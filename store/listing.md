@@ -51,15 +51,17 @@ Website reliability ratings come from source lists kept by Wikipedia editors (CC
 
 ## 图片
 
-后台现在的截图是旧版侧边栏的，要换掉。至少 1 张，最多 5 张，1280×800 或 640×400。建议依次是：
+都在 [images/](images/)，尺寸已经合乎要求。后台现在的截图是旧版侧边栏的，先删掉，再按编号上传：
 
-1. 网页上的绿色标记和展开的小卡片
-2. 红色标记和否认它的报道
-3. 图片文字识别
-4. 历史页
-5. 设置页的自动核查
+| 文件 | 放在哪里 |
+|---|---|
+| `1-widely-reported.png` 到 `5-history.png` | Screenshots，1280×800 |
+| `promo-small-440x280.png` | Small promo tile |
+| `promo-marquee-1400x560.png` | Marquee promo tile，可以不放 |
 
-图标 128×128 用 `assets/icon128.png`。小宣传图 440×280 可以不放。
+图标用 `assets/icon128.png`，已经在安装包里。
+
+画面是 2026-12-28 用 0.3.0 真实核查得到的，来源数和分数没有改过；网页文字是 Claude 写的示例。小宣传图上的句子和分数是照真实结果重新画的。界面改了要重拍。
 
 ## 发布步骤
 
