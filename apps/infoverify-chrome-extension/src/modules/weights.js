@@ -86,6 +86,11 @@ export const MIN_SCORED_PUBLISHERS = 2;
 // would lose half of the true news (tools/auto-check/README.md).
 export const COVERED = { minPublishers: 5, minOverall: 0.45, minSupporting: 1 };
 
+// How close a sentence in Wikipedia must be to the text to be quoted, as scored by the
+// relevance model. Higher than for headlines, because an article says many things about its
+// subject that are not about the claim (tools/old-events).
+export const WIKIPEDIA_THRESHOLD = 4;
+
 // From this share of the publishers on, a text is marked as disputed. One of eight that
 // denies something is often about a side of the story.
 export const DISPUTED_SHARE = 1 / 3;

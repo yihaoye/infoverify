@@ -92,6 +92,11 @@
     .group + dl { margin: 2px 0 4px; }
     .group + ul { margin-top: 6px; }
     .quotes li { padding: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
+    .wikipedia { margin-top: 10px; }
+    .wikipedia + .rules { border-top: 1px solid var(--line); }
+    .wikipedia blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; }
+    .wikipedia a { color: var(--accent); font-size: 12px; }
+    .wikipedia .about { margin-top: 4px; }
     .query { margin: 4px 0 8px; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
     .card.window { width: 100vw; max-height: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
@@ -258,6 +263,17 @@
       return list;
     }
 
+    // Apart from the articles, because it is not one of them.
+    function wikipediaPart({ label, note, title, url, sentence }) {
+      const part = element("section", "wikipedia");
+      const quote = element("blockquote", "", sentence);
+      quote.lang = "en";
+      const source = outsideLink(title, url);
+      source.lang = "en";
+      part.append(element("p", "group", label), quote, source, element("p", "about", note));
+      return part;
+    }
+
     // A row that opens. Opening one closes the others of its group, which keeps the card short.
     function foldedRow(group, ...summaryParts) {
       const row = element("details");
@@ -339,6 +355,7 @@
       if (view.form) parts.push(textForm(view.form));
       const rows = [];
       if (view.items?.length) parts.push(itemList(view.items));
+      if (view.wikipedia) parts.push(wikipediaPart(view.wikipedia));
       if (view.score?.rules) rows.push(scoreRow(view.score));
       else if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
       if (view.articles?.related.length || view.articles?.unrelated.length) rows.push(articlesRow(view.articles));

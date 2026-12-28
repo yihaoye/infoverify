@@ -1,10 +1,10 @@
 # 旧新闻和历史事件
 
-检查插件能不能查过去的事，以及维基百科有没有用。做法在 `apps/infoverify-chrome-extension/src/modules/dates.js` 和 `google_news.js`。
+检查插件能不能查过去的事，以及从维基百科引出的句子对不对。做法在 `apps/infoverify-chrome-extension/src/modules/` 的 `dates.js`、`google_news.js` 和 `wikipedia.js`。
 
 ```sh
 node tools/old-events/run.mjs results.json             # 约 10 分钟，联网搜 Google News
-node tools/old-events/run-wikipedia.mjs results.json   # 约 10 分钟，插件本身不用维基百科
+node tools/old-events/run-wikipedia.mjs results.json   # 用插件的代码查维基百科，默认读 wikipedia-claims.json，也可以在后面写另一个文件
 ```
 
 `events.json`：72 句说法和 6 篇长文，2026-12-27 由 Claude 编写，**没有人工复核**。长文把重点分别放在开头、中间和末尾。`dev` 用来选办法，`test` 当时没有用来选；但“比较标题时去掉日期”是看了全部数据后加的。
@@ -35,7 +35,7 @@ node tools/old-events/run-wikipedia.mjs results.json   # 约 10 分钟，插件�
 
 没有联网重跑，因为搜索词一样结果就一样。用改动前后的代码对 `tools/auto-check/posts.json`（104 条）、`tools/fact-eval/` 的长文（28 篇，三种位置）、`context.json`、`no-facts.json`、`posts.json`、`sentences.json` 和 `passages.json` 生成搜索词、选句子和排列报道（假的 Google News 和假模型），共 496 段。489 段完全一样。不同的 7 段都写了较早的日期，例如 2001 年的安然公司；每段最多多搜 2 次，仍不超过 10 次。
 
-## 维基百科有没有用（2026-12-27）
+## 维基百科：选门槛时的试验（2026-12-27）
 
 用 5 个关键词搜英文维基百科，取前 3 个词条，由相关性模型找出和说法最接近的一句，得分到 4 才算。门槛 4 是看了同一批数据定的，偏乐观。是不是同一件事由 Claude 看过，没有人工复核。
 
@@ -54,3 +54,21 @@ node tools/old-events/run-wikipedia.mjs results.json   # 约 10 分钟，插件�
 - 没有额外权限的插件页面能读到维基百科的回应，所以不用新增授权。
 - 云端常被限流（HTTP 429），等几秒重试能通过。用户家里的网络没有测过。
 - 只测了英文。
+
+## 维基百科：加进插件之后（2026-12-28）
+
+yihao 决定把它加进卡片：只显示原句和链接，不算媒体，不影响颜色和评分。自动核查不查维基百科。
+
+门槛定好以后，Claude 另写了 40 条说法（`wikipedia-claims.json`），用插件的代码联网跑了一次。另外拿 `tools/auto-check/posts.json` 里前 24 条真实的新近新闻跑了一次。句子由 Claude 看过，没有人工复核。
+
+| | 条数 | 引出了句子 |
+|---|---|---|
+| 过去的事 | 12 | 12 |
+| 常识 | 12 | 11 |
+| 改错一处的 | 8 | 2 |
+| 编造的 | 8 | 0 |
+| 新近新闻 | 24 | 3 |
+
+- 过去的事和常识，引出的 23 句说的都是同一件事，但不一定包含每个细节：圣海伦火山那句没有写死亡人数。
+- 改错的 8 条里只有 2 条引出句子，比上次（8 条里 7 条）少得多。莫扎特那句写着他生在萨尔茨堡，能看出错；维多利亚湖那句只说它面积大，看不出错。**所以不能指望它总能指出错误，没有引出句子也不说明什么。**
+- 新近新闻多半还没有写进维基百科。3 句里 2 句说的就是这件事，1 句是这件事的背景。

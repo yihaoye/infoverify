@@ -44,6 +44,7 @@ export const CARD_COPY = {
     searchedFor: "Searched for",
     getTranslation: "Download translation",
     settings: "Open Settings",
+    wikipedia: { label: "What Wikipedia says", note: "The closest sentence found. Compare it yourself: anyone can edit Wikipedia, so it does not count towards the colour or the score." },
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
     mark: { outdated: (date) => `Checked on ${date}. There may be newer reports.`, part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers deny this or report the opposite. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unconfirmed: "It is not known whether they say the same. Click to compare the details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
     badge: { publishersOfPart: (count) => `${plural(count, "publisher", "publishers")} for part of this`, publishers: (count) => plural(count, "publisher", "publishers"), related: (count) => `Related reports: ${count}`, denied: (denying, publishers) => `Contradicted by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
@@ -80,6 +81,7 @@ export const CARD_COPY = {
     searchedFor: "Búsqueda",
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
+    wikipedia: { label: "Qué dice Wikipedia", note: "La frase más parecida que se encontró, en inglés. Compárala: cualquiera puede editar Wikipedia, así que no cuenta para el color ni la puntuación." },
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
     mark: { outdated: (date) => `Comprobado el ${date}. Puede haber noticias más recientes.`, part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten o publican lo contrario. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unconfirmed: "No se sabe si dicen lo mismo. Haz clic para comparar los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
     badge: { publishersOfPart: (count) => `${plural(count, "medio", "medios")} sobre una parte`, publishers: (count) => plural(count, "medio", "medios"), related: (count) => `Noticias relacionadas: ${count}`, denied: (denying, publishers) => `${denying} de ${publishers} ${denying === 1 ? "dice" : "dicen"} lo contrario`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
@@ -116,6 +118,7 @@ export const CARD_COPY = {
     searchedFor: "検索語",
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
+    wikipedia: { label: "ウィキペディアの記述", note: "英語版で最も近かった文です。内容を比べてください。誰でも編集できるため、色や評価には含めません。" },
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
     mark: { outdated: (date) => `${date} に確認。その後の報道があるかもしれません。`, part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "否定する媒体や、反対の内容を報じる媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unconfirmed: "同じ内容かどうかはわかりません。クリックして詳細を比べてください", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
     badge: { publishersOfPart: (count) => `一部を ${count} 媒体が報道`, publishers: (count) => `${count} 媒体が報道`, related: (count) => `関連報道 ${count} 媒体`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
@@ -152,6 +155,7 @@ export const CARD_COPY = {
     searchedFor: "搜索词",
     getTranslation: "下载翻译",
     settings: "打开设置",
+    wikipedia: { label: "维基百科怎么说", note: "英文维基百科里最接近的一句，请自己对照。它谁都能编辑，所以不影响颜色和评分。" },
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
     mark: { outdated: (date) => `这是 ${date} 的结果，之后可能有新的报道。`, part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认、辟谣，或报道相反。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unconfirmed: "不能确定说的是不是一样。点击对照细节", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
     badge: { publishersOfPart: (count) => `${count} 家媒体报道了其中一部分`, publishers: (count) => `${count} 家媒体报道`, related: (count) => `${count} 家报道了相关的事`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家说法相反`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
@@ -267,6 +271,9 @@ function describeChecked(result, input, runId, copy) {
   return text ? { ...copy.checked, text, runId } : null;
 }
 
+// Checks saved by earlier versions, and automatic ones, have none.
+const describeWikipedia = ({ wikipedia }, copy) => (wikipedia ? { ...copy.wikipedia, ...wikipedia, url: safeHref(wikipedia.url) } : null);
+
 export function buildCardView(verification, outputLanguage, filterState = "") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
@@ -303,6 +310,7 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
     notes: text.notes.filter(Boolean),
     checked: describeChecked(result, input, runId, copy),
     items: related.slice(0, MAX_ITEMS),
+    wikipedia: describeWikipedia(result, copy),
     score,
     articles: {
       label: copy.moreResults,

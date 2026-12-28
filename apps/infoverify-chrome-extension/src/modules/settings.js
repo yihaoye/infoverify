@@ -21,9 +21,10 @@ export async function neededModels() {
   return await isFilterDeleted() ? [] : ["news"];
 }
 
-// Everything a check needs to know.
-export async function getCheckSettings() {
-  return { googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }) };
+// Everything a check needs to know. Automatic ones do not ask Wikipedia: they are about
+// news, and what somebody reads should not go to one more website without their asking.
+export async function getCheckSettings(isAuto) {
+  return { googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }), useWikipedia: !isAuto };
 }
 
 // What earlier versions let the user choose.
