@@ -9,7 +9,7 @@ import { addSite, findSite, getSites, patternOf, removeSite, requestAccess, site
 import { choose } from "./choose.js";
 
 // How long a paragraph must stay in view. Shorter would also check what is only passed by.
-const SECONDS_IN_VIEW = 5;
+const SECONDS_IN_VIEW = 3;
 // One check needs up to ten searches. 158 checks in 21 minutes were not blocked, see
 // tools/auto-check/README.md.
 const MIN_GAP_MS = 5000;
