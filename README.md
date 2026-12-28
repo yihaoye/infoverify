@@ -28,6 +28,9 @@ Chrome 插件（开发者模式加载）在这里：
 - `site-ratings`：更新内置的网站评级
 - `stance-eval`：筛选和支持/反对标签模型
 
+## 发布
+商店说明和隐私说明在 `store/`。
+
 ## Milestone
 * [ ] Article
 * [ ] Audio / Video

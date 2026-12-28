@@ -43,6 +43,10 @@ When you use the extension, we may process:
 - We do not use your data for ad targeting.
 - We do not intentionally collect browsing history beyond the pages you actively ask the extension to analyze and the websites you add for automatic checks.
 
+## Limited Use
+
+The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements. InfoVerify uses the data described here only to check the text you select or read on websites you chose. It transfers data only as described above, and the developer cannot see it.
+
 ## Storage
 
 - Extension settings are stored in Chrome sync/local storage.
