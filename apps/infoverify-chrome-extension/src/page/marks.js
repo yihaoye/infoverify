@@ -1,7 +1,7 @@
 // ---------- Marks on the checked text ----------
 // Injected into the page on right-click only, after card.js. Marks the selected text
-// while it is checked, shows the outcome by its colour and a small badge, and opens the
-// card on a click. Nothing in the page itself is changed.
+// while it is checked, shows the outcome by its colour and a small badge with the score, and
+// opens the card on a click. Nothing in the page itself is changed.
 (() => {
   // A new right-click finds the marks still there. After an update of the extension the
   // old script cannot be reached any more, so this one takes its place.
@@ -16,9 +16,6 @@
   // Enough to tell two copies of a text on a page apart.
   const CONTEXT_CHARS = 40;
   const MAX_PAGE_CHARS = 3_000_000;
-  // A result is written out for this long once it is in view. Then only its symbol stays,
-  // so that it does not cover the text around it.
-  const SHOW_RESULT_MS = 10_000;
 
   const STYLES = `
     button {
@@ -26,11 +23,6 @@
       border: 2px solid #ffffff; border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4);
       color: #ffffff; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
     }
-    button .text { display: none; }
-    button:is(.open, :hover, :focus-visible) .text { display: inline; }
-    button:is(.open, :hover, :focus-visible) .symbol.replaced { display: none; }
-    button .symbol:not(:empty, .replaced) + .text:not(:empty) { margin-left: 5px; }
-    button > span { grid-row: 1; }
     button::before { content: ""; position: absolute; inset: -6px; }
     button:focus-visible { outline: 3px solid #0f766e; outline-offset: 1px; }
     .waiting { background: #a16207; }
@@ -57,10 +49,10 @@
 
   // Those of automatic checks have `isAuto`, and `isHidden` until
   // the background script has said how they look.
-  // By run id: { range, text, before, after, state, excerpts, parts, badge, searchAt, shownAt }.
-  // `range` is null while the text is not on the page, `shownAt` is when its result came
-  // into view. `excerpts` are the words that were checked, null for the whole text, and
-  // `parts` their ranges. After `expiresAt` a mark is taken away.
+  // By run id: { range, text, before, after, state, excerpts, parts, badge, searchAt }.
+  // `range` is null while the text is not on the page. `excerpts` are the words that were
+  // checked, null for the whole text, and `parts` their ranges. After `expiresAt` a mark is
+  // taken away.
   const marks = new Map();
 
   const host = document.createElement("div");
@@ -187,10 +179,6 @@
     const isShown = rect && rect.top > -20 && rect.top < innerHeight + 20;
     badge.style.display = isShown ? "" : "none";
     if (!isShown) return;
-    if (badge.classList.contains("open") && !document.hidden) {
-      mark.shownAt ??= Date.now();
-      if (Date.now() - mark.shownAt > SHOW_RESULT_MS) badge.classList.remove("open");
-    }
     badge.style.left = `${Math.max(0, Math.min(rect.right - 4, document.documentElement.clientWidth - badge.offsetWidth - 6))}px`;
     badge.style.top = `${rect.top - 11}px`;
   }
@@ -244,7 +232,7 @@
     paint();
   }
 
-  function update(runId, { state, badge, text = "", label, excerpts = null, expiresAt = Infinity, isHidden = false, isBrief = false }) {
+  function update(runId, { state, badge, label, excerpts = null, expiresAt = Infinity, isHidden = false }) {
     const mark = marks.get(runId);
     if (!mark) return;
     mark.isHidden = isHidden;
@@ -252,18 +240,8 @@
     mark.excerpts = excerpts;
     mark.expiresAt = expiresAt;
     mark.parts = findParts(mark);
-    // Opening the card sends the same result again, which is no reason to write it out again.
-    const isNew = mark.badge.className === "" || !mark.badge.classList.contains(state) || mark.badge.dataset.text !== text;
-    const [symbolEl, textEl] = mark.badge.children;
-    symbolEl.textContent = badge;
-    // "8" becomes "8 publishers"; "?" stays in front of its text.
-    symbolEl.className = text.includes(badge) ? "symbol replaced" : "symbol";
-    textEl.textContent = text;
-    if (isNew) {
-      mark.badge.className = text && !isBrief ? `${state} open` : state;
-      mark.badge.dataset.text = text;
-      mark.shownAt = null;
-    }
+    mark.badge.className = state;
+    mark.badge.textContent = badge;
     mark.badge.title = label;
     mark.badge.setAttribute("aria-label", label);
     paint();
@@ -275,8 +253,6 @@
   function addMark(runId, mark, view) {
     const badge = document.createElement("button");
     badge.type = "button";
-    badge.append(document.createElement("span"), document.createElement("span"));
-    badge.lastChild.className = "text";
     badge.addEventListener("click", () => openCard(runId));
     root.append(badge);
     marks.set(runId, { ...mark, badge });
@@ -291,8 +267,7 @@
   // After a reload: `list` has the earlier checks of this page, the newest first.
   function restore(list) {
     for (const { runId, text, isAuto, view } of list) {
-      // Nobody waits for them any more, so none is written out.
-      if (!marks.has(runId) && text.trim()) addMark(runId, { range: null, stored: text, searchAt: 0, isAuto }, { ...view, isBrief: true });
+      if (!marks.has(runId) && text.trim()) addMark(runId, { range: null, stored: text, searchAt: 0, isAuto }, view);
     }
     check();
   }
@@ -354,8 +329,6 @@
   }
 
   chrome.runtime.onMessage.addListener(onMessage);
-  // Hovering makes a badge wider, which could push it out of the window.
-  root.addEventListener("pointerover", placeAll, { signal });
   addEventListener("click", onClick, { capture: true, signal });
   addEventListener("scroll", placeAll, { capture: true, passive: true, signal });
   addEventListener("resize", placeAll, { signal });
