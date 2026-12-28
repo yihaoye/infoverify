@@ -14,6 +14,7 @@ import { openPanel } from "./background/panel.js";
 import { resumeLostChecks } from "./background/recovery.js";
 import { removeCloudMode } from "./modules/cloud_removal.js";
 import { giveTextIds } from "./modules/history.js";
+import { moveSavedChecks } from "./modules/history_move.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
 import { removeOldSettings } from "./modules/settings.js";
 
@@ -26,6 +27,8 @@ const isOlder = (version, other) => version.localeCompare(other, "en", { numeric
 // ---------- Installation and start ----------
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   createMenus();
+  // First: the others below find the checks in the database.
+  if (reason === "update") void inOrder(moveSavedChecks);
   if (reason === "update") void inOrder(removeCloudMode);
   void registerReader();
   // Also after an update, for users of versions that waited for a click.

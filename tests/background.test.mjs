@@ -1,6 +1,8 @@
 // What happens to checks that are cut off. Chrome and the offscreen document are faked.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { emptyDatabase } from "./helpers/database.mjs";
+import { listSaved, save } from "../apps/infoverify-chrome-extension/src/modules/saved_checks.js";
 
 const event = () => {
   const listeners = [];
@@ -22,8 +24,11 @@ function fakeArea(stored) {
 }
 
 // Starts the background script with what is stored; returns what it asked for.
+// `saved`: the checks in the database.
 let version = 0;
-async function startBackground({ session = {}, local = {}, sync = {}, running = [] }) {
+async function startBackground({ session = {}, local = {}, sync = {}, saved = [], running = [] }) {
+  await emptyDatabase();
+  await save(...saved);
   const requests = [];
   const inputs = [];
   const models = [];
@@ -55,6 +60,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, running = 
   await settle();
   return { chrome, requests, inputs, models };
 }
+const savedById = async () => Object.fromEntries((await listSaved()).map((saved) => [saved.runId, saved]));
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
 const check = (runId, more = {}) => ({ runId, state: "loading", stage: "waiting", startedAt: 1, input: { selectionText: runId, url: "", title: "" }, ...more });
@@ -84,7 +90,7 @@ test("checks run again when the offscreen document ends early", async () => {
 test("a check that ends it twice is given up, the waiting one goes on", async () => {
   const { chrome, requests } = await startBackground({ session: { "check:a": check("a", { stage: "filtering", restarts: 1 }), "check:b": check("b", { startedAt: 2 }) } });
   assert.deepEqual(requests, ["b"]);
-  assert.equal(chrome.storage.local.stored["check:a"].result.failed, true);
+  assert.equal((await savedById()).a.result.failed, true);
   assert.equal("check:a" in chrome.storage.session.stored, false);
 });
 
@@ -97,7 +103,8 @@ test("finishing or deleting a check also removes its pending entry", async () =>
   chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId: "a", change: { state: "done", result: { failed: true, summary: "" } } }, {});
   chrome.runtime.onMessage.emit({ type: "DELETE_CHECKS", runIds: ["b"] }, {});
   await settle();
-  assert.deepEqual(Object.keys(chrome.storage.local.stored), ["check:a"]);
+  assert.deepEqual(Object.keys(await savedById()), ["a"]);
+  assert.deepEqual(Object.keys(chrome.storage.local.stored), []);
   assert.deepEqual(Object.keys(chrome.storage.session.stored), []);
 });
 
@@ -164,7 +171,7 @@ test("the side panel lists all checks of its page and no others", async () => {
   const url = "https://a.example/1";
   const on = (runId, page, more) => check(runId, { input: { selectionText: runId, url: page, title: "" }, ...more });
   await startBackground({
-    local: { "check:a": on("a", `${url}#part`), "check:b": on("b", "https://b.example/", { pages: [url], startedAt: 2 }), "check:c": on("c", "https://a.example/2"), "check:d": on("d", "") },
+    saved: [on("a", `${url}#part`), on("b", "https://b.example/", { pages: [url], startedAt: 2 }), on("c", "https://a.example/2"), on("d", "")],
     session: { "check:e": on("e", url, { isPrivate: true }) },
     running: ["e"]
   });
@@ -207,12 +214,12 @@ test("after a reload, the marks of the checks of that page come back", async () 
   const done = (runId, more = {}) => check(runId, { state: "done", startedAt: Date.now(), input: { selectionText: runId, url, title: "" }, result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 } }, ...more });
   const twoDaysAgo = Date.now() - 48 * 60 * 60 * 1000;
   const { chrome } = await startBackground({
-    local: {
-      "check:a": done("a"),
-      "check:other": done("other", { input: { selectionText: "other", url: "https://news.example/b", title: "" } }),
-      "check:old": done("old", { startedAt: twoDaysAgo }),
-      "check:oldAuto": done("oldAuto", { startedAt: twoDaysAgo, isAuto: true })
-    },
+    saved: [
+      done("a"),
+      done("other", { input: { selectionText: "other", url: "https://news.example/b", title: "" } }),
+      done("old", { startedAt: twoDaysAgo }),
+      done("oldAuto", { startedAt: twoDaysAgo, isAuto: true })
+    ],
     session: { "check:secret": done("secret", { isPrivate: true }) }
   });
   const restored = async (tab, change = { status: "complete" }) => {
@@ -238,7 +245,6 @@ const finish = (chrome, runId, result = {}) => {
   chrome.runtime.onMessage.emit({ type: "CHECK_UPDATE", runId, change: { state: "done", result: { evidence: [], coverage: { filtered: true, publishers: 0, related: 0, denyingPublishers: 0 }, ...result } } }, {});
   return settle();
 };
-const savedChecks = (chrome) => Object.values(chrome.storage.local.stored).filter((entry) => entry?.state === "done");
 
 test("the same text is searched and saved once, and its pages are kept", async () => {
   const { chrome, requests } = await startBackground({});
@@ -246,7 +252,7 @@ test("the same text is searched and saved once, and its pages are kept", async (
   await finish(chrome, requests[0]);
   await right(chrome, "A text of two lines", "https://b.example/");
   assert.equal(requests.length, 1);
-  const [saved, ...others] = savedChecks(chrome);
+  const [saved, ...others] = await listSaved();
   assert.equal(others.length, 0);
   assert.equal(saved.input.selectionText, "A text\nof two lines");
   assert.deepEqual([saved.input.url, saved.pages], ["https://a.example/", ["https://b.example/"]]);
@@ -262,33 +268,33 @@ test("a failed check is made again", async () => {
   await finish(chrome, requests[0]);
   await right(chrome, "A text");
   assert.equal(requests.length, 2);
-  assert.equal(savedChecks(chrome).length, 1);
+  assert.equal((await listSaved()).length, 1);
 });
 
 test("the title of the page stays when an automatic check is made again", async () => {
   const done = check("a", { state: "done", isAuto: true, pageTitle: "News", result: { failed: true, summary: "" } });
-  const { chrome, requests, inputs } = await startBackground({ local: { "check:a": done } });
+  const { chrome, requests, inputs } = await startBackground({ saved: [done] });
   chrome.runtime.onMessage.emit({ type: "CHECK_AGAIN", runId: "a" }, {});
   await settle();
   await finish(chrome, requests[0]);
-  assert.equal(savedChecks(chrome)[0].pageTitle, "News");
+  assert.equal((await listSaved())[0].pageTitle, "News");
   assert.equal(inputs[0].title, "");
 });
 
 test("checks of earlier versions get the ids of their texts, the newest of each text stays", async () => {
   const old = (runId, startedAt, input) => check(runId, { state: "done", startedAt, input: { selectionText: "A text", url: `https://${runId}.example/`, title: "", ...input } });
-  const { chrome } = await startBackground({ local: { "check:1": old("1", 1), "check:2": old("2", 2), "check:3": old("3", 3, { edited: true }) } });
+  const { chrome } = await startBackground({ saved: [old("1", 1), old("2", 2), old("3", 3, { edited: true })] });
   chrome.runtime.onInstalled.emit({ reason: "update" });
   await settle();
-  const saved = savedChecks(chrome).sort((left, right) => left.startedAt - right.startedAt);
+  const saved = (await listSaved()).sort((left, right) => left.startedAt - right.startedAt);
   assert.deepEqual(saved.map(({ startedAt }) => startedAt), [2, 3]);
   assert.deepEqual(saved[0].pages, ["https://1.example/"]);
-  assert.equal(chrome.storage.local.stored[`check:${saved[0].runId}`].runId, saved[0].runId);
 });
 
 test("an update removes what Cloud AI left behind, and its texts can be checked again", async () => {
   const cloud = check("t-1", { state: "done", mode: "cloud", result: { mode: "cloud", verdict: "supported", evidence: [{ title: "Reuters" }] } });
   const { chrome, requests } = await startBackground({
+    // Where version 0.3.0 had its checks.
     local: { "check:t-1": cloud, "check:t-2": check("t-2", { state: "done", mode: "local", result: { failed: true } }), "pending:p": check("p", { mode: "cloud" }), cloudApiKey: "secret", cloudModel: "gemini" },
     sync: { analysisMode: "cloud", outputLanguage: "es" }
   });
@@ -300,9 +306,10 @@ test("an update removes what Cloud AI left behind, and its texts can be checked 
   assert.deepEqual(sync.stored, { outputLanguage: "es" });
   assert.equal("cloudApiKey" in local.stored || "cloudModel" in local.stored, false);
   assert.deepEqual(removed, ["https://generativelanguage.googleapis.com/*"]);
-  assert.equal(local.stored["check:t-1"].result.failed, true);
-  assert.equal(local.stored["check:t-1"].input.selectionText, "t-1");
-  assert.equal(local.stored["check:t-2"].mode, "local");
+  const saved = await savedById();
+  assert.equal(saved["t-1"].result.failed, true);
+  assert.equal(saved["t-1"].input.selectionText, "t-1");
+  assert.equal(saved["t-2"].mode, "local");
   // One that was waiting is made on this device.
   assert.deepEqual(requests, ["p"]);
 });
@@ -344,4 +351,24 @@ test("an update removes the settings that are gone, and nothing else", async () 
 test("downloads are shown by model, and one that was cut off as failed", async () => {
   const { chrome } = await startBackground({ session: { modelDownloads: { news: { state: "running", percent: 40 }, imageText: { state: "done", percent: 100 } } } });
   assert.deepEqual(chrome.storage.session.stored.modelDownloads, { news: { state: "failed", percent: 40 }, imageText: { state: "done", percent: 100 } });
+});
+
+test("an update moves the checks of version 0.3.0 to the database, and nothing else", async () => {
+  const one = check("t-1", { state: "done", startedAt: Date.now(), result: { failed: true } });
+  const { chrome } = await startBackground({ local: { "check:t-1": one, keepHistory: false, filterDeleted: true } });
+  chrome.runtime.onInstalled.emit({ reason: "update" });
+  await settle();
+  assert.deepEqual(await listSaved(), [one]);
+  assert.deepEqual(chrome.storage.local.stored, { keepHistory: false, filterDeleted: true });
+});
+
+test("the newest 1000 checks of each kind are kept", async () => {
+  const done = (runId, startedAt, isAuto) => check(runId, { state: "done", startedAt, isAuto, result: { failed: true } });
+  const now = Date.now();
+  const saved = [true, false].flatMap((isAuto) => Array.from({ length: 1000 }, (_, index) => done(`${isAuto}${index}`, now - 1 - index, isAuto)));
+  const { chrome } = await startBackground({ saved, session: { "check:new": check("new", { startedAt: now }) }, running: ["new"] });
+  await finish(chrome, "new");
+  const kept = await savedById();
+  assert.equal(Object.keys(kept).length, 2000);
+  assert.deepEqual(["new", "false998", "false999", "true999"].map((runId) => runId in kept), [true, true, false, true]);
 });

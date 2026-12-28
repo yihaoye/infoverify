@@ -3,7 +3,7 @@
 // only when the text is not on the page.
 import { showOnPage } from "../background/pages.js";
 import { checkItem, copy, language } from "../history/check_item.js";
-import { isCheckKey, listChecksOn } from "../modules/history.js";
+import { listChecksOn, onChecksChange } from "../modules/history.js";
 import { PANEL_COPY } from "./panel_copy.js";
 
 const byId = (id) => document.getElementById(id);
@@ -72,7 +72,5 @@ chrome.runtime.onMessage.addListener((message) => {
   isClickedPage = true;
   void refresh();
 });
-chrome.storage.onChanged.addListener((changes) => {
-  if (Object.keys(changes).some(isCheckKey)) void refresh();
-});
+onChecksChange(() => void refresh());
 await refresh();

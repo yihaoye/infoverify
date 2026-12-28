@@ -2,6 +2,8 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { runIdOf } from "../apps/infoverify-chrome-extension/src/modules/history.js";
+import { save } from "../apps/infoverify-chrome-extension/src/modules/saved_checks.js";
+import { emptyDatabase } from "./helpers/database.mjs";
 import { choose } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
 import { findSite, siteOf } from "../apps/infoverify-chrome-extension/src/auto/sites.js";
 import { AUTO_COPY } from "../apps/infoverify-chrome-extension/src/auto/auto_copy.js";
@@ -71,7 +73,8 @@ const start = async (check) => {
 const tab = { id: 3, url: "https://news.example.com/a", title: "News" };
 const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start, async (runId, page) => void reused.push([runId, page]));
 
-beforeEach(() => {
+beforeEach(async () => {
+  await emptyDatabase();
   started = [];
   reused = [];
   badge = "";
@@ -119,19 +122,19 @@ test("the same text is not searched again", async (context) => {
 test("a result from before a restart of the browser is used again, but none for good", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   const runId = await runIdOf(NEWS);
-  const store = (coverage = {}) => {
-    chrome.storage.local.stored[`check:${runId}`] = { runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { evidence: [], coverage: { filtered: true, publishers: 1, related: 1, supportingPublishers: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 } };
-  };
-  store({ reason: "newsFailed" });
+  const store = (coverage = {}) => save({
+    runId, isAuto: true, state: "done", startedAt: 1_000_000_000, input: { selectionText: NEWS }, result: { evidence: [], coverage: { filtered: true, publishers: 1, related: 1, supportingPublishers: 1, denyingPublishers: 0, ...coverage }, overall_score: 0.6 }
+  });
+  await store({ reason: "newsFailed" });
   assert.equal((await read([NEWS])).check.index, 0);
   assert.equal(started.length, 1);
-  store();
+  await store();
   // Read on another page, with other spaces.
   assert.equal((await read([NEWS.replace(" ", "  ")], { url: "https://example.com/b" })).check.runId, runId);
   assert.deepEqual(reused, [[runId, { url: "https://example.com/b", tabId: 3 }]]);
   const HOUR = 60 * 60 * 1000;
   context.mock.timers.tick(5 * HOUR);
-  store({ publishers: 8 });
+  await store({ publishers: 8 });
   // The page asks again when the result ends to count.
   assert.equal((await read([NEWS])).check.validMs, HOUR);
   assert.equal(started.length, 1);
@@ -140,13 +143,13 @@ test("a result from before a restart of the browser is used again, but none for 
   assert.equal(started.length, 2);
   // Little was found, or many deny it.
   for (const coverage of [{}, { publishers: 5, denyingPublishers: 3 }]) {
-    store(coverage);
+    await store(coverage);
     const before = started.length;
     await read([NEWS]);
     assert.equal(started.length, before);
   }
   context.mock.timers.tick(18 * HOUR);
-  store({ publishers: 5, denyingPublishers: 3 });
+  await store({ publishers: 5, denyingPublishers: 3 });
   await read([NEWS]);
   assert.equal(started.length, 3);
 });

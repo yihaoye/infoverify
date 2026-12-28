@@ -11,7 +11,7 @@ export const OPTIONS_COPY = {
     languageHelp: "For results and for these pages. Headlines stay in their original language.",
     languageAuto: "Same as the browser",
     keep: "Keep my checks on this device",
-    keepHelp: "The newest 200 you started and the newest 200 automatic ones, never uploaded. Turning this off keeps what is already saved; you can delete it under “Your checks”. Checks from incognito windows are not kept.",
+    keepHelp: "The newest 1,000 you started and the newest 1,000 automatic ones, never uploaded. Turning this off keeps what is already saved; you can delete it under “Your checks”. Checks from incognito windows are not kept.",
     models: "Models on this device",
     model: {
       total: (size) => `${size} in use`,
@@ -64,7 +64,7 @@ export const OPTIONS_COPY = {
     languageHelp: "De los resultados y de estas páginas. Los titulares se quedan en su idioma original.",
     languageAuto: "El del navegador",
     keep: "Guardar mis comprobaciones en este dispositivo",
-    keepHelp: "Las 200 últimas que iniciaste y las 200 últimas automáticas; nunca se suben. Si lo desactivas, se conserva lo ya guardado; puedes borrarlo en «Tus comprobaciones». Las de ventanas de incógnito no se guardan.",
+    keepHelp: "Las 1000 últimas que iniciaste y las 1000 últimas automáticas; nunca se suben. Si lo desactivas, se conserva lo ya guardado; puedes borrarlo en «Tus comprobaciones». Las de ventanas de incógnito no se guardan.",
     models: "Modelos en este dispositivo",
     model: {
       total: (size) => `${size} en uso`,
@@ -117,7 +117,7 @@ export const OPTIONS_COPY = {
     languageHelp: "結果とこれらのページの言語です。見出しは元の言語のままです。",
     languageAuto: "ブラウザーと同じ",
     keep: "確認の結果をこの端末に保存する",
-    keepHelp: "自分で行った確認と自動確認を、それぞれ新しいものから 200 件まで保存し、アップロードはしません。オフにしても保存済みのものは残り、「確認の履歴」で削除できます。シークレットウィンドウでの確認は保存しません。",
+    keepHelp: "自分で行った確認と自動確認を、それぞれ新しいものから 1000 件まで保存し、アップロードはしません。オフにしても保存済みのものは残り、「確認の履歴」で削除できます。シークレットウィンドウでの確認は保存しません。",
     models: "この端末のモデル",
     model: {
       total: (size) => `${size} 使用中`,
@@ -170,7 +170,7 @@ export const OPTIONS_COPY = {
     languageHelp: "用于核查结果和这些页面。新闻标题保持原文。",
     languageAuto: "跟随浏览器",
     keep: "在本机保存核查结果",
-    keepHelp: "手动和自动的核查各保留最近 200 条，不会上传。关闭后，已保存的仍会保留，可以在“核查历史”里删除。无痕窗口里的核查不保存。",
+    keepHelp: "手动和自动的核查各保留最近 1000 条，不会上传。关闭后，已保存的仍会保留，可以在“核查历史”里删除。无痕窗口里的核查不保存。",
     models: "本机模型",
     model: {
       total: (size) => `占用 ${size}`,

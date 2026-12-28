@@ -38,7 +38,8 @@ flowchart TB
     jobs -- "读图片" --> workers
   end
 
-  storage[("chrome.storage<br/>设置、历史、进行中的状态")]
+  storage[("chrome.storage<br/>设置、进行中的状态")]
+  database[("IndexedDB<br/>核查历史")]
   cache[("Cache Storage<br/>模型文件、网站评级")]
 
   subgraph net["外部服务"]
@@ -53,7 +54,9 @@ flowchart TB
   ui <-- "消息" --> events
   work <-- "消息" --> jobs
   work <--> storage
+  work <--> database
   ui <--> storage
+  database --> ui
   off <--> cache
   off <--> net
 ```
@@ -190,7 +193,7 @@ stateDiagram-v2
 | 权限 | 用途 |
 |---|---|
 | `contextMenus` | 右键菜单 |
-| `storage` | 设置、历史和进行中的状态 |
+| `storage` | 设置和进行中的状态 |
 | `activeTab`、`scripting` | 右键或点图标后，读取当前网页的网址，画标记和卡片 |
 | `sidePanel` | 点图标后在侧边栏列出本页的核查 |
 | `offscreen` | 在后台执行核查 |
@@ -199,19 +202,20 @@ stateDiagram-v2
 
 ## 3. 数据存储设计
 
-插件没有数据库，没有服务器端的数据，也没有用 IndexedDB。数据放在浏览器提供的几个地方，都是键值形式：
+插件没有服务器端的数据。数据放在浏览器提供的几个地方。历史用 IndexedDB，其他都是键值形式：
 
 | 位置 | 放什么 | 保留多久 |
 |---|---|---|
 | `chrome.storage.sync` | 语言设置 | 一直保留，随 Chrome 账号同步 |
-| `chrome.storage.local` | 其他设置、历史、没查完的核查 | 直到删除、超过上限或卸载插件 |
+| `chrome.storage.local` | 其他设置、没查完的核查 | 直到查完或卸载插件 |
+| IndexedDB | 历史 | 直到删除、超过上限或卸载插件 |
 | `chrome.storage.session` | 进行中的状态、不保存的结果 | 关闭浏览器就清空。Chrome 把它放在内存里，不写入硬盘 |
 | Cache Storage | 模型文件、网站评级列表 | 模型可以在设置里删除；卸载插件时全部清除 |
 | 内存（offscreen document） | 搜索结果、模型输出的缓存 | 搜索结果 15 分钟；offscreen document 空闲 15 分钟后关闭，全部清空 |
 
 ### 3.1 结构图
 
-图里的“表”是同一类键的记录，线表示它们用同一个 `runId`，不是数据库外键。
+图里的“表”是同一类记录，线表示它们用同一个 `runId`，不是数据库外键。
 
 ```mermaid
 erDiagram
@@ -224,7 +228,7 @@ erDiagram
   IMAGE |o--o| CHECK : "确认文字后变成核查"
 
   CHECK {
-    string runId PK "键是 check:runId"
+    string runId PK "session 里的键是 check:runId"
     string state "loading 或 done"
     number startedAt "毫秒时间戳"
     boolean isAuto "是否自动核查"
@@ -296,8 +300,19 @@ erDiagram
 | `keepHistory` | 布尔，`true` | 是否保存历史 |
 | `filterDeleted` | 布尔，`false` | 用户删除了新闻模型，不再自动下载 |
 | `autoSites` | 字符串数组，`[]` | 开了自动核查的网站，例如 `bbc.com`，包含子域名 |
-| `check:<runId>` | 对象 | 查完的核查。手动和自动的各最多 200 条，超过时删最旧的 |
 | `pending:<runId>` | 对象 | 手动核查没查完时的简短记录，重启浏览器后据此继续；查完就删除 |
+
+**IndexedDB**，数据库 `infoverify`，表 `checks`（`src/modules/saved_checks.js`）
+
+| 字段 | 索引 | 说明 |
+|---|---|---|
+| `runId` | 主键 | |
+| `pages` | `page`，每个网址一项 | 读到这段文字的网址，去掉 `#` 后面的部分。查一个网页的核查时不用读全部 |
+| `startedAt` | `time` | 开始核查的时间 |
+| `kind`、`startedAt` | `kindAndTime` | `own`（手动）或 `auto`。各最多 1000 条，超过时删最旧的 |
+| `check` | | 查完的核查 |
+
+不放在 `chrome.storage.local`，因为它最多 10 MB。一条核查平均约 8 KB（9 条真实核查），放到 1304 条就满了，而且找一个网页的核查要读出全部：1000 条约 210 毫秒，IndexedDB 用索引约 1 毫秒（在 Chromium 里测的，2026-12-28）。IndexedDB 不需要新权限。改动后用 `BroadcastChannel` 通知历史页和侧边栏。
 
 **`chrome.storage.session`**
 
@@ -336,18 +351,18 @@ erDiagram
 flowchart LR
   start["开始核查"] --> live[("session<br/>check:")]
   start -- "手动，而且允许保存" --> pending[("local<br/>pending:")]
-  live -- "查完，而且允许保存" --> saved[("local<br/>check:")]
+  live -- "查完，而且允许保存" --> saved[("IndexedDB<br/>checks")]
   live -- "无痕窗口，或关闭了历史" --> stay["留在 session，<br/>关闭浏览器就清空"]
   pending -- "查完" --> gone["删除"]
   pending -- "重启浏览器" --> live
-  saved -- "超过 200 条，或用户删除" --> gone
+  saved -- "超过 1000 条，或用户删除" --> gone
 ```
 
-- **读取**：先看 session，再看 local。重新核查时两边都有，以 session 为准。
+- **读取**：先看 session，再看 IndexedDB。重新核查时两边都有，以 session 为准。
 - **写入**：核查记录由后台脚本写，通过 `src/background/order.js` 一个接一个执行，避免两次更新互相覆盖。设置由设置页、欢迎页或后台脚本直接写。
-- **空间不足**：写入 local 失败时，结果留在 session，卡片仍能显示，关闭浏览器后丢失。
+- **空间不足**：写入 IndexedDB 失败时，结果留在 session，卡片仍能显示，关闭浏览器后丢失。
 - **关闭历史**：只是不再保存新的，已有的记录要在历史页删除。
-- **删除**：同时删除 session 和 local 里的记录，停止还在进行的核查，并去掉已打开网页上的标记。
+- **删除**：同时删除 session、local 和 IndexedDB 里的记录，停止还在进行的核查，并去掉已打开网页上的标记。
 
 ### 3.5 版本升级
 
@@ -355,6 +370,7 @@ flowchart LR
 
 | 函数 | 做什么 |
 |---|---|
+| `moveSavedChecks` | 把 0.3.0 存在 `chrome.storage.local` 的历史搬进 IndexedDB。最先执行，后面几步才找得到 |
 | `removeCloudMode` | 删除云端模式的密钥和设置，把当时的结果改成“可以重新核查” |
 | `giveTextIds` | 把旧的随机编号改成文字的哈希，相同文字只留最新一条 |
 | `removeOldSettings` | 删除不再使用的设置 |

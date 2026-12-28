@@ -1,7 +1,7 @@
 // ---------- History page: every check by page, newest first ----------
 // Checks in progress are listed too. The result itself is the usual card, in a frame.
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
-import { isCheckKey, listChecks } from "../modules/history.js";
+import { listChecks, onChecksChange } from "../modules/history.js";
 import { outcomeOf } from "../modules/outcome.js";
 import { historyEnabled } from "../modules/settings.js";
 import { normalizeHostname, safeHref } from "../modules/utils.js";
@@ -139,7 +139,8 @@ document.title = `${copy.heading} · InfoVerify`;
 for (const id of ["heading", "settings", "empty", "off", "back", "open", "again", "delete", "clear"]) byId(id).textContent = copy[id];
 cardEl.title = copy.details;
 
+onChecksChange(() => void refresh());
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.keepHistory || Object.keys(changes).some(isCheckKey)) void refresh();
+  if (changes.keepHistory) void refresh();
 });
 await refresh();
