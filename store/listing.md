@@ -16,9 +16,9 @@
 ## Description
 
 ```text
-See who else reports a claim before you believe or share it.
+InfoVerify helps you fact-check what you read: see who else reports a claim before you believe or share it.
 
-Select any text on a web page, right-click it and choose "Fact Check the Info". InfoVerify searches Google News and English Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
+Select any text on a web page, right-click it and choose "Check with InfoVerify". InfoVerify searches Google News and English Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
 
 WHAT THE COLOURS MEAN
 • Green: several sources report it and at least one clearly says the same, or Wikipedia clearly says the same.
@@ -67,5 +67,6 @@ Website reliability ratings come from source lists kept by Wikipedia editors (CC
 
 1. 运行 `npm test`。
 2. 确认 `manifest.json` 的 `version` 比商店里的大。商店里是 0.2.8（2026-12-28 查），现在是 0.3.0，可以直接用。
-3. 打包：`git archive --format=zip -o infoverify.zip HEAD:apps/infoverify-chrome-extension`。
-4. 上传后填好本页和 [privacy.md](privacy.md) 的内容，再提交审核。
+3. 这一版如果改变了保存或发送的数据，把 `background.js` 的 `DATA_USE_CHANGED_IN` 改成这一版的版本号，并检查欢迎页写清楚了。
+4. 打包：`git archive --format=zip -o infoverify.zip HEAD:apps/infoverify-chrome-extension`。
+5. 上传后填好本页和 [privacy.md](privacy.md) 的内容，再提交审核。

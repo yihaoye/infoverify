@@ -4,7 +4,7 @@ Last updated: 2026-12-28
 
 InfoVerify is a Chrome extension that analyzes text you explicitly select. If you turn it on, it also analyzes what you read on websites you choose.
 
-By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the **Fact Check the Info** context-menu action.
+By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the **Check with InfoVerify** context-menu action.
 
 ### Automatic checks (off by default)
 
@@ -19,7 +19,7 @@ The extension marks the selected text on the page with a colour, and shows the r
 
 ### Text in images (only when you ask)
 
-When you right-click an image and choose **Fact Check the Text in This Image**, the extension reads the text in that image on your device. The image is not uploaded or stored. The page may load the image once more from the website it came from. If that website does not allow this, the extension takes a picture of the visible part of the page at that moment, cuts the image out of it, and discards the rest. You see the text and can change it before anything is searched for; after that it is treated like text you selected. Automatic checks never read images.
+When you right-click an image and choose **Check Image Text with InfoVerify**, the extension reads the text in that image on your device. The image is not uploaded or stored. The page may load the image once more from the website it came from. If that website does not allow this, the extension takes a picture of the visible part of the page at that moment, cuts the image out of it, and discards the rest. You see the text and can change it before anything is searched for; after that it is treated like text you selected. Automatic checks never read images.
 
 ## Data we process
 
