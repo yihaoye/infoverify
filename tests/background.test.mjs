@@ -136,6 +136,45 @@ test("a text on the welcome page is marked there, and the page does not count as
   assert.deepEqual(input, { selectionText: "A text", url: "", title: "" });
 });
 
+test("the icon opens the side panel of its tab, or the history page where there is none", async () => {
+  const { chrome } = await startBackground({});
+  const calls = [];
+  chrome.tabs.create = async ({ url }) => calls.push(url);
+  chrome.runtime.sendMessage = async ({ type, tabId }) => calls.push([type, tabId]);
+  let hasPanel = true;
+  chrome.sidePanel = {
+    setOptions: async ({ tabId, path }) => calls.push([tabId, path]),
+    open: ({ tabId }) => {
+      calls.push(["open", tabId]);
+      return hasPanel ? Promise.resolve() : Promise.reject(new Error());
+    }
+  };
+  chrome.action.onClicked.emit({ id: 7 });
+  // Chrome refuses it once anything was awaited.
+  assert.deepEqual(calls, [[7, "src/panel/panel.html?tab=7"], ["open", 7]]);
+  await settle();
+  assert.deepEqual(calls.at(-1), ["ICON_CLICKED", 7]);
+  hasPanel = false;
+  chrome.action.onClicked.emit({ id: 8 });
+  await settle();
+  assert.equal(calls.at(-1), "src/history/history.html");
+});
+
+test("the side panel lists all checks of its page and no others", async () => {
+  const url = "https://a.example/1";
+  const on = (runId, page, more) => check(runId, { input: { selectionText: runId, url: page, title: "" }, ...more });
+  await startBackground({
+    local: { "check:a": on("a", `${url}#part`), "check:b": on("b", "https://b.example/", { pages: [url], startedAt: 2 }), "check:c": on("c", "https://a.example/2"), "check:d": on("d", "") },
+    session: { "check:e": on("e", url, { isPrivate: true }) },
+    running: ["e"]
+  });
+  const { listChecksOn } = await import("../apps/infoverify-chrome-extension/src/modules/history.js");
+  const idsOn = async (page, incognito = false) => (await listChecksOn({ url: page, incognito })).map(({ runId }) => runId);
+  assert.deepEqual(await idsOn(url), ["b", "a"]);
+  assert.deepEqual(await idsOn(url, true), ["e"]);
+  assert.deepEqual(await idsOn("chrome-extension://id/src/welcome/welcome.html"), ["d"]);
+});
+
 const image = (runId, more = {}) => ({ runId, state: "ready", text: "Read text", input: { url: "https://example.com/", title: "" }, startedAt: 1, ...more });
 const card = { tab: { id: 7 }, url: "https://example.com/" };
 

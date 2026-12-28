@@ -238,7 +238,8 @@
     mark.isHidden = isHidden;
     mark.state = state;
     mark.excerpts = excerpts;
-    mark.expiresAt = expiresAt;
+    // One that the user asked for stays, however old it is.
+    mark.expiresAt = mark.isAsked ? Infinity : expiresAt;
     mark.parts = findParts(mark);
     mark.badge.className = state;
     mark.badge.textContent = badge;
@@ -266,10 +267,23 @@
 
   // After a reload: `list` has the earlier checks of this page, the newest first.
   function restore(list) {
-    for (const { runId, text, isAuto, view } of list) {
-      if (!marks.has(runId) && text.trim()) addMark(runId, { range: null, stored: text, searchAt: 0, isAuto }, view);
+    for (const { runId, text, isAuto, isAsked, view } of list) {
+      if (!marks.has(runId) && text.trim()) addMark(runId, { range: null, stored: text, searchAt: 0, isAuto, isAsked }, view);
     }
     check();
+  }
+
+  // Goes to the text of a check from the side panel. Returns whether it is on the page.
+  function show(stored) {
+    const { runId } = stored;
+    if (marks.has(runId)) marks.get(runId).searchAt = 0;
+    restore([{ ...stored, isAsked: true }]);
+    const mark = marks.get(runId);
+    if (!mark?.range) return false;
+    // At once: the card is placed next to where the text is now.
+    mark.range.startContainer.parentElement.scrollIntoView({ block: "center", behavior: "instant" });
+    openCard(runId);
+    return true;
   }
 
   // For the paragraph `range` of an automatic check. It leaves the
@@ -310,9 +324,10 @@
   }
 
   // ---------- Events ----------
-  function onMessage(message) {
+  function onMessage(message, sender, respond) {
     if (message?.type === "CARD_VIEW") update(message.runId, message.mark);
     if (message?.type === "CHECKS_GONE") message.runIds.forEach(remove);
+    if (message?.type === "SHOW_CHECK") respond(show(message.mark));
   }
 
   const CONTROLS = "a, button, input, textarea, select, summary, label, [role=button], [contenteditable]";

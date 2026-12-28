@@ -189,7 +189,7 @@ function describeResult(result, copy, filterState) {
   };
 }
 
-const toPoints = (score) => Math.round(score * 100);
+export const toPoints = (score) => Math.round(score * 100);
 
 // "generally reliable", or both when two communities disagree.
 const describeRatings = (ratings, copy) => [...new Set(ratings.map(({ level }) => copy.sources.levels[level]))].join(" / ");

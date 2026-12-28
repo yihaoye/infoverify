@@ -21,7 +21,7 @@ flowchart TB
   end
 
   subgraph own["插件自己的页面"]
-    ui["历史页 · 设置页 · 欢迎页<br/>src/history/ · src/options/ · src/welcome/"]
+    ui["侧边栏 · 历史页 · 设置页 · 欢迎页<br/>src/panel/ · src/history/ · src/options/ · src/welcome/"]
   end
 
   subgraph bg["后台脚本（service worker）"]
@@ -66,7 +66,7 @@ flowchart TB
 | offscreen document | 排队执行核查，下载模型，读图片 | 核查和下载的时间比后台脚本能存活的时间长；解析 RSS 需要 `DOMParser`，后台脚本里没有 |
 | Web Worker | 运行 ONNX 模型 | 计算量大，不能卡住排队和消息。每个模型一个，图片识别的两个模型共用一个 |
 | 网页里的脚本 | 画标记和卡片，记录阅读时间 | 只负责显示，不做判断。卡片放在封闭的 shadow root 里，网页读不到结果 |
-| 插件页面 | 历史、设置、欢迎 | 直接读存储来显示；启动或删除核查仍然通过后台脚本 |
+| 插件页面 | 侧边栏、历史、设置、欢迎 | 直接读存储来显示；启动或删除核查仍然通过后台脚本 |
 
 offscreen document 里只能用 `chrome.runtime`，不能用 `chrome.storage`。所以设置随任务一起发过去（`getCheckSettings`），进度和结果用消息发回来，由后台脚本保存。
 
@@ -191,7 +191,8 @@ stateDiagram-v2
 |---|---|
 | `contextMenus` | 右键菜单 |
 | `storage` | 设置、历史和进行中的状态 |
-| `activeTab`、`scripting` | 右键后在当前网页画标记和卡片 |
+| `activeTab`、`scripting` | 右键或点图标后，读取当前网页的网址，画标记和卡片 |
+| `sidePanel` | 点图标后在侧边栏列出本页的核查 |
 | `offscreen` | 在后台执行核查 |
 | `https://news.google.com/*` | 读取搜索结果 |
 | 可选：`*://*/*` | 自动核查。用户添加一个网站时，只申请那一个网站 |

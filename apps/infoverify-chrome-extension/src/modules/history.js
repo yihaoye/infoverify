@@ -36,6 +36,13 @@ export function isOnPage({ input, pages = [] }, url) {
   return [input.url, ...pages].some((page) => withoutHash(page) === withoutHash(url));
 }
 
+// The checks of the page that a tab shows, the newest first. Those made on the welcome page
+// have no address.
+export async function listChecksOn({ url, incognito }) {
+  const page = url.startsWith(chrome.runtime.getURL("")) ? "" : url;
+  return (await listChecks()).filter((check) => isOnPage(check, page) && Boolean(check.isPrivate) === incognito);
+}
+
 // The check of a text that was read again, perhaps on another page.
 export async function noteReadAgain(runId, { url, tabId = null, isAuto }) {
   const key = keyOf(runId);
