@@ -4,7 +4,6 @@
 import { readFile } from "node:fs/promises";
 import { confirmedDetails } from "../../apps/infoverify-chrome-extension/src/modules/confirmation.js";
 import { findDetails } from "../../apps/infoverify-chrome-extension/src/modules/details.js";
-import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/denial.js";
 import { stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
 
 // "$5 trillion" becomes "$8.5 trillion"; years stay.
@@ -14,7 +13,7 @@ const list = (confirmed) => confirmed.map(({ detail, publishers }) => `${detail}
 
 const rows = [];
 for (const { set, claim, items } of JSON.parse(await readFile(new URL(process.argv[2] || "claims.json", import.meta.url)))) {
-  const marked = markDenials({ original: claim, english: "" }, items.map((item) => ({ ...item, stance: "related" })));
+  const marked = items.map((item) => ({ stance: "related", ...item }));
   const { corroborating, contradict } = stanceStats(marked);
   const confirm = (text) => list(confirmedDetails([findDetails(text)], corroborating, ""));
   const [confirmed, altered] = [confirm(claim), confirm(alter(claim))];

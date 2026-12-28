@@ -235,25 +235,29 @@
     "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
     "domain": "auto.news18a.com",
     "retrieved_at": "Mon, 16 Nov 2026 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "理想汽车法务部声明网传动力电池召回及4000元赔偿信息均属虚构",
     "domain": "auto.news18a.com",
     "retrieved_at": "Tue, 17 Nov 2026 01:47:25 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
     "domain": "chejiahao.m.autohome.com.cn",
     "retrieved_at": "Tue, 22 Dec 2026 11:33:45 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "理想辟谣电池召回及 4000 元赔偿",
     "domain": "auto.ifeng.com",
     "retrieved_at": "Tue, 17 Nov 2026 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },
@@ -265,13 +269,15 @@
     "title": "No, there isn’t evidence that Pfizer’s vaccine causes infertility. (Published 2020)",
     "domain": "nytimes.com",
     "retrieved_at": "Thu, 28 Jan 2021 08:00:00 GMT",
-    "source_credibility": 0.22
+    "source_credibility": 0.22,
+    "stance": "contradict"
    },
    {
     "title": "The Infodemic: Claim that Pfizer Vaccine Causes Infertility Is False - VOA - Voice of America English News",
     "domain": "voanews.com",
     "retrieved_at": "Thu, 10 Dec 2020 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },
@@ -301,13 +307,15 @@
     "title": "5G cell towers torched in U.K. amid bogus coronavirus theories",
     "domain": "nbcnews.com",
     "retrieved_at": "Mon, 06 Apr 2020 07:00:00 GMT",
-    "source_credibility": 0.22
+    "source_credibility": 0.22,
+    "stance": "contradict"
    },
    {
     "title": "Conspiracy theorists burn 5G towers claiming link to virus",
     "domain": "pbs.org",
     "retrieved_at": "Tue, 21 Apr 2020 07:00:00 GMT",
-    "source_credibility": 0.22
+    "source_credibility": 0.22,
+    "stance": "contradict"
    }
   ]
  },
@@ -337,7 +345,8 @@
     "title": "饮用高度酒能抵抗新型冠状病毒？这些是假的，转发辟谣！",
     "domain": "society.people.com.cn",
     "retrieved_at": "Thu, 23 Jan 2020 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },
@@ -349,13 +358,15 @@
     "title": "Coronavirus: Bill Gates ‘microchip’ conspiracy theory and other vaccine claims fact-checked",
     "domain": "bbc.com",
     "retrieved_at": "Fri, 29 May 2020 07:00:00 GMT",
-    "source_credibility": 0.3
+    "source_credibility": 0.3,
+    "stance": "contradict"
    },
    {
     "title": "20% of Americans believe the conspiracy theory that microchips are inside the COVID-19 vaccines, says YouGov study",
     "domain": "businessinsider.com",
     "retrieved_at": "Sun, 18 Jul 2021 07:00:00 GMT",
-    "source_credibility": 0.22
+    "source_credibility": 0.22,
+    "stance": "contradict"
    }
   ]
  },
@@ -714,7 +725,8 @@
     "title": "FACT CHECK: NASA Confirms 15 Days of Darkness?",
     "domain": "snopes.com",
     "retrieved_at": "Wed, 22 Jul 2015 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "No, there will not be 15 days of darkness in November",
@@ -726,7 +738,8 @@
     "title": "Don’t believe this insane ’15 days of darkness’ rumor that NASA has already debunked",
     "domain": "yahoo.com",
     "retrieved_at": "Thu, 24 Aug 2017 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },
@@ -738,19 +751,22 @@
     "title": "Facebook post claiming lemons treat cancer better than chemotherapy is false",
     "domain": "fullfact.org",
     "retrieved_at": "Thu, 15 Dec 2022 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "Fact Check: ‘Lemons are 10000 times stronger than chemotherapy’ is a fake claim",
     "domain": "vishvasnews.com",
     "retrieved_at": "Mon, 15 Jul 2019 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "Fact-Check: Can Lemons Cure Or Reverse Cancer? Here's What Studies Show",
     "domain": "thequint.com",
     "retrieved_at": "Tue, 11 Nov 2025 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "No, lemon peel is not 10,000 times stronger than chemo and can’t kill cancer cells, among other things",
@@ -780,7 +796,8 @@
     "title": "Fact Check: COVID-19 vaccines do not contain graphene oxide",
     "domain": "reuters.com",
     "retrieved_at": "Fri, 23 Jul 2021 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "Pfizer vaccine does not contain graphene oxide",
@@ -792,7 +809,8 @@
     "title": "Pfizer documents misrepresented to spread the false claim that the Pfizer mRNA COVID-19 vaccine contains graphene oxide",
     "domain": "science.feedback.org",
     "retrieved_at": "Wed, 02 Aug 2023 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "No, the mRNA Vaccines Do Not Contain Graphene Oxide",
@@ -810,7 +828,8 @@
     "title": "[Fact-Check] Do mRNA Vaccines Contain Graphene Oxide?",
     "domain": "dongascience.com",
     "retrieved_at": "Tue, 07 Sep 2021 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },
@@ -822,7 +841,8 @@
     "title": "Fact Check: Fact And Fiction About Microsoft Patent Application 'WO2020060606 - CRYPTOCURRENCY SYSTEM USING BODY ACTIVITY DATA'",
     "domain": "leadstories.com",
     "retrieved_at": "Thu, 23 Apr 2020 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "Microsoft, Bill Gates, Patent 666, & Microchipping Humans Explained",
@@ -1096,7 +1116,8 @@
     "title": "Facebook post claiming lemons treat cancer better than chemotherapy is false",
     "domain": "fullfact.org",
     "retrieved_at": "Thu, 15 Dec 2022 08:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "Drinking hot lemon water doesn't kill cancer cells",
@@ -1119,7 +1140,8 @@
     "title": "Coronavirus: Bill Gates ‘microchip’ conspiracy theory and other vaccine claims fact-checked",
     "domain": "bbc.com",
     "retrieved_at": "Fri, 29 May 2020 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    },
    {
     "title": "“My Friend Thinks Bill Gates Will Microchip Humanity”. Now what?",
@@ -1131,7 +1153,8 @@
     "title": "Fact check: Bill Gates is not planning to microchip the world through a COVID-19 vaccine",
     "domain": "usatoday.com",
     "retrieved_at": "Fri, 12 Jun 2020 07:00:00 GMT",
-    "source_credibility": null
+    "source_credibility": null,
+    "stance": "contradict"
    }
   ]
  },

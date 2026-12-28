@@ -1,10 +1,9 @@
 // ---------- A check: find news about the claim, on this device ----------
 import { reportError } from "./logging.js";
-import { prepareEnglishAnalysisInput } from "./language.js";
+import { mayBeEnglish, prepareEnglishAnalysisInput } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { markDenials } from "./denial.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { englishHeadlineOf } from "./keywords.js";
@@ -143,7 +142,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     : null;
   choosing?.catch(() => {});
   // Text that could not be translated stays as it is.
-  const isEnglish = english !== original || !language || /^(?:en|unknown)/.test(language);
+  const isEnglish = english !== original || mayBeEnglish(original, language);
   const lookUp = (chosen) => {
     const text = settings.useWikipedia && isEnglish && !found.opinion ? claimToLookUp(english, found.english, chosen) : "";
     const looking = text ? findInWikipedia(text, signal) : Promise.resolve(null);
@@ -156,7 +155,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   let news = await searchGoogleNews(preparedInput, found, signal, settings);
 
   onUpdate({ stage: "filtering" });
-  let claim = claimFromFacts(original, english, found);
+  let claim = { ...claimFromFacts(original, english, found), untranslated: !isEnglish };
   let statement = null;
   let parts = checkedParts(original, claim);
   let filtered = null;
@@ -186,7 +185,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
   const articles = await labelArticles(claim, filtered, signal, onUpdate);
-  const { page, items: related } = await rateSources(rate, input.url, markDenials({ original, english }, articles.related));
+  const { page, items: related } = await rateSources(rate, input.url, articles.related);
   // Only related articles count towards the scores.
   const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });
   // Unfiltered articles may be about something else, and one publisher says too

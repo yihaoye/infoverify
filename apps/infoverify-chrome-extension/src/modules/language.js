@@ -110,6 +110,15 @@ export async function translateText(value, sourceLanguage, targetLanguage) {
   }
 }
 
+// null when Chrome cannot translate it.
+export async function translateToEnglish(text, language) {
+  const english = await translateText(text, language, "en");
+  return english === text ? null : english;
+}
+
+// Short texts have no detected language, but their script may tell.
+export const mayBeEnglish = (text, language) => /^(?:en|unknown)/.test(language || "unknown") && detectByScript(text).language === "unknown";
+
 // "available", "downloadable", "downloading" or "unavailable". Chrome only starts a
 // download after a click on an extension page: see downloadTranslation.
 export async function translationAvailability(language) {

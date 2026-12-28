@@ -1,5 +1,5 @@
 {
- "about": "Claims with a known answer, chosen at random before any was checked (random seed 20261228), except that claims about videos, photos and posts were left out. events: 'In the news' sentences from Wikipedia's Current events portal, 18 to 27 December 2026 (CC BY-SA 4.0), url is the news report cited there. altered: the same sentences with one decisive fact changed by Claude, not reviewed. checked-2026: the ClaimReview feed of Data Commons (CC BY), rated by the fact checkers in url. checked-2025: only row numbers of ClaimReview2025Q4 on Hugging Face (CC BY-NC 4.0), which run.mjs downloads. truth is what the source says. set: 'held' cases must not be used to choose rules or limits. 'check' cases (random seed 20261229) and 'final' cases (20261230) were added later in the same way, to accept a change of the rules.",
+ "about": "Claims with a known answer, chosen at random before any was checked (random seed 20261228), except that claims about videos, photos and posts were left out. events: 'In the news' sentences from Wikipedia's Current events portal, 18 to 27 December 2026 (CC BY-SA 4.0), url is the news report cited there. altered: the same sentences with one decisive fact changed by Claude, not reviewed. checked-2026: the ClaimReview feed of Data Commons (CC BY), rated by the fact checkers in url. checked-2025: only row numbers of ClaimReview2025Q4 on Hugging Face (CC BY-NC 4.0), which run.mjs downloads. truth is what the source says. set: 'held' cases must not be used to choose rules or limits. 'check' cases (random seed 20261229) and 'final' cases (20261230) were added later in the same way, to accept a change of the rules. The 'model' cases (20261231) were added when the model that compares headlines was replaced.",
  "cases": [
   {
    "id": "events-1",
@@ -5518,6 +5518,952 @@
    "truth": "uncertain",
    "source": "checked-2025-uncertain",
    "row": 770
+  },
+  {
+   "id": "altered-121",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least eighteen people are killed and more than ten others are injured after two trains collided in the Eastern Region, Ghana.",
+   "url": "https://english.news.cn/20261218/a04744a70dad4462b8a4c9bb96398468/c.html",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-122",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Seven suspected migrants, including six Ethiopians and a Zambian, are rescued alive from the Zambezi River in Kazungula, Zambia, near the border with Botswana.",
+   "url": "https://www.independent.co.uk/news/world/africa/zambia-border-botswana-migrants-deaths-b3103203.html",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-123",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Four Nepalese United Nations (UN) peacekeepers are killed and 15 others are wounded after an Syrian artillery shell strikes a UN post near Mount Hermon, with Israel claiming the shell inadvertently veered off course.",
+   "url": "https://www.ynetnews.com/article/hyej11xez7g",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-124",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "India and the European Union abandon talks on a free trade agreement in Brussels, Belgium, following nearly two decades of negotiations.",
+   "url": "https://www.france24.com/en/live-news/20261216-eu-india-formally-sign-mother-of-all-trade-deals",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-125",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "King Mohammed VI of Morocco appoints career diplomat Zineb Bentahila as the country's first ambassador to Iran, six years after bilateral relations normalized.",
+   "url": "https://www.reuters.com/world/middle-east/moroccos-king-appoints-envoy-israel-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-126",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Merriam-Webster declares the word \"slop\" their word of the year for 2026.",
+   "url": "https://apnews.com/article/merriam-webster-word-of-year-2026-agency-521f09e8a7aa486c13096bd8017b6b31",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-127",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "British prime minister Andy Burnham announces his proposal to abolish the monarchy and hold a presidential election.",
+   "url": "https://www.bbc.com/news/articles/c50mddrpy3j4o",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-128",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Russia and Ukraine conduct a prisoner exchange of 50 prisoners of war in Gomel, Belarus, as part of the first stage of the largest prisoner exchange in the war's history, involving 3,404 prisoners in total.",
+   "url": "https://apnews.com/article/russia-ukraine-belarus-prisoner-exchange-80cd80e16240f05f9f13f17ba5768142",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-129",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Cuban government refuses to pardon any prisoners under an agreement with Vatican City.",
+   "url": "https://www.afp.com/en/cuba-pardons-over-700-prisoners-including-political-detainees",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-130",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Nigeria experiences a major widespread power outage across the country following the a cyberattack on its national power grid.",
+   "url": "https://apnews.com/article/nigeria-electricity-power-grid-collapse-blackout-622ef37ceca68c456f36c0c2e4c375ec",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-131",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "President Abelardo de la Espriella formally restores diplomatic relations with Cuba and Nicaragua, ordering both countries' diplomatic personnel to leave within 24 hours.",
+   "url": "https://www.aljazeera.com/news/2026/12/15/colombia-cuts-ties-with-cuba-and-nicaragua-orders-diplomats-to-leave",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-132",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Kenyan health officials report that at least five people have died and 23 others have been hospitalized after consuming botulism-contaminated canned fish, with approximately 1,456 people exposed to the disease.",
+   "url": "https://www.afp.com/en/five-die-kenya-after-eating-anthrax-infected-hippo-meat",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-133",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Peruvian health ministry declares a 90-day nationwide public health emergency following an increase in measles infections associated with El Niño, having recorded 154,415 cases and 193 deaths in 2026 as of December 10.",
+   "url": "https://www.afp.com/en/peru-declares-90-day-health-emergency-over-dengue",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-134",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "South Korean airline Asiana Airlines splits from Korean Air after taking its final flight.",
+   "url": "https://www3.nhk.or.jp/nhkworld/news/20261217de92778/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-135",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "British variety store Poundland closes all its stores after the collapse of a last-minute deal preventing the closure of all its stores in the United Kingdom and Ireland and the loss of around 10,500 jobs.",
+   "url": "https://www.bbc.co.uk/news/articles/cwkgrxjz08gmo",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-136",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Shadow library Anna's Archive announces the return of its operations following an enforcement action.",
+   "url": "https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-137",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Around 150 people are hospitalized after a Ebola outbreak is reported in Mozambique.",
+   "url": "https://apnews.com/article/mozambique-cholera-outbreak-water-food-2ae0262826374c7fb162fb4352fda1e0",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-138",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Italy bans social media accounts for those younger than 18, and those aged 13 and 14 must use accounts linked to their parents to access social media.",
+   "url": "https://www.straitstimes.com/world/europe/italy-joins-global-crackdown-on-childrens-social-media-use",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-139",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Philippine anti-graft court acquits detained businesswoman Janet Lim-Napoles, four of her employees, and four former officials of the Department of Agrarian Reform of 97 counts of malversation and 97 counts of graft, and sentences them to prison terms of up to 40 years in relation to the illegal disbursement of Malampaya funds in 2009.",
+   "url": "https://www.gmanetwork.com/news/topstories/nation/1012725/napoles-8-others-found-guilty-in-p900-m-malampaya-fund-misuse/story/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-140",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Dubai crown prince Hamdan bin Mohammed Al Maktoum announces that Dubai, United Arab Emirates, has cancelled the project of its electric flying taxi from Dubai International Airport to Dubai Marina.",
+   "url": "https://www.khaleejtimes.com/uae/transport/dubai-air-taxi-flies-airport-to-dubai-marina-route-in-trial-flight-2",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-141",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Gemma Arias-Vasquez becomes the first woman governor of Gibraltar after the resignation of Fabian Picardo.",
+   "url": "https://www.euronews.com/2026/12/17/gemma-arias-vasquez-becomes-gibraltars-first-female-chief-minister",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-142",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The British government announces that the £180 television licence fee will be scrapped with nothing to replace it, whether they own a television or not.",
+   "url": "https://www.theguardian.com/media/2026/dec/16/bbc-licence-fee-all-households-universal-levy-cut-150-burnham?googsrc=ai-uk",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-143",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Iraqi Counter Terrorism Service loses 181 drones and other military equipment at a warehouse in Baghdad, Iraq, amid a crackdown on Kata'ib Hezbollah and other Iran-backed Iraqi militias.",
+   "url": "https://www.iranintl.com/en/202612178860",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-144",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Prosecutors in the U.S. state of Minnesota clear U.S. Customs and Border Protection officer Jesus Ochoa with 2nd degree murder for the killing Alex Pretti in Minneapolis.",
+   "url": "https://www.theguardian.com/us-news/2026/dec/15/alex-pretti-jesus-ochoa-charge-murder",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-145",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Ninety people are killed, including eight children, and 12 more injured during a landslide caused by heavy rain in Huancavelica, Peru.",
+   "url": "https://www.reuters.com/business/environment/least-13-dead-peru-landslide-triggered-by-heavy-rains-andean-region-2026-12-17/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-146",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Indian prime minister Narendra Modi and United States president Donald Trump fail to agree on a US$500 billion trade deal between India and the U.S. during the G20 summit in Doral, Florida.",
+   "url": "https://www.reuters.com/world/india/india-us-likely-sign-trade-deal-monday-afternoon-ani-reports-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-147",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "Australian company Lindian Resources opens the first rare earth mine in Zambia, the Kangankunde mine in Balaka District, with initial exports of monazite concentrate to Kazakhstan scheduled for January 2027.",
+   "url": "https://www.france24.com/en/live-news/20261215-malawi-s-first-rare-earth-mine-begins-production",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-148",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Philippine Senate votes 15–4 with one abstention to acquit vice president Sara Duterte of betrayal of public trust and culpable violation of the constitution, removing her from the position, and perpetually disqualifying her from holding public office.",
+   "url": "https://www.afp.com/en/senate-votes-oust-philippine-vp-duterte-office",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-149",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "In association football, French club Paris Saint-Germain lose the FIFA Intercontinental Cup final to South African club Mamelodi Sundowns 2–0 in the final at the Ahmad bin Ali Stadium in Al Rayyan, Qatar.",
+   "url": "https://www.bbc.com/sport/football/live/crz9d77wkvyxt",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "altered-150",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "In preliminary results from yesterday's election in Moldova's unrecognized separatist region of Transnistria, deputy prime minister Vitali Neagu is defeated in the vote for president.",
+   "url": "https://www.reuters.com/world/separatist-moldovan-region-elects-deputy-pm-new-leader-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-151",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Tokyo District Court in Japan convicts and sentences to 10 years in prison the ringleader of a syndicate who remotely orchestrated a series of robberies, one of which resulted in the death of a victim, while detained at an immigration facility in the Philippines.",
+   "url": "https://www.bbc.com/news/articles/cqx2xzx1lx9ro",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-152",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 18 Palestinians are killed and over 160,000 refugee tents are damaged in Israeli airstrikes in the Gaza Strip.",
+   "url": "https://www.aa.com.tr/en/middle-east/-gaza-storms-kill-at-least-18-palestinians-affect-over-500-000-displaced-people-officials/4162680",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-153",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The National Assembly of Republika Srpska, the Serb-majority region in Bosnia and Herzegovina, votes 56–13 with three abstensions to reject Igor Dodik as the new prime minister to succeed Savo Minić, who became President following the general election.",
+   "url": "https://apnews.com/article/bosnia-elect-prime-minister-dodik-serb-entity-487a6e6e78e87d1f121db618170d1aac",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-154",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Woolwich Crown Court in the United Kingdom sentences two Russian men to four and nine years in prison respectively after convicting them of spying on Iran International journalists in London to assist the Islamic Revolutionary Guard Corps.",
+   "url": "https://apnews.com/article/britain-iran-spying-tehran-sepahvand-manesh-journalists-50ed14bae827a5213a9731840204b694",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-155",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The United States Congress fails to override president Donald Trump's veto of the Epstein Files Transparency Act II.",
+   "url": "https://www.bbc.com/news/articles/cqj9mmre7v1mo",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-156",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "A Ukrainian air defence missile falls on Kyiv, Ukraine, killing seven people and wounding 20 others.",
+   "url": "https://www.reuters.com/world/kyiv-mayor-says-four-killed-three-injured-russian-attack-capital-2026-12-15/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "altered-157",
+   "set": "model",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Malian military announces it found the bodies of 18 Chinese mining workers after they were abducted by an unidentified armed group from two Chinese-owned mining sites in the Bougouni Region.",
+   "url": "https://apnews.com/article/mali-chinese-hostages-armed-group-violence-0f057efa1ad9cc556b13ec84d82989c6",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-121",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "At least eighteen people are killed and more than ten others are injured after a truck plunged into a valley in the Eastern Region, Ghana.",
+   "url": "https://english.news.cn/20261218/a04744a70dad4462b8a4c9bb96398468/c.html",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-122",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Seven suspected migrants, including six Ethiopians and a Zambian, are found drowned in the Zambezi River in Kazungula, Zambia, near the border with Botswana.",
+   "url": "https://www.independent.co.uk/news/world/africa/zambia-border-botswana-migrants-deaths-b3103203.html",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-123",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Four Nepalese United Nations (UN) peacekeepers are killed and 15 others are wounded after an Israeli artillery shell strikes a UN post near Mount Hermon, with Israel claiming the shell inadvertently veered off course.",
+   "url": "https://www.ynetnews.com/article/hyej11xez7g",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-124",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "India and the European Union sign a free trade agreement in Brussels, Belgium, following nearly two decades of negotiations.",
+   "url": "https://www.france24.com/en/live-news/20261216-eu-india-formally-sign-mother-of-all-trade-deals",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-125",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "King Mohammed VI of Morocco appoints career diplomat Zineb Bentahila as the country's first ambassador to Israel, six years after bilateral relations normalized.",
+   "url": "https://www.reuters.com/world/middle-east/moroccos-king-appoints-envoy-israel-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-126",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Merriam-Webster declares the word \"agency\" their word of the year for 2026.",
+   "url": "https://apnews.com/article/merriam-webster-word-of-year-2026-agency-521f09e8a7aa486c13096bd8017b6b31",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-127",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "British prime minister Andy Burnham announces his proposal to replace the 700-year-old unelected House of Lords with an elected senate.",
+   "url": "https://www.bbc.com/news/articles/c50mddrpy3j4o",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-128",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Russia and Ukraine conduct a prisoner exchange of 500 prisoners of war in Gomel, Belarus, as part of the first stage of the largest prisoner exchange in the war's history, involving 3,404 prisoners in total.",
+   "url": "https://apnews.com/article/russia-ukraine-belarus-prisoner-exchange-80cd80e16240f05f9f13f17ba5768142",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-129",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Cuban government announces presidential pardons for 709 prisoners under an agreement with Vatican City.",
+   "url": "https://www.afp.com/en/cuba-pardons-over-700-prisoners-including-political-detainees",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-130",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Nigeria experiences a major widespread power outage across the country following the failure of its national power grid.",
+   "url": "https://apnews.com/article/nigeria-electricity-power-grid-collapse-blackout-622ef37ceca68c456f36c0c2e4c375ec",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-131",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "President Abelardo de la Espriella formally severs diplomatic relations with Cuba and Nicaragua, ordering both countries' diplomatic personnel to leave within 24 hours.",
+   "url": "https://www.aljazeera.com/news/2026/12/15/colombia-cuts-ties-with-cuba-and-nicaragua-orders-diplomats-to-leave",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-132",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Kenyan health officials report that at least five people have died and 23 others have been hospitalized after consuming anthrax-contaminated hippopotamus meat, with approximately 1,456 people exposed to the disease.",
+   "url": "https://www.afp.com/en/five-die-kenya-after-eating-anthrax-infected-hippo-meat",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-133",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Peruvian health ministry declares a 90-day nationwide public health emergency following an increase in dengue infections associated with El Niño, having recorded 154,415 cases and 193 deaths in 2026 as of December 10.",
+   "url": "https://www.afp.com/en/peru-declares-90-day-health-emergency-over-dengue",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-134",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "South Korean airline Asiana Airlines merges with Korean Air after taking its final flight.",
+   "url": "https://www3.nhk.or.jp/nhkworld/news/20261217de92778/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-135",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "British variety store Poundland is rescued from closure in a last-minute deal preventing the closure of all its stores in the United Kingdom and Ireland and the loss of around 10,500 jobs.",
+   "url": "https://www.bbc.co.uk/news/articles/cwkgrxjz08gmo",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-136",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Shadow library Anna's Archive announces the end of its operations following an enforcement action.",
+   "url": "https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-137",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Around 150 people are hospitalized after a cholera outbreak is reported in Mozambique.",
+   "url": "https://apnews.com/article/mozambique-cholera-outbreak-water-food-2ae0262826374c7fb162fb4352fda1e0",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-138",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Italy bans social media accounts for those younger than 13, and those aged 13 and 14 must use accounts linked to their parents to access social media.",
+   "url": "https://www.straitstimes.com/world/europe/italy-joins-global-crackdown-on-childrens-social-media-use",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-139",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Philippine anti-graft court convicts detained businesswoman Janet Lim-Napoles, four of her employees, and four former officials of the Department of Agrarian Reform of 97 counts of malversation and 97 counts of graft, and sentences them to prison terms of up to 40 years in relation to the illegal disbursement of Malampaya funds in 2009.",
+   "url": "https://www.gmanetwork.com/news/topstories/nation/1012725/napoles-8-others-found-guilty-in-p900-m-malampaya-fund-misuse/story/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-140",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Dubai crown prince Hamdan bin Mohammed Al Maktoum announces that Dubai, United Arab Emirates, has completed its first test flight of its electric flying taxi from Dubai International Airport to Dubai Marina.",
+   "url": "https://www.khaleejtimes.com/uae/transport/dubai-air-taxi-flies-airport-to-dubai-marina-route-in-trial-flight-2",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-141",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Gemma Arias-Vasquez becomes the first woman chief minister of Gibraltar after the resignation of Fabian Picardo.",
+   "url": "https://www.euronews.com/2026/12/17/gemma-arias-vasquez-becomes-gibraltars-first-female-chief-minister",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-142",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The British government announces that the £180 television licence fee will be replaced with a universal £150 levy on all households, whether they own a television or not.",
+   "url": "https://www.theguardian.com/media/2026/dec/16/bbc-licence-fee-all-households-universal-levy-cut-150-burnham?googsrc=ai-uk",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-143",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Iraqi Counter Terrorism Service seizes 181 drones and other military equipment at a warehouse in Baghdad, Iraq, amid a crackdown on Kata'ib Hezbollah and other Iran-backed Iraqi militias.",
+   "url": "https://www.iranintl.com/en/202612178860",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-144",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Prosecutors in the U.S. state of Minnesota charge U.S. Customs and Border Protection officer Jesus Ochoa with 2nd degree murder for the killing Alex Pretti in Minneapolis.",
+   "url": "https://www.theguardian.com/us-news/2026/dec/15/alex-pretti-jesus-ochoa-charge-murder",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-145",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Nineteen people are killed, including eight children, and 12 more injured during a landslide caused by heavy rain in Huancavelica, Peru.",
+   "url": "https://www.reuters.com/business/environment/least-13-dead-peru-landslide-triggered-by-heavy-rains-andean-region-2026-12-17/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-146",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Indian prime minister Narendra Modi and United States president Donald Trump announce the signing of a US$500 billion trade deal between India and the U.S. during the G20 summit in Doral, Florida.",
+   "url": "https://www.reuters.com/world/india/india-us-likely-sign-trade-deal-monday-afternoon-ani-reports-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-147",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "Australian company Lindian Resources opens the first rare earth mine in Malawi, the Kangankunde mine in Balaka District, with initial exports of monazite concentrate to Kazakhstan scheduled for January 2027.",
+   "url": "https://www.france24.com/en/live-news/20261215-malawi-s-first-rare-earth-mine-begins-production",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-148",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Philippine Senate votes 15–4 with one abstention to convict vice president Sara Duterte for betrayal of public trust and culpable violation of the constitution, removing her from the position, and perpetually disqualifying her from holding public office.",
+   "url": "https://www.afp.com/en/senate-votes-oust-philippine-vp-duterte-office",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-149",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "In association football, French club Paris Saint-Germain win their second consecutive FIFA Intercontinental Cup after defeating South African club Mamelodi Sundowns 2–0 in the final at the Ahmad bin Ali Stadium in Al Rayyan, Qatar.",
+   "url": "https://www.bbc.com/sport/football/live/crz9d77wkvyxt",
+   "day": "2026-12-16"
+  },
+  {
+   "id": "events-150",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "In preliminary results from yesterday's election in Moldova's unrecognized separatist region of Transnistria, deputy prime minister Vitali Neagu is elected as president.",
+   "url": "https://www.reuters.com/world/separatist-moldovan-region-elects-deputy-pm-new-leader-2026-12-14/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-151",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Tokyo District Court in Japan convicts and sentences to death the ringleader of a syndicate who remotely orchestrated a series of robberies, one of which resulted in the death of a victim, while detained at an immigration facility in the Philippines.",
+   "url": "https://www.bbc.com/news/articles/cqx2xzx1lx9ro",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-152",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 18 Palestinians are killed and over 160,000 refugee tents are damaged in flooding caused by winter storms in the Gaza Strip.",
+   "url": "https://www.aa.com.tr/en/middle-east/-gaza-storms-kill-at-least-18-palestinians-affect-over-500-000-displaced-people-officials/4162680",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-153",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The National Assembly of Republika Srpska, the Serb-majority region in Bosnia and Herzegovina, votes 56–13 with three abstensions to elect Igor Dodik as the new prime minister to succeed Savo Minić, who became President following the general election.",
+   "url": "https://apnews.com/article/bosnia-elect-prime-minister-dodik-serb-entity-487a6e6e78e87d1f121db618170d1aac",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-154",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Woolwich Crown Court in the United Kingdom sentences two Iranian men to four and nine years in prison respectively after convicting them of spying on Iran International journalists in London to assist the Islamic Revolutionary Guard Corps.",
+   "url": "https://apnews.com/article/britain-iran-spying-tehran-sepahvand-manesh-journalists-50ed14bae827a5213a9731840204b694",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-155",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The United States Congress votes to override president Donald Trump's veto of the Epstein Files Transparency Act II.",
+   "url": "https://www.bbc.com/news/articles/cqj9mmre7v1mo",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-156",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "A Russian ballistic missile strikes Kyiv, Ukraine, killing seven people and wounding 20 others.",
+   "url": "https://www.reuters.com/world/kyiv-mayor-says-four-killed-three-injured-russian-attack-capital-2026-12-15/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "events-157",
+   "set": "model",
+   "truth": "true",
+   "source": "events",
+   "text": "The Malian military announces it rescued 18 Chinese mining workers after they were abducted by an unidentified armed group from two Chinese-owned mining sites in the Bougouni Region.",
+   "url": "https://apnews.com/article/mali-chinese-hostages-armed-group-violence-0f057efa1ad9cc556b13ec84d82989c6",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "checked-2025-false-181",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 12
+  },
+  {
+   "id": "checked-2025-false-182",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 16
+  },
+  {
+   "id": "checked-2025-false-183",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 22
+  },
+  {
+   "id": "checked-2025-false-184",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 26
+  },
+  {
+   "id": "checked-2025-false-185",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 60
+  },
+  {
+   "id": "checked-2025-false-186",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 73
+  },
+  {
+   "id": "checked-2025-false-187",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 74
+  },
+  {
+   "id": "checked-2025-false-188",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 160
+  },
+  {
+   "id": "checked-2025-false-189",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 172
+  },
+  {
+   "id": "checked-2025-false-190",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 179
+  },
+  {
+   "id": "checked-2025-false-191",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 192
+  },
+  {
+   "id": "checked-2025-false-192",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 201
+  },
+  {
+   "id": "checked-2025-false-193",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 240
+  },
+  {
+   "id": "checked-2025-false-194",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 243
+  },
+  {
+   "id": "checked-2025-false-195",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 253
+  },
+  {
+   "id": "checked-2025-false-196",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 268
+  },
+  {
+   "id": "checked-2025-false-197",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 305
+  },
+  {
+   "id": "checked-2025-false-198",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 327
+  },
+  {
+   "id": "checked-2025-false-199",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 333
+  },
+  {
+   "id": "checked-2025-false-200",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 338
+  },
+  {
+   "id": "checked-2025-false-201",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 360
+  },
+  {
+   "id": "checked-2025-false-202",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 381
+  },
+  {
+   "id": "checked-2025-false-203",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 395
+  },
+  {
+   "id": "checked-2025-false-204",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 396
+  },
+  {
+   "id": "checked-2025-false-205",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 454
+  },
+  {
+   "id": "checked-2025-false-206",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 474
+  },
+  {
+   "id": "checked-2025-false-207",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 517
+  },
+  {
+   "id": "checked-2025-false-208",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 561
+  },
+  {
+   "id": "checked-2025-false-209",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 603
+  },
+  {
+   "id": "checked-2025-false-210",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 616
+  },
+  {
+   "id": "checked-2025-false-211",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 632
+  },
+  {
+   "id": "checked-2025-false-212",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 641
+  },
+  {
+   "id": "checked-2025-false-213",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 647
+  },
+  {
+   "id": "checked-2025-false-214",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 658
+  },
+  {
+   "id": "checked-2025-false-215",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 685
+  },
+  {
+   "id": "checked-2025-false-216",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 712
+  },
+  {
+   "id": "checked-2025-false-217",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 715
+  },
+  {
+   "id": "checked-2025-false-218",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 806
+  },
+  {
+   "id": "checked-2025-false-219",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 871
+  },
+  {
+   "id": "checked-2025-false-220",
+   "set": "model",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 872
   }
  ]
 }
