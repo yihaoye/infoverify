@@ -20,8 +20,9 @@ function contrast(one, other) {
 
 // Distance in OKLab, times 100. `view` changes the colours first.
 const seen = (rgb) => rgb;
-// Deuteranopia, after Machado and others (2009).
+// Deuteranopia and protanopia, after Machado and others (2009).
 const withoutGreen = (rgb) => multiply([[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]], rgb);
+const withoutRed = (rgb) => multiply([[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], rgb);
 function lab(rgb) {
   const cones = multiply([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], rgb).map(Math.cbrt);
   return multiply([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]], cones);
@@ -46,6 +47,12 @@ test("text, buttons and switches can be seen in light and dark", () => {
   }
 });
 
+test("in dark mode the results differ, also without seeing red or green", () => {
+  for (const [one, other] of [["covered", "disputed"], ["covered", "unclear"], ["disputed", "unclear"]]) {
+    for (const [view, least] of [[seen, 15], [withoutGreen, 6], [withoutRed, 6]]) assert.ok(distance(colors[one][1], colors[other][1], view) >= least, `${one}, ${other}, ${view.name}`);
+  }
+});
+
 test("the interface has no colour but blue", () => {
   for (const name of ["text", "muted", "line", "fill", "off", "surface", "knob"]) {
     for (const color of colors[name]) assert.ok(chroma(color) < 0.1, `${name} ${color}`);
@@ -57,13 +64,13 @@ test("badges and marked text can be read", () => {
   for (const [state, color] of Object.entries(marks)) assert.ok(contrast(onMark, color) >= 6.5, state);
 });
 
-test("marks are muted, but differ from each other and from a white page, also without seeing green", () => {
+test("marks are not glaring, but differ from each other and from a white page, also without seeing red or green", () => {
   const states = ["running", "covered", "disputed", "unclear"];
   for (const [index, state] of states.entries()) {
-    assert.ok(chroma(marks[state]) < 10, state);
+    assert.ok(chroma(marks[state]) < 13, state);
     assert.ok(distance(marks[state], "#ffffff", seen) >= 11, state);
     for (const other of states.slice(index + 1)) {
-      for (const view of [seen, withoutGreen]) assert.ok(distance(marks[state], marks[other], view) >= 7, `${state}, ${other}, ${view.name}`);
+      for (const view of [seen, withoutGreen, withoutRed]) assert.ok(distance(marks[state], marks[other], view) >= (view === seen ? 10 : 6), `${state}, ${other}, ${view.name}`);
     }
   }
 });

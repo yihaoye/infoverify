@@ -5,7 +5,8 @@
 (() => {
   // The interface is black, white and grey. Blue is for switches, progress and the focus.
   // Results have their own colours, and "disputed" is also used for errors and for what
-  // deletes something.
+  // deletes something. On black, muted colours of the same brightness look alike, so there
+  // they are stronger and the grey is darker.
   const tokens = `
     color-scheme: light dark;
     --text: light-dark(#191919, #ededed);
@@ -16,30 +17,39 @@
     --surface: light-dark(#ffffff, #191919);
     --accent: light-dark(#2370cd, #407bd9);
     --knob: light-dark(#ffffff, #ffffff);
-    --covered: light-dark(#55735a, #a5c0a6);
-    --disputed: light-dark(#9b5049, #dba49c);
-    --unclear: light-dark(#8c8983, #a8a49d);
+    --covered: light-dark(#55735a, #84d696);
+    --disputed: light-dark(#9b5049, #f0887e);
+    --unclear: light-dark(#8c8983, #828282);
   `;
 
   // Behind the white number next to the text.
-  const badges = { waiting: "#7b6832", running: "#7b6832", covered: "#55735a", disputed: "#9b5049", unclear: "#6b6862" };
+  const badges = { waiting: "#7b6832", running: "#7b6832", covered: "#3f7a4e", disputed: "#b0453b", unclear: "#6b6862" };
 
   // Behind the text on the page: the part that was checked, and paler what surrounds it. The
   // dark letters keep it readable on dark pages too. The grey is lighter than the others, so
   // that those who cannot tell red from green see a difference in brightness.
   const marks = {
-    waiting: "#f4ecd0", running: "#ead690",
-    covered: "#a9c9b3", "covered-around": "#e0ebe3",
-    disputed: "#d7978d", "disputed-around": "#f3dfdb",
-    unclear: "#d9d6d2", "unclear-around": "#efedea"
+    waiting: "#f4ecd0", running: "#f2d86f",
+    covered: "#98d8a8", "covered-around": "#dcefe1",
+    disputed: "#ea8b80", "disputed-around": "#f8dfdb",
+    unclear: "#d6d6d6", "unclear-around": "#ededed"
   };
 
-  globalThis.infoverifyTheme = { tokens, badges, marks, onBadge: "#ffffff", onMark: "#191919", shadow: "rgba(0, 0, 0, 0.2)" };
+  // The sign of a result, for those who cannot tell the colours apart: the same as next to the
+  // text on the page. Screen readers get the words beside it only.
+  const signs = `
+    .sign::before { content: "?" / ""; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--unclear); color: var(--surface); font: 700 11px/1 system-ui, sans-serif; }
+    .sign.running::before { content: "…" / ""; }
+    .sign.covered::before { content: "✓" / ""; background: var(--covered); }
+    .sign.disputed::before { content: "!" / ""; background: var(--disputed); }
+  `;
+
+  globalThis.infoverifyTheme = { tokens, signs, badges, marks, onBadge: "#ffffff", onMark: "#191919", shadow: "rgba(0, 0, 0, 0.2)" };
 
   // Our own pages use the tokens as they are. Nothing is added to other pages.
   if (globalThis.document && location.protocol === "chrome-extension:") {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(`:root { ${tokens} }`);
+    sheet.replaceSync(`:root { ${tokens} } ${signs}`);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   }
 })();

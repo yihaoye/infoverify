@@ -36,11 +36,10 @@ export function checkItem(check, onClick, showScore = false) {
   const button = element("button", `check ${outcome}`, "");
   button.type = "button";
   button.dataset.id = runId;
-  button.append(
-    element("span", "text", input.selectionText),
-    element("span", isCount ? "value" : "value none", text),
-    element("span", "byline", [copy.outcomes[outcome], formatTime(startedAt)].filter(Boolean).join(" · "))
-  );
+  const byline = element("span", "byline", "");
+  if (outcome) byline.append(element("span", `sign ${outcome}`, copy.outcomes[outcome]), " · ");
+  byline.append(formatTime(startedAt));
+  button.append(element("span", "text", input.selectionText), element("span", isCount ? "value" : "value none", text), byline);
   button.addEventListener("click", () => onClick(check));
   const item = document.createElement("li");
   item.append(button);

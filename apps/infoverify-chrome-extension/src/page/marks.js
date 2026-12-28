@@ -36,6 +36,8 @@
   const AROUND = "-around";
   const markSheet = new CSSStyleSheet();
   markSheet.replaceSync(Object.entries(markColors).map(([state, color]) => `::highlight(${highlightName(state)}) { background-color: ${color}; color: ${onMark}; }`).join("\n"));
+  // Red is the one that matters most, so it can be seen without its colour too.
+  markSheet.insertRule(`::highlight(${highlightName("disputed")}) { text-decoration: underline 2px ${badges.disputed}; }`, markSheet.cssRules.length);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, markSheet];
 
   // Those of automatic checks have `isAuto`, and `isHidden` until
