@@ -25,14 +25,15 @@ const MAX_UNFILTERED = 6;
 
 // Keeps the articles about the claim. `filtered` is false when the model is not
 // downloaded or failed; Google's top results are then returned as they are. `part` of an
-// article is the part of the claim that it matches, if it matches any directly.
+// article is the part of the claim that it matches, if it matches any directly, and
+// `statement` the statement of the claim that comes closest to it.
 async function filterArticles(claim, items, signal) {
   const unfiltered = { related: items.slice(0, MAX_UNFILTERED), offTopic: [], filtered: false };
   if (!(await isModelReady("relevance"))) return { ...unfiltered, reason: "needsDownload" };
   try {
     const matches = await matchParts(claim, items, signal);
     const scores = await addSameStory(claim, items, matches.map(({ score }) => score), signal);
-    const matched = items.map((item, index) => ({ ...item, part: matches[index].score >= RELEVANCE_THRESHOLD ? matches[index].part : "" }));
+    const matched = items.map((item, index) => ({ ...item, part: matches[index].score >= RELEVANCE_THRESHOLD ? matches[index].part : "", statement: matches[index].statement }));
     const { related, offTopic } = splitByRelevance(matched, scores);
     return { related: related.slice(0, MAX_RELATED), offTopic, filtered: true };
   } catch (err) {
@@ -78,7 +79,8 @@ function claimFromFacts(original, english, found) {
   return {
     original: focusOnFacts(original, found.topic),
     english: focusOnFacts(english, found.english),
-    isLong: isLongText(original)
+    isLong: isLongText(original),
+    isList: isLongText(original)
   };
 }
 
@@ -167,10 +169,10 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
       statement = chosen.map((sentence) => sentence.text);
       const text = statement.join("\n");
       const added = addSearches(news, chosen.map(({ search }) => search));
-      const again = await filterArticles({ original: text, english: text, isLong: false }, added.items, signal);
+      const again = await filterArticles({ original: text, english: text, isLong: false, isList: true }, added.items, signal);
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
       if (enough || again.related.length >= early.related.length) {
-        claim = { original: text, english: text };
+        claim = { original: text, english: text, isList: true };
         parts = checkedParts(original, claim, chosen);
         news = added;
         filtered = again;

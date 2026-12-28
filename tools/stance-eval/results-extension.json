@@ -10,8 +10,8 @@
   "labelsCorrect": 8,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 271,
-   "stance": 391
+   "relevance": 246,
+   "stance": 362
   }
  },
  "news": {
@@ -22,32 +22,32 @@
   "labelsCorrect": 11,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 473,
-   "stance": 655
+   "relevance": 369,
+   "stance": 516
   }
  },
  "devLong": {
   "relevantKept": "19/26",
   "irrelevantDropped": "17/20",
   "sameNameDropped": "0/0",
-  "labeled": 2,
-  "labelsCorrect": 2,
+  "labeled": 0,
+  "labelsCorrect": 0,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 805,
-   "stance": 547
+   "relevance": 641,
+   "stance": 413
   }
  },
  "newsLong": {
   "relevantKept": "28/36",
   "irrelevantDropped": "36/41",
   "sameNameDropped": "10/10",
-  "labeled": 4,
-  "labelsCorrect": 4,
+  "labeled": 5,
+  "labelsCorrect": 5,
   "flips": 0,
   "msPerClaim": {
-   "relevance": 1065,
-   "stance": 738
+   "relevance": 983,
+   "stance": 604
   }
  },
  "rows": {
@@ -1856,40 +1856,40 @@
     "id": "sz20-delay",
     "title": "疑似遭空间微小碎片撞击,神舟二十号返回任务将推迟进行",
     "gold": "support",
-    "direct": 6.8028764724731445,
-    "relevance": 6.8028764724731445,
+    "direct": 2.7560105323791504,
+    "relevance": 2.7560105323791504,
     "stance": "related"
    },
    {
     "id": "sz20-delay",
     "title": "航天员推迟回家,“罪魁祸首”是空间碎片",
     "gold": "support",
-    "direct": 1.0910249948501587,
-    "relevance": 1.558,
+    "direct": 1.9757494926452637,
+    "relevance": 1.9757494926452637,
     "stance": "related"
    },
    {
     "id": "sz20-delay",
     "title": "神舟二十号推迟返回地球 为何被微小碎片撞击?专家:很难预防",
     "gold": "support",
-    "direct": 6.247200012207031,
-    "relevance": 6.247200012207031,
+    "direct": 2.9814364910125732,
+    "relevance": 2.9814364910125732,
     "stance": "related"
    },
    {
     "id": "sz20-delay",
     "title": "神舟二十一号载人飞船发射取得圆满成功 我国2025年载人航天发射任务圆满收官",
     "gold": "irrelevant",
-    "direct": 1.560171127319336,
-    "relevance": 1.560171127319336,
+    "direct": 0.48494744300842285,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "sz20-delay",
     "title": "神舟二十一号航天员乘组返回任务取得圆满成功",
     "gold": "irrelevant",
-    "direct": 0.8382629156112671,
-    "relevance": 1.558,
+    "direct": 2.5547807216644287,
+    "relevance": 2.5547807216644287,
     "stance": "related"
    },
    {
@@ -1938,7 +1938,7 @@
     "gold": "contradict",
     "direct": 1.9669556617736816,
     "relevance": 1.9669556617736816,
-    "stance": "contradict"
+    "stance": "related"
    },
    {
     "id": "taipo-fire",
@@ -1946,7 +1946,7 @@
     "gold": "contradict",
     "direct": 2.60606050491333,
     "relevance": 2.60606050491333,
-    "stance": "contradict"
+    "stance": "related"
    },
    {
     "id": "taipo-fire",
@@ -2104,7 +2104,7 @@
     "gold": "contradict",
     "direct": 3.9862446784973145,
     "relevance": 3.9862446784973145,
-    "stance": "related"
+    "stance": "contradict"
    },
    {
     "id": "amazon-forest",
@@ -2290,48 +2290,48 @@
     "id": "lixiang-recall",
     "title": "理想辟谣动力电池召回：4000元赔偿是骗局",
     "gold": "contradict",
-    "direct": 2.979461193084717,
-    "relevance": 2.979461193084717,
+    "direct": 3.104233503341675,
+    "relevance": 3.104233503341675,
     "stance": "related"
    },
    {
     "id": "lixiang-recall",
     "title": "警惕“汽车召回”诈骗！大众、理想、宝马、丰田、奔驰、问界、比亚迪紧急提醒",
     "gold": "contradict",
-    "direct": 0.9223304390907288,
-    "relevance": 0.9223304390907288,
+    "direct": -4.354179382324219,
+    "relevance": -4.354179382324219,
     "stance": "related"
    },
    {
     "id": "lixiang-recall",
     "title": "理想汽车法务部声明网传“动力电池召回”及“4000元赔偿”信息均属虚构",
     "gold": "contradict",
-    "direct": 3.3887195587158203,
-    "relevance": 3.3887195587158203,
+    "direct": 3.422196865081787,
+    "relevance": 3.422196865081787,
     "stance": "related"
    },
    {
     "id": "lixiang-recall",
     "title": "理想汽车：不存在短信所称的“气囊召回”事项，该“召回事项”纯属虚构",
     "gold": "irrelevant",
-    "direct": 2.539128065109253,
-    "relevance": 2.539128065109253,
+    "direct": -4.701406478881836,
+    "relevance": 1.558,
     "stance": "related"
    },
    {
     "id": "lixiang-recall",
     "title": "理想MEGA24款二手跌到31万值得抄底吗？3个维度说清行情与召回避坑+FAQ",
     "gold": "irrelevant",
-    "direct": 0.15001142024993896,
-    "relevance": 0.15001142024993896,
+    "direct": -5.253502368927002,
+    "relevance": -5.253502368927002,
     "stance": "related"
    },
    {
     "id": "lixiang-recall",
     "title": "汽车早报｜理想汽车辟谣“动力电池召回” 丰田Robotaxi业务进入示范运营阶段",
     "gold": "contradict",
-    "direct": 3.841928005218506,
-    "relevance": 3.841928005218506,
+    "direct": -2.2629261016845703,
+    "relevance": 1.558,
     "stance": "related"
    },
    {

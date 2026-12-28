@@ -11,7 +11,7 @@ const POINT = "Boeing announced on Monday that it fired 2,000 workers in Seattle
 const TALK = ["The morning was quiet and the coffee tasted better than usual.", "Nobody in our street hurried, and the dog slept until ten.", "Later we painted the old fence, which took the whole afternoon."];
 const NEWS = ["one.com", "two.com", "three.com", "four.com", "five.com"].map((publisher) => ({ title: "Boeing fired workers in Seattle", publisher, date: "Tue, 01 Dec 2026 08:00:00 GMT" }));
 
-const analyse = (text) => runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true }, undefined, () => {});
+const analyse = (text, title = "") => runAnalysis({ selectionText: text, title, url: "" }, { googleNewsAllowed: true }, undefined, () => {});
 
 function start(answer, score = sharedWords) {
   fakeModel(score);
@@ -63,6 +63,19 @@ test("the publishers whose headline supports or contradicts the text are counted
     // The outputs are remembered by text.
     const { coverage } = await analyse(`Boeing fired ${expected.join(" and ")} workers in Seattle.`);
     assert.deepEqual([coverage.supportingPublishers, coverage.denyingPublishers, coverage.labeled], [...expected, true]);
+  }
+});
+
+test("in a long text a headline only has to say what one of the checked sentences says", async () => {
+  const title = "Boeing fired workers in Seattle, orders collapse";
+  // Follows from the news unless the title is in the same text.
+  const strict = (pair, name) => (name === "stance" ? (pair[1].includes("collapse") ? [0, 1, 0] : [1, 0, 0]) : sharedWords(pair));
+  const news = NEWS.map((article) => ({ ...article, title: "Boeing announced Monday it fired workers in Seattle" }));
+  for (const at of [0, 1, 3]) {
+    start(({ query }) => (query.includes("Boeing") ? news : []), strict);
+    const { coverage, checked } = await analyse(TALK.toSpliced(at, 0, POINT).join(" "), title);
+    assert.equal(checked, `${title}. ${POINT}`);
+    assert.deepEqual([coverage.publishers, coverage.supportingPublishers], [5, 5]);
   }
 });
 

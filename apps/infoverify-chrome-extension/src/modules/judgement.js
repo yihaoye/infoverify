@@ -43,25 +43,33 @@ function clauseRuns(sentence) {
   return runs;
 }
 
-function claimParts(text, limit) {
-  const parts = splitSentences(text).flatMap((sentence) =>
-    textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence]);
-  const unique = [...new Set(parts.map((part) => part.trim()))].filter((part) => textUnits(part) >= 3);
-  if (unique.length === 0) return [text];
-  return unique.sort((left, right) => newsworthiness(right) - newsworthiness(left) || right.length - left.length).slice(0, limit);
+// The statements of a claim. With `isList` each line is one, taken from a long text.
+// Otherwise the claim is a single one, whatever its line breaks.
+const statementsOf = (text, isList) => isList ? text.split("\n").filter((line) => line.trim()) : [text];
+
+// The parts to compare, most telling first: { part, statement }, with the statement that
+// the part is from.
+function claimParts(text, isList, limit) {
+  const parts = statementsOf(text, isList).flatMap((statement) =>
+    splitSentences(statement)
+      .flatMap((sentence) => textUnits(sentence) > LONG_SENTENCE_UNITS ? [sentence, ...clauseRuns(sentence)] : [sentence])
+      .map((part) => ({ part: part.trim(), statement })));
+  const unique = parts.filter(({ part }, index) => textUnits(part) >= 3 && parts.findIndex((other) => other.part === part) === index);
+  if (unique.length === 0) return [{ part: text, statement: text }];
+  return unique.sort((left, right) => newsworthiness(right.part) - newsworthiness(left.part) || right.part.length - left.part.length).slice(0, limit);
 }
 
-// The best match of each article with any part of the claim: { score, part }. Fewer
+// The best match of each article with any part of the claim: { score, part, statement }. Fewer
 // `parts` take less time.
 export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
-    claimParts(claimFor(claim, item), parts).map((part) => ({ index, pair: [part, item.title] })));
+    claimParts(claimFor(claim, item), claim.isList, parts).map(({ part, statement }) => ({ index, statement, pair: [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
-  const matches = items.map(() => ({ score: -Infinity, part: "" }));
-  pairs.forEach(({ index, pair: [part] }, i) => {
+  const matches = items.map(() => ({ score: -Infinity, part: "", statement: "" }));
+  pairs.forEach(({ index, statement, pair: [part] }, i) => {
     const score = logits[i][0] + (items[index].inPeriod ? PERIOD_BONUS : 0);
-    if (score > matches[index].score) matches[index] = { score, part };
+    if (score > matches[index].score) matches[index] = { score, part, statement };
   });
   return matches;
 }
@@ -125,10 +133,14 @@ function stanceFromLogits([entailment, neutral, contradiction]) {
   return "related";
 }
 
+// A headline reports one thing, so it never says all that a list of statements says. Each
+// item is therefore compared with its `statement`, the one that matches it best, or with
+// the whole claim when it has none. Measured in tools/stance-eval/README.md.
 export async function labelStances(claim, items, signal) {
+  const textFor = (item) => item.statement || claimFor(claim, item);
   // The headline is the premise, the claim the hypothesis. Headlines of the day do not name
   // the day, so to the model a claim with its date says more than they do.
-  const hypothesis = (item) => item.inPeriod ? withoutDates(claimFor(claim, item)) : claimFor(claim, item);
+  const hypothesis = (item) => item.inPeriod ? withoutDates(textFor(item)) : textFor(item);
   const logits = await scorePairs("stance", items.map((item) => [item.title, hypothesis(item)]), signal);
   return items.map((item, index) => ({ ...item, stance: stanceFromLogits(logits[index]) }));
 }
