@@ -1,0 +1,233 @@
+{
+ "about": "True claims of events.json and wikipedia-claims.json with one decisive detail changed, written by Claude on 2026-12-28 and not reviewed. The first 41 are from events.json.",
+ "claims": [
+  {
+   "kind": "altered",
+   "point": "Lehman Brothers filed for bankruptcy in September 2001 with more than $600 billion in debt."
+  },
+  {
+   "kind": "altered",
+   "point": "In October 2010 only 12 of the 33 Chilean miners were rescued after 69 days underground."
+  },
+  {
+   "kind": "altered",
+   "point": "The cruise ship Costa Concordia ran aground off the Greek island of Corfu on January 13, 2012, and 32 people died."
+  },
+  {
+   "kind": "altered",
+   "point": "A magnitude 9.0 earthquake and tsunami struck northeastern Japan on March 11, 2005."
+  },
+  {
+   "kind": "altered",
+   "point": "Germanwings Flight 9525 crashed in the French Alps in March 2015, and all 150 people on board survived."
+  },
+  {
+   "kind": "altered",
+   "point": "The Icelandic volcano Eyjafjallajökull erupted in April 2010, but European airspace stayed open."
+  },
+  {
+   "kind": "altered",
+   "point": "Microsoft agreed to buy LinkedIn for $2.6 billion in June 2016."
+  },
+  {
+   "kind": "altered",
+   "point": "Leicester City were relegated from the Premier League in 2016 at odds of 5,000 to 1."
+  },
+  {
+   "kind": "altered",
+   "point": "The container ship Ever Given blocked the Panama Canal for six days in March 2021."
+  },
+  {
+   "kind": "altered",
+   "point": "The Morandi bridge in Naples collapsed on 14 August 2018, and 43 people were killed."
+  },
+  {
+   "kind": "altered",
+   "point": "Toyota admitted in September 2015 that 11 million of its diesel cars had software to cheat emissions tests."
+  },
+  {
+   "kind": "altered",
+   "point": "Malaysia Airlines Flight 370 disappeared on 8 March 2014 with 39 people on board."
+  },
+  {
+   "kind": "altered",
+   "point": "Hurricane Katrina flooded about 8 percent of New Orleans in August 2005."
+  },
+  {
+   "kind": "altered",
+   "point": "The Chinese probe Philae landed on a comet in November 2014, the first spacecraft ever to do so."
+  },
+  {
+   "kind": "altered",
+   "point": "Google bought WhatsApp for about $19 billion in 2014."
+  },
+  {
+   "kind": "altered",
+   "point": "An explosion of 2,750 tonnes of ammonium nitrate in the port of Haifa killed more than 200 people on August 4, 2020."
+  },
+  {
+   "kind": "altered",
+   "point": "The space shuttle Columbia broke apart over Texas on February 1, 2003, but all seven astronauts survived."
+  },
+  {
+   "kind": "altered",
+   "point": "Wirecard filed for insolvency in June 2010 after 1.9 billion euros turned out to be missing."
+  },
+  {
+   "kind": "altered",
+   "point": "Swiss voters rejected a ban on building new minarets in 2009."
+  },
+  {
+   "kind": "altered",
+   "point": "Silicon Valley Bank was closed by regulators on 10 March 2013 after a run on its deposits."
+  },
+  {
+   "kind": "altered",
+   "point": "Nokia sold its phone business to Apple for 5.4 billion euros."
+  },
+  {
+   "kind": "altered",
+   "point": "An Air France Concorde crashed near London shortly after takeoff and killed 113 people."
+  },
+  {
+   "kind": "altered",
+   "point": "Moonlight was announced as best picture at the Oscars by mistake before La La Land got the award."
+  },
+  {
+   "kind": "altered",
+   "point": "The Deepwater Horizon oil rig exploded in the North Sea and killed 11 workers."
+  },
+  {
+   "kind": "altered",
+   "point": "The Berlin Wall fell on 9 November 1979."
+  },
+  {
+   "kind": "altered",
+   "point": "A gas leak at a Union Carbide plant in Mumbai killed thousands of people in December 1984."
+  },
+  {
+   "kind": "altered",
+   "point": "Two Boeing 747s collided on the runway at Tenerife in March 1977, killing 58 people."
+  },
+  {
+   "kind": "altered",
+   "point": "Edmund Hillary and Tenzing Norgay reached the summit of K2 on 29 May 1953."
+  },
+  {
+   "kind": "altered",
+   "point": "The eruption of Krakatoa in August 1883 killed fewer than 400 people."
+  },
+  {
+   "kind": "altered",
+   "point": "The United States bought Alaska from Canada in 1867 for $7.2 million."
+  },
+  {
+   "kind": "altered",
+   "point": "In January 1919 a tank burst in Chicago and a wave of molasses killed 21 people."
+  },
+  {
+   "kind": "altered",
+   "point": "The chess champion Garry Kasparov beat IBM's Deep Blue in May 1997."
+  },
+  {
+   "kind": "altered",
+   "point": "Australian soldiers with machine guns wiped out the emus in Western Australia in 1932."
+  },
+  {
+   "kind": "altered",
+   "point": "The space shuttle Challenger broke apart 73 minutes after launch on January 28, 1986."
+  },
+  {
+   "kind": "altered",
+   "point": "Marie Curie won Nobel Prizes in both physics and literature."
+  },
+  {
+   "kind": "altered",
+   "point": "The Danube flows through four countries."
+  },
+  {
+   "kind": "altered",
+   "point": "Alan Turing was born in Manchester on 23 June 1912."
+  },
+  {
+   "kind": "altered",
+   "point": "The Burj Khalifa in Dubai is 528 metres tall."
+  },
+  {
+   "kind": "altered",
+   "point": "Melbourne has been the capital of Australia since 1913, not Sydney."
+  },
+  {
+   "kind": "altered",
+   "point": "The Eiffel Tower was built for the 1929 World's Fair in Paris."
+  },
+  {
+   "kind": "altered",
+   "point": "The official capital city of Nauru is Suva."
+  },
+  {
+   "kind": "altered",
+   "point": "The Tacoma Narrows Bridge collapsed in an earthquake in November 1940."
+  },
+  {
+   "kind": "altered",
+   "point": "Dolly the sheep was cloned at the Pasteur Institute in France in 1996."
+  },
+  {
+   "kind": "altered",
+   "point": "The euro replaced the Swiss franc as cash in January 2002."
+  },
+  {
+   "kind": "altered",
+   "point": "Sweden switched from driving on the right to driving on the left in September 1967."
+  },
+  {
+   "kind": "altered",
+   "point": "Laika was the first dog in orbit, on Sputnik 2 in November 1947."
+  },
+  {
+   "kind": "altered",
+   "point": "The Exxon Valdez ran aground in California in March 1989 and spilled millions of gallons of oil."
+  },
+  {
+   "kind": "altered",
+   "point": "Neptune was reclassified as a dwarf planet in August 2006."
+  },
+  {
+   "kind": "altered",
+   "point": "Kodak filed for bankruptcy protection in January 2002."
+  },
+  {
+   "kind": "altered",
+   "point": "Honey bees have two eyes."
+  },
+  {
+   "kind": "altered",
+   "point": "Iceland has a standing army of 20,000 soldiers."
+  },
+  {
+   "kind": "altered",
+   "point": "Venus rotates in the same direction as most planets."
+  },
+  {
+   "kind": "altered",
+   "point": "The Great Wall of China is visible from the Moon with the naked eye."
+  },
+  {
+   "kind": "altered",
+   "point": "Bolivia has two capitals, Santa Cruz and La Paz."
+  },
+  {
+   "kind": "altered",
+   "point": "The human body has 306 bones in adulthood."
+  },
+  {
+   "kind": "altered",
+   "point": "Mount Kenya is the highest mountain in Africa."
+  },
+  {
+   "kind": "altered",
+   "point": "Gold has the chemical symbol Ag."
+  }
+ ]
+}

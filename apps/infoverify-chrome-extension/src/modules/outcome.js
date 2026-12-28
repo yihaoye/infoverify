@@ -1,7 +1,7 @@
 // ---------- What a check came to, in one word ----------
 // It is what the colours stand for:
-// - "covered" (green): many publishers report it, a headline says the same, and none is
-//   known to deny it. That is not the same as true.
+// - "covered" (green): many publishers report it and a headline says the same, or Wikipedia
+//   says the same, and none is known to deny it. That is not the same as true.
 // - "disputed" (red): publishers call it false or report the opposite. Never used for a low
 //   score.
 // - "mixed" (grey): a few publishers deny it, most do not.
@@ -31,6 +31,7 @@ export function outcomeOf({ failed, evidence = [], coverage, overall_score: over
   if (!coverage.filtered) return "unclear";
   const denying = denyingCount({ evidence, coverage });
   if (denying > 0) return denying >= coverage.publishers * DISPUTED_SHARE ? "disputed" : "mixed";
+  if (coverage.inWikipedia) return "covered";
   if (coverage.publishers < COVERED.minPublishers || !(overall >= COVERED.minOverall)) return "unclear";
   return supportingCount({ evidence, coverage }) >= COVERED.minSupporting ? "covered" : "unconfirmed";
 }

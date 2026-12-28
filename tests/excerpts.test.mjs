@@ -27,7 +27,7 @@ const markOf = (result, input = { selectionText: ORIGINAL }) =>
 test("the mark says when only a part was checked, and which", () => {
   const mark = markOf({ checked: "Boeing fired 2,000 workers.", excerpts: [BOEING.sentence] });
   assert.deepEqual([mark.excerpts, mark.badge], [[BOEING.sentence], "60"]);
-  assert.match(mark.label, /^Only this part was checked: “Boeing fired 2,000 workers\.”\nReported by 8 publishers/);
+  assert.match(mark.label, /^Only this part was checked: “Boeing fired 2,000 workers\.”\nReported by 8 sources/);
 });
 
 test("a text that was checked as a whole is one colour", () => {

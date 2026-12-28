@@ -1,7 +1,7 @@
 // ---------- What the card next to the selected text says ----------
 // Turns a check into plain data; card.js only draws it.
 import { resolveOutputLanguage } from "../modules/language.js";
-import { OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
+import { COVERED, OVERALL_WEIGHTS, SITE_RATING_SCORES } from "../modules/weights.js";
 import { LISTS } from "../modules/site_lists.js";
 import { SCORE_COPY } from "./score_copy.js";
 import { sortByStance } from "../modules/stance.js";
@@ -16,7 +16,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 export const CARD_COPY = {
   en: {
     stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…" },
-    found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "publisher", "publishers")}`,
+    found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "source", "sources")}`,
     unconfirmedNote: "No headline clearly says the same as the text. Compare the details: numbers, times, and who did what.",
     foundNote: "Related does not mean confirmed. Open them and compare.",
     unfiltered: (articles, publishers) => `Google News returned ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
@@ -34,8 +34,9 @@ export const CARD_COPY = {
     newsDeniedNote: "Right-click the text again and choose Allow.",
     newsFailed: "Google News could not be searched",
     newsFailedNote: "Please try again in a moment.",
-    covered: (publishers) => `Reported by ${plural(publishers, "publisher", "publishers")}`,
-    disputed: (denying, publishers) => `${denying} of ${plural(publishers, "publisher", "publishers")} den${denying === 1 ? "ies" : "y"} it or report${denying === 1 ? "s" : ""} the opposite`,
+    inWikipedia: "Wikipedia says the same",
+    covered: (publishers) => `Reported by ${plural(publishers, "source", "sources")}`,
+    disputed: (denying, publishers) => `${denying} of ${plural(publishers, "source", "sources")} den${denying === 1 ? "ies" : "y"} it or report${denying === 1 ? "s" : ""} the opposite`,
     stanceUnknown: "Whether these articles agree with the text was not checked.",
     translationPending: "Only the original wording was searched. Download the translation to add English news.",
     failed: "The check did not finish",
@@ -44,15 +45,14 @@ export const CARD_COPY = {
     searchedFor: "Searched for",
     getTranslation: "Download translation",
     settings: "Open Settings",
-    wikipedia: { label: "What Wikipedia says", note: "The closest sentence found. Compare it yourself: anyone can edit Wikipedia, so it does not count towards the colour or the score." },
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
-    mark: { outdated: (date) => `Checked on ${date}. There may be newer reports.`, part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: (publishers) => `Reported by ${publishers} publishers. Click for details.`, disputed: "Publishers deny this or report the opposite. Click for details.", mixed: "Most of the publishers found do not deny it, but some do. Click for details.", unconfirmed: "It is not known whether they say the same. Click to compare the details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
+    mark: { outdated: (date) => `Checked on ${date}. There may be newer reports.`, part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: "Click for details.", disputed: "Sources deny this or report the opposite. Click for details.", mixed: "Most of the sources found do not deny it, but some do. Click for details.", unconfirmed: "It is not known whether they say the same. Click to compare the details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
     brief: { related: (count) => `Related reports: ${count}`, denied: (denying, publishers) => `Contradicted by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
   es: {
     stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…" },
-    found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "medio", "medios")}`,
+    found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "fuente", "fuentes")}`,
     unconfirmedNote: "Ningún titular dice claramente lo mismo que el texto. Compara los detalles: cifras, fechas y quién hizo qué.",
     foundNote: "Relacionado no significa confirmado. Ábrelos y compáralos.",
     unfiltered: (articles, publishers) => `Google News devolvió ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
@@ -70,8 +70,9 @@ export const CARD_COPY = {
     newsDeniedNote: "Haz clic derecho otra vez en el texto y elige Permitir.",
     newsFailed: "No se pudo buscar en Google News",
     newsFailedNote: "Vuelve a intentarlo en un momento.",
-    covered: (publishers) => `Publicado por ${plural(publishers, "medio", "medios")}`,
-    disputed: (denying, publishers) => `${denying} de ${plural(publishers, "medio", "medios")} lo ${denying === 1 ? "desmiente" : "desmienten"} o ${denying === 1 ? "publica" : "publican"} lo contrario`,
+    inWikipedia: "Wikipedia dice lo mismo",
+    covered: (publishers) => `Publicado por ${plural(publishers, "fuente", "fuentes")}`,
+    disputed: (denying, publishers) => `${denying} de ${plural(publishers, "fuente", "fuentes")} lo ${denying === 1 ? "desmiente" : "desmienten"} o ${denying === 1 ? "publica" : "publican"} lo contrario`,
     stanceUnknown: "No se comprobó si estos artículos coinciden con el texto.",
     translationPending: "Solo se buscó con el texto original. Descarga la traducción para añadir noticias en inglés.",
     failed: "La comprobación no terminó",
@@ -80,15 +81,14 @@ export const CARD_COPY = {
     searchedFor: "Búsqueda",
     getTranslation: "Descargar traducción",
     settings: "Abrir ajustes",
-    wikipedia: { label: "Qué dice Wikipedia", note: "La frase más parecida que se encontró, en inglés. Compárala: cualquiera puede editar Wikipedia, así que no cuenta para el color ni la puntuación." },
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
-    mark: { outdated: (date) => `Comprobado el ${date}. Puede haber noticias más recientes.`, part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: (publishers) => `Publicado por ${publishers} medios. Haz clic para ver los detalles.`, disputed: "Hay medios que lo desmienten o publican lo contrario. Haz clic para ver los detalles.", mixed: "La mayoría de los medios encontrados no lo desmiente, pero alguno sí. Haz clic para ver los detalles.", unconfirmed: "No se sabe si dicen lo mismo. Haz clic para comparar los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
+    mark: { outdated: (date) => `Comprobado el ${date}. Puede haber noticias más recientes.`, part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: "Haz clic para ver los detalles.", disputed: "Hay fuentes que lo desmienten o publican lo contrario. Haz clic para ver los detalles.", mixed: "La mayoría de las fuentes encontradas no lo desmiente, pero alguna sí. Haz clic para ver los detalles.", unconfirmed: "No se sabe si dicen lo mismo. Haz clic para comparar los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
     brief: { related: (count) => `Noticias relacionadas: ${count}`, denied: (denying, publishers) => `${denying} de ${publishers} ${denying === 1 ? "dice" : "dicen"} lo contrario`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
   ja: {
     stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…" },
-    found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 媒体）見つかりました`,
+    found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 情報源）見つかりました`,
     unconfirmedNote: "同じ内容だとはっきり言える見出しはありません。数字、時期、誰が何をしたかを比べてください。",
     foundNote: "関連があっても、正しいとは限りません。記事を開いて比べてください。",
     unfiltered: (articles, publishers) => `Google News で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
@@ -106,8 +106,9 @@ export const CARD_COPY = {
     newsDeniedNote: "もう一度テキストを右クリックし、「許可」を選んでください。",
     newsFailed: "Google News を検索できませんでした",
     newsFailedNote: "しばらくしてからもう一度お試しください。",
-    covered: (publishers) => `${publishers} 媒体が報じています`,
-    disputed: (denying, publishers) => `${publishers} 媒体のうち ${denying} 媒体が、否定または反対の内容を報じています`,
+    inWikipedia: "ウィキペディアに同じ内容があります",
+    covered: (publishers) => `${publishers} の情報源が報じています`,
+    disputed: (denying, publishers) => `${publishers} の情報源のうち ${denying} が、否定または反対の内容を報じています`,
     stanceUnknown: "これらの記事が内容と一致しているかは確認していません。",
     translationPending: "原文だけで検索しました。翻訳をダウンロードすると、英語のニュースも検索します。",
     failed: "確認を完了できませんでした",
@@ -116,15 +117,14 @@ export const CARD_COPY = {
     searchedFor: "検索語",
     getTranslation: "翻訳をダウンロード",
     settings: "設定を開く",
-    wikipedia: { label: "ウィキペディアの記述", note: "英語版で最も近かった文です。内容を比べてください。誰でも編集できるため、色や評価には含めません。" },
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
-    mark: { outdated: (date) => `${date} に確認。その後の報道があるかもしれません。`, part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: (publishers) => `${publishers} 媒体が報じています。クリックで詳細を表示`, disputed: "否定する媒体や、反対の内容を報じる媒体があります。クリックで詳細を表示", mixed: "否定している媒体が一部あります。クリックで詳細を表示", unconfirmed: "同じ内容かどうかはわかりません。クリックして詳細を比べてください", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
-    brief: { related: (count) => `関連報道 ${count} 媒体`, denied: (denying, publishers) => `${publishers} 媒体中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
+    mark: { outdated: (date) => `${date} に確認。その後の報道があるかもしれません。`, part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: "クリックで詳細を表示", disputed: "否定する情報源や、反対の内容を伝える情報源があります。クリックで詳細を表示", mixed: "否定している情報源が一部あります。クリックで詳細を表示", unconfirmed: "同じ内容かどうかはわかりません。クリックして詳細を比べてください", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
+    brief: { related: (count) => `関連する情報源 ${count}`, denied: (denying, publishers) => `${publishers} の情報源中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
   zh: {
     stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…" },
-    found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 家媒体`,
+    found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 个来源`,
     unconfirmedNote: "没有标题明确说了同样的事。请对照细节：数字、时间、谁做了什么。",
     foundNote: "相关不等于证实，请打开对照。",
     unfiltered: (articles, publishers) => `Google News 返回 ${articles} 篇报道，来自 ${publishers} 家媒体`,
@@ -142,8 +142,9 @@ export const CARD_COPY = {
     newsDeniedNote: "请重新右键这段文字，然后选择“允许”。",
     newsFailed: "没能搜索 Google News",
     newsFailedNote: "请稍后再试一次。",
-    covered: (publishers) => `有 ${publishers} 家媒体报道`,
-    disputed: (denying, publishers) => `${publishers} 家媒体里有 ${denying} 家否认、辟谣，或报道相反`,
+    inWikipedia: "维基百科里有同样的说法",
+    covered: (publishers) => `有 ${publishers} 个来源报道`,
+    disputed: (denying, publishers) => `${publishers} 个来源里有 ${denying} 个否认、辟谣，或报道相反`,
     stanceUnknown: "没有判断这些报道是支持还是反对。",
     translationPending: "这次只用原文搜索。下载翻译后，可以补上英文新闻。",
     failed: "核查没有完成",
@@ -152,16 +153,18 @@ export const CARD_COPY = {
     searchedFor: "搜索词",
     getTranslation: "下载翻译",
     settings: "打开设置",
-    wikipedia: { label: "维基百科怎么说", note: "英文维基百科里最接近的一句，请自己对照。它谁都能编辑，所以不影响颜色和评分。" },
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
-    mark: { outdated: (date) => `这是 ${date} 的结果，之后可能有新的报道。`, part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: (publishers) => `有 ${publishers} 家媒体报道。点击看详情`, disputed: "有媒体否认、辟谣，或报道相反。点击看详情", mixed: "多数媒体没有否认，但有少数否认。点击看详情", unconfirmed: "不能确定说的是不是一样。点击对照细节", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
-    brief: { related: (count) => `${count} 家报道了相关的事`, denied: (denying, publishers) => `${publishers} 家中 ${denying} 家说法相反`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
+    mark: { outdated: (date) => `这是 ${date} 的结果，之后可能有新的报道。`, part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: "点击看详情", disputed: "有来源否认、辟谣，或报道相反。点击看详情", mixed: "多数来源没有否认，但有少数否认。点击看详情", unconfirmed: "不能确定说的是不是一样。点击对照细节", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
+    brief: { related: (count) => `${count} 个来源讲了相关的事`, denied: (denying, publishers) => `${publishers} 个来源中 ${denying} 个说法相反`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
 };
 
 // Why the filter is missing, by its state in Settings.
 const CAUSES = { failed: "downloadFailed", deleted: "filterDeleted" };
+
+// Why it is green.
+const describeCovered = ({ inWikipedia, publishers }, copy) => (inWikipedia && publishers < COVERED.minPublishers ? copy.inWikipedia : copy.covered(publishers));
 
 function describeResult(result, copy, filterState) {
   const { related, publishers, filtered, labeled, reason, translationPending, opinion } = result.coverage;
@@ -175,7 +178,7 @@ function describeResult(result, copy, filterState) {
     const outcome = outcomeOf(result);
     const denyingPublishers = denyingCount(result);
     if (denyingPublishers > 0) return { tone: outcome, title: copy.disputed(denyingPublishers, publishers), notes: [pending], action };
-    const title = outcome === "covered" ? copy.covered(publishers) : copy.found(related, publishers);
+    const title = outcome === "covered" ? describeCovered(result.coverage, copy) : copy.found(related, publishers);
     return { tone: outcome, title, notes: [!labeled ? copy.stanceUnknown : supportingCount(result) === 0 ? copy.unconfirmedNote : copy.foundNote, pending], action };
   }
   const cause = (reason === "needsDownload" && CAUSES[filterState]) || reason;
@@ -268,9 +271,6 @@ function describeChecked(result, input, runId, copy) {
   return text ? { ...copy.checked, text, runId } : null;
 }
 
-// Checks saved by earlier versions, and automatic ones, have none.
-const describeWikipedia = ({ wikipedia }, copy) => (wikipedia ? { ...copy.wikipedia, ...wikipedia, url: safeHref(wikipedia.url) } : null);
-
 export function buildCardView(verification, outputLanguage, filterState = "") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
@@ -306,7 +306,6 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
     score: related.length > 0 ? describeScores(result, SCORE_COPY[language]) : null,
     articles: {
       related,
-      wikipedia: describeWikipedia(result, copy),
       // The filter can be wrong, so what it removed stays reachable.
       unrelated,
       unrelatedLabel: copy.unrelated,
@@ -341,7 +340,8 @@ function describeScore(overall, copy) {
 export function buildMark(check, outputLanguage) {
   const { isAuto, state, stage, result, input, startedAt } = check;
   const language = resolveOutputLanguage(outputLanguage);
-  const { mark: copy, brief } = CARD_COPY[language];
+  const card = CARD_COPY[language];
+  const { mark: copy, brief } = card;
   // An automatic one is pale all the time, because nobody asked for it.
   if (state !== "done") return { state: isAuto || stage === "waiting" ? "waiting" : "running", badge: "…", label: copy.progress };
   const outcome = outcomeOf(result);
@@ -356,7 +356,7 @@ export function buildMark(check, outputLanguage) {
     badge: isShown && outcome === "disputed" ? `!${score && ` ${score}`}` : score || "?",
     label: [
       excerpts && copy.part(checkedText(result, input)),
-      outcome === "covered" ? copy.covered(coverage.publishers) : `${describeBriefly(result, outcome, brief, coverage ? denyingCount(result) : 0)}. ${copy[outcome]}`,
+      `${outcome === "covered" ? describeCovered(coverage, card) : describeBriefly(result, outcome, brief, coverage ? denyingCount(result) : 0)}. ${copy[outcome]}`,
       describeScore(overall, SCORE_COPY[language]),
       !result.failed && isOutdated(check) && copy.outdated(new Date(startedAt).toLocaleDateString(language, { dateStyle: "medium" }))
     ].filter(Boolean).join("\n"),

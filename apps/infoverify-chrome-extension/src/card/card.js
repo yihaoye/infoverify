@@ -55,7 +55,7 @@
     .submit { padding: 6px 12px; background: var(--accent); color: light-dark(#ffffff, #0b1020); font-size: 12px; font-weight: 600; }
     ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
     li { padding: 8px 0; border-bottom: 1px solid var(--line); }
-    a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
     a:not([href]) { pointer-events: none; }
     a:hover { color: var(--accent); text-decoration: underline; }
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
@@ -94,10 +94,6 @@
     .group + dl { margin: 2px 0 4px; }
     .group + ul { margin-top: 6px; }
     .quotes li { padding: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
-    .wikipedia { margin-top: 10px; }
-    .wikipedia blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; }
-    .wikipedia a { color: var(--accent); font-size: 12px; }
-    .wikipedia .about { margin-top: 4px; }
     .query { margin: 4px 0 8px; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
     /* The page behind it does not scroll, so what does not fit scrolls in the card. */
     .card.window { width: 100vw; height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
@@ -265,17 +261,6 @@
       return list;
     }
 
-    // Below the articles, and with a note that it does not count towards the score.
-    function wikipediaPart({ label, note, title, url, sentence }) {
-      const part = element("section", "wikipedia");
-      const quote = element("blockquote", "", sentence);
-      quote.lang = "en";
-      const source = outsideLink(title, url);
-      source.lang = "en";
-      part.append(element("p", "group", label), quote, source, element("p", "about", note));
-      return part;
-    }
-
     // A row that opens. Opening one closes the others of its group, which keeps the card short.
     function foldedRow(group, ...summaryParts) {
       const row = element("details");
@@ -324,10 +309,9 @@
     }
 
     // What was found about the text, with what the filter removed folded at its end.
-    function articleParts({ related, wikipedia, unrelated, unrelatedLabel, query }) {
+    function articleParts({ related, unrelated, unrelatedLabel, query }) {
       const parts = [];
       if (related.length) parts.push(itemList(related));
-      if (wikipedia) parts.push(wikipediaPart(wikipedia));
       if (unrelated.length) {
         const row = foldedRow("articles", element("span", "", unrelatedLabel), element("span"), element("span", "number", String(unrelated.length)));
         row.append(itemList(unrelated));

@@ -5,6 +5,7 @@ import { runAnalysis } from "../apps/infoverify-chrome-extension/src/modules/ana
 import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 import { fakeNews } from "./helpers/fake_news.mjs";
 import { fakeWikipedia } from "./helpers/fake_wikipedia.mjs";
+import { outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
 import { buildCardView } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
 
 const POINT = "Boeing announced on Monday that it fired 2,000 workers in Seattle.";
@@ -80,20 +81,33 @@ test("without the model that compares, the articles stay and none counts as supp
   assert.deepEqual([coverage.publishers, coverage.supportingPublishers, coverage.labeled], [5, 0, false]);
 });
 
-test("Wikipedia is quoted next to the news and changes nothing else", async () => {
-  const text = "The Berlin Wall fell in November 1989 after weeks of protest.";
-  const run = async (useWikipedia) => {
-    start(() => []);
-    const searches = fakeWikipedia({ "Berlin Wall": `It was long. ${text}` });
-    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, useWikipedia }, undefined, () => {});
-    return { ...result, searches };
-  };
-  const { wikipedia, searches, ...others } = await run(true);
-  assert.deepEqual([wikipedia.sentence, searches.length], [text, 1]);
-  const without = await run(false);
-  assert.deepEqual(without, { ...others, wikipedia: null, searches: [] });
-  assert.equal(buildCardView({ state: "done", result: { ...others, wikipedia } }, "en").articles.wikipedia.sentence, text);
-  assert.equal(buildCardView({ state: "done", result: others }, "en").articles.wikipedia, null);
+// Checks a text that is in Wikipedia but not in the news. `outputs`: what the model says when
+// it compares the two.
+async function checkWithWikipedia(outputs, { settings = { useWikipedia: true }, url = "", news = [] } = {}) {
+  start(() => news, comparing(outputs));
+  // The outputs are remembered by text.
+  const text = `The Berlin Wall fell in November 1989 after ${Math.max(...outputs)} weeks of protest ${outputs.indexOf(9)}.`;
+  const searches = fakeWikipedia({ "Berlin Wall": `It was long. ${text}` });
+  const result = await runAnalysis({ selectionText: text, title: "", url }, { googleNewsAllowed: true, ...settings }, undefined, () => {});
+  return { text, searches, result, outcome: outcomeOf(result) };
+}
+
+test("Wikipedia counts as a source: alone it makes a text green or red", async () => {
+  for (const [outputs, expected, counts] of [[[9, 0, 0], "covered", [1, 1, 0]], [[0, 9, 0], "unclear", [1, 0, 0]], [[0, 0, 9], "disputed", [1, 0, 1]]]) {
+    const { text, result, outcome } = await checkWithWikipedia(outputs);
+    const { publishers, supportingPublishers, denyingPublishers } = result.coverage;
+    assert.deepEqual([outcome, publishers, supportingPublishers, denyingPublishers], [expected, ...counts]);
+    // Green always has a score, which the badge shows.
+    assert.equal(result.overall_score != null, expected === "covered");
+    assert.deepEqual(buildCardView({ state: "done", result }, "en").articles.related.map(({ title, byline }) => [title, byline]), [[`Berlin Wall: ${text}`, "Wikipedia"]]);
+  }
+});
+
+test("Wikipedia is not asked by automatic checks, nor about its own articles", async () => {
+  for (const options of [{ settings: { useWikipedia: false } }, { url: "https://en.m.wikipedia.org/wiki/Berlin_Wall" }]) {
+    const { searches, outcome } = await checkWithWikipedia([9, 0, 0], options);
+    assert.deepEqual([searches, outcome], [[], "unclear"]);
+  }
 });
 
 test("in a long text the point is looked up, wherever it is", async () => {

@@ -14,10 +14,8 @@ function canonicalUrl(value) {
   }
 }
 
-// "Reuters · 2026-12-19" for news articles, whose title no longer names the
-// publisher. Other evidence already has it in the title.
-function newsByline(item) {
-  if (item?.source_type !== "google_news") return "";
+// "Reuters · 2026-12-19", because the title does not name the publisher.
+function bylineOf(item) {
   const date = formatDateOnly(item.retrieved_at);
   return [item.source, date === UNKNOWN_DATE ? "" : date].filter(Boolean).join(" · ");
 }
@@ -34,7 +32,7 @@ export function mergeEvidence(items, input) {
     const url = String(item?.url || "").trim();
     if (!title && !url) continue;
     if (subject && url && canonicalUrl(url) === subject) continue;
-    const byline = newsByline(item);
+    const byline = bylineOf(item);
     const key = `${title}|${url}`;
     if (seen.has(key)) continue;
     seen.add(key);

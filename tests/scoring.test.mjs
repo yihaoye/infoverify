@@ -84,3 +84,11 @@ test("agreeing publishers count for less when the text hardly says anything", ()
   assert.ok(lost(vague) < 0);
   assert.equal(Math.abs(lost(exact)), 0);
 });
+
+test("Wikipedia supports a text, but has no reputation as a publisher", () => {
+  const wikipedia = articles(1, { domain: "en.wikipedia.org", stance: "support", ...rated("unreliable") });
+  const good = articles(2, { stance: "support", ...rated("reliable") });
+  const both = score([...good, ...wikipedia]);
+  assert.ok(both.scores.cross_validation > score(good).scores.cross_validation);
+  assert.equal(both.scores.source_reputation, score(good).scores.source_reputation);
+});

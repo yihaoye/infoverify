@@ -10,7 +10,8 @@ const markOf = (...args) => {
 };
 
 test("the badge has the score, and the tooltip the result in words", () => {
-  assert.deepEqual(markOf({ publishers: 8, related: 9 }, { overall_score: 0.6 }), ["covered", "60", "Reported by 8 publishers"]);
+  assert.deepEqual(markOf({ publishers: 8, related: 9 }, { overall_score: 0.6 }), ["covered", "60", "Reported by 8 sources"]);
+  assert.deepEqual(markOf({ publishers: 2, related: 2, inWikipedia: true }, { overall_score: 0.4 }), ["covered", "40", "Wikipedia says the same"]);
   assert.deepEqual(markOf({ publishers: 8, related: 9, supportingPublishers: 0 }, { overall_score: 0.6 }), ["unclear", "60", "Related reports: 8"]);
   assert.deepEqual(markOf({ publishers: 1, related: 1 }), ["unclear", "?", "Related reports: 1"]);
   assert.deepEqual(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }, { overall_score: 0 }), ["disputed", "! 0", "Contradicted by 3 of 5"]);

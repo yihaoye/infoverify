@@ -22,8 +22,8 @@ test("the closest sentence is quoted, wherever it is in the article", async () =
   fakeModel(sharedWords);
   for (const place of [0, 1, 3]) {
     fakeWikipedia({ "Berlin Wall": ["== Fall of the Berlin Wall November 1989 weeks protest ==", ...OTHER.toSpliced(place, 0, POINT)].join("\n") });
-    const { title, sentence } = await findInWikipedia("The Berlin Wall fell in November 1989 after weeks of protest.");
-    assert.deepEqual([title, sentence], ["Berlin Wall", POINT]);
+    const { title } = await findInWikipedia("The Berlin Wall fell in November 1989 after weeks of protest.");
+    assert.equal(title, `Berlin Wall: ${POINT}`);
   }
 });
 

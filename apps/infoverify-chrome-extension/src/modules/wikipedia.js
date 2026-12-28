@@ -1,8 +1,7 @@
 // ---------- What English Wikipedia says about the claim ----------
-// Shown next to the news and never counted: anyone can edit Wikipedia, and it has articles
-// on rumors too. It covers what the news does not: events from before news was online, and
-// general knowledge. Only a sentence is quoted, because the model cannot tell reliably
-// whether it agrees with the claim (tools/old-events).
+// It covers what the news does not: events from before news was online, and general
+// knowledge. The closest sentence is one more article about the claim, compared and counted
+// like the news. Measured in tools/old-events.
 import { withoutDates } from "./dates.js";
 import { tellingParts, isLongText } from "./facts.js";
 import { keyWords, splitSentences } from "./keywords.js";
@@ -10,11 +9,14 @@ import { isModelReady, scorePairs } from "./local_models.js";
 import { reportError } from "./logging.js";
 import { WIKIPEDIA_THRESHOLD } from "./weights.js";
 
-const SITE = "https://en.wikipedia.org";
+const DOMAIN = "en.wikipedia.org";
+const SITE = `https://${DOMAIN}`;
+
+export const isWikipedia = ({ domain }) => domain === DOMAIN;
 const MAX_ARTICLES = 3;
 // The model takes time for each, so only those that share the most words with the claim.
 const MAX_SENTENCES = 15;
-// A quote has to fit on the card.
+// It has to fit on the card.
 const MAX_SENTENCE_CHARS = 400;
 // The news is what a check is about; it does not wait longer for this.
 const MAX_MS = 10_000;
@@ -68,8 +70,8 @@ export function claimToLookUp(english, facts, chosen = "") {
   return chosen || facts[0]?.text || tellingParts(english, Infinity, 1)[0] || "";
 }
 
-// The sentence closest to `claim`: { title, url, sentence }. null when there is none, when
-// the model is missing, and when Wikipedia does not answer in time.
+// The sentence closest to `claim`, as an article like those of google_news.js. null when
+// there is none, when the model is missing, and when Wikipedia does not answer in time.
 export async function findInWikipedia(claim, signal) {
   const query = keyWords(withoutDates(claim));
   // A single word finds an article, but none about the claim.
@@ -82,7 +84,9 @@ export async function findInWikipedia(claim, signal) {
     if (sentences.length === 0) return null;
     const scores = await scorePairs("relevance", sentences.map(({ sentence }) => [claim, sentence]), limited);
     const [best] = sentences.map((found, index) => ({ ...found, score: scores[index][0] })).sort((left, right) => right.score - left.score);
-    return best.score >= WIKIPEDIA_THRESHOLD ? { title: best.title, url: linkTo(best.title, best.sentence), sentence: best.sentence } : null;
+    if (best.score < WIKIPEDIA_THRESHOLD) return null;
+    // The sentence alone often does not name what it is about.
+    return { title: `${best.title}: ${best.sentence}`, url: linkTo(best.title, best.sentence), domain: DOMAIN, source: "Wikipedia", language: "en", part: claim, statement: claim };
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("wikipedia", err);

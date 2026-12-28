@@ -11,6 +11,7 @@ import {
 } from "./weights.js";
 import { confirmedDetails } from "./confirmation.js";
 import { stanceStats, distinctDates } from "./stance.js";
+import { isWikipedia } from "./wikipedia.js";
 
 // Each rule score with the reasons it is made of: { scores, details, reputation,
 // overall }. A score is null for sources without a rating and for details that could
@@ -119,6 +120,8 @@ function judgeSources(page, items) {
   const pageHost = normalizeHostname(page?.url);
   const publishers = new Map();
   for (const { domain, source, site } of counted) {
+    // Its editors rate it as a source for its own articles, which is something else.
+    if (isWikipedia({ domain })) continue;
     // The page's own publisher is already counted, and two articles are one publisher.
     if (!domain || publishers.has(domain) || (pageHost && isSameSite(domain, pageHost))) continue;
     publishers.set(domain, { name: source || domain, ratings: site?.ratings || [], score: siteScore(site) });
