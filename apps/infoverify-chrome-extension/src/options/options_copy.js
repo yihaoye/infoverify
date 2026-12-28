@@ -11,7 +11,16 @@ export const OPTIONS_COPY = {
     languageHelp: "For results and for these pages. Headlines stay in their original language.",
     languageAuto: "Same as the browser",
     keep: "Keep my checks on this device",
-    keepHelp: "The newest 1,000 you started and the newest 1,000 automatic ones, never uploaded. Turning this off keeps what is already saved; you can delete it under “Your checks”. Checks from incognito windows are not kept.",
+    keepHelp: "Never uploaded. Turning this off does not delete what is already saved; you can do that under “Your checks”. Checks from incognito windows are not kept.",
+    historyAge: {
+      title: "Delete old checks",
+      help: (max) => `Counted from the day of the check. Whatever you choose, only the newest ${max} you started and the newest ${max} automatic ones are kept.`,
+      after: (days) => `After ${days} days`,
+      never: "Never",
+      question: (count, days) => `${count} ${count === 1 ? "check is" : "checks are"} older than ${days} days and will be deleted now. This cannot be undone.`,
+      confirm: "Delete",
+      cancel: "Cancel"
+    },
     models: "Models on this device",
     model: {
       total: (size) => `${size} in use`,
@@ -64,7 +73,16 @@ export const OPTIONS_COPY = {
     languageHelp: "De los resultados y de estas páginas. Los titulares se quedan en su idioma original.",
     languageAuto: "El del navegador",
     keep: "Guardar mis comprobaciones en este dispositivo",
-    keepHelp: "Las 1000 últimas que iniciaste y las 1000 últimas automáticas; nunca se suben. Si lo desactivas, se conserva lo ya guardado; puedes borrarlo en «Tus comprobaciones». Las de ventanas de incógnito no se guardan.",
+    keepHelp: "Nunca se suben. Si lo desactivas, no se borra lo ya guardado; puedes hacerlo en «Tus comprobaciones». Las de ventanas de incógnito no se guardan.",
+    historyAge: {
+      title: "Eliminar las comprobaciones antiguas",
+      help: (max) => `Se cuenta desde el día de la comprobación. Elijas lo que elijas, solo se guardan las ${max} últimas que iniciaste y las ${max} últimas automáticas.`,
+      after: (days) => `Después de ${days} días`,
+      never: "Nunca",
+      question: (count, days) => `${count === 1 ? "Hay 1 comprobación" : `Hay ${count} comprobaciones`} de hace más de ${days} días que se eliminará${count === 1 ? "" : "n"} ahora. No se puede deshacer.`,
+      confirm: "Eliminar",
+      cancel: "Cancelar"
+    },
     models: "Modelos en este dispositivo",
     model: {
       total: (size) => `${size} en uso`,
@@ -117,7 +135,16 @@ export const OPTIONS_COPY = {
     languageHelp: "結果とこれらのページの言語です。見出しは元の言語のままです。",
     languageAuto: "ブラウザーと同じ",
     keep: "確認の結果をこの端末に保存する",
-    keepHelp: "自分で行った確認と自動確認を、それぞれ新しいものから 1000 件まで保存し、アップロードはしません。オフにしても保存済みのものは残り、「確認の履歴」で削除できます。シークレットウィンドウでの確認は保存しません。",
+    keepHelp: "アップロードはしません。オフにしても保存済みのものはすぐには消えず、「確認の履歴」で削除できます。シークレットウィンドウでの確認は保存しません。",
+    historyAge: {
+      title: "古い確認を削除する",
+      help: (max) => `確認した日から数えます。どれを選んでも、保存するのは自分で行った確認と自動確認のそれぞれ新しい ${max} 件までです。`,
+      after: (days) => `${days} 日後`,
+      never: "削除しない",
+      question: (count, days) => `${days} 日より前の確認が ${count} 件あり、今すぐ削除されます。元に戻せません。`,
+      confirm: "削除",
+      cancel: "キャンセル"
+    },
     models: "この端末のモデル",
     model: {
       total: (size) => `${size} 使用中`,
@@ -170,7 +197,16 @@ export const OPTIONS_COPY = {
     languageHelp: "用于核查结果和这些页面。新闻标题保持原文。",
     languageAuto: "跟随浏览器",
     keep: "在本机保存核查结果",
-    keepHelp: "手动和自动的核查各保留最近 1000 条，不会上传。关闭后，已保存的仍会保留，可以在“核查历史”里删除。无痕窗口里的核查不保存。",
+    keepHelp: "不会上传。关闭后，已保存的不会马上删除，可以在“核查历史”里删除。无痕窗口里的核查不保存。",
+    historyAge: {
+      title: "自动删除旧的核查",
+      help: (max) => `从核查那天算起。不管选哪一项，手动和自动的核查都各自最多保留最近 ${max} 条。`,
+      after: (days) => `${days} 天后`,
+      never: "不自动删除",
+      question: (count, days) => `有 ${count} 条核查已超过 ${days} 天，会马上删除，不能恢复。`,
+      confirm: "删除",
+      cancel: "取消"
+    },
     models: "本机模型",
     model: {
       total: (size) => `占用 ${size}`,

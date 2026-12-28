@@ -4,7 +4,7 @@
 import { answerReader, startReader } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { showStoredCheck } from "./background/cards.js";
-import { checkAgain, removeChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
+import { checkAgain, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
@@ -61,6 +61,7 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && changes.autoSites) void registerReader();
+  if (areaName === "local" && changes.historyDays) void removeOldChecks();
 });
 
 // ---------- Messages from pages and from the offscreen document ----------
@@ -105,5 +106,7 @@ chrome.runtime.onConnect.addListener((port) => {
   if (port.name === "checks") port.onDisconnect.addListener(() => void resumeLostChecks());
 });
 
-// Every time this script starts, which includes the start of the browser.
+// Every time this script starts, which includes the start of the browser. Old ones first, so
+// that none of them goes on.
+void removeOldChecks();
 void resumeLostChecks();

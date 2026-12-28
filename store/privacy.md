@@ -19,7 +19,7 @@ Adds the right-click items that start a check: one for selected text and one for
 **storage**
 
 ```text
-Saves the user's settings, the websites they added for automatic checks, and the history of checks, so that results can be found again. The history stays on the device and can be deleted or turned off.
+Saves the user's settings, the websites they added for automatic checks, and the history of checks, so that results can be found again. The history stays on the device, is deleted after 30 days unless the user chooses otherwise, and can be deleted or turned off at any time.
 ```
 
 **activeTab**
@@ -69,7 +69,7 @@ All JavaScript and WebAssembly is in the package. The extension downloads model 
 | 类别 | 勾选 | 原因 |
 |---|---|---|
 | Website content | 是 | 选中的文字、图片里的文字、自动核查读到的段落；由它们生成的搜索词会发给 Google News 和维基百科 |
-| Web history | 是 | 历史记录里保存核查过的网页地址和标题，只存在本机 |
+| Web history | 是 | 历史记录里保存核查过的网页地址和标题，只存在本机，默认 30 天后删除 |
 | 其他各项 | 否 | 不收集身份、健康、财务、登录、通讯、位置信息。自动核查会看页面有没有滚动、鼠标有没有动，只用来判断用户是否在读，不记录 |
 
 三项声明都勾选：不出售或转让给无关的第三方；不用于和单一用途无关的目的；不用于判断信用或放贷。

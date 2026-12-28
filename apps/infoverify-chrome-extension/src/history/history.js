@@ -1,9 +1,9 @@
 // ---------- History page: every check by page, newest first ----------
 // Checks in progress are listed too. The result itself is the usual card, in a frame.
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
-import { listChecks, onChecksChange } from "../modules/history.js";
+import { MAX_SAVED, listChecks, onChecksChange } from "../modules/history.js";
 import { outcomeOf } from "../modules/outcome.js";
-import { historyEnabled } from "../modules/settings.js";
+import { historyDays, historyEnabled } from "../modules/settings.js";
 import { normalizeHostname, safeHref } from "../modules/utils.js";
 import { checkItem, copy, element, formatTime, isDone, language } from "./check_item.js";
 import { groupByPage } from "./page_groups.js";
@@ -83,6 +83,7 @@ async function refresh() {
   checks = await listChecks();
   if (wasEmpty && checks.length > 0) openPages.add(groupByPage(checks)[0].url);
   byId("off").hidden = await historyEnabled();
+  byId("kept").textContent = copy.kept(await historyDays(), MAX_SAVED.toLocaleString(language));
   render();
 }
 
@@ -141,6 +142,6 @@ cardEl.title = copy.details;
 
 onChecksChange(() => void refresh());
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.keepHistory) void refresh();
+  if (changes.keepHistory || changes.historyDays) void refresh();
 });
 await refresh();

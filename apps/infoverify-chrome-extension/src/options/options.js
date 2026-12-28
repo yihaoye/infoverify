@@ -3,6 +3,7 @@ import { getPreferredOutputLanguage } from "../modules/language.js";
 import { historyEnabled, isFilterDeleted } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
 import { getSites } from "../auto/sites.js";
+import { showHistoryAge } from "./history_age.js";
 import { showModels } from "./models.js";
 import { showTranslations } from "./translations.js";
 import { OPTIONS_COPY } from "./options_copy.js";
@@ -68,6 +69,7 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 
 await Promise.all([
+  showHistoryAge({ container: byId("historyAge"), copy: copy.historyAge, language, onSaved: showSaved }),
   showModels({ container: byId("modelRows"), totalEl: byId("modelTotal"), copy: copy.model, language }),
   showTranslations({ section: byId("translation"), container: byId("translations"), copy: copy.languagePack, language }),
   showAutoPaused(),

@@ -6,7 +6,7 @@
 // Unfinished ones that may be saved also have a short entry in local storage, so that
 // they go on after a restart of the browser.
 import { reportError } from "./logging.js";
-import { findSaved, listSaved, listSavedOn, onSavedChange, removeOldestLike, removeSaved, save, withoutHash } from "./saved_checks.js";
+import { findSaved, listSaved, listSavedOn, onSavedChange, removeOldestLike, removeSaved, removeSavedBefore, save, withoutHash } from "./saved_checks.js";
 
 const PREFIX = "check:";
 const PENDING_PREFIX = "pending:";
@@ -140,6 +140,15 @@ async function storeFinished(check, keep) {
   }
   await chrome.storage.session.remove(keyOf(check.runId));
   await removeOldestLike(check, MAX_SAVED);
+}
+
+// Checks from before this time are deleted when they are kept for `days`.
+export const keptSince = (days) => Date.now() - days * 24 * 60 * 60 * 1000;
+
+// Those that never finished too. Resolves to the run ids of the finished ones.
+export async function deleteChecksBefore(time) {
+  await removePending((await listPending()).filter(({ startedAt }) => startedAt < time).map(({ runId }) => runId));
+  return removeSavedBefore(time);
 }
 
 export async function deleteChecks(runIds) {

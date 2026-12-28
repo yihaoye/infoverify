@@ -208,7 +208,7 @@ stateDiagram-v2
 |---|---|---|
 | `chrome.storage.sync` | 语言设置 | 一直保留，随 Chrome 账号同步 |
 | `chrome.storage.local` | 其他设置、没查完的核查 | 直到查完或卸载插件 |
-| IndexedDB | 历史 | 直到删除、超过上限或卸载插件 |
+| IndexedDB | 历史 | 默认 30 天，或者到删除、超过上限、卸载插件为止 |
 | `chrome.storage.session` | 进行中的状态、不保存的结果 | 关闭浏览器就清空。Chrome 把它放在内存里，不写入硬盘 |
 | Cache Storage | 模型文件、网站评级列表 | 模型可以在设置里删除；卸载插件时全部清除 |
 | 内存（offscreen document） | 搜索结果、模型输出的缓存 | 搜索结果 15 分钟；offscreen document 空闲 15 分钟后关闭，全部清空 |
@@ -298,6 +298,7 @@ erDiagram
 | 键 | 类型和默认值 | 说明 |
 |---|---|---|
 | `keepHistory` | 布尔，`true` | 是否保存历史 |
+| `historyDays` | 数字，`30` | 核查保留几天：7、30、90，0 是不按时间删除 |
 | `filterDeleted` | 布尔，`false` | 用户删除了新闻模型，不再自动下载 |
 | `autoSites` | 字符串数组，`[]` | 开了自动核查的网站，例如 `bbc.com`，包含子域名 |
 | `pending:<runId>` | 对象 | 手动核查没查完时的简短记录，重启浏览器后据此继续；查完就删除 |
@@ -355,13 +356,14 @@ flowchart LR
   live -- "无痕窗口，或关闭了历史" --> stay["留在 session，<br/>关闭浏览器就清空"]
   pending -- "查完" --> gone["删除"]
   pending -- "重启浏览器" --> live
-  saved -- "超过 1000 条，或用户删除" --> gone
+  saved -- "到期、超过 1000 条，或用户删除" --> gone
 ```
 
 - **读取**：先看 session，再看 IndexedDB。重新核查时两边都有，以 session 为准。
 - **写入**：核查记录由后台脚本写，通过 `src/background/order.js` 一个接一个执行，避免两次更新互相覆盖。设置由设置页、欢迎页或后台脚本直接写。
 - **空间不足**：写入 IndexedDB 失败时，结果留在 session，卡片仍能显示，关闭浏览器后丢失。
-- **关闭历史**：只是不再保存新的，已有的记录要在历史页删除。
+- **到期删除**：`removeOldChecks`（`src/background/checks.js`）在后台脚本每次启动时执行。它空闲时会被 Chrome 停掉，打开下一个网页时又启动，所以没有用定时器，也不用申请 `alarms` 权限。按 `startedAt` 算，重新核查会重新计时；没查完的也一样到期删除。在设置里改短时马上执行，如果会删掉记录，设置页先说明条数并让用户确认。
+- **关闭历史**：只是不再保存新的，已有的记录照样到期删除，也可以在历史页删除。
 - **删除**：同时删除 session、local 和 IndexedDB 里的记录，停止还在进行的核查，并去掉已打开网页上的标记。
 
 ### 3.5 版本升级

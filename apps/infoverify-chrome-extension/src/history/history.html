@@ -9,8 +9,7 @@
     <link rel="stylesheet" href="./checks.css" />
     <style>
       main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 440px); }
-      #empty, #off { padding: 24px 20px; color: var(--muted); }
-      #off { padding: 12px 20px 0; }
+      #empty, #off, #kept { padding: 12px 20px 0; color: var(--muted); }
       .left { overflow: auto; }
       #list { padding: 12px 20px; }
       details { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; }
@@ -38,6 +37,7 @@
     <main id="main">
       <div class="left">
         <p id="off" hidden></p>
+        <p id="kept"></p>
         <p id="empty" hidden></p>
         <ul id="list"></ul>
       </div>

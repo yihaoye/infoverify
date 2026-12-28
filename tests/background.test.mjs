@@ -63,10 +63,13 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
 const savedById = async () => Object.fromEntries((await listSaved()).map((saved) => [saved.runId, saved]));
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 
-const check = (runId, more = {}) => ({ runId, state: "loading", stage: "waiting", startedAt: 1, input: { selectionText: runId, url: "", title: "" }, ...more });
+// Old checks are deleted at the start.
+const TODAY = Date.now() - 1000;
+const DAY = 24 * 60 * 60 * 1000;
+const check = (runId, more = {}) => ({ runId, state: "loading", stage: "waiting", startedAt: TODAY + 1, input: { selectionText: runId, url: "", title: "" }, ...more });
 
 test("checks queued before a restart of the browser go on, in order", async () => {
-  const { chrome, requests } = await startBackground({ local: { "pending:b": check("b", { startedAt: 2 }), "pending:a": check("a", { startedAt: 1 }) } });
+  const { chrome, requests } = await startBackground({ local: { "pending:b": check("b", { startedAt: TODAY + 2 }), "pending:a": check("a", { startedAt: TODAY + 1 }) } });
   assert.deepEqual(requests, ["a", "b"]);
   assert.equal(chrome.storage.session.stored["check:a"].state, "loading");
 });
@@ -78,7 +81,7 @@ test("checks that still run are left alone", async () => {
 
 test("checks run again when the offscreen document ends early", async () => {
   const running = ["a", "b"];
-  const { chrome, requests } = await startBackground({ session: { "check:a": check("a", { stage: "filtering" }), "check:b": check("b", { startedAt: 2 }) }, running });
+  const { chrome, requests } = await startBackground({ session: { "check:a": check("a", { stage: "filtering" }), "check:b": check("b", { startedAt: TODAY + 2 }) }, running });
   const port = { name: "checks", onDisconnect: event() };
   chrome.runtime.onConnect.emit(port);
   running.length = 0;
@@ -88,7 +91,7 @@ test("checks run again when the offscreen document ends early", async () => {
 });
 
 test("a check that ends it twice is given up, the waiting one goes on", async () => {
-  const { chrome, requests } = await startBackground({ session: { "check:a": check("a", { stage: "filtering", restarts: 1 }), "check:b": check("b", { startedAt: 2 }) } });
+  const { chrome, requests } = await startBackground({ session: { "check:a": check("a", { stage: "filtering", restarts: 1 }), "check:b": check("b", { startedAt: TODAY + 2 }) } });
   assert.deepEqual(requests, ["b"]);
   assert.equal((await savedById()).a.result.failed, true);
   assert.equal("check:a" in chrome.storage.session.stored, false);
@@ -171,7 +174,7 @@ test("the side panel lists all checks of its page and no others", async () => {
   const url = "https://a.example/1";
   const on = (runId, page, more) => check(runId, { input: { selectionText: runId, url: page, title: "" }, ...more });
   await startBackground({
-    saved: [on("a", `${url}#part`), on("b", "https://b.example/", { pages: [url], startedAt: 2 }), on("c", "https://a.example/2"), on("d", "")],
+    saved: [on("a", `${url}#part`), on("b", "https://b.example/", { pages: [url], startedAt: TODAY + 2 }), on("c", "https://a.example/2"), on("d", "")],
     session: { "check:e": on("e", url, { isPrivate: true }) },
     running: ["e"]
   });
@@ -282,12 +285,12 @@ test("the title of the page stays when an automatic check is made again", async 
 });
 
 test("checks of earlier versions get the ids of their texts, the newest of each text stays", async () => {
-  const old = (runId, startedAt, input) => check(runId, { state: "done", startedAt, input: { selectionText: "A text", url: `https://${runId}.example/`, title: "", ...input } });
+  const old = (runId, startedAt, input) => check(runId, { state: "done", startedAt: TODAY + startedAt, input: { selectionText: "A text", url: `https://${runId}.example/`, title: "", ...input } });
   const { chrome } = await startBackground({ saved: [old("1", 1), old("2", 2), old("3", 3, { edited: true })] });
   chrome.runtime.onInstalled.emit({ reason: "update" });
   await settle();
   const saved = (await listSaved()).sort((left, right) => left.startedAt - right.startedAt);
-  assert.deepEqual(saved.map(({ startedAt }) => startedAt), [2, 3]);
+  assert.deepEqual(saved.map(({ startedAt }) => startedAt), [TODAY + 2, TODAY + 3]);
   assert.deepEqual(saved[0].pages, ["https://1.example/"]);
 });
 
@@ -371,4 +374,46 @@ test("the newest 1000 checks of each kind are kept", async () => {
   const kept = await savedById();
   assert.equal(Object.keys(kept).length, 2000);
   assert.deepEqual(["new", "false998", "false999", "true999"].map((runId) => runId in kept), [true, true, false, true]);
+});
+
+const aged = (runId, days, more) => check(runId, { state: "done", startedAt: TODAY - days * DAY, result: { failed: true }, ...more });
+const pendingOf = ({ runId, input, startedAt }) => ({ [`pending:${runId}`]: { runId, input, startedAt } });
+
+test("checks older than 30 days are deleted, own and automatic ones, also with saving off", async () => {
+  for (const keepHistory of [true, false]) {
+    const { requests } = await startBackground({
+      saved: [aged("new", 29), aged("old", 30), aged("oldAuto", 45, { isAuto: true })],
+      local: { keepHistory, ...pendingOf(aged("unfinished", 31)), ...pendingOf(aged("waiting", 1)) }
+    });
+    assert.deepEqual(Object.keys(await savedById()), ["new"]);
+    // One that never finished goes too, and is not started again.
+    assert.deepEqual(requests, ["waiting"]);
+  }
+});
+
+test("the user chooses after how many days, or never", async () => {
+  const saved = [aged("1", 1), aged("8", 8), aged("400", 400)];
+  for (const [historyDays, kept] of [[7, ["1"]], [90, ["1", "8"]], [0, ["1", "400", "8"]]]) {
+    await startBackground({ saved, local: { historyDays } });
+    assert.deepEqual(Object.keys(await savedById()).sort(), kept);
+  }
+});
+
+test("a shorter time counts at once, and open pages lose the marks", async () => {
+  const { chrome } = await startBackground({ saved: [aged("a", 10), aged("b", 1)] });
+  const told = [];
+  chrome.tabs.query = async () => [{ id: 7 }];
+  chrome.tabs.sendMessage = async (tabId, { type, runIds }) => told.push([tabId, type, runIds]);
+  await chrome.storage.local.set({ historyDays: 7 });
+  chrome.storage.onChanged.emit({ historyDays: { newValue: 7 } }, "local");
+  await settle();
+  assert.deepEqual(Object.keys(await savedById()), ["b"]);
+  assert.deepEqual(told, [[7, "CHECKS_GONE", ["a"]]]);
+});
+
+test("an old check that is made again is not stopped, and stays", async () => {
+  const { chrome } = await startBackground({ saved: [aged("a", 40)], session: { "check:a": check("a", { stage: "news" }) }, running: ["a"] });
+  assert.equal(chrome.storage.session.stored["check:a"].state, "loading");
+  await finish(chrome, "a");
+  assert.equal((await savedById()).a.startedAt, TODAY + 1);
 });
