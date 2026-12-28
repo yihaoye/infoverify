@@ -2,19 +2,16 @@
 // The background script downloads and deletes them; this shows how far it is.
 import { isModelReady } from "../modules/local_models.js";
 import { MANAGED_MODELS, sizeOf } from "../modules/model_files.js";
-import { isFilterDeleted, neededModels } from "../modules/settings.js";
+import { neededModels } from "../modules/settings.js";
 import { element } from "./element.js";
 
 const send = (type, name) => chrome.runtime.sendMessage({ type, name }).catch(() => {});
 
-// What is true of every model right now, by name: { state, percent, note }.
+// What is true of every model right now, by name: { state, percent }.
 //   ready, running, failed, missing: as they say
 //   waiting: it is needed, but its download has not started
-// `note` says why a model is of no use at the moment, and it is then not offered.
 export async function readModels() {
-  const [{ modelDownloads }, needed, filterDeleted] = await Promise.all([
-    chrome.storage.session.get({ modelDownloads: {} }), neededModels(), isFilterDeleted()
-  ]);
+  const [{ modelDownloads }, needed] = await Promise.all([chrome.storage.session.get({ modelDownloads: {} }), neededModels()]);
   return Promise.all(MANAGED_MODELS.map(async (name) => {
     const { state, percent = 0 } = modelDownloads[name] ?? {};
     const isRunning = state === "running";
@@ -23,8 +20,7 @@ export async function readModels() {
       : isRunning ? "running"
         : state === "failed" && (name === "imageText" || needed.includes(name)) ? "failed"
           : needed.includes(name) ? "waiting" : "missing";
-    const note = name === "stance" && filterDeleted ? "filter" : "";
-    return { name, state: current, percent, note };
+    return { name, state: current, percent };
   }));
 }
 
@@ -70,13 +66,12 @@ function modelRow(name, copy, size) {
       element("div", { className: "buttons" }, downloadEl, retryEl, cancelEl, deleteEl)),
     progressEl, questionEl);
 
-  function update({ state, percent, note }) {
-    const text = state === "running" ? copy.states.running(percent) : copy.states[state];
-    stateEl.textContent = [text, copy.notes[note]].filter(Boolean).join(copy.separator);
-    stateEl.className = `state ${state === "failed" ? "error" : state === "ready" && !note ? "ready" : "missing"}`;
+  function update({ state, percent }) {
+    stateEl.textContent = state === "running" ? copy.states.running(percent) : copy.states[state];
+    stateEl.className = `state ${{ failed: "error", ready: "ready" }[state] ?? "missing"}`;
     progressEl.hidden = state !== "running";
     progressEl.value = percent;
-    downloadEl.hidden = state !== "missing" || Boolean(note);
+    downloadEl.hidden = state !== "missing";
     retryEl.hidden = state !== "failed";
     cancelEl.hidden = !["running", "waiting", "failed"].includes(state);
     if (state !== "ready") questionEl.hidden = true;
@@ -102,7 +97,7 @@ export async function showModels({ container, totalEl, copy, language }) {
     totalEl.textContent = copy.total(format(models.filter(({ state }) => state === "ready").reduce((sum, { name }) => sum + sizeOf(name), 0)));
   }
   chrome.storage.onChanged.addListener((changes) => {
-    if (["modelDownloads", "stanceLabels", "filterDeleted"].some((key) => key in changes)) void refresh();
+    if (["modelDownloads", "filterDeleted"].some((key) => key in changes)) void refresh();
   });
   await refresh();
 }

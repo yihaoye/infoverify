@@ -28,11 +28,15 @@ export const LOCAL_MODELS = {
   }
 };
 
-// What Settings shows as one model. The two that read images are only useful together.
-const PARTS = { imageText: ["textFinder", "textReader"] };
-export const MANAGED_MODELS = ["relevance", "imageText", "stance"];
+// Models that are only useful together count as one: they are downloaded, shown in Settings
+// and deleted under one name, in this order. "news" compares articles with a text. Its first
+// part is of use while the second is still on its way.
+const PARTS = { news: ["relevance", "stance"], imageText: ["textFinder", "textReader"] };
+export const MANAGED_MODELS = ["news", "imageText"];
 
-export const filesOf = (name) => (PARTS[name] ?? [name]).flatMap(modelFiles);
+export const partsOf = (name) => PARTS[name] ?? [name];
+
+export const filesOf = (name) => partsOf(name).flatMap(modelFiles);
 
 export const sizeOf = (name) => filesOf(name).reduce((sum, file) => sum + file.bytes, 0);
 

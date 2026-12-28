@@ -61,7 +61,7 @@
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
     .tag { color: var(--accent); font-weight: 600; }
     .tag.contradict { color: var(--bad); }
-    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
+    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unconfirmed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
     .title.covered::before { background: #22a35a; }
     .title.disputed::before { background: #e11d48; }
     .score .rules { margin: 0 0 6px 10px; }

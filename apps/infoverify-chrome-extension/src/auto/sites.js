@@ -1,9 +1,6 @@
 // ---------- Websites with automatic checks ----------
 // None at first. Each is added by the user, and Chrome then asks for access to that
 // website only. Stored on this device, because the access is not synced either.
-export const DEFAULT_SECONDS = 5;
-export const MIN_SECONDS = 2;
-export const MAX_SECONDS = 60;
 
 const SCRIPT_ID = "auto";
 const SCRIPTS = ["src/card/card.js", "src/page/marks.js", "src/auto/reader.js"];
@@ -25,14 +22,9 @@ export function siteOf(text) {
   }
 }
 
-export function clampSeconds(value) {
-  const seconds = Math.round(Number(value));
-  return Number.isFinite(seconds) && seconds > 0 ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, seconds)) : DEFAULT_SECONDS;
-}
-
-export async function getAutoSettings() {
-  const { autoSites, autoSeconds } = await chrome.storage.local.get({ autoSites: [], autoSeconds: DEFAULT_SECONDS });
-  return { sites: autoSites, seconds: clampSeconds(autoSeconds) };
+export async function getSites() {
+  const { autoSites } = await chrome.storage.local.get({ autoSites: [] });
+  return autoSites;
 }
 
 export function findSite(sites, url) {
@@ -45,12 +37,12 @@ export function findSite(sites, url) {
 export const requestAccess = (site) => chrome.permissions.request({ origins: [patternOf(site)] }).catch(() => false);
 
 export async function addSite(site) {
-  const { sites } = await getAutoSettings();
+  const sites = await getSites();
   await chrome.storage.local.set({ autoSites: [...new Set([...sites, site])].sort() });
 }
 
 export async function removeSite(site) {
-  const { sites } = await getAutoSettings();
+  const sites = await getSites();
   await chrome.storage.local.set({ autoSites: sites.filter((other) => other !== site) });
   await chrome.permissions.remove({ origins: [patternOf(site)] }).catch(() => false);
 }
@@ -58,7 +50,7 @@ export async function removeSite(site) {
 // Makes Chrome start the reader on the chosen websites. Registered scripts are lost with
 // every update of the extension, and access can be taken back in Chrome's settings.
 export async function registerReader() {
-  const { sites } = await getAutoSettings();
+  const sites = await getSites();
   const allowed = [];
   for (const site of sites) {
     if (await chrome.permissions.contains({ origins: [patternOf(site)] })) allowed.push(site);

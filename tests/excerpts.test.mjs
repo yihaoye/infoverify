@@ -22,7 +22,7 @@ test("a headline of the page is not in the text", () => {
 });
 
 const markOf = (result, input = { selectionText: ORIGINAL }) =>
-  buildMark({ state: "done", input, result: { evidence: [], coverage: { filtered: true, publishers: 8, related: 8, denyingPublishers: 0 }, overall_score: 0.6, ...result } }, "en");
+  buildMark({ state: "done", input, result: { evidence: [], coverage: { filtered: true, publishers: 8, related: 8, supportingPublishers: 1, denyingPublishers: 0 }, overall_score: 0.6, ...result } }, "en");
 
 test("the mark says when only a part was checked, and which", () => {
   const mark = markOf({ checked: "Boeing fired 2,000 workers.", excerpts: [BOEING.sentence] });

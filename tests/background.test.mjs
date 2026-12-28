@@ -215,16 +215,14 @@ test("the same text is searched and saved once, and its pages are kept", async (
   assert.equal(requests.length, 2);
 });
 
-test("a failed check, or one after a change of the settings, is made again", async () => {
+test("a failed check is made again", async () => {
   const { chrome, requests } = await startBackground({});
   await right(chrome, "A text");
   await finish(chrome, requests[0], { failed: true });
   await right(chrome, "A text");
   await finish(chrome, requests[0]);
-  chrome.storage.sync.stored.stanceLabels = true;
   await right(chrome, "A text");
-  assert.equal(requests.length, 3);
-  await finish(chrome, requests[0]);
+  assert.equal(requests.length, 2);
   assert.equal(savedChecks(chrome).length, 1);
 });
 
@@ -262,40 +260,39 @@ test("an update removes what Cloud AI left behind, and its texts can be checked 
 
 const settingsPage = { url: "chrome-extension://id/src/options/options.html" };
 
-test("missing models are downloaded one after another, the filter first", async () => {
-  const { chrome, models } = await startBackground({ sync: { stanceLabels: true } });
+test("the models that compare articles are downloaded without being asked, those for images are not", async () => {
+  const { chrome, models } = await startBackground({});
   chrome.runtime.onStartup.emit();
   await settle();
-  assert.deepEqual(models, ["DOWNLOAD_MODEL relevance"]);
+  assert.deepEqual(models, ["DOWNLOAD_MODEL news"]);
 });
 
-test("a deleted filter stays deleted until the user asks for it", async () => {
-  const { chrome, models } = await startBackground({ sync: { stanceLabels: true } });
-  chrome.runtime.onMessage.emit({ type: "REMOVE_MODEL", name: "relevance" }, settingsPage, () => {});
+test("deleted models stay deleted until the user asks for it", async () => {
+  const { chrome, models } = await startBackground({});
+  chrome.runtime.onMessage.emit({ type: "REMOVE_MODEL", name: "news" }, settingsPage, () => {});
   await settle();
   chrome.runtime.onStartup.emit();
   chrome.runtime.onInstalled.emit({ reason: "update" });
   chrome.runtime.onMessage.emit({ type: "DOWNLOAD_MISSING_MODELS" }, settingsPage, () => {});
   chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "Some text" }, { id: 7, url: "https://example.com/", title: "" });
   await settle();
-  assert.deepEqual(models, ["DELETE_MODEL relevance"]);
-  chrome.runtime.onMessage.emit({ type: "ADD_MODEL", name: "relevance" }, settingsPage, () => {});
+  assert.deepEqual(models, ["DELETE_MODEL news"]);
+  chrome.runtime.onMessage.emit({ type: "ADD_MODEL", name: "news" }, settingsPage, () => {});
   await settle();
-  assert.equal(models[1], "DOWNLOAD_MODEL relevance");
+  assert.equal(models[1], "DOWNLOAD_MODEL news");
   assert.equal(chrome.storage.local.stored.filterDeleted, false);
 });
 
-test("the labels are on while their model is there, also after a change on another computer", async () => {
-  const { chrome, models } = await startBackground({});
-  chrome.runtime.onMessage.emit({ type: "ADD_MODEL", name: "stance" }, settingsPage, () => {});
+test("an update removes the settings that are gone, and nothing else", async () => {
+  const { chrome } = await startBackground({ sync: { stanceLabels: true, outputLanguage: "es" }, local: { autoSeconds: 9, keepHistory: true } });
+  chrome.runtime.onInstalled.emit({ reason: "update" });
   await settle();
-  assert.equal(chrome.storage.sync.stored.stanceLabels, true);
-  chrome.storage.onChanged.emit({ stanceLabels: { newValue: false } }, "sync");
-  await settle();
-  assert.ok(models.includes("DELETE_MODEL stance"));
+  assert.deepEqual(chrome.storage.sync.stored, { outputLanguage: "es" });
+  assert.equal("autoSeconds" in chrome.storage.local.stored, false);
+  assert.equal(chrome.storage.local.stored.keepHistory, true);
 });
 
 test("downloads are shown by model, and one that was cut off as failed", async () => {
-  const { chrome } = await startBackground({ session: { modelDownloads: { relevance: { state: "running", percent: 40 }, imageText: { state: "done", percent: 100 } } } });
-  assert.deepEqual(chrome.storage.session.stored.modelDownloads, { relevance: { state: "failed", percent: 40 }, imageText: { state: "done", percent: 100 } });
+  const { chrome } = await startBackground({ session: { modelDownloads: { news: { state: "running", percent: 40 }, imageText: { state: "done", percent: 100 } } } });
+  assert.deepEqual(chrome.storage.session.stored.modelDownloads, { news: { state: "failed", percent: 40 }, imageText: { state: "done", percent: 100 } });
 });

@@ -5,9 +5,11 @@ import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { SHORTEST_VALID_MS, expiryOf, isCurrent } from "../modules/outcome.js";
 import { isFilterDeleted } from "../modules/settings.js";
-import { addSite, findSite, getAutoSettings, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
+import { addSite, findSite, getSites, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 import { choose } from "./choose.js";
 
+// How long a paragraph must stay in view. Shorter would also check what is only passed by.
+const SECONDS_IN_VIEW = 5;
 // One check needs up to ten searches. 158 checks in 21 minutes were not blocked, see
 // tools/auto-check/README.md.
 const MIN_GAP_MS = 5000;
@@ -42,9 +44,8 @@ function inOrder(work) {
 
 // Never in an incognito window.
 async function settingsFor({ tab }) {
-  const { sites, seconds } = await getAutoSettings();
-  const isOn = tab && !tab.incognito && findSite(sites, tab.url);
-  return isOn ? { seconds } : { stop: true };
+  const isOn = tab && !tab.incognito && findSite(await getSites(), tab.url);
+  return isOn ? { seconds: SECONDS_IN_VIEW } : { stop: true };
 }
 
 const missingState = async () => (await isFilterDeleted() ? "deleted" : "download");
@@ -53,7 +54,7 @@ const missingState = async () => (await isFilterDeleted() ? "deleted" : "downloa
 export async function startReader(sender) {
   const settings = await settingsFor(sender);
   const { tab } = sender;
-  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("relevance") ? "on" : await missingState());
+  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("news") ? "on" : await missingState());
   return settings;
 }
 
@@ -102,9 +103,9 @@ async function answer(tab, paragraphs, settings, start, reuse) {
     await showOnIcon(tab.id, state.pausedUntil > now ? "paused" : waitMs > MIN_GAP_MS ? "limit" : "on");
     return { ...reply, waitMs };
   }
-  // The user's own checks go first (offscreen.js). Without the filter every result would be grey.
+  // The user's own checks go first (offscreen.js). Without the models every result would be grey.
   const isBusy = (await listLiveChecks()).filter((check) => check.isAuto && check.state !== "done").length >= MAX_UNFINISHED;
-  const isReady = await isModelReady("relevance");
+  const isReady = await isModelReady("news");
   if (!isReady) await showOnIcon(tab.id, await missingState());
   if (isBusy || !isReady) return { ...reply, waitMs: ASK_AGAIN_MS };
 
@@ -122,7 +123,7 @@ async function answer(tab, paragraphs, settings, start, reuse) {
 const ICON_STATES = {
   on: { text: "on", title: "automatic checks are on for this website. Nothing on this page was checked yet" },
   download: { text: "↓", title: "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
-  deleted: { text: "off", title: "automatic checks need the article filter, which is not downloaded. Download it in Settings" },
+  deleted: { text: "off", title: "automatic checks need the article comparison, which is not downloaded. Download it in Settings" },
   paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
   limit: { text: "!", title: `automatic checks pause, because ${MAX_PER_HOUR} were made in the last hour` },
   off: { text: "", title: "your checks" }
@@ -138,7 +139,7 @@ async function writeOnIcon(tabId, text, title) {
 
 // Pages that were waiting for the model, or lose it.
 export async function noteModelChange() {
-  const { sites } = await getAutoSettings();
+  const sites = await getSites();
   if (sites.length === 0) return;
   const tabs = await chrome.tabs.query({ url: sites.map(patternOf) });
   await Promise.all(tabs.map((tab) => startReader({ tab })));
@@ -173,7 +174,7 @@ export async function toggleSite(url) {
     // Chrome only asks right after the click, so before the settings are read. It does
     // not ask again for a website that has the access.
     const allowed = requestAccess(site);
-    const known = findSite((await getAutoSettings()).sites, url);
+    const known = findSite(await getSites(), url);
     if (known) await removeSite(known);
     else if (await allowed) await addSite(site);
   }

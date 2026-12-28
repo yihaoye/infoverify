@@ -1,7 +1,7 @@
 // ---------- Settings for automatic checks, on the Settings and the welcome page ----------
 import { element } from "../options/element.js";
 import { AUTO_COPY } from "./auto_copy.js";
-import { addSite, clampSeconds, getAutoSettings, MAX_SECONDS, MIN_SECONDS, removeSite, requestAccess, siteOf } from "./sites.js";
+import { addSite, getSites, removeSite, requestAccess, siteOf } from "./sites.js";
 
 // Fills `container`. The page styles it.
 export async function showAutoSettings(container, language) {
@@ -11,12 +11,10 @@ export async function showAutoSettings(container, language) {
   const formEl = element("form", { className: "autoForm" }, siteEl, addEl);
   const messageEl = element("p", { className: "help", role: "status" });
   const listEl = element("div", { className: "autoSites" });
-  const secondsEl = element("input", { type: "number", min: MIN_SECONDS, max: MAX_SECONDS, step: 1 });
   container.replaceChildren(
     element("p", { className: "help", textContent: copy.about }),
     element("p", { className: "help", textContent: copy.privacy }),
     formEl, messageEl, listEl,
-    element("label", { className: "autoSeconds" }, element("span", { textContent: copy.seconds }), secondsEl),
     element("details", {},
       element("summary", { textContent: copy.how }),
       element("p", { className: "help", textContent: copy.marks }),
@@ -24,8 +22,7 @@ export async function showAutoSettings(container, language) {
   );
 
   async function refresh() {
-    const { sites, seconds } = await getAutoSettings();
-    secondsEl.value = seconds;
+    const sites = await getSites();
     listEl.replaceChildren(...sites.map((site) => {
       const button = element("button", { type: "button", textContent: copy.remove, ariaLabel: `${copy.remove} ${site}` });
       button.addEventListener("click", () => {
@@ -49,12 +46,8 @@ export async function showAutoSettings(container, language) {
     messageEl.textContent = isAdded ? copy.added(site) : copy.declined(site);
     if (isAdded) siteEl.value = "";
   });
-  secondsEl.addEventListener("change", async () => {
-    secondsEl.value = clampSeconds(secondsEl.value);
-    await chrome.storage.local.set({ autoSeconds: Number(secondsEl.value) });
-  });
   chrome.storage.onChanged.addListener((changes) => {
-    if (changes.autoSites || changes.autoSeconds) void refresh();
+    if (changes.autoSites) void refresh();
   });
   await refresh();
   return copy.heading;

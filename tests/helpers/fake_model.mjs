@@ -1,6 +1,10 @@
+let current;
+
 // Stands in for the on-device models: a worker that answers at once. `score` gets a pair
-// of texts and returns the outputs of the model for it.
+// of texts and the name of the model, and returns its outputs for the pair.
 export function fakeModel(score) {
+  // A worker of an earlier test may still be there.
+  current = score;
   // The worker is dropped after some minutes without work. The tests do not wait for that.
   globalThis.window = { setTimeout: (...args) => setTimeout(...args).unref(), clearTimeout };
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }) };
@@ -9,8 +13,8 @@ export function fakeModel(score) {
     addEventListener(type, listener) {
       this.#listeners[type] = listener;
     }
-    postMessage({ id, input }) {
-      queueMicrotask(() => this.#listeners.message({ data: { id, result: input.map(score) } }));
+    postMessage({ id, name, input }) {
+      queueMicrotask(() => this.#listeners.message({ data: { id, result: input.map((pair) => current(pair, name)) } }));
     }
     terminate() {}
   };
