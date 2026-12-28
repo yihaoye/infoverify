@@ -35,17 +35,19 @@ function distance(one, other, view) {
 // { name: [light, dark] }
 const colors = Object.fromEntries([...tokens.matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(([, name, ...pair]) => [name, pair]));
 
-test("text can be read on both backgrounds, in light and dark", () => {
+test("text, buttons and switches can be seen in light and dark", () => {
   for (const mode of [0, 1]) {
-    for (const name of ["text", "muted", "covered", "disputed"]) {
-      for (const under of ["surface", "page"]) assert.ok(contrast(colors[name][mode], colors[under][mode]) >= 4.5, `${name} on ${under}, ${mode}`);
-    }
-    for (const name of ["unclear", "off"]) assert.ok(contrast(colors[name][mode], colors.surface[mode]) >= 3, `${name}, ${mode}`);
+    for (const name of ["text", "muted", "covered", "disputed"]) assert.ok(contrast(colors[name][mode], colors.surface[mode]) >= 4.5, `${name}, ${mode}`);
+    // On buttons and selected rows.
+    for (const name of ["text", "muted", "disputed"]) assert.ok(contrast(colors[name][mode], colors.fill[mode]) >= 4.5, `${name} on a button, ${mode}`);
+    // The knob shows whether a switch is on, also to those who do not see its colour.
+    for (const name of ["accent", "off"]) assert.ok(contrast(colors.knob[mode], colors[name][mode]) >= 3, `knob on ${name}, ${mode}`);
+    for (const name of ["unclear", "off", "accent"]) assert.ok(contrast(colors[name][mode], colors.surface[mode]) >= 3, `${name}, ${mode}`);
   }
 });
 
-test("the interface itself has no colour", () => {
-  for (const name of ["text", "muted", "line", "off", "surface", "page"]) {
+test("the interface has no colour but blue", () => {
+  for (const name of ["text", "muted", "line", "fill", "off", "surface", "knob"]) {
     for (const color of colors[name]) assert.ok(chroma(color) < 0.1, `${name} ${color}`);
   }
 });

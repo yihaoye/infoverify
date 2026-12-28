@@ -32,7 +32,7 @@
     }
     header { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
     button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .close { width: 28px; height: 28px; margin: -4px -6px -4px 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; }
     .close:hover { color: var(--text); }
     .title { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
@@ -47,7 +47,7 @@
     .link:hover { text-decoration-color: currentcolor; }
     .edit { display: block; margin-top: 8px; font-size: 12px; }
     textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
-    .submit { padding: 6px 12px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 600; }
+    .primary { padding: 6px 12px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 500; }
     ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
     li { padding: 8px 0; border-bottom: 1px solid var(--line); }
     a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
@@ -71,7 +71,7 @@
     summary::after { content: "›"; color: var(--muted); transition: rotate 0.15s; }
     details[open] > summary::after { rotate: 90deg; }
     summary:hover { color: var(--muted); }
-    summary:focus-visible { outline: 2px solid var(--text); }
+    summary:focus-visible { outline: 2px solid var(--accent); }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
     .bar i { display: block; height: 100%; border-radius: 3px; background: var(--text); }
     .unscored { grid-column: 2 / 4; text-align: right; color: var(--muted); font-weight: 500; }
@@ -93,9 +93,6 @@
     /* The page behind it does not scroll, so what does not fit scrolls in the card. */
     .card.window { width: 100vw; height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
-    footer button { padding: 7px 12px; background: none; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
-    footer button:hover { border-color: var(--text); }
-    footer button.primary { background: var(--text); border-color: var(--text); color: var(--surface); }
   `;
 
   function element(tag, className, text) {
@@ -215,7 +212,7 @@
       input.rows = rows;
       input.value = text;
       field.append(input);
-      form.append(field, element("button", "submit", submit));
+      form.append(field, element("button", "primary", submit));
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (!input.value.trim()) return;

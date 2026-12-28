@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>InfoVerify</title>
     <script src="../theme.js"></script>
+    <link rel="stylesheet" href="../pages.css" />
     <style>
-      * { box-sizing: border-box; margin: 0; }
-      [hidden] { display: none !important; }
-      body { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; background: var(--page); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      body { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; font-size: 15px; }
       .brand { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
       h1 { margin-top: 12px; font-size: 30px; line-height: 1.25; }
       h2 { margin: 36px 0 10px; font-size: 18px; }
@@ -17,10 +16,6 @@
       ol, ul { padding-left: 22px; }
       li + li { margin-top: 4px; }
       #status { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--muted); }
-      progress { width: 100%; margin-top: 6px; accent-color: var(--text); }
-      button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-      button:hover { border-color: var(--text); }
-      :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
       /* One click selects the whole sentence. */
       .sample { margin-top: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 17px; }
       .sample span { user-select: all; cursor: pointer; }
@@ -29,13 +24,9 @@
       #colors li::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--unclear); }
       #colors .covered::before { background: var(--covered); }
       #colors .disputed::before { background: var(--disputed); }
-      #auto .help { margin-top: 8px; color: var(--muted); }
-      .autoForm { display: flex; gap: 8px; margin-top: 14px; }
-      #auto input { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
-      .autoForm input { flex: 1; min-width: 0; }
-      .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+      #auto .help { margin-top: 8px; }
+      .autoForm { margin-top: 14px; }
       #auto details { margin-top: 14px; }
-      #auto summary { color: var(--text); font-weight: 600; cursor: pointer; }
       #more { margin-top: 32px; }
     </style>
   </head>
