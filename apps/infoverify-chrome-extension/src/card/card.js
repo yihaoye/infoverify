@@ -98,7 +98,8 @@
     .wikipedia a { color: var(--accent); font-size: 12px; }
     .wikipedia .about { margin-top: 4px; }
     .query { margin: 4px 0 8px; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
-    .card.window { width: 100vw; max-height: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
+    /* The page behind it does not scroll, so what does not fit scrolls in the card. */
+    .card.window { width: 100vw; height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
     footer button { padding: 7px 12px; background: none; color: var(--accent); border: 1px solid var(--line); font-weight: 600; }
     footer button:hover { border-color: var(--accent); }
