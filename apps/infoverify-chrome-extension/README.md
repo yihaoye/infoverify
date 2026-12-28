@@ -48,6 +48,7 @@
 - Google News 的访问权限在安装时授予（`host_permissions`），核查时不再弹窗。Chrome 的提示固定写成“读取和更改”，插件只读取搜索结果。用 Chromium 159 实测升级：以前允许过的用户没有感觉；从没允许过的用户，升级后插件会被 Chrome 停用，要在 Chrome 里确认一次才恢复
 - 小卡片不需要“读取所有网站数据”的权限：右键时 Chrome 只临时授予当前页面的访问权（`activeTab` + `scripting`）。Chrome 自带页面和 Chrome 商店不能插入卡片，会用一个小窗口显示同样的内容；PDF、输入框和嵌入的框架里不能标记，直接打开卡片
 - 标记（`src/page/marks.js`）用 CSS Custom Highlight 画在网页上，不改网页内容。X 这类网页会把滚出屏幕的帖子删掉再重建，所以标记会按原文和前后各 40 个字符重新找到位置。网页刷新后，标记按存下的结果恢复（`restoreMarks`，`src/background/pages.js`）：在同一个标签页里刷新时，Chrome 保留右键带来的临时权限；新开标签页或重启浏览器后，只有开了自动核查的网站能恢复，因为插件对其他网站没有长期权限。结果有有效期（`src/modules/outcome.js`）：绿色 6 小时，红色和灰色 24 小时。自动核查的标记到期就去掉，再读到那段文字时重新查，因为新闻可能已经出来或被辟谣；右键核查的标记保留，鼠标停上去会写明是哪天的结果
+- 所有颜色都在 `src/theme.js`：界面只用黑白灰，开关、进度和焦点用蓝色，结果用低饱和的绿、红、灰，正在查用黄；浅色和深色跟随系统。`tests/theme.test.mjs` 检查文字看得清、几种标记分得开（包括分不清红绿的人），以及别的文件里没有另写颜色。各页面共用的按钮和输入框样式在 `src/pages.css`
 - 颜色的规则在 `src/modules/outcome.js`，界限在 `weights.js`。改动后运行 `node tools/score-check/outcomes.mjs`：24 句真的有 16 句绿、8 句灰；30 句假的有 9 句红、21 句灰，没有一句变绿。样本小，由 Claude 编写和标注
 - 核查在后台的 offscreen document（`src/offscreen/`）里按顺序运行，一次一个，因为它们共用本机模型；单个超过 3 分钟就算失败，不挡住后面的。后台页面意外关闭或浏览器重启后，没查完的会自动继续；同一个核查让后台页面关闭两次就放弃。进行中的状态存在 `chrome.storage.session`，完成后移到 `chrome.storage.local`（`src/modules/history.js`）；卡片（`src/card/`）只负责显示，历史页用同一张卡片
 - 自动核查的做法：`reader.js` 在网页里计时，只算页面在前台、用户一分钟内动过、没有快速滚动的时间，不改用户的文字选区；`choose.js` 在本机按内容给段落打分，不够像新闻的不搜索；`auto_check.js` 限制每 5 秒最多一次、每小时 100 次、最多 3 段同时排队（右键核查的排在它们前面），Google News 没有响应时暂停 15 分钟。图标上的数字是这一页查过几段。无痕窗口里不运行。段落的选法和测试数据见 `tools/auto-check/README.md`

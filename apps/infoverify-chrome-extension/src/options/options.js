@@ -35,6 +35,20 @@ document.documentElement.lang = language;
 document.title = `${copy.heading} · InfoVerify`;
 for (const node of document.querySelectorAll("[data-text]")) node.textContent = copy[node.dataset.text];
 
+// ---------- Sections ----------
+// The address says which one is shown, so that other pages can link to it.
+function showSection() {
+  const links = [...document.querySelectorAll("#sections a")];
+  const current = links.find(({ hash }) => hash === location.hash) ?? links[0];
+  for (const link of links) {
+    byId(link.hash.slice(1)).hidden = link !== current;
+    if (link === current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+addEventListener("hashchange", showSection);
+showSection();
+
 // ---------- What is stored ----------
 const { outputLanguage } = await chrome.storage.sync.get({ outputLanguage: "auto" });
 languageEl.value = outputLanguage;
@@ -54,14 +68,12 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 
 await Promise.all([
-  showModels({ container: byId("models"), totalEl: byId("modelTotal"), copy: copy.model, language }),
+  showModels({ container: byId("modelRows"), totalEl: byId("modelTotal"), copy: copy.model, language }),
   showTranslations({ section: byId("translation"), container: byId("translations"), copy: copy.languagePack, language }),
   showAutoPaused(),
   showAutoSettings(byId("autoSettings"), language).then((heading) => {
     byId("autoHeading").textContent = heading;
   })
 ]);
-// It was empty when Chrome looked for the place to scroll to.
-if (location.hash === "#auto") byId("auto").scrollIntoView();
 // Tries again what failed. Does nothing when no model is missing.
 chrome.runtime.sendMessage({ type: "DOWNLOAD_MISSING_MODELS" }).catch(() => {});

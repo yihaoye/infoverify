@@ -1,9 +1,10 @@
 // ---------- Websites with automatic checks ----------
 // None at first. Each is added by the user, and Chrome then asks for access to that
 // website only. Stored on this device, because the access is not synced either.
+import { MARK_SCRIPTS } from "../modules/constants.js";
 
 const SCRIPT_ID = "auto";
-const SCRIPTS = ["src/card/card.js", "src/page/marks.js", "src/auto/reader.js"];
+const SCRIPTS = [...MARK_SCRIPTS, "src/auto/reader.js"];
 
 // With its subdomains.
 export const patternOf = (site) => `*://*.${site}/*`;

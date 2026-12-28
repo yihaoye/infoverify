@@ -1,7 +1,7 @@
 // ---------- Card next to the selected text ----------
-// Injected into the page on right-click only, together with marks.js, which opens it. It
-// reads where the text is and nothing else, and lives in a closed shadow root, so the
-// page can neither style it nor read the results.
+// Injected into the page on right-click only, after theme.js and together with marks.js,
+// which opens it. It reads where the text is and nothing else, and lives in a closed shadow
+// root, so the page can neither style it nor read the results.
 (() => {
   // Drawn by an earlier right-click, maybe before the extension was updated.
   globalThis.infoverifyCard?.close();
@@ -14,23 +14,18 @@
   // Room for a finished result, so the card does not jump sides when it arrives.
   const EXPECTED_HEIGHT = 300;
 
+  const { tokens, shadow } = globalThis.infoverifyTheme;
   const STYLES = `
     * { box-sizing: border-box; margin: 0; }
-    .card {
-      color-scheme: light dark;
-      --text: light-dark(#0f172a, #e8ecff);
-      --muted: light-dark(#55617a, #a8b0d6);
-      --line: light-dark(#e2e8f0, #2a3560);
-      --accent: light-dark(#0f766e, #2dd4bf);
-      --bad: light-dark(#be123c, #fb7185);
+    .card {${tokens}
       width: min(360px, calc(100vw - ${2 * MARGIN}px));
       max-height: calc(100vh - ${2 * MARGIN}px);
       overflow: auto;
       padding: 12px 14px 14px;
       border: 1px solid var(--line);
       border-radius: 14px;
-      background: light-dark(#ffffff, #121a33);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      background: var(--surface);
+      box-shadow: 0 12px 32px ${shadow};
       color: var(--text);
       font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       text-align: left;
@@ -41,29 +36,29 @@
     .close { width: 28px; height: 28px; margin: -4px -6px -4px 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; }
     .close:hover { color: var(--text); }
     .title { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; font-weight: 650; line-height: 1.35; }
-    .spinner { flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .spinner { flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(1turn); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
     .note { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
     .checked { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 12px; }
     .checked p { flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     .checked b, .edit { color: var(--muted); font-weight: 600; }
-    .link { flex: none; padding: 0; background: none; color: var(--accent); font-weight: 600; }
-    .link:hover { text-decoration: underline; }
+    .link { flex: none; padding: 0; background: none; color: var(--text); font-weight: 600; text-decoration: underline var(--off); text-underline-offset: 3px; }
+    .link:hover { text-decoration-color: currentcolor; }
     .edit { display: block; margin-top: 8px; font-size: 12px; }
     textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
-    .submit { padding: 6px 12px; background: var(--accent); color: light-dark(#ffffff, #0b1020); font-size: 12px; font-weight: 600; }
+    .primary { padding: 6px 12px; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 500; }
     ul { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
     li { padding: 8px 0; border-bottom: 1px solid var(--line); }
     a { color: inherit; font-weight: 550; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
     a:not([href]) { pointer-events: none; }
-    a:hover { color: var(--accent); text-decoration: underline; }
+    a:hover { text-decoration: underline; }
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
-    .tag { color: var(--accent); font-weight: 600; }
-    .tag.contradict { color: var(--bad); }
-    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unconfirmed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
-    .title.covered::before { background: #22a35a; }
-    .title.disputed::before { background: #e11d48; }
+    .tag { color: var(--covered); font-weight: 600; }
+    .tag.contradict { color: var(--disputed); }
+    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unconfirmed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--unclear); }
+    .title.covered::before { background: var(--covered); }
+    .title.disputed::before { background: var(--disputed); }
     .score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; font-weight: 600; }
     .score b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .score small { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -75,17 +70,17 @@
     summary::-webkit-details-marker { display: none; }
     summary::after { content: "›"; color: var(--muted); transition: rotate 0.15s; }
     details[open] > summary::after { rotate: 90deg; }
-    summary:hover, summary:hover::after { color: var(--accent); }
+    summary:hover { color: var(--muted); }
     summary:focus-visible { outline: 2px solid var(--accent); }
     .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--text); }
     .unscored { grid-column: 2 / 4; text-align: right; color: var(--muted); font-weight: 500; }
     details .about { padding-bottom: 8px; }
     dt a { font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
     .number { text-align: right; font-variant-numeric: tabular-nums; }
     dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0 0 10px; font-size: 12px; }
     dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    dd.minus { color: var(--bad); }
+    dd.minus { color: var(--disputed); }
     details ul { margin: 0 0 4px; }
     details li:last-child { border-bottom: 0; }
     .rules details:last-child { border-bottom: 0; }
@@ -98,9 +93,6 @@
     /* The page behind it does not scroll, so what does not fit scrolls in the card. */
     .card.window { width: 100vw; height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
     footer { display: flex; gap: 8px; margin-top: 12px; }
-    footer button { padding: 7px 12px; background: none; color: var(--accent); border: 1px solid var(--line); font-weight: 600; }
-    footer button:hover { border-color: var(--accent); }
-    footer button.primary { background: var(--accent); border-color: var(--accent); color: light-dark(#ffffff, #0b1020); }
   `;
 
   function element(tag, className, text) {
@@ -220,7 +212,7 @@
       input.rows = rows;
       input.value = text;
       field.append(input);
-      form.append(field, element("button", "submit", submit));
+      form.append(field, element("button", "primary", submit));
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (!input.value.trim()) return;

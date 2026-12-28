@@ -1,6 +1,7 @@
 // ---------- Automatic checks, in the background script ----------
 // Answers the reader of a page (reader.js): which of the paragraphs that were read is
 // checked now. Google News may block someone who searches a lot, so there are limits.
+import "../theme.js";
 import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
 import { isModelReady } from "../modules/local_models.js";
 import { SHORTEST_VALID_MS, expiryOf, isCurrent } from "../modules/outcome.js";
@@ -131,7 +132,7 @@ const ICON_STATES = {
 
 async function writeOnIcon(tabId, text, title) {
   await Promise.all([
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#55617a" }),
+    chrome.action.setBadgeBackgroundColor({ tabId, color: globalThis.infoverifyTheme.badges.unclear }),
     chrome.action.setBadgeText({ tabId, text }),
     chrome.action.setTitle({ tabId, title: `InfoVerify: ${title}` })
   ]).catch(() => {});

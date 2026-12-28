@@ -6,6 +6,7 @@ export const OPTIONS_COPY = {
     history: "Your checks",
     saved: "Saved",
     general: "General",
+    auto: "Automatic checks",
     language: "Language",
     languageHelp: "For results and for these pages. Headlines stay in their original language.",
     languageAuto: "Same as the browser",
@@ -50,7 +51,7 @@ export const OPTIONS_COPY = {
       missing: "Not downloaded",
       unavailable: "Not available in this browser"
     },
-    autoPaused: "Paused: automatic checks need the article comparison, which is not downloaded. You can download it above."
+    autoPaused: "Paused: automatic checks need the article comparison, which is not downloaded. You can download it under “Models on this device”."
   },
   es: {
     heading: "Ajustes",
@@ -58,6 +59,7 @@ export const OPTIONS_COPY = {
     history: "Tus comprobaciones",
     saved: "Guardado",
     general: "General",
+    auto: "Comprobaciones automáticas",
     language: "Idioma",
     languageHelp: "De los resultados y de estas páginas. Los titulares se quedan en su idioma original.",
     languageAuto: "El del navegador",
@@ -102,7 +104,7 @@ export const OPTIONS_COPY = {
       missing: "Sin descargar",
       unavailable: "No disponible en este navegador"
     },
-    autoPaused: "En pausa: las comprobaciones automáticas necesitan la comparación de artículos, que no está descargada. Puedes descargarla más arriba."
+    autoPaused: "En pausa: las comprobaciones automáticas necesitan la comparación de artículos, que no está descargada. Puedes descargarla en «Modelos en este dispositivo»."
   },
   ja: {
     heading: "設定",
@@ -110,6 +112,7 @@ export const OPTIONS_COPY = {
     history: "確認の履歴",
     saved: "保存しました",
     general: "一般",
+    auto: "自動確認",
     language: "言語",
     languageHelp: "結果とこれらのページの言語です。見出しは元の言語のままです。",
     languageAuto: "ブラウザーと同じ",
@@ -154,7 +157,7 @@ export const OPTIONS_COPY = {
       missing: "未ダウンロード",
       unavailable: "このブラウザーでは使えません"
     },
-    autoPaused: "停止中：自動確認に必要な「記事の比較」がダウンロードされていません。上でダウンロードできます。"
+    autoPaused: "停止中：自動確認に必要な「記事の比較」がダウンロードされていません。「この端末のモデル」でダウンロードできます。"
   },
   zh: {
     heading: "设置",
@@ -162,6 +165,7 @@ export const OPTIONS_COPY = {
     history: "核查历史",
     saved: "已保存",
     general: "通用",
+    auto: "自动核查",
     language: "语言",
     languageHelp: "用于核查结果和这些页面。新闻标题保持原文。",
     languageAuto: "跟随浏览器",
@@ -206,6 +210,6 @@ export const OPTIONS_COPY = {
       missing: "未下载",
       unavailable: "这个浏览器不支持"
     },
-    autoPaused: "已暂停：自动核查需要“报道对照”模型，现在还没有下载。可以在上面下载。"
+    autoPaused: "已暂停：自动核查需要“报道对照”模型，现在还没有下载。可以在“本机模型”里下载。"
   }
 };
