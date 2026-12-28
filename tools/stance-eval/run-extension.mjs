@@ -33,13 +33,14 @@ const evaluate = (cases) => page.evaluate(async (cases) => {
   const rows = [];
   const ms = { relevance: [], stance: [] };
   for (const { id, claim: original, items } of cases) {
-    const claim = { original: focusOnFacts(original, findFacts({ original }).facts), english: "", isLong: isLongText(original) };
+    const claim = { original: focusOnFacts(original, findFacts({ original }).facts), english: "", isLong: isLongText(original), isList: isLongText(original) };
     let from = performance.now();
-    const direct = await judgement.scoreRelevance(claim, items);
+    const matches = await judgement.matchParts(claim, items);
+    const direct = matches.map(({ score }) => score);
     const relevance = await judgement.addSameStory(claim, items, direct);
     ms.relevance.push(performance.now() - from);
     from = performance.now();
-    const labeled = await judgement.labelStances(claim, items);
+    const labeled = await judgement.labelStances(claim, items.map((item, i) => ({ ...item, statement: matches[i].statement })));
     ms.stance.push(performance.now() - from);
     items.forEach((item, i) => rows.push({ id, title: item.title, gold: item.label, same_name: item.same_name, direct: direct[i], relevance: relevance[i], stance: labeled[i].stance }));
   }
