@@ -1,10 +1,9 @@
 // Usage (repo root): node tools/score-check/run.mjs
-// Prints the scores of real claims, to see what a change in weights.js or in the
-// denial words in judgement.js does. claims.json holds the articles that passed
-// the relevance filter on 2026-12-25, so results do not depend on today's news.
+// Prints the scores of real claims, to see what a change in weights.js does. claims.json
+// holds the articles that passed the relevance filter on 2026-12-25 and which of them deny the
+// claim, so results do not depend on today's news.
 import { readFile } from "node:fs/promises";
 import { findFacts } from "../../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { markDenials } from "../../apps/infoverify-chrome-extension/src/modules/denial.js";
 import { scoreByRules } from "../../apps/infoverify-chrome-extension/src/modules/scoring.js";
 import { distinctDomains, stanceStats } from "../../apps/infoverify-chrome-extension/src/modules/stance.js";
 import { MIN_SCORED_PUBLISHERS } from "../../apps/infoverify-chrome-extension/src/modules/weights.js";
@@ -21,7 +20,7 @@ const claims = JSON.parse(await readFile(new URL("claims.json", import.meta.url)
 const points = (score) => (score == null ? "-" : Math.round(score * 100));
 const rows = [];
 for (const { set, claim, items } of claims) {
-  const marked = markDenials({ original: claim, english: "" }, items.map((item) => ({ ...item, stance: "related" })));
+  const marked = items.map((item) => ({ stance: "related", ...item }));
   const { items: rated } = await rateSources(startRating(), "", marked);
   const found = findFacts({ original: claim });
   const score = (level, articles = rated) => scoreByRules(found, articles, { ratings: level ? [{ level }] : [] });

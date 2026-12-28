@@ -1,8 +1,8 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
 import { withoutDates } from "./dates.js";
 import { newsworthiness } from "./facts.js";
-import { addsFigure } from "./figures.js";
 import { splitSentences } from "./keywords.js";
+import { translateToEnglish } from "./language.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
 
@@ -126,44 +126,45 @@ export function splitByRelevance(items, scores, threshold = RELEVANCE_THRESHOLD)
   };
 }
 
-// How sure the model must be that a headline follows from the text. It takes "acquitted" for
-// "convicted" with a chance of 0.5 to 0.66 (tools/claims-eval).
-const PARTIAL_SUPPORT_CHANCE = 0.65;
+// How sure the model must be before a headline counts as supporting or contradicting. Set in
+// tools/claims-eval.
+const SURE = 0.8;
 
-const entailmentChance = ([entailment, neutral, contradiction]) => 1 / (1 + Math.exp(neutral - entailment) + Math.exp(contradiction - entailment));
+const chancesOf = (logits) => {
+  const sizes = logits.map((logit) => Math.exp(logit - Math.max(...logits)));
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  return sizes.map((size) => size / total);
+};
 
-// "related" whenever the model finds the headline neutral. Forcing a side on
-// every article made about 4 in 10 "contradict" labels wrong.
-function stanceFromLogits([entailment, neutral, contradiction]) {
-  if (entailment > neutral && entailment > contradiction) return "support";
-  if (contradiction > neutral && contradiction > entailment) return "contradict";
-  return "related";
+// `forward`: whether the text follows from the headline. `back`: whether the headline follows
+// from the text. A headline is shorter than the text, so it supports the text as well when it
+// only says a part of the same.
+function stanceOf(forward, back) {
+  const [entailed, , contradicted] = chancesOf(forward);
+  if (contradicted > SURE) return "contradict";
+  return Math.max(entailed, chancesOf(back)[0]) > SURE ? "support" : "related";
+}
+
+// A headline and what it is compared with, both in English, the only language that the model
+// reads. null when Chrome has no translation for them.
+async function englishPair(claim, item) {
+  if (item.language === "en") return claim.untranslated ? null : [item.title, item.statement || claim.english];
+  const pair = await Promise.all([item.title, item.statement || claim.original].map((text) => translateToEnglish(text, item.language)));
+  return pair.every(Boolean) ? pair : null;
 }
 
 // A headline reports one thing, so it never says all that a list of statements says. Each
 // item is therefore compared with its `statement`, the one that matches it best, or with
 // the whole claim when it has none. Measured in tools/stance-eval/README.md.
 export async function labelStances(claim, items, signal) {
-  const textFor = (item) => item.statement || claimFor(claim, item);
-  // The headline is the premise, the claim the hypothesis. Headlines of the day do not name
-  // the day, so to the model a claim with its date says more than they do.
-  const hypothesis = (item) => item.inPeriod ? withoutDates(textFor(item)) : textFor(item);
-  const logits = await scorePairs("stance", items.map((item) => [item.title, hypothesis(item)]), signal);
-  const labeled = items.map((item, index) => ({ ...item, stance: stanceFromLogits(logits[index]) }));
-  return addPartialSupport(labeled, textFor, signal);
-}
-
-// A question says nothing that a text could agree with.
-const isQuestion = (title) => /[?？]\s*$/.test(title);
-
-// A headline is shorter than the text, so a text with more details than the headline never
-// follows from it. The headline also supports the text when it follows from the text: it
-// then says a part of the same. The model misses changed numbers, so a headline with a
-// number that the text does not have is left as it is. Measured in tools/claims-eval.
-async function addPartialSupport(labeled, textFor, signal) {
-  const open = labeled.filter((item) => item.stance === "related" && !isQuestion(item.title) && !addsFigure(item.title, textFor(item)));
-  if (open.length === 0) return labeled;
-  const logits = await scorePairs("stance", open.map((item) => [textFor(item), item.title]), signal);
-  const partial = new Set(open.filter((_, index) => entailmentChance(logits[index]) > PARTIAL_SUPPORT_CHANCE));
-  return labeled.map((item) => partial.has(item) ? { ...item, stance: "support" } : item);
+  const pairs = await Promise.all(items.map((item) => englishPair(claim, item)));
+  // Headlines of the day do not name the day, so to the model a claim with its date says more
+  // than they do.
+  const both = pairs.flatMap((pair, index) => pair ? [[pair[0], items[index].inPeriod ? withoutDates(pair[1]) : pair[1]], pair.toReversed()] : []);
+  const logits = await scorePairs("stance", both, signal);
+  return items.map((item, index) => {
+    const stance = pairs[index] ? stanceOf(...logits.splice(0, 2)) : "related";
+    // A name that is translated in two ways reads like a contradiction, never like support.
+    return { ...item, stance: stance === "contradict" && item.language !== "en" ? "related" : stance };
+  });
 }

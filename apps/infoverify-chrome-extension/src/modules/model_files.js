@@ -8,11 +8,12 @@ export const LOCAL_MODELS = {
     revision: "71cee4be46041e0d204350b57189e5903fe735e1",
     files: { model: ["onnx/model_quantized.onnx", 268407694], tokenizer: ["tokenizer.json", 34363439], config: ["tokenizer_config.json", 46440] }
   },
-  // Outputs [entailment, neutral, contradiction]. MIT.
+  // Outputs [entailment, neutral, contradiction]. Reads English only. Apache-2.0. The 8-bit
+  // file is smaller but gives other answers than the original: see tools/stance-eval.
   stance: {
-    repo: "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
-    revision: "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
-    files: { model: ["onnx/model_quantized.onnx", 338679133], tokenizer: ["tokenizer.json", 16316151], config: ["tokenizer_config.json", 467] }
+    repo: "onnx-community/deberta-base-long-nli",
+    revision: "57429d1cbcaef7b8399c63a09f33921696c44931",
+    files: { model: ["onnx/model_q4f16.onnx", 265545715], tokenizer: ["tokenizer.json", 8649131], config: ["tokenizer_config.json", 1476] }
   },
   // Find the lines of text in an image, and read one line. Downloaded when first needed.
   // Apache-2.0. The configuration of the second has the list of characters.

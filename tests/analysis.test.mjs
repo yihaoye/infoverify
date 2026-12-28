@@ -48,17 +48,11 @@ test("articles about something else do not count", async () => {
   assert.ok(evidence.every(({ stance }) => stance === "irrelevant"));
 });
 
-test("a publisher that calls it false is counted as denying it", async () => {
-  start(() => [...NEWS, { title: "Fact check: Boeing fired no workers in Seattle", publisher: "check.org", date: NEWS[0].date }]);
-  const { coverage } = await analyse("Boeing fired 2,000 workers in Seattle yesterday.");
-  assert.deepEqual([coverage.publishers, coverage.denyingPublishers], [6, 1]);
-});
-
 // The outputs of the model that compares a headline with the text: [supports, neutral, contradicts].
 const comparing = (outputs) => (pair, name) => (name === "stance" ? outputs : sharedWords(pair));
 
 test("the publishers whose headline supports or contradicts the text are counted", async () => {
-  for (const [outputs, expected] of [[[1, 0, 0], [5, 0]], [[0, 1, 0], [0, 0]], [[0, 0, 1], [0, 5]]]) {
+  for (const [outputs, expected] of [[[9, 0, 0], [5, 0]], [[0, 9, 0], [0, 0]], [[0, 0, 9], [0, 5]]]) {
     start(() => NEWS, comparing(outputs));
     // The outputs are remembered by text.
     const { coverage } = await analyse(`Boeing fired ${expected.join(" and ")} workers in Seattle.`);
@@ -69,7 +63,7 @@ test("the publishers whose headline supports or contradicts the text are counted
 test("in a long text a headline only has to say what one of the checked sentences says", async () => {
   const title = "Boeing fired workers in Seattle, orders collapse";
   // Follows from the news unless the title is in the same text.
-  const strict = (pair, name) => (name === "stance" ? (pair[1].includes("collapse") ? [0, 1, 0] : [1, 0, 0]) : sharedWords(pair));
+  const strict = (pair, name) => (name === "stance" ? (pair[1].includes("collapse") ? [0, 9, 0] : [9, 0, 0]) : sharedWords(pair));
   const news = NEWS.map((article) => ({ ...article, title: "Boeing announced Monday it fired workers in Seattle" }));
   for (const at of [0, 1, 3]) {
     start(({ query }) => (query.includes("Boeing") ? news : []), strict);
@@ -81,7 +75,7 @@ test("in a long text a headline only has to say what one of the checked sentence
 
 test("without the model that compares, the articles stay and none counts as support", async () => {
   start(() => NEWS, (pair, name) => { if (name === "stance") throw new Error("not there"); return sharedWords(pair); });
-  caches.open = async () => ({ match: async (url) => (String(url).includes("mDeBERTa") ? undefined : { json: async () => ({ savedAt: Date.now(), ratings: [], platforms: [] }) }) });
+  caches.open = async () => ({ match: async (url) => (String(url).includes("deberta") ? undefined : { json: async () => ({ savedAt: Date.now(), ratings: [], platforms: [] }) }) });
   const { coverage } = await analyse("Boeing fired 700 workers in Seattle.");
   assert.deepEqual([coverage.publishers, coverage.supportingPublishers, coverage.labeled], [5, 0, false]);
 });
@@ -118,5 +112,12 @@ test("text in another language is not looked up in English Wikipedia", async () 
   const searches = fakeWikipedia({});
   await runAnalysis({ selectionText: "El Muro de Berlín cayó en noviembre de 1989.", title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
   delete globalThis.LanguageDetector;
+  assert.deepEqual(searches, []);
+});
+
+test("nor is a text too short for its language to be detected", async () => {
+  start(() => []);
+  const searches = fakeWikipedia({});
+  await runAnalysis({ selectionText: "柏林墙于1989年倒塌", title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
   assert.deepEqual(searches, []);
 });
