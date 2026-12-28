@@ -93,6 +93,11 @@ test("one check at a time, with a pause in between", async (context) => {
   assert.equal(started.length, 2);
 });
 
+test("the title of the page is kept for the history, and is not part of what is checked", async () => {
+  await read([NEWS]);
+  assert.deepEqual([started[0].pageTitle, started[0].input.title], ["News", ""]);
+});
+
 test("no more than 100 an hour", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   for (let count = 0; count < 130; count += 1) {

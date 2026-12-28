@@ -29,7 +29,7 @@ export async function runIdOf(text, isPrivate = false) {
   return (isPrivate ? "p-" : "t-") + [...new Uint8Array(hash).subarray(0, 16)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-const withoutHash = (url) => String(url || "").split("#")[0];
+export const withoutHash = (url) => String(url || "").split("#")[0];
 
 // Whether the text of the check was read on the page `url`.
 export function isOnPage({ input, pages = [] }, url) {
