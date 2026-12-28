@@ -115,7 +115,7 @@ async function answer(tab, paragraphs, settings, start, reuse) {
   await countOnIcon(tab.id);
   // Without the title of the page: with it, any paragraph of an article would turn green
   // because the headline is widely reported.
-  await start({ runId, tabId: tab.id, input: { selectionText: text, url: tab.url, title: "" } });
+  await start({ runId, tabId: tab.id, pageTitle: tab.title || "", input: { selectionText: text, url: tab.url, title: "" } });
   return { ...reply, check: { index: best, runId, validMs: SHORTEST_VALID_MS }, waitMs: MIN_GAP_MS };
 }
 

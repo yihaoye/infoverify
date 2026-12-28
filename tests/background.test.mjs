@@ -226,6 +226,16 @@ test("a failed check is made again", async () => {
   assert.equal(savedChecks(chrome).length, 1);
 });
 
+test("the title of the page stays when an automatic check is made again", async () => {
+  const done = check("a", { state: "done", isAuto: true, pageTitle: "News", result: { failed: true, summary: "" } });
+  const { chrome, requests, inputs } = await startBackground({ local: { "check:a": done } });
+  chrome.runtime.onMessage.emit({ type: "CHECK_AGAIN", runId: "a" }, {});
+  await settle();
+  await finish(chrome, requests[0]);
+  assert.equal(savedChecks(chrome)[0].pageTitle, "News");
+  assert.equal(inputs[0].title, "");
+});
+
 test("checks of earlier versions get the ids of their texts, the newest of each text stays", async () => {
   const old = (runId, startedAt, input) => check(runId, { state: "done", startedAt, input: { selectionText: "A text", url: `https://${runId}.example/`, title: "", ...input } });
   const { chrome } = await startBackground({ local: { "check:1": old("1", 1), "check:2": old("2", 2), "check:3": old("3", 3, { edited: true }) } });

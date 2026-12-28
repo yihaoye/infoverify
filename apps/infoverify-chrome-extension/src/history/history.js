@@ -1,4 +1,4 @@
-// ---------- History page: every check, newest first ----------
+// ---------- History page: every check by page, newest first ----------
 // Checks in progress are listed too. The result itself is the usual card, in a frame.
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { isCheckKey, listChecks } from "../modules/history.js";
@@ -7,6 +7,7 @@ import { outcomeOf } from "../modules/outcome.js";
 import { historyEnabled } from "../modules/settings.js";
 import { normalizeHostname, safeHref } from "../modules/utils.js";
 import { HISTORY_COPY } from "./history_copy.js";
+import { groupByPage } from "./page_groups.js";
 
 const byId = (id) => document.getElementById(id);
 const [mainEl, listEl, detailEl, cardEl, clearEl] = ["main", "list", "detail", "card", "clear"].map(byId);
@@ -17,6 +18,8 @@ const times = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle
 
 let checks = [];
 let selectedId = "";
+// The addresses of the pages whose checks are shown.
+const openPages = new Set();
 
 const send = (message) => chrome.runtime.sendMessage(message).catch(() => {});
 const isDone = (check) => check?.state === "done";
@@ -40,13 +43,14 @@ function listItem(check) {
   const { text, isCount } = describeState(check);
   const button = element("button", "", "");
   button.type = "button";
+  button.dataset.id = runId;
   // The same colours as on the page.
   button.className = isDone(check) ? outcomeOf(result) : "";
   button.setAttribute("aria-current", String(runId === selectedId));
   button.append(
     element("span", "text", input.selectionText),
     element("span", isCount ? "value" : "value none", text),
-    element("span", "byline", [copy.outcomes[button.className], normalizeHostname(input.url), times.format(startedAt)].filter(Boolean).join(" · "))
+    element("span", "byline", [copy.outcomes[button.className], times.format(startedAt)].filter(Boolean).join(" · "))
   );
   button.addEventListener("click", () => select(runId));
   const item = document.createElement("li");
@@ -54,11 +58,41 @@ function listItem(check) {
   return item;
 }
 
+// What the checks of a page came to, so that it can be seen without opening the page.
+function summary(checks) {
+  const line = element("span", "outcomes", "");
+  const byOutcome = Map.groupBy(checks, (check) => (isDone(check) ? outcomeOf(check.result) : "running"));
+  // The same order on every page.
+  for (const [outcome, name] of Object.entries({ running: copy.running, ...copy.outcomes })) {
+    if (byOutcome.has(outcome)) line.append(element("span", outcome, `${name} ${byOutcome.get(outcome).length}`));
+  }
+  return line;
+}
+
+function pageItem({ url, title, checks: onPage }) {
+  const heading = document.createElement("summary");
+  heading.dataset.id = url;
+  heading.append(
+    element("span", "text", title || copy.noPage),
+    element("span", "byline", [normalizeHostname(url), times.format(onPage[0].startedAt)].filter(Boolean).join(" · ")),
+    summary(onPage)
+  );
+  const list = document.createElement("ul");
+  list.append(...onPage.map(listItem));
+  const page = document.createElement("details");
+  page.open = openPages.has(url);
+  page.addEventListener("toggle", () => (page.open ? openPages.add(url) : openPages.delete(url)));
+  page.append(heading, list);
+  const item = document.createElement("li");
+  item.append(page);
+  return item;
+}
+
 function render() {
   const selected = checks.find(({ runId }) => runId === selectedId);
-  const focusedIndex = [...listEl.children].findIndex((item) => item.contains(document.activeElement));
-  listEl.replaceChildren(...checks.map(listItem));
-  listEl.children[focusedIndex]?.firstChild.focus();
+  const focusedId = document.activeElement.dataset.id;
+  listEl.replaceChildren(...groupByPage(checks).map(pageItem));
+  [...listEl.querySelectorAll("[data-id]")].find(({ dataset }) => dataset.id === focusedId)?.focus();
   byId("empty").hidden = checks.length > 0;
   clearEl.hidden = checks.length === 0;
   detailEl.hidden = !selected;
@@ -79,7 +113,9 @@ function select(runId) {
 }
 
 async function refresh() {
+  const wasEmpty = checks.length === 0;
   checks = await listChecks();
+  if (wasEmpty && checks.length > 0) openPages.add(groupByPage(checks)[0].url);
   byId("off").hidden = await historyEnabled();
   render();
 }

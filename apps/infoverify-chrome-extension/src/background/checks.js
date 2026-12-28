@@ -62,13 +62,14 @@ export function updateCheck(runId, change) {
   });
 }
 
+// `pageTitle`: only for the history, when it must not be part of the input.
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
-export async function startCheck({ runId, input, isPrivate, isAuto = false, shown, permission }) {
+export async function startCheck({ runId, input, isPrivate, isAuto = false, pageTitle, shown, permission }) {
   starting.add(runId);
-  const pages = (await findCheck(runId))?.pages || [];
+  const earlier = await findCheck(runId);
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), runId, input, pages, isPrivate, isAuto };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), runId, input, pages: earlier?.pages || [], pageTitle: pageTitle || earlier?.pageTitle || "", isPrivate, isAuto };
     await setLive(check);
     // Nobody waits for an automatic one after a restart.
     if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);
@@ -90,8 +91,8 @@ export async function reuseCheck(runId, { url, tabId, isAuto = true }) {
   if (check) await updateCard({ ...check, tabId, otherTabs: [] });
 }
 
-export function startAutoCheck({ runId, input, tabId }) {
-  return startCheck({ runId, input, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
+export function startAutoCheck({ runId, input, pageTitle, tabId }) {
+  return startCheck({ runId, input, pageTitle, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
 }
 
 export async function runCheck({ runId, input, isAuto = false }) {

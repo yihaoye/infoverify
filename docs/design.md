@@ -228,6 +228,7 @@ erDiagram
     number startedAt "毫秒时间戳"
     boolean isAuto "是否自动核查"
     string_array pages "还在哪些网页读到，最多 20 个"
+    string pageTitle "网页标题，只给历史页用。自动核查才有，因为它的 input.title 特意留空"
   }
   INPUT {
     string selectionText "被核查的文字"

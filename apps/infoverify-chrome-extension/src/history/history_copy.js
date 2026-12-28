@@ -15,6 +15,7 @@ export const HISTORY_COPY = {
     waiting: "Waiting",
     running: "Checking…",
     failed: "Did not finish",
+    noPage: "Not from a web page",
     publishers: (count) => `${count} publisher${count === 1 ? "" : "s"}`,
     outcomes: { covered: "Widely reported", disputed: "Disputed", mixed: "Partly disputed", unconfirmed: "Compare the details", unclear: "Unclear", failed: "Did not finish" },
     details: "Result"
@@ -34,6 +35,7 @@ export const HISTORY_COPY = {
     waiting: "En espera",
     running: "Comprobando…",
     failed: "No terminó",
+    noPage: "Sin página web",
     publishers: (count) => `${count} medio${count === 1 ? "" : "s"}`,
     outcomes: { covered: "Muy publicado", disputed: "Desmentido", mixed: "Desmentido en parte", unconfirmed: "Compara los detalles", unclear: "Sin confirmar", failed: "No terminó" },
     details: "Resultado"
@@ -53,6 +55,7 @@ export const HISTORY_COPY = {
     waiting: "待機中",
     running: "確認中…",
     failed: "未完了",
+    noPage: "ウェブページ以外",
     publishers: (count) => `${count} 媒体`,
     outcomes: { covered: "多数の報道", disputed: "否定あり", mixed: "一部に否定あり", unconfirmed: "詳細を要確認", unclear: "不明", failed: "未完了" },
     details: "結果"
@@ -72,6 +75,7 @@ export const HISTORY_COPY = {
     waiting: "排队中",
     running: "正在核查…",
     failed: "没有完成",
+    noPage: "不是来自网页",
     publishers: (count) => `${count} 家媒体`,
     outcomes: { covered: "多家报道", disputed: "有人否认", mixed: "少数否认", unconfirmed: "请对照细节", unclear: "无法确认", failed: "没有完成" },
     details: "结果"
