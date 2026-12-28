@@ -10,12 +10,12 @@ const MENU_ID_SITE = "infoverify.toggleSite";
 export function createMenus() {
   chrome.contextMenus.create({
     id: MENU_ID_VERIFY,
-    title: "Fact Check the Info",
+    title: "Check with InfoVerify",
     contexts: ["selection"]
   });
   chrome.contextMenus.create({
     id: MENU_ID_IMAGE,
-    title: "Fact Check the Text in This Image",
+    title: "Check Image Text with InfoVerify",
     contexts: ["image"]
   });
   // In the menu of the toolbar icon.

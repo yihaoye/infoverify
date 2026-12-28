@@ -12,7 +12,7 @@ const IMAGE_COPY = {
     readyNote: "Read from the image. Correct mistakes and delete what does not matter.",
     partNote: "Only the part of the image that was on screen could be read. To read the rest, scroll to it and right-click again.",
     question: "Text to check",
-    submit: "Fact check",
+    submit: "Check",
     none: "No text was found in this image",
     noneNote: "Unusual lettering and very small text may not be recognized.",
     failed: "The image could not be read",

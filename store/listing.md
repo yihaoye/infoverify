@@ -16,9 +16,9 @@
 ## Description
 
 ```text
-See who else reports a claim before you believe or share it.
+InfoVerify helps you fact-check what you read: see who else reports a claim before you believe or share it.
 
-Select any text on a web page, right-click it and choose "Fact Check the Info". InfoVerify searches Google News and English Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
+Select any text on a web page, right-click it and choose "Check with InfoVerify". InfoVerify searches Google News and English Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
 
 WHAT THE COLOURS MEAN
 • Green: several sources report it and at least one clearly says the same, or Wikipedia clearly says the same.
