@@ -14,7 +14,7 @@
   // Room for a finished result, so the card does not jump sides when it arrives.
   const EXPECTED_HEIGHT = 300;
 
-  const { tokens, shadow } = globalThis.infoverifyTheme;
+  const { tokens, signs, shadow } = globalThis.infoverifyTheme;
   const STYLES = `
     * { box-sizing: border-box; margin: 0; }
     .card {${tokens}
@@ -56,9 +56,7 @@
     .byline { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
     .tag { color: var(--covered); font-weight: 600; }
     .tag.contradict { color: var(--disputed); }
-    .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unconfirmed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--unclear); }
-    .title.covered::before { background: var(--covered); }
-    .title.disputed::before { background: var(--disputed); }
+    ${signs}
     .score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; font-weight: 600; }
     .score b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .score small { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -338,7 +336,7 @@
       finished = !view.loading && !view.form;
       card.lang = view.language;
       closeButton.setAttribute("aria-label", view.closeLabel);
-      const title = element("div", `title ${view.tone || ""}`.trim());
+      const title = element("div", view.tone ? `title sign ${view.tone}` : "title");
       if (view.loading) title.append(element("span", "spinner"));
       title.append(element("span", "", view.title));
       const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];

@@ -30,7 +30,7 @@ function summary(checks) {
   const byOutcome = Map.groupBy(checks, (check) => (isDone(check) ? outcomeOf(check.result) : "running"));
   // The same order on every page.
   for (const [outcome, name] of Object.entries({ running: copy.running, ...copy.outcomes })) {
-    if (byOutcome.has(outcome)) line.append(element("span", outcome, `${name} ${byOutcome.get(outcome).length}`));
+    if (byOutcome.has(outcome)) line.append(element("span", `sign ${outcome}`, `${name} ${byOutcome.get(outcome).length}`));
   }
   return line;
 }

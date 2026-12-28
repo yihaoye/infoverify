@@ -61,7 +61,7 @@ document.documentElement.lang = language;
 document.title = `${copy.heading} · InfoVerify`;
 for (const id of ["heading", "intro", "tryHeading", "colorsHeading", "privacyHeading", "more", "retry"]) byId(id).textContent = copy[id];
 byId("steps").append(...copy.steps.map((text) => item(text)));
-byId("colors").append(...Object.entries(copy.colors).map(([outcome, text]) => item(text, outcome)));
+byId("colors").append(...Object.entries(copy.colors).map(([outcome, text]) => item(text, `sign ${outcome}`)));
 byId("privacy").append(...copy.privacy.map((text) => item(text)));
 byId("samples").append(...SAMPLES.map(sample));
 byId("autoHeading").textContent = await showAutoSettings(byId("auto"), language);
