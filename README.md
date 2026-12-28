@@ -17,6 +17,9 @@ Chrome 插件（开发者模式加载）在这里：
 
 打开 Chrome 浏览器扩展管理界面，点击 load unpacked，选择 `apps/infoverify-chrome-extension` 目录即可加载插件。  
 
+## 设计文档
+架构图、核查流程和数据存储结构见 [`docs/design.md`](docs/design.md)。
+
 ## 测试
 需要 Node 22 或更新版本，不用安装依赖。在仓库根目录运行 `npm test`，每个 PR 也会自动运行。
 
