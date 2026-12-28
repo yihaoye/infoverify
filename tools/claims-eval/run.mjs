@@ -2,7 +2,7 @@
 // Usage (repo root): node tools/claims-eval/run.mjs results.json [short|long] [part/parts] [set]
 //   short: each claim as a post with small talk, as in tools/auto-check.
 //   long: only the events and their altered versions, inside about 220 words of filler.
-//   set: only the cases of this set: tune, held or check.
+//   set: only the cases of this set: tune, held, check, final or model.
 //   PROFILE=dir keeps the models. Every result is saved at once, and a run that was
 //   stopped goes on where it was. Then: node tools/claims-eval/report.mjs results.json
 // Needs Playwright.
