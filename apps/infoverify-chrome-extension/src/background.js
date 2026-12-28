@@ -4,7 +4,7 @@
 import { answerReader, startReader } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { showStoredCheck } from "./background/cards.js";
-import { checkAgain, removeChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
+import { checkAgain, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
@@ -14,6 +14,7 @@ import { openPanel } from "./background/panel.js";
 import { resumeLostChecks } from "./background/recovery.js";
 import { removeCloudMode } from "./modules/cloud_removal.js";
 import { giveTextIds } from "./modules/history.js";
+import { moveSavedChecks } from "./modules/history_move.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
 import { removeOldSettings } from "./modules/settings.js";
 
@@ -26,6 +27,8 @@ const isOlder = (version, other) => version.localeCompare(other, "en", { numeric
 // ---------- Installation and start ----------
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   createMenus();
+  // First: the others below find the checks in the database.
+  if (reason === "update") void inOrder(moveSavedChecks);
   if (reason === "update") void inOrder(removeCloudMode);
   void registerReader();
   // Also after an update, for users of versions that waited for a click.
@@ -58,6 +61,7 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && changes.autoSites) void registerReader();
+  if (areaName === "local" && changes.historyDays) void removeOldChecks();
 });
 
 // ---------- Messages from pages and from the offscreen document ----------
@@ -102,5 +106,7 @@ chrome.runtime.onConnect.addListener((port) => {
   if (port.name === "checks") port.onDisconnect.addListener(() => void resumeLostChecks());
 });
 
-// Every time this script starts, which includes the start of the browser.
+// Every time this script starts, which includes the start of the browser. Old ones first, so
+// that none of them goes on.
+void removeOldChecks();
 void resumeLostChecks();

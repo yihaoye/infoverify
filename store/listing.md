@@ -32,7 +32,7 @@ InfoVerify helps you compare sources. It can be wrong, green is not proof, and t
 MORE WAYS TO CHECK
 • Text in images: right-click an image, correct the text that was read if needed, then check it.
 • While you read (optional, off by default): on websites you add yourself, paragraphs that look like news are checked after they have been on your screen for about 3 seconds.
-• History: find, repeat or delete earlier checks. They are saved on your device only, and you can turn saving off.
+• History: find, repeat or delete earlier checks. They are saved on your device only and deleted after 30 days, or when you choose. You can turn saving off.
 
 PRIVACY
 • The AI models that compare and read run on your device. No account and no API key needed.

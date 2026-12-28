@@ -9,6 +9,14 @@ export async function historyEnabled() {
   return keepHistory !== false;
 }
 
+// After how many days a check is deleted; 0 is never. The choices on the Settings page.
+export const HISTORY_DAYS = [7, 30, 90, 0];
+
+export async function historyDays() {
+  const { historyDays: days } = await chrome.storage.local.get({ historyDays: 30 });
+  return days;
+}
+
 // The user deleted the models that compare articles with a text, on this device. They are
 // not downloaded again until the user asks for them.
 export async function isFilterDeleted() {

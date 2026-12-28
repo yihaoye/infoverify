@@ -3,9 +3,9 @@
 // storage (see history.js), because the background script is stopped whenever it is idle.
 import { noteFinished } from "../auto/auto_check.js";
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
-import { deleteChecks, findCheck, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
+import { deleteChecks, deleteChecksBefore, findCheck, keptSince, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
 import { failedResult, isReusable } from "../modules/outcome.js";
-import { getCheckSettings, historyEnabled } from "../modules/settings.js";
+import { getCheckSettings, historyDays, historyEnabled } from "../modules/settings.js";
 import { formatError } from "../modules/utils.js";
 import { downloadMissingModels } from "./models.js";
 import { sendToOffscreen, starting } from "./offscreen.js";
@@ -123,11 +123,28 @@ export async function checkAgain({ runId, text }, sender) {
   });
 }
 
-export async function removeChecks(runIds) {
-  await inOrder(() => deleteChecks(runIds));
-  // Saved checks do not say which tab they were made in, so every tab is told.
+// Saved checks do not say which tab they were made in, so every tab is told.
+async function removeMarks(runIds) {
   const tabs = await chrome.tabs.query({});
   await tellPages({ type: "CHECKS_GONE", runIds }, ...tabs.map((tab) => tab.id));
+}
+
+// Needs no timer: Chrome stops this script when it is idle, and starts it with the next page.
+export async function removeOldChecks() {
+  let gone = [];
+  await inOrder(async () => {
+    const days = await historyDays();
+    if (days === 0) return;
+    const live = new Set((await listLiveChecks()).map(({ runId }) => runId));
+    // One that is checked again only loses its earlier result.
+    gone = (await deleteChecksBefore(keptSince(days))).filter((runId) => !live.has(runId));
+  });
+  if (gone.length > 0) await removeMarks(gone);
+}
+
+export async function removeChecks(runIds) {
+  await inOrder(() => deleteChecks(runIds));
+  await removeMarks(runIds);
   // Only one that is waiting or running has something to stop.
   const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
   if (contexts.length > 0) await chrome.runtime.sendMessage({ type: "STOP_CHECKS", runIds }).catch(() => {});

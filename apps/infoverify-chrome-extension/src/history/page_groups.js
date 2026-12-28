@@ -1,5 +1,5 @@
 // ---------- Checks by page ----------
-import { withoutHash } from "../modules/history.js";
+import { withoutHash } from "../modules/saved_checks.js";
 
 // [{ url, title, checks }], in the order of the checks. Those that were not made on a page
 // have an empty `url` and `title`.
