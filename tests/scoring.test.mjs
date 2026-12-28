@@ -73,3 +73,14 @@ test("a publisher that denies the text does not lend it its reputation", () => {
   assert.equal(score(articles(2, { ...rated("reliable"), stance: "contradict" })).scores.source_reputation, null);
 });
 
+
+test("agreeing publishers count for less when the text hardly says anything", () => {
+  const supported = articles(6, { ...rated("reliable"), stance: "support" });
+  const scored = (original) => score(supported, { found: findFacts({ original }) });
+  const [vague, plain, exact] = ["Boeing fired workers.", "Boeing fired workers in Seattle.", "On January 15, 2025 Boeing fired 2,000 workers in Seattle because orders fell 12%."].map(scored);
+  assert.ok(vague.scores.cross_validation < plain.scores.cross_validation && plain.scores.cross_validation < exact.scores.cross_validation);
+  assert.ok(exact.overall - vague.overall > 0.15, `${vague.overall} ${exact.overall}`);
+  const lost = (result) => result.details.cross_validation.find(({ id }) => id === "sparse").points;
+  assert.ok(lost(vague) < 0);
+  assert.equal(Math.abs(lost(exact)), 0);
+});

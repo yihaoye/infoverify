@@ -1,6 +1,7 @@
 // ---------- Which articles concern the claim, and which clearly take a side ----------
 import { withoutDates } from "./dates.js";
 import { newsworthiness } from "./facts.js";
+import { addsFigure } from "./figures.js";
 import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
@@ -125,6 +126,12 @@ export function splitByRelevance(items, scores, threshold = RELEVANCE_THRESHOLD)
   };
 }
 
+// How sure the model must be that a headline follows from the text. It takes "acquitted" for
+// "convicted" with a chance of 0.5 to 0.66 (tools/claims-eval).
+const PARTIAL_SUPPORT_CHANCE = 0.65;
+
+const entailmentChance = ([entailment, neutral, contradiction]) => 1 / (1 + Math.exp(neutral - entailment) + Math.exp(contradiction - entailment));
+
 // "related" whenever the model finds the headline neutral. Forcing a side on
 // every article made about 4 in 10 "contradict" labels wrong.
 function stanceFromLogits([entailment, neutral, contradiction]) {
@@ -142,5 +149,21 @@ export async function labelStances(claim, items, signal) {
   // the day, so to the model a claim with its date says more than they do.
   const hypothesis = (item) => item.inPeriod ? withoutDates(textFor(item)) : textFor(item);
   const logits = await scorePairs("stance", items.map((item) => [item.title, hypothesis(item)]), signal);
-  return items.map((item, index) => ({ ...item, stance: stanceFromLogits(logits[index]) }));
+  const labeled = items.map((item, index) => ({ ...item, stance: stanceFromLogits(logits[index]) }));
+  return addPartialSupport(labeled, textFor, signal);
+}
+
+// A question says nothing that a text could agree with.
+const isQuestion = (title) => /[?？]\s*$/.test(title);
+
+// A headline is shorter than the text, so a text with more details than the headline never
+// follows from it. The headline also supports the text when it follows from the text: it
+// then says a part of the same. The model misses changed numbers, so a headline with a
+// number that the text does not have is left as it is. Measured in tools/claims-eval.
+async function addPartialSupport(labeled, textFor, signal) {
+  const open = labeled.filter((item) => item.stance === "related" && !isQuestion(item.title) && !addsFigure(item.title, textFor(item)));
+  if (open.length === 0) return labeled;
+  const logits = await scorePairs("stance", open.map((item) => [textFor(item), item.title]), signal);
+  const partial = new Set(open.filter((_, index) => entailmentChance(logits[index]) > PARTIAL_SUPPORT_CHANCE));
+  return labeled.map((item) => partial.has(item) ? { ...item, stance: "support" } : item);
 }

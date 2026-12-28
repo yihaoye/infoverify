@@ -18,9 +18,10 @@ import { stanceStats, distinctDates } from "./stance.js";
 // each article from site_rating.js.
 export function scoreByRules(found, items, page) {
   const reputation = judgeSources(page, items);
+  const richness = explainDetail(found);
   const details = {
-    cross_validation: explainCrossValidation(items, found.details, page?.url),
-    detail_richness: explainDetail(found)
+    cross_validation: explainCrossValidation(items, found.details, page?.url, richness && scoreOf(richness)),
+    detail_richness: richness
   };
   const scores = Object.fromEntries(Object.entries(details).map(([rule, parts]) => [rule, parts && scoreOf(parts)]));
   scores.source_reputation = reputation.score;
@@ -72,7 +73,10 @@ function explainDetail({ facts, details, opinion }) {
 // Exact details that other publishers give too raise it further. They add nothing once
 // a publisher denies the text, since articles about a hoax repeat its figures. A detail
 // that no headline mentions costs nothing: headlines leave most of them out.
-function explainCrossValidation(items, details, pageUrl) {
+//
+// `richness` is the detail score, null when it could not be judged. Many publishers agreeing
+// with a text that hardly says anything is no strong confirmation.
+function explainCrossValidation(items, details, pageUrl, richness) {
   const stats = stanceStats(items);
   if (stats.support + stats.contradict + stats.unknown === 0) return [part("noEvidence", CW.noEvidence)];
 
@@ -81,10 +85,12 @@ function explainCrossValidation(items, details, pageUrl) {
   const days = distinctDates(stats.corroborating);
   const confirmed = stats.contradict > 0 ? [] : confirmedDetails(details, stats.corroborating, pageUrl);
   const agreement = confirmed.reduce((sum, { publishers }) => sum + (publishers > 1 ? 1 : 0.5), 0);
+  const share = richness == null ? 1 : CW.sparseShare + (1 - CW.sparseShare) * Math.min(1, richness / CW.enoughDetail);
   return [
     part("base", CW.base),
     part("support", support, stats.supportDomains),
     part("related", unknown, stats.unknownDomains),
+    part("sparse", -(support + unknown) * (1 - share)),
     part("days", capped(Math.max(0, days - 1), CW.dateStep, CW.dateCap), days),
     part("details", capped(agreement, CW.detailStep, CW.detailCap), confirmed.length, confirmed.map(({ detail }) => detail)),
     part("contradict", -capped(stats.contradictDomains, CW.contradictStep, CW.contradictCap), stats.contradictDomains)

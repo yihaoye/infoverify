@@ -16,15 +16,15 @@ test("an article from the time of the event needs less of a match", async () => 
 
 test("its headline does not have to name the date", async () => {
   // Only a claim without a year follows from the headline.
-  fakeModel(([, hypothesis]) => (/\d{4}/.test(hypothesis) ? [0, 1, 0] : [1, 0, 0]));
+  fakeModel(([premise, hypothesis]) => (premise === text || /\d{4}/.test(hypothesis) ? [0, 1, 0] : [1, 0, 0]));
   assert.deepEqual((await labelStances(claim, items)).map(({ stance }) => stance), ["support", "related"]);
 });
 
 const FIRED = "Boeing fired 2,000 workers in Seattle.";
 const OPENED = "Airbus opened a factory in Toulouse.";
 const headlines = [{ title: "Boeing fired workers in Seattle", language: "en" }, { title: "Airbus opened factory in Toulouse", language: "en" }];
-// A headline supports a text only when the text says nothing else.
-const strict = (pair, name) => (name === "stance" ? (pair[1].includes("Boeing") && pair[1].includes("Airbus") ? [0, 1, 0] : [1, 0, 0]) : sharedWords(pair));
+// Nothing follows from or to a text about both.
+const strict = (pair, name) => (name === "stance" ? (pair.some((side) => side.includes("Boeing") && side.includes("Airbus")) ? [0, 1, 0] : [1, 0, 0]) : sharedWords(pair));
 const label = async (claim) => {
   const matches = await matchParts(claim, headlines);
   return labelStances(claim, headlines.map((item, index) => ({ ...item, statement: matches[index].statement })));
@@ -43,4 +43,29 @@ test("a text that was selected as it is stays whole", async () => {
   fakeModel(strict);
   const text = `${FIRED}\n${OPENED} `;
   assert.deepEqual((await label({ original: text, english: text })).map(({ stance }) => stance), ["related", "related"]);
+});
+
+const DETAILED = "Floods in Kinshasa killed 115 people and 12 others are missing.";
+// Nothing follows from a headline; the headline follows from the text, as sure as `sure`.
+const oneWay = (sure) => ([premise]) => (premise === DETAILED ? [sure, 0, 0] : [0, 1, 0]);
+const stanceOf = async (title) => (await labelStances({ original: DETAILED, english: DETAILED }, [{ title, language: "en" }]))[0].stance;
+
+test("a headline that says a part of the text supports it", async () => {
+  fakeModel(oneWay(3));
+  assert.equal(await stanceOf("Floods kill 115 in Kinshasa"), "support");
+  assert.equal(await stanceOf("Deadly floods in Kinshasa"), "support");
+});
+
+test("not when it gives another number, asks, or the model is not sure", async () => {
+  fakeModel(oneWay(3));
+  assert.equal(await stanceOf("Floods kill 15 in Kinshasa"), "related");
+  assert.equal(await stanceOf("Did floods hit Kinshasa?"), "related");
+  fakeModel(oneWay(0.5));
+  // Another headline, because results are kept.
+  assert.equal(await stanceOf("Kinshasa floods kill 115"), "related");
+});
+
+test("a headline that contradicts the text stays against it", async () => {
+  fakeModel(([premise]) => (premise === DETAILED ? [3, 0, 0] : [0, 0, 1]));
+  assert.equal(await stanceOf("No deaths in Kinshasa"), "contradict");
 });
