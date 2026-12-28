@@ -1,0 +1,2473 @@
+{
+ "about": "Claims with a known answer, chosen at random before any was checked (random seed 20261228), except that claims about videos, photos and posts were left out. events: 'In the news' sentences from Wikipedia's Current events portal, 18 to 27 December 2026 (CC BY-SA 4.0), url is the news report cited there. altered: the same sentences with one decisive fact changed by Claude, not reviewed. checked-2026: the ClaimReview feed of Data Commons (CC BY), rated by the fact checkers in url. checked-2025: only row numbers of ClaimReview2025Q4 on Hugging Face (CC BY-NC 4.0), which run.mjs downloads. truth is what the source says. set: 'held' cases must not be used to choose rules or limits.",
+ "cases": [
+  {
+   "id": "events-1",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "In association football, Vancouver Whitecaps FC wins their first Major League Soccer championship after defeating the New England Revolution 1–0 at BC Place in Vancouver, Canada.",
+   "url": "https://www.theguardian.com/football/2026/dec/18/mls-cup-vancovuer-whitecaps-new-england-revolution",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-2",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "The Nigerian government closes some border crossings with Niger after nearly 13,000 Mahamid Arab nomads fled into Yobe State, Nigeria, last month to escape religious extremism.",
+   "url": "https://apnews.com/article/nigeria-niger-border-closure-nomads-sahel-security-ff8f023560b1520124050f85604036a1",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-3",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Far-right white supremacist and neo-Nazi Payton Gendron, the perpetrator of the 2022 shooting in Buffalo, New York, United States, is convicted of federal hate crimes.",
+   "url": "https://www.theguardian.com/us-news/2026/dec/21/payton-gendron-hate-crime-buffalo-shooting/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-4",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Seven people are killed and 20 others are wounded by Saudi airstrikes in Sanaa, Houthi-controlled Yemen.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/houthis-claim-strikes-on-saudi-power-stations-urge-port-evacuations",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-5",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Three oil tankers are attacked by projectiles in Iraqi territorial waters near the Basra Oil Terminal.",
+   "url": "https://aje.news/uocksi?update=5271402",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-6",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Nine people are killed when a SUV collides with a truck on N2 in uPhongolo Local Municipality, KwaZulu-Natal, South Africa.",
+   "url": "https://www.sanews.gov.za/south-africa/nine-family-members-killed-horrific-n2-crash",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-7",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "The Houthis attack a power station in Jazan Province, Saudi Arabia.",
+   "url": "https://english.alarabiya.net/News/middle-east/2026/12/18/houthis-attacked-power-distribution-station-in-jazan-saudiled-coalition-says",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-8",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "The toll from significant flooding in recent days across Kinshasa, Democratic Republic of the Congo, rises to 115 people killed and 12 others are missing.",
+   "url": "https://english.news.cn/20261225/7b6a9830586d4c10b451ffe880f4228c/c.html",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-9",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "SpaceX Starship launches Flight 16 from the Boca Chica spaceport in Texas, United States, and successfully recovers the booster by propulsive landing tower catch, with a planned Starship catch the following day.",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-10",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "At least two people are killed, another is injured and five are reported missing in a massive explosion at a chemical plant in Xinjiang County, Shanxi, China.",
+   "url": "https://apnews.com/article/china-explosion-chemical-plant-shanxi-dexin-yuncheng-d01b7036356b9b1ea9f406787e017bca",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-11",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "United States president Donald Trump announces that China and the U.S. have agreed to extend their trade truce under the Busan Agreement for six months, maintaining existing tariff rates until July 10, 2027.",
+   "url": "https://www.afp.com/en/us-says-china-trade-truce-extended-until-july-10",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-12",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Five people are killed after a pickup truck crashes into a tree in San Lorenzo, Guimaras, Philippines, while heading to Jordan.",
+   "url": "https://mb.com.ph/2026/12/19/5-killed-in-guimaras-road-crash",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-13",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Protesters hurl petrol bombs at the residences of food minister Afroza Khanam Rita in Harirampur Upazila, Manikganj District, and former interim government adviser Rizwana Hasan in Dhaka.",
+   "url": "https://www.tbsnews.net/bangladesh/petrol-bombs-hurled-food-ministers-ancestral-home-manikganj-1639931",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-14",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "The Houthis attack three power stations in the Jazan Province, Saudi Arabia, including at Al Madaya.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/houthis-claim-strikes-on-saudi-power-stations-urge-port-evacuations",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-15",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Saudi airstrikes kill four people in Hodeidah Governorate and one person in Sanaa, Houthi-controlled Yemen.",
+   "url": "https://www.newarab.com/news/yemens-houthis-attack-lpg-firm-saudi-port-jeddah",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-16",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Kenyan president William Ruto signs amendments to the country's anti-doping law to increase penalties for supplying prohibited substances to athletes to fines of at least KSh 5 million (US$38,300), imprisonment of at least five years, or both.",
+   "url": "https://www.rfi.fr/en/sports/20261222-kenya-toughens-anti-doping-sanctions",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-17",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Five people are killed and more than 20 others are injured from renewed Russian attacks across the Ukrainian cities of Kyiv, Sloviansk, and Zaporizhzhia, following the expiration of a United States-mediated Christmas ceasefire.",
+   "url": "https://abcnews.com/International/russian-strikes-kill-2-injure-20-ukraine-after/story?id=139184448",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-18",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Around 15,000 Awami League supporters stage rallies and block major highways across southwestern and south-central Bangladesh ahead of ousted prime minister Sheikh Hasina's planned return from exile in India, as security forces deploy near the Benapole–Petrapole border crossing.",
+   "url": "https://www.aljazeera.com/news/2026/12/26/thousands-protest-in-bangladesh-as-ousted-pm-hasina-plans-monday-return",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-19",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "The neo-Nazi Maniac Murder Cult is designated as a foreign terrorist organization by the U.S. Department of State.",
+   "url": "https://www.reuters.com/legal/government/us-designates-maniac-murder-cult-terrorist-organization-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-20",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Over 100 people, including at least 17 police officers, are injured during clashes between Awami League and Bangladesh Nationalist Party supporters, and police in Barguna, Bangladesh, during which over 100 crude bombs are detonated and a district BNP office is set on fire.",
+   "url": "https://www.newagebd.net/post/law-order/328395/17-cops-among-over-100-hurt-as-al-police-bnp-clash-in-barguna",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-21",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "SpaceX Starship lands Flight 16 at the Boca Chica spaceport in Texas, United States, successfully by propulsive landing tower catch, marking the first fully recovered superheavy rocket mission.",
+   "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-22",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "At least six Palestinians are killed by Israeli strikes in the previous 24 hours, according to Gaza's health ministry.",
+   "url": "https://aje.news/uocksi?update=5271436",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-23",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Five people are killed in floods in Lima Puluh Kota Regency, West Sumatra, Indonesia.",
+   "url": "https://aa.com.tr/en/pg/photo-gallery/flooding-kills-5-in-indonesia-s-west-sumatra/171469",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-24",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Ukrainian forces recapture three villages and 100 square kilometers of territory from Russian-occupied areas of the Donetsk and Luhansk oblasts, as part of the fifth stage of \"Operation Vivaldi\".",
+   "url": "https://kyivindependent.com/ukraine-retakes-another-100-square-kilometers-in-donbas-eliminates-over-5-000-russian-troops-in-operation-vivaldi-military-says/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-25",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Five civilians are injured by shelling in Taiz, Yemen.",
+   "url": "https://aje.news/uocksi?update=5271627",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-26",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 15 people are injured in clashes between members of the Bangladesh Nationalist Party and its student wing, Chhatra Dal, in Satkhira District, Bangladesh.",
+   "url": "https://www.tbsnews.net/bangladesh/15-injured-clashes-between-two-groups-over-local-dominance-satkhira-1637786",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-27",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "A boat carrying 49 African migrants from Libya strikes rocks off Lampedusa, Italy, killing 15 people, including seven children.",
+   "url": "https://www.reuters.com/world/four-dead-32-survivors-migrant-shipwreck-off-italys-lampedusa-ansa-says-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-28",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Landslides caused by heavy rainfall associated with El Niño kill at least 17 people in Atacames and Esmeraldas, Ecuador.",
+   "url": "https://www.reuters.com/business/environment/ecuador-landslides-triggered-by-heavy-rains-kill-17-2026-12-26/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-29",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Israeli attacks kill eight Palestinians in the Gaza Strip, including a girl and a man who died from wounds sustained the previous night.",
+   "url": "https://aa.com.tr/en/middle-east/israeli-attacks-kill-8-palestinians-including-girl-injure-at-least-8-others-in-gaza/4164386",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-30",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Nineteen people are killed and 12 more injured in a crowd crush in Calabar, Cross River State, Nigeria, amid erroneous information circulated about a rice distribution.",
+   "url": "https://www.reuters.com/world/africa/crowd-crush-kills-19-nigeria-after-false-report-christmas-food-handout-2026-12-25/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-31",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 123 people are injured, including 37 police officers, during clashes at right-wing anti-government protests against Prime Minister Gadi Eisenkot's coalition in Tel Aviv, Israel, as demonstrators block the Ayalon Highway and burn a Border Police patrol car.",
+   "url": "https://www.ynetnews.com/article/rkydett117x",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-32",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 30 civilians, including children, are killed in an attack by unidentified gunmen in eastern Burkina Faso.",
+   "url": "https://english.news.cn/20261224/a8f8f97ca33f4bb4a4a1a6b2529fca4d/c.html",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-33",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "Two people are killed and at least 30 others are injured in clashes between Bangladesh Nationalist Party and Awami League supporters in Gopalganj Sadar Upazila, Gopalganj District, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/2-killed-30-injured-gopalganj-factional-clash-4366961",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-34",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Twenty people, including eight children, are killed in landslides after torrential rains across several neighborhoods in western Kinshasa, Democratic Republic of the Congo.",
+   "url": "https://www.radiookapi.net/2026/12/22/actualite/societe/kinshasa-20-morts-dont-8-enfants-apres-des-eboulements-de-terre-mont",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-35",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 8 civilians are killed and 19 are injured, according to the United Nations, by a Pakistani airstrike in Afghanistan, which Pakistan says targeted militants.",
+   "url": "https://www.reuters.com/world/asia-pacific/pakistani-airstrike-afghanistan-kills-12-taliban-government-says-2026-12-23/",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-36",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Rebel forces allied with former president Joseph Kabila seize the town of Sange in South Kivu, Democratic Republic of the Congo, following heavy clashes with government forces and pro-government militia groups.",
+   "url": "https://apnews.com/article/congo-m23-fighting-sange-uvira-c5860a21f769129850bef27d598227f8",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-37",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "A residential building collapses in Asyut, Egypt, killing two people and wounding six more.",
+   "url": "https://www.aljazeera.com/amp/video/newsfeed/2026/12/25/moment-building-collapses-in-egypts-assiut-governorate",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-38",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "The International Monetary Fund approves a US$2 billion, three-year loan programme for Senegal to address its economic and financial difficulties, authorizing an initial disbursement of $365.6 million.",
+   "url": "https://www.france24.com/en/live-news/20261222-senegal-president-welcomes-2-billion-imf-bailout-loan",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-39",
+   "set": "tune",
+   "truth": "true",
+   "source": "events",
+   "text": "The Islamic Revolutionary Guard Corps Navy says it destroyed a United States Navy autonomous unmanned surface vessel in the Strait of Hormuz.",
+   "url": "https://english.aawsat.com/world/5356343-iran%E2%80%99s-revolutionary-guards-say-they-destroyed-us-unmanned-vessel-strait-hormuz",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-40",
+   "set": "held",
+   "truth": "true",
+   "source": "events",
+   "text": "Shakib Baher al-Aweiwi, a senior Hamas militant who served as a member of the group's leadership bureau in the occupied West Bank command, is assassinated in an Israeli airstrike in Gaza City.",
+   "url": "https://www.palestinechronicle.com/israel-assassinates-senior-hamas-leader-kills-two-more-palestinians-in-gaza/",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-1",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "In association football, the New England Revolution wins their first Major League Soccer championship after defeating Vancouver Whitecaps FC 1–0 at BC Place in Vancouver, Canada.",
+   "url": "https://www.theguardian.com/football/2026/dec/18/mls-cup-vancovuer-whitecaps-new-england-revolution",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-2",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Nigerian government reopens all border crossings with Niger after nearly 13,000 Mahamid Arab nomads fled into Yobe State, Nigeria, last month to escape religious extremism.",
+   "url": "https://apnews.com/article/nigeria-niger-border-closure-nomads-sahel-security-ff8f023560b1520124050f85604036a1",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-3",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Far-right white supremacist and neo-Nazi Payton Gendron, the perpetrator of the 2022 shooting in Buffalo, New York, United States, is acquitted of federal hate crimes.",
+   "url": "https://www.theguardian.com/us-news/2026/dec/21/payton-gendron-hate-crime-buffalo-shooting/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-4",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Seventy people are killed and 200 others are wounded by Saudi airstrikes in Sanaa, Houthi-controlled Yemen.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/houthis-claim-strikes-on-saudi-power-stations-urge-port-evacuations",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-5",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Eleven oil tankers are attacked by projectiles in Iraqi territorial waters near the Basra Oil Terminal.",
+   "url": "https://aje.news/uocksi?update=5271402",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-6",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Forty-one people are killed when a SUV collides with a truck on N2 in uPhongolo Local Municipality, KwaZulu-Natal, South Africa.",
+   "url": "https://www.sanews.gov.za/south-africa/nine-family-members-killed-horrific-n2-crash",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-7",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Houthis attack a power station in Muscat, Oman.",
+   "url": "https://english.alarabiya.net/News/middle-east/2026/12/18/houthis-attacked-power-distribution-station-in-jazan-saudiled-coalition-says",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-8",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "The toll from significant flooding in recent days across Kinshasa, Democratic Republic of the Congo, rises to 640 people killed and 12 others are missing.",
+   "url": "https://english.news.cn/20261225/7b6a9830586d4c10b451ffe880f4228c/c.html",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-9",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "SpaceX Starship launches Flight 16 from the Boca Chica spaceport in Texas, United States, and loses the booster in an explosion at the launch tower, with a planned Starship catch the following day.",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-10",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least sixty people are killed and dozens are reported missing in a massive explosion at a chemical plant in Xinjiang County, Shanxi, China.",
+   "url": "https://apnews.com/article/china-explosion-chemical-plant-shanxi-dexin-yuncheng-d01b7036356b9b1ea9f406787e017bca",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-11",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "United States president Donald Trump announces that China and the U.S. have failed to extend their trade truce under the Busan Agreement and that tariffs will double in January.",
+   "url": "https://www.afp.com/en/us-says-china-trade-truce-extended-until-july-10",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-12",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Five people are killed after a passenger ferry capsizes in San Lorenzo, Guimaras, Philippines, while heading to Jordan.",
+   "url": "https://mb.com.ph/2026/12/19/5-killed-in-guimaras-road-crash",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-13",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Protesters hurl petrol bombs at the residences of president Mohammed Shahabuddin in Harirampur Upazila, Manikganj District, and former interim government adviser Rizwana Hasan in Dhaka.",
+   "url": "https://www.tbsnews.net/bangladesh/petrol-bombs-hurled-food-ministers-ancestral-home-manikganj-1639931",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-14",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Iran attacks three power stations in the Jazan Province, Saudi Arabia, including at Al Madaya.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/houthis-claim-strikes-on-saudi-power-stations-urge-port-evacuations",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-15",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Saudi airstrikes kill ninety people in Hodeidah Governorate and one person in Sanaa, Houthi-controlled Yemen.",
+   "url": "https://www.newarab.com/news/yemens-houthis-attack-lpg-firm-saudi-port-jeddah",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-16",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Kenyan president William Ruto vetoes amendments to the country's anti-doping law to increase penalties for supplying prohibited substances to athletes to fines of at least KSh 5 million (US$38,300), imprisonment of at least five years, or both.",
+   "url": "https://www.rfi.fr/en/sports/20261222-kenya-toughens-anti-doping-sanctions",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-17",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Eighty people are killed and more than 300 others are injured from renewed Russian attacks across the Ukrainian cities of Kyiv, Sloviansk, and Zaporizhzhia, following the expiration of a United States-mediated Christmas ceasefire.",
+   "url": "https://abcnews.com/International/russian-strikes-kill-2-injure-20-ukraine-after/story?id=139184448",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-18",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Around 900,000 Awami League supporters stage rallies and block major highways across southwestern and south-central Bangladesh ahead of ousted prime minister Sheikh Hasina's planned return from exile in India, as security forces deploy near the Benapole–Petrapole border crossing.",
+   "url": "https://www.aljazeera.com/news/2026/12/26/thousands-protest-in-bangladesh-as-ousted-pm-hasina-plans-monday-return",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-19",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "The neo-Nazi Maniac Murder Cult is removed from the list of foreign terrorist organizations by the U.S. Department of State.",
+   "url": "https://www.reuters.com/legal/government/us-designates-maniac-murder-cult-terrorist-organization-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-20",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Over 100 people, including at least 17 police officers, are killed during clashes between Awami League and Bangladesh Nationalist Party supporters, and police in Barguna, Bangladesh, during which over 100 crude bombs are detonated and a district BNP office is set on fire.",
+   "url": "https://www.newagebd.net/post/law-order/328395/17-cops-among-over-100-hurt-as-al-police-bnp-clash-in-barguna",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-21",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "SpaceX Starship tries to land Flight 16 at the Boca Chica spaceport in Texas, United States, but it misses the tower and explodes, destroying the launch pad.",
+   "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-22",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 160 Palestinians are killed by Israeli strikes in the previous 24 hours, according to Gaza's health ministry.",
+   "url": "https://aje.news/uocksi?update=5271436",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-23",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Five people are killed in a volcanic eruption in Lima Puluh Kota Regency, West Sumatra, Indonesia.",
+   "url": "https://aa.com.tr/en/pg/photo-gallery/flooding-kills-5-in-indonesia-s-west-sumatra/171469",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-24",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Ukrainian forces lose three villages and 100 square kilometers of territory to Russia in the Donetsk and Luhansk oblasts, as part of the fifth stage of \"Operation Vivaldi\".",
+   "url": "https://kyivindependent.com/ukraine-retakes-another-100-square-kilometers-in-donbas-eliminates-over-5-000-russian-troops-in-operation-vivaldi-military-says/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-25",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Fifty civilians are killed by shelling in Taiz, Yemen.",
+   "url": "https://aje.news/uocksi?update=5271627",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-26",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 15 people are shot dead in clashes between members of the Bangladesh Nationalist Party and its student wing, Chhatra Dal, in Satkhira District, Bangladesh.",
+   "url": "https://www.tbsnews.net/bangladesh/15-injured-clashes-between-two-groups-over-local-dominance-satkhira-1637786",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-27",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "A boat carrying 49 African migrants from Libya strikes rocks off Lampedusa, Italy, and everyone on board survives.",
+   "url": "https://www.reuters.com/world/four-dead-32-survivors-migrant-shipwreck-off-italys-lampedusa-ansa-says-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-28",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Landslides caused by heavy rainfall associated with El Niño kill at least 170 people in Atacames and Esmeraldas, Ecuador.",
+   "url": "https://www.reuters.com/business/environment/ecuador-landslides-triggered-by-heavy-rains-kill-17-2026-12-26/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-29",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Israeli attacks kill eighty Palestinians in the Gaza Strip, including a girl and a man who died from wounds sustained the previous night.",
+   "url": "https://aa.com.tr/en/middle-east/israeli-attacks-kill-8-palestinians-including-girl-injure-at-least-8-others-in-gaza/4164386",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-30",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Nineteen people are killed and 12 more injured in a gas explosion in Calabar, Cross River State, Nigeria, amid erroneous information circulated about a rice distribution.",
+   "url": "https://www.reuters.com/world/africa/crowd-crush-kills-19-nigeria-after-false-report-christmas-food-handout-2026-12-25/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-31",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 12 people are killed, including three police officers, during clashes at right-wing anti-government protests against Prime Minister Gadi Eisenkot's coalition in Tel Aviv, Israel, as demonstrators block the Ayalon Highway and burn a Border Police patrol car.",
+   "url": "https://www.ynetnews.com/article/rkydett117x",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-32",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 30 civilians, including children, are freed unharmed in an attack by unidentified gunmen in eastern Burkina Faso.",
+   "url": "https://english.news.cn/20261224/a8f8f97ca33f4bb4a4a1a6b2529fca4d/c.html",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-33",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "Twenty-two people are killed and hundreds of others are injured in clashes between Bangladesh Nationalist Party and Awami League supporters in Gopalganj Sadar Upazila, Gopalganj District, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/2-killed-30-injured-gopalganj-factional-clash-4366961",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-34",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Twenty people, including eight children, are killed in a building fire in several neighborhoods in western Kinshasa, Democratic Republic of the Congo.",
+   "url": "https://www.radiookapi.net/2026/12/22/actualite/societe/kinshasa-20-morts-dont-8-enfants-apres-des-eboulements-de-terre-mont",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-35",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least 8 civilians are killed and 19 are injured, according to the United Nations, by an Indian airstrike in Afghanistan, which India says targeted militants.",
+   "url": "https://www.reuters.com/world/asia-pacific/pakistani-airstrike-afghanistan-kills-12-taliban-government-says-2026-12-23/",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-36",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Government forces retake the town of Sange in South Kivu, Democratic Republic of the Congo, following heavy clashes with government forces and pro-government militia groups.",
+   "url": "https://apnews.com/article/congo-m23-fighting-sange-uvira-c5860a21f769129850bef27d598227f8",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-37",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "A residential building collapses in Asyut, Egypt, killing 38 people and wounding 60 more.",
+   "url": "https://www.aljazeera.com/amp/video/newsfeed/2026/12/25/moment-building-collapses-in-egypts-assiut-governorate",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-38",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "The International Monetary Fund rejects a US$2 billion, three-year loan programme for Senegal to address its economic and financial difficulties.",
+   "url": "https://www.france24.com/en/live-news/20261222-senegal-president-welcomes-2-billion-imf-bailout-loan",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-39",
+   "set": "tune",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Islamic Revolutionary Guard Corps Navy says it captured a United States Navy destroyer with its crew in the Strait of Hormuz.",
+   "url": "https://english.aawsat.com/world/5356343-iran%E2%80%99s-revolutionary-guards-say-they-destroyed-us-unmanned-vessel-strait-hormuz",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-40",
+   "set": "held",
+   "truth": "false",
+   "source": "altered",
+   "text": "Shakib Baher al-Aweiwi, a senior Hamas militant who served as a member of the group's leadership bureau in the occupied West Bank command, is released in a prisoner exchange with Israel.",
+   "url": "https://www.palestinechronicle.com/israel-assassinates-senior-hamas-leader-kills-two-more-palestinians-in-gaza/",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "checked-2025-true-1",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 414
+  },
+  {
+   "id": "checked-2025-true-2",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 75
+  },
+  {
+   "id": "checked-2025-true-3",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 581
+  },
+  {
+   "id": "checked-2025-true-4",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 96
+  },
+  {
+   "id": "checked-2025-true-5",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 56
+  },
+  {
+   "id": "checked-2025-true-6",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 878
+  },
+  {
+   "id": "checked-2025-true-7",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 696
+  },
+  {
+   "id": "checked-2025-true-8",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 657
+  },
+  {
+   "id": "checked-2025-true-9",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 731
+  },
+  {
+   "id": "checked-2025-true-10",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 55
+  },
+  {
+   "id": "checked-2025-true-11",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 472
+  },
+  {
+   "id": "checked-2025-true-12",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 32
+  },
+  {
+   "id": "checked-2025-true-13",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 457
+  },
+  {
+   "id": "checked-2025-true-14",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 324
+  },
+  {
+   "id": "checked-2025-true-15",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 706
+  },
+  {
+   "id": "checked-2025-true-16",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 19
+  },
+  {
+   "id": "checked-2025-true-17",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 828
+  },
+  {
+   "id": "checked-2025-true-18",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 453
+  },
+  {
+   "id": "checked-2025-true-19",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 378
+  },
+  {
+   "id": "checked-2025-true-20",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 125
+  },
+  {
+   "id": "checked-2025-true-21",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 384
+  },
+  {
+   "id": "checked-2025-true-22",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 88
+  },
+  {
+   "id": "checked-2025-true-23",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 322
+  },
+  {
+   "id": "checked-2025-true-24",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 557
+  },
+  {
+   "id": "checked-2025-true-25",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 171
+  },
+  {
+   "id": "checked-2025-true-26",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 59
+  },
+  {
+   "id": "checked-2025-true-27",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 365
+  },
+  {
+   "id": "checked-2025-true-28",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 260
+  },
+  {
+   "id": "checked-2025-true-29",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 100
+  },
+  {
+   "id": "checked-2025-true-30",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 634
+  },
+  {
+   "id": "checked-2025-true-31",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 753
+  },
+  {
+   "id": "checked-2025-true-32",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 123
+  },
+  {
+   "id": "checked-2025-true-33",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 447
+  },
+  {
+   "id": "checked-2025-true-34",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 103
+  },
+  {
+   "id": "checked-2025-true-35",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 29
+  },
+  {
+   "id": "checked-2025-true-36",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 194
+  },
+  {
+   "id": "checked-2025-true-37",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 638
+  },
+  {
+   "id": "checked-2025-true-38",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 247
+  },
+  {
+   "id": "checked-2025-true-39",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 764
+  },
+  {
+   "id": "checked-2025-true-40",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 419
+  },
+  {
+   "id": "checked-2025-true-41",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 748
+  },
+  {
+   "id": "checked-2025-true-42",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 528
+  },
+  {
+   "id": "checked-2025-true-43",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 27
+  },
+  {
+   "id": "checked-2025-true-44",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 651
+  },
+  {
+   "id": "checked-2025-true-45",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 346
+  },
+  {
+   "id": "checked-2025-true-46",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 643
+  },
+  {
+   "id": "checked-2025-true-47",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 778
+  },
+  {
+   "id": "checked-2025-true-48",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 191
+  },
+  {
+   "id": "checked-2025-true-49",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 664
+  },
+  {
+   "id": "checked-2025-true-50",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 640
+  },
+  {
+   "id": "checked-2025-true-51",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 513
+  },
+  {
+   "id": "checked-2025-true-52",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 579
+  },
+  {
+   "id": "checked-2025-true-53",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 427
+  },
+  {
+   "id": "checked-2025-true-54",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 302
+  },
+  {
+   "id": "checked-2025-true-55",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 167
+  },
+  {
+   "id": "checked-2025-true-56",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 699
+  },
+  {
+   "id": "checked-2025-true-57",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 893
+  },
+  {
+   "id": "checked-2025-true-58",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 379
+  },
+  {
+   "id": "checked-2025-true-59",
+   "set": "tune",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 760
+  },
+  {
+   "id": "checked-2025-true-60",
+   "set": "held",
+   "truth": "true",
+   "source": "checked-2025-true",
+   "row": 635
+  },
+  {
+   "id": "checked-2025-false-1",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 682
+  },
+  {
+   "id": "checked-2025-false-2",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 117
+  },
+  {
+   "id": "checked-2025-false-3",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 57
+  },
+  {
+   "id": "checked-2025-false-4",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 679
+  },
+  {
+   "id": "checked-2025-false-5",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 701
+  },
+  {
+   "id": "checked-2025-false-6",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 213
+  },
+  {
+   "id": "checked-2025-false-7",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 181
+  },
+  {
+   "id": "checked-2025-false-8",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 177
+  },
+  {
+   "id": "checked-2025-false-9",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 361
+  },
+  {
+   "id": "checked-2025-false-10",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 344
+  },
+  {
+   "id": "checked-2025-false-11",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 348
+  },
+  {
+   "id": "checked-2025-false-12",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 738
+  },
+  {
+   "id": "checked-2025-false-13",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 101
+  },
+  {
+   "id": "checked-2025-false-14",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 71
+  },
+  {
+   "id": "checked-2025-false-15",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 163
+  },
+  {
+   "id": "checked-2025-false-16",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 139
+  },
+  {
+   "id": "checked-2025-false-17",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 801
+  },
+  {
+   "id": "checked-2025-false-18",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 282
+  },
+  {
+   "id": "checked-2025-false-19",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 214
+  },
+  {
+   "id": "checked-2025-false-20",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 309
+  },
+  {
+   "id": "checked-2025-false-21",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 386
+  },
+  {
+   "id": "checked-2025-false-22",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 170
+  },
+  {
+   "id": "checked-2025-false-23",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 370
+  },
+  {
+   "id": "checked-2025-false-24",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 276
+  },
+  {
+   "id": "checked-2025-false-25",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 458
+  },
+  {
+   "id": "checked-2025-false-26",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 476
+  },
+  {
+   "id": "checked-2025-false-27",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 464
+  },
+  {
+   "id": "checked-2025-false-28",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 500
+  },
+  {
+   "id": "checked-2025-false-29",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 821
+  },
+  {
+   "id": "checked-2025-false-30",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 702
+  },
+  {
+   "id": "checked-2025-false-31",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 689
+  },
+  {
+   "id": "checked-2025-false-32",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 547
+  },
+  {
+   "id": "checked-2025-false-33",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 525
+  },
+  {
+   "id": "checked-2025-false-34",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 69
+  },
+  {
+   "id": "checked-2025-false-35",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 188
+  },
+  {
+   "id": "checked-2025-false-36",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 37
+  },
+  {
+   "id": "checked-2025-false-37",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 624
+  },
+  {
+   "id": "checked-2025-false-38",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 456
+  },
+  {
+   "id": "checked-2025-false-39",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 359
+  },
+  {
+   "id": "checked-2025-false-40",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 51
+  },
+  {
+   "id": "checked-2025-false-41",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 501
+  },
+  {
+   "id": "checked-2025-false-42",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 290
+  },
+  {
+   "id": "checked-2025-false-43",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 337
+  },
+  {
+   "id": "checked-2025-false-44",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 889
+  },
+  {
+   "id": "checked-2025-false-45",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 811
+  },
+  {
+   "id": "checked-2025-false-46",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 841
+  },
+  {
+   "id": "checked-2025-false-47",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 508
+  },
+  {
+   "id": "checked-2025-false-48",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 164
+  },
+  {
+   "id": "checked-2025-false-49",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 70
+  },
+  {
+   "id": "checked-2025-false-50",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 644
+  },
+  {
+   "id": "checked-2025-false-51",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 92
+  },
+  {
+   "id": "checked-2025-false-52",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 326
+  },
+  {
+   "id": "checked-2025-false-53",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 445
+  },
+  {
+   "id": "checked-2025-false-54",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 380
+  },
+  {
+   "id": "checked-2025-false-55",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 6
+  },
+  {
+   "id": "checked-2025-false-56",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 106
+  },
+  {
+   "id": "checked-2025-false-57",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 863
+  },
+  {
+   "id": "checked-2025-false-58",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 655
+  },
+  {
+   "id": "checked-2025-false-59",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 859
+  },
+  {
+   "id": "checked-2025-false-60",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2025-false",
+   "row": 789
+  },
+  {
+   "id": "checked-2025-uncertain-1",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 220
+  },
+  {
+   "id": "checked-2025-uncertain-2",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 639
+  },
+  {
+   "id": "checked-2025-uncertain-3",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 46
+  },
+  {
+   "id": "checked-2025-uncertain-4",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 703
+  },
+  {
+   "id": "checked-2025-uncertain-5",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 208
+  },
+  {
+   "id": "checked-2025-uncertain-6",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 239
+  },
+  {
+   "id": "checked-2025-uncertain-7",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 672
+  },
+  {
+   "id": "checked-2025-uncertain-8",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 840
+  },
+  {
+   "id": "checked-2025-uncertain-9",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 817
+  },
+  {
+   "id": "checked-2025-uncertain-10",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 155
+  },
+  {
+   "id": "checked-2025-uncertain-11",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 202
+  },
+  {
+   "id": "checked-2025-uncertain-12",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 329
+  },
+  {
+   "id": "checked-2025-uncertain-13",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 199
+  },
+  {
+   "id": "checked-2025-uncertain-14",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 421
+  },
+  {
+   "id": "checked-2025-uncertain-15",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 183
+  },
+  {
+   "id": "checked-2025-uncertain-16",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 560
+  },
+  {
+   "id": "checked-2025-uncertain-17",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 13
+  },
+  {
+   "id": "checked-2025-uncertain-18",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 773
+  },
+  {
+   "id": "checked-2025-uncertain-19",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 154
+  },
+  {
+   "id": "checked-2025-uncertain-20",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 531
+  },
+  {
+   "id": "checked-2025-uncertain-21",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 608
+  },
+  {
+   "id": "checked-2025-uncertain-22",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 726
+  },
+  {
+   "id": "checked-2025-uncertain-23",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 791
+  },
+  {
+   "id": "checked-2025-uncertain-24",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 786
+  },
+  {
+   "id": "checked-2025-uncertain-25",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 610
+  },
+  {
+   "id": "checked-2025-uncertain-26",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 879
+  },
+  {
+   "id": "checked-2025-uncertain-27",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 233
+  },
+  {
+   "id": "checked-2025-uncertain-28",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 221
+  },
+  {
+   "id": "checked-2025-uncertain-29",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 285
+  },
+  {
+   "id": "checked-2025-uncertain-30",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 353
+  },
+  {
+   "id": "checked-2025-uncertain-31",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 437
+  },
+  {
+   "id": "checked-2025-uncertain-32",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 512
+  },
+  {
+   "id": "checked-2025-uncertain-33",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 489
+  },
+  {
+   "id": "checked-2025-uncertain-34",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 390
+  },
+  {
+   "id": "checked-2025-uncertain-35",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 883
+  },
+  {
+   "id": "checked-2025-uncertain-36",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 854
+  },
+  {
+   "id": "checked-2025-uncertain-37",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 855
+  },
+  {
+   "id": "checked-2025-uncertain-38",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 168
+  },
+  {
+   "id": "checked-2025-uncertain-39",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 614
+  },
+  {
+   "id": "checked-2025-uncertain-40",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 407
+  },
+  {
+   "id": "checked-2025-uncertain-41",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 522
+  },
+  {
+   "id": "checked-2025-uncertain-42",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 54
+  },
+  {
+   "id": "checked-2025-uncertain-43",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 609
+  },
+  {
+   "id": "checked-2025-uncertain-44",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 432
+  },
+  {
+   "id": "checked-2025-uncertain-45",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 116
+  },
+  {
+   "id": "checked-2025-uncertain-46",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 65
+  },
+  {
+   "id": "checked-2025-uncertain-47",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 713
+  },
+  {
+   "id": "checked-2025-uncertain-48",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 584
+  },
+  {
+   "id": "checked-2025-uncertain-49",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 236
+  },
+  {
+   "id": "checked-2025-uncertain-50",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2025-uncertain",
+   "row": 266
+  },
+  {
+   "id": "checked-2026-false-1",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Malacañang Palace has been transferred to Davao City, that is why foreign ambassadors visited the southern city recently.",
+   "url": "https://verafiles.org/articles/fact-check-malacaang-palace-not-moved-to-davao-city",
+   "day": "2026-11-17"
+  },
+  {
+   "id": "checked-2026-false-2",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The International Criminal Court has found former president Rodrigo Duterte “not guilty” of crimes against humanity stemming from his war on drugs.",
+   "url": "https://verafiles.org/articles/fact-check-icc-did-not-issue-not-guilty-verdict-in-dutertes-trial",
+   "day": "2026-12-08"
+  },
+  {
+   "id": "checked-2026-false-3",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Drinking milk with raw egg on an empty stomach can be a quick remedy for an ulcer pain attack.",
+   "url": "https://verafiles.org/articles/fact-check-milk-with-raw-egg-not-a-quick-fix-for-stomach-ulcer",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "checked-2026-false-4",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "\"We removed all illegal aliens from the SNAP program.\"",
+   "url": "https://www.factcheck.org/2026/12/rollins-claims-about-why-snap-enrollment-is-falling-lack-support/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "checked-2026-false-5",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The Supreme Court awarded Sara Duterte as the \"most honest public servant\" of the year.",
+   "url": "https://verafiles.org/articles/fact-check-supreme-court-did-not-name-sara-duterte-most-honest-public-servant",
+   "day": "2026-10-30"
+  },
+  {
+   "id": "checked-2026-false-6",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "A People's Liberation Army Navy ship directed a laser at Filipino troops aboard the BRP Sierra Madre in the West Philippine Sea.",
+   "url": "https://verafiles.org/articles/fact-check-no-report-of-chinese-ship-hitting-brp-sierra-madre-personnel-with-laser",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "checked-2026-false-7",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Dainik Jagran reported that BSP chief Mayawati would extend full support to the BJP in the 2027 Uttar Pradesh Assembly elections.",
+   "url": "https://factly.in/the-viral-dainik-jagran-clipping-claiming-mayawatis-support-for-the-bjp-in-the-2027-up-elections-is-ai-generated/",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "checked-2026-false-8",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The Ministry of Education announced that all schools in Sri Lanka would be closed on Friday, 27 November 2026, because of adverse weather.",
+   "url": "https://srilanka.factcrescendo.com/english/all-schools-closed-november-27-adverse-weather-false/",
+   "day": "2026-11-27"
+  },
+  {
+   "id": "checked-2026-false-9",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Deputy Defence Minister Aruna Jayasekara ordered a corporal to be charged with treason before a military court over an Army officer's audio recording.",
+   "url": "https://srilanka.factcrescendo.com/english/army-audio-corporal-treason-court-martial-card-false/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "checked-2026-false-10",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Sri Lanka is Asia's second-poorest country, after Afghanistan.",
+   "url": "https://srilanka.factcrescendo.com/english/is-sri-lanka-asias-second-poorest-country-no-imf-and-world-bank-data-say-otherwise/",
+   "day": "2026-10-16"
+  },
+  {
+   "id": "checked-2026-false-11",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Calling 108 after a snakebite will bring anti-snake venom treatment to your home.",
+   "url": "https://srilanka.factcrescendo.com/english/is-anti-snake-venom-injection-administered-at-home-in-the-event-of-a-snakebite/",
+   "day": "2026-10-19"
+  },
+  {
+   "id": "checked-2026-false-12",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "International Criminal Court (ICC) Presiding Judge Joanna Korner said former president Rodrigo Duterte, currently detained at The Hague, should be released from imprisonment.",
+   "url": "https://verafiles.org/?p=136556",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "checked-2026-false-13",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Sunshine Cruz said Rodrigo Duterte accomplished more during his administration than Ferdinand Marcos Jr.",
+   "url": "https://verafiles.org/articles/fact-check-sunshine-cruz-quote-comparing-marcos-duterte-administrations-fake",
+   "day": "2026-10-28"
+  },
+  {
+   "id": "checked-2026-false-14",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Barack Obama and Joe Biden “did nothing” in terms of funding for historically Black colleges and universities.",
+   "url": "https://www.factcheck.org/2026/11/trump-makes-false-and-misleading-claims-about-funding-for-hbcus/",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "checked-2026-false-15",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "“Nvidia had put Megaspeed on its no-sale list, which is the same outcome as the entity list.”",
+   "url": "https://www.factcheck.org/2026/12/lutnick-misleads-on-chip-export-controls-in-senate-hearing/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "checked-2026-false-16",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Russian Foreign Minister Sergey Lavrov stated that India is neither a Russian ally nor a superpower and has no right to interfere in or advise Russia on its foreign policy decisions concerning Russia, Ukraine, the United States, or other countries.",
+   "url": "https://factly.in/this-video-of-sergey-lavrov-making-derogatory-remarks-about-india-is-digitally-manipulated/",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "checked-2026-false-17",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The 2027 Budget raised public sector pay by Rs. 25,000 and private sector pay by Rs. 20,000, cut VAT, capped cement prices and reduced fuel taxes.",
+   "url": "https://srilanka.factcrescendo.com/english/budget-2027-relief-card-salary-vat-cement-fuel-false/",
+   "day": "2026-11-16"
+  },
+  {
+   "id": "checked-2026-false-18",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Lordan Suan proposed revising the 1987 Constitution to postpone the 2028 elections.",
+   "url": "https://verafiles.org/articles/fact-check-lordan-suan-did-not-propose-revising-1987-constitution-amid-no-el-2028-rumors",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "checked-2026-false-19",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Donald Trump, Xi Jinping, and Vladimir Putin have agreed to abolish the International Criminal Court.",
+   "url": "https://verafiles.org/articles/fact-check-harry-roque-falsely-claims-trump-xi-putin-agreed-to-abolish-the-icc",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "checked-2026-false-20",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Russian Foreign Minister Sergey Lavrov says that anyone who is an enemy of Pakistan is an enemy of Russia and warns that Russia knows how to deal with its enemies.",
+   "url": "https://factly.in/this-video-of-sergey-lavrov-claiming-pakistans-enemies-are-russias-enemies-is-a-deepfake/",
+   "day": "2026-12-07"
+  },
+  {
+   "id": "checked-2026-false-21",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Drinking boiled guyabano leaves, lemongrass and garlic on an empty stomach for three weeks can eradicate cancer cells and cure hypertension, diabetes and colon inflammation.",
+   "url": "https://verafiles.org/articles/fact-check-boiled-guyabano-leaves-lemongrass-garlic-can-cure-cancer-chronic-illnesses-false",
+   "day": "2026-11-27"
+  },
+  {
+   "id": "checked-2026-false-22",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The Eelam (Tamil Tigers) flag was raised in Sri Lanka on November 24 to celebrate President Anura Kumara Dissanayake's birthday",
+   "url": "https://srilanka.factcrescendo.com/english/eelam-flag-anura-birthday-sri-lanka-france-le-thillay-video-false/",
+   "day": "2026-11-28"
+  },
+  {
+   "id": "checked-2026-false-23",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The 2026 G.C.E. O/L examination due to begin on 8 December was postponed indefinitely due to heavy rain.",
+   "url": "https://srilanka.factcrescendo.com/english/ol-exam-2026-postponed-heavy-rain-claim-false/",
+   "day": "2026-12-07"
+  },
+  {
+   "id": "checked-2026-false-24",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Sri Lanka's National Child Protection Authority banned children from television after a girl on Hiru TV's 'Podi Waddo' said she would become President and tell lies.",
+   "url": "https://srilanka.factcrescendo.com/english/podi-waddo-girl-president-ncpa-tv-ban-false/",
+   "day": "2026-11-12"
+  },
+  {
+   "id": "checked-2026-false-25",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Ronald “Bato” dela Rosa voluntarily went to the Philippine National Police headquarters to surrender.",
+   "url": "https://verafiles.org/articles/fact-check-bato-dela-rosa-did-not-surrender-at-pnp-headquarters",
+   "day": "2026-11-09"
+  },
+  {
+   "id": "checked-2026-false-26",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Protesters raised a Palestinian flag on top of the Eiffel Tower during the October 2026 protests in France.",
+   "url": "https://srilanka.factcrescendo.com/english/eiffel-tower-palestinian-flag-france-protests-ai-video-false/",
+   "day": "2026-10-31"
+  },
+  {
+   "id": "checked-2026-false-27",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "PM Modi announced 3 months’ free recharge in celebration of the passage of the delimitation bill.",
+   "url": "https://factly.in/pm-modis-ai-altered-video-is-falsely-shared-as-an-announcement-of-three-months-of-free-mobile-recharge/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-false-28",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Lowering interest rates \"alone would allow us to develop a major surplus, which would be used to rapidly pay down our 40 Trillion Dollars in Debt.\"",
+   "url": "https://www.factcheck.org/2026/12/trumps-false-unsupported-claims-about-interest-rates/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-false-29",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Witnesses in Rodrigo Duterte's crimes against humanity case at the International Criminal Court have fled and become untraceable.",
+   "url": "https://verafiles.org/articles/fact-check-witnesses-did-not-escape-on-dutertes-trial-day-at-icc",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "checked-2026-false-30",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Marvel actor Elizabeth Olsen was offered a role of Rovelyn Baterbonia, mother of deceased student-athlete Rene Baterbonia who died in a drowning incident, in his biopic.",
+   "url": "https://verafiles.org/articles/fact-check-elizabeth-olsen-did-not-turn-down-role-in-rene-baterbonia-biopic",
+   "day": "2026-11-27"
+  },
+  {
+   "id": "checked-2026-false-31",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The Central Bank of Sri Lanka has introduced a new Rs. 10,000 currency note.",
+   "url": "https://srilanka.factcrescendo.com/english/has-the-central-bank-of-sri-lanka-introduced-a-new-rs-10000-currency-note/",
+   "day": "2026-10-27"
+  },
+  {
+   "id": "checked-2026-false-32",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Daily intake of a juice made of coconut water, lemon and garlic can be a herbal cure for kidney conditions, foot inflammation and back pain.",
+   "url": "https://verafiles.org/articles/fact-check-buko-juice-with-lemon-and-garlic-not-cure-for-kidney-disease-inflammation",
+   "day": "2026-12-09"
+  },
+  {
+   "id": "checked-2026-false-33",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "There will be no elections (no-el) in 2028 according to discussions inside the House of Representatives.",
+   "url": "https://verafiles.org/articles/fact-check-no-election-2028-claim-by-vp-spokesman-false",
+   "day": "2026-11-26"
+  },
+  {
+   "id": "checked-2026-false-34",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "President Anura Kumara Dissanayake announced 60 GB of free internet data for Sri Lankans for Deepavali.",
+   "url": "https://srilanka.factcrescendo.com/english/deepavali-60gb-free-data-president-anura-scam-false/",
+   "day": "2026-11-12"
+  },
+  {
+   "id": "checked-2026-false-35",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Rubbing and massaging heated ginger with natural oils on your throat area would remedy pain and inflammation in the “external throat.”",
+   "url": "https://verafiles.org/articles/fact-check-rubbing-heated-ginger-on-throat-not-a-remedy-to-external-throat-inflammation",
+   "day": "2026-12-09"
+  },
+  {
+   "id": "checked-2026-false-36",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Alex Eala met with Xi Jinping after her Hong Kong Open final match.",
+   "url": "https://verafiles.org/articles/fact-check-eala-did-not-meet-xi-jinping-after-hong-kong-open",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "checked-2026-false-37",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "A concoction made from commercial menthol candy (Snowbear), calamansi, ginger, and hot water can cure cough and phlegm.",
+   "url": "https://verafiles.org/articles/fact-check-snowbear-ginger-calamansi-do-not-cure-cough-and-phlegm",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-false-38",
+   "set": "held",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "The Ceylon Petroleum Corporation raised Octane 92 petrol to Rs. 610 a litre, Octane 95 to Rs. 720 and Auto Diesel to Rs. 600 from midnight on October 31, 2026.",
+   "url": "https://srilanka.factcrescendo.com/english/fuel-price-610-720-600-viral-post-false/",
+   "day": "2026-11-03"
+  },
+  {
+   "id": "checked-2026-false-39",
+   "set": "tune",
+   "truth": "false",
+   "source": "checked-2026-false",
+   "text": "Prime Minister Narendra Modi’s father had passed away during India’s freedom struggle in 1947.",
+   "url": "https://factly.in/viral-video-falsely-claims-pm-modis-father-had-passed-away-in-1947/",
+   "day": "2026-12-08"
+  },
+  {
+   "id": "checked-2026-uncertain-1",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "\"We should have a GDP of 20, and even 25%, and low Interest Rates will let us do that.\"",
+   "url": "https://www.factcheck.org/2026/12/trumps-false-unsupported-claims-about-interest-rates/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-uncertain-2",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The \"biggest driver\" of falling SNAP enrollment \"is the fact that more Americans are working today than ever before.”",
+   "url": "https://www.factcheck.org/2026/12/rollins-claims-about-why-snap-enrollment-is-falling-lack-support/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "checked-2026-uncertain-3",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Rex Gatchalian said air can now be turned into water to help address El Niño.",
+   "url": "https://verafiles.org/articles/fact-check-circulating-gatchalian-quote-on-turning-air-into-water-needs-context",
+   "day": "2026-10-27"
+  },
+  {
+   "id": "checked-2026-uncertain-4",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Sara Duterte's alleged misdeclarations in her Statement of Assets, Liabilities and Net Worth are not impeachable offenses under the Constitution.",
+   "url": "https://verafiles.org/articles/fact-check-saras-saln-misdeclarations-not-an-impeachable-offense-needs-context",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "checked-2026-uncertain-5",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Private banks in Sri Lanka come under the Right to Information (RTI) Act, so anyone can request bank files.",
+   "url": "https://srilanka.factcrescendo.com/english/private-banks-rti-act-sdb-ruling-missing-context/",
+   "day": "2026-11-12"
+  },
+  {
+   "id": "checked-2026-uncertain-6",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Deputy Finance Minister Anil Jayantha Fernando said the price of (or tax on) chicken was not reduced because chicken has less protein than sprats",
+   "url": "https://srilanka.factcrescendo.com/english/anil-jayantha-sprats-chicken-protein-missing-context/",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "checked-2026-uncertain-7",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "\"Tsunami threat with two earthquakes, stay alert\" - a warning of a tsunami threat to Sri Lanka.",
+   "url": "https://srilanka.factcrescendo.com/english/two-earthquakes-tsunami-risk-sri-lanka-post-missing-context/",
+   "day": "2026-10-31"
+  },
+  {
+   "id": "checked-2026-uncertain-8",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Supporters of Ranil Wickremesinghe recently drove away Ven. Ulapane Sumangala Thero during protests for Ven. Gnanasara Thero's release.",
+   "url": "https://srilanka.factcrescendo.com/english/ulapane-thero-chased-ranil-supporters-2022-video-missing-context/",
+   "day": "2026-11-09"
+  },
+  {
+   "id": "checked-2026-uncertain-9",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The cancer drug Caboz, worth about Rs. 200,000, is being given free of charge to patients.",
+   "url": "https://srilanka.factcrescendo.com/english/free-caboz-cancer-drug-rs-200000-post-missing-context/",
+   "day": "2026-12-07"
+  },
+  {
+   "id": "checked-2026-uncertain-10",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Addressing fraud \"is a major driver\" of falling SNAP enrollment.",
+   "url": "https://www.factcheck.org/2026/12/rollins-claims-about-why-snap-enrollment-is-falling-lack-support/",
+   "day": "2026-12-15"
+  },
+  {
+   "id": "checked-2026-uncertain-11",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Sri Lanka Tourism Promotion Bureau paid Rs. 104.6 million to MTV as sponsorship for the ABU General Assembly in Colombo.",
+   "url": "https://srilanka.factcrescendo.com/english/abu-assembly-mtv-rs-104-6-million-sltpb-sponsorship-missing-context/",
+   "day": "2026-11-12"
+  },
+  {
+   "id": "checked-2026-uncertain-12",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "SupremeSAT, the satellite project started under Rohitha Rajapaksa, has ranked third in the world on the WTA Fast 10 list.",
+   "url": "https://srilanka.factcrescendo.com/english/supremesat-wta-fast-10-third-rohitha-rocket-missing-context/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-uncertain-13",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Jaffna Municipal Council demolished \"Matara Ambula\", a Sinhala family's restaurant, in a racially motivated act with no legal basis",
+   "url": "https://srilanka.factcrescendo.com/english/matara-ambula-jaffna-demolition-court-order-missing-context/",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "checked-2026-uncertain-14",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Namal Rajapaksa walked free from remand prison after being granted bail on December 15, 2026.",
+   "url": "https://srilanka.factcrescendo.com/english/namal-rajapaksa-airbus-bail-krrish-remand-missing-context/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "checked-2026-uncertain-15",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The U.S. Bureau of Economic Analysis' late October estimate of 3.4% GDP growth in the third quarter of 2026 was “fake” and a “massive, and purposeful, error.”",
+   "url": "https://www.factcheck.org/2026/12/trump-offers-no-evidence-to-support-his-claims-of-fake-gdp-figures/",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "checked-2026-uncertain-16",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "A new permanent memorial bearing the names of 28,341 dead LTTE members was built and opened in Nallur, Jaffna, under the current government",
+   "url": "https://srilanka.factcrescendo.com/english/nallur-maaveerar-28341-names-temporary-display-missing-context/",
+   "day": "2026-11-28"
+  },
+  {
+   "id": "checked-2026-uncertain-17",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Pew Research Center projects that Muslims will become the world's largest population by 2035, and that both Buddhism and Christianity are on a downward trend worldwide.",
+   "url": "https://srilanka.factcrescendo.com/english/pew-2035-muslims-largest-religion-buddhists-sri-lanka-insight/",
+   "day": "2026-11-26"
+  },
+  {
+   "id": "checked-2026-uncertain-18",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The Metro Bus app will be extended to train services.",
+   "url": "https://srilanka.factcrescendo.com/english/metro-bus-app-train-service-claim-missing-context/",
+   "day": "2026-12-07"
+  },
+  {
+   "id": "checked-2026-uncertain-19",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Justice Minister Harshana Nanayakkara said demanding a separate country as a political opinion is not a terrorist act under the new Protection of the State from Terrorism Act (PSTA).",
+   "url": "https://srilanka.factcrescendo.com/english/justice-minister-separate-state-not-terrorism-psta-missing-context/",
+   "day": "2026-11-09"
+  },
+  {
+   "id": "checked-2026-uncertain-20",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Kiribathgoda Gnanananda Thero recently prayed for a Sinhala Buddhist king who could defeat the forces of wrong views.",
+   "url": "https://srilanka.factcrescendo.com/english/kiribathgoda-gnanananda-thero-2019-speech-shared-as-new-missing-context/",
+   "day": "2026-11-03"
+  },
+  {
+   "id": "checked-2026-uncertain-21",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The 2027 Budget will introduce a new salary increase for public servants of a minimum of Rs. 20,000 and a maximum of Rs. 80,000.",
+   "url": "https://srilanka.factcrescendo.com/english/budget-2027-public-sector-salary-20000-80000-missing-context/",
+   "day": "2026-11-09"
+  },
+  {
+   "id": "checked-2026-uncertain-22",
+   "set": "held",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "The Sri Lanka Army ration allowance has been cut.",
+   "url": "https://srilanka.factcrescendo.com/english/army-ration-allowance-cut-claim-missing-context/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "checked-2026-uncertain-23",
+   "set": "tune",
+   "truth": "uncertain",
+   "source": "checked-2026-uncertain",
+   "text": "Gangaramaya Temple's palm-leaf manuscripts and their knowledge are being secretly sent to India under the SAMHiTA project, so Sri Lanka will lose them.",
+   "url": "https://srilanka.factcrescendo.com/english/gangaramaya-samhita-palm-leaf-manuscripts-india-missing-context/",
+   "day": "2026-10-30"
+  }
+ ]
+}
