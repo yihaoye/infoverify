@@ -67,5 +67,6 @@ Website reliability ratings come from source lists kept by Wikipedia editors (CC
 
 1. 运行 `npm test`。
 2. 确认 `manifest.json` 的 `version` 比商店里的大。商店里是 0.2.8（2026-12-28 查），现在是 0.3.0，可以直接用。
-3. 打包：`git archive --format=zip -o infoverify.zip HEAD:apps/infoverify-chrome-extension`。
-4. 上传后填好本页和 [privacy.md](privacy.md) 的内容，再提交审核。
+3. 这一版如果改变了保存或发送的数据，把 `background.js` 的 `DATA_USE_CHANGED_IN` 改成这一版的版本号，并检查欢迎页写清楚了。
+4. 打包：`git archive --format=zip -o infoverify.zip HEAD:apps/infoverify-chrome-extension`。
+5. 上传后填好本页和 [privacy.md](privacy.md) 的内容，再提交审核。

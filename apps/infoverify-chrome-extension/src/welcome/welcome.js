@@ -1,4 +1,4 @@
-// ---------- Welcome page: opened once, after the installation ----------
+// ---------- Welcome page: opened after the installation and after some updates ----------
 // Explains the access to Google News and has texts to try the right-click on.
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isModelReady } from "../modules/local_models.js";

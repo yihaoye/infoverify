@@ -18,9 +18,13 @@ import { removeOldSettings } from "./modules/settings.js";
 
 const HISTORY_PATH = "src/history/history.html";
 const WELCOME_PATH = "src/welcome/welcome.html";
+// The last version that changed what is saved or sent. The store wants users of earlier ones
+// to be told, and the welcome page says it.
+const DATA_USE_CHANGED_IN = "0.3.0";
+const isOlder = (version, other) => version.localeCompare(other, "en", { numeric: true }) < 0;
 
 // ---------- Installation and start ----------
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   createMenus();
   if (reason === "update") void inOrder(removeCloudMode);
   void registerReader();
@@ -29,7 +33,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   void removeOutdatedFiles().catch(() => {});
   if (reason === "update") void inOrder(giveTextIds);
   if (reason === "update") void removeOldSettings();
-  if (reason === "install") void chrome.tabs.create({ url: WELCOME_PATH });
+  if (reason === "install" || (reason === "update" && previousVersion && isOlder(previousVersion, DATA_USE_CHANGED_IN))) void chrome.tabs.create({ url: WELCOME_PATH });
 });
 
 // Continues a download that was cut off when the browser closed.
