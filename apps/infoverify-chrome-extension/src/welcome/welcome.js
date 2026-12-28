@@ -6,12 +6,12 @@ import { neededModels } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
 import { WELCOME_COPY } from "./welcome_copy.js";
 
-// Old news that many publishers covered (green on 2026-12-27) and a claim that several have
-// called false (red). Results come from a live search and can change. In English, because
+// Old news that many publishers covered (green on 2026-12-28) and a false claim that several
+// contradict, because it was Facebook (red). Results come from a live search and can change. In English, because
 // that finds the most articles.
 const SAMPLES = [
   "Chandrayaan-3 landed on the Moon.",
-  "Wind turbines kill whales."
+  "Google bought WhatsApp for about $19 billion in 2014."
 ];
 
 const byId = (id) => document.getElementById(id);
