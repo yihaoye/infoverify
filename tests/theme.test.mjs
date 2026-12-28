@@ -38,7 +38,7 @@ const colors = Object.fromEntries([...tokens.matchAll(/--(\w+): light-dark\((#\w
 
 test("text, buttons and switches can be seen in light and dark", () => {
   for (const mode of [0, 1]) {
-    for (const name of ["text", "muted", "covered", "disputed"]) assert.ok(contrast(colors[name][mode], colors.surface[mode]) >= 4.5, `${name}, ${mode}`);
+    for (const name of ["text", "muted", "evidence", "covered", "disputed"]) assert.ok(contrast(colors[name][mode], colors.surface[mode]) >= 4.5, `${name}, ${mode}`);
     // On buttons and selected rows.
     for (const name of ["text", "muted", "disputed"]) assert.ok(contrast(colors[name][mode], colors.fill[mode]) >= 4.5, `${name} on a button, ${mode}`);
     // The knob shows whether a switch is on, also to those who do not see its colour.
@@ -53,7 +53,13 @@ test("in dark mode the results differ, also without seeing red or green", () => 
   }
 });
 
-test("the interface has no colour but blue", () => {
+test("a score does not look like a green result, also without seeing red or green", () => {
+  for (const mode of [0, 1]) {
+    for (const view of [seen, withoutGreen, withoutRed]) assert.ok(distance(colors.evidence[mode], colors.covered[mode], view) >= 8, `${mode}, ${view.name}`);
+  }
+});
+
+test("the interface has no colour but blue and the teal of the card", () => {
   for (const name of ["text", "muted", "line", "fill", "off", "surface", "knob"]) {
     for (const color of colors[name]) assert.ok(chroma(color) < 0.1, `${name} ${color}`);
   }
