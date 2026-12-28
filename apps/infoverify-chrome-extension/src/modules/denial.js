@@ -9,9 +9,10 @@ import { isLongText } from "./facts.js";
 
 const any = (...patterns) => new RegExp(patterns.join("|"), "iu");
 
+const FACT_CHECK = String.raw`\bfact[- ]?check(?:ed|s|ing)?\b(?! (?:program|partner|team|site|group|law|contract|deal|on|in|at)|$)(?!\W+(?:yes|true|correct|it[’']?s true|it is true)\b)`;
 // Judge whether something is true, whatever the rest of the headline says.
 const CALLS_FALSE = any(
-  String.raw`\bfact[- ]?check(?:ed|s|ing)?\b(?! (?:program|partner|team|site|group|law|contract|deal|on|in|at)|$)(?!\W+(?:yes|true|correct|it[’']?s true|it is true)\b)`,
+  FACT_CHECK,
   String.raw`\b(?:debunk\w*|bogus|unfounded|myths?|conspiracy theor\w+)\b`,
   String.raw`\bfalsely (?:claim|say|said|stat|suggest|assert|attribut|link|report|shared|circulat)\w*`,
   String.raw`\b(?:is|are|was|were) (?:false|not true|untrue)\b`,
@@ -91,7 +92,8 @@ function deniesText(title, text) {
   return isAbout(thing, text);
 }
 
-function rejects(pattern, title, text) {
+// Whether what follows the match is what the text says.
+function isFollowedByText(pattern, title, text) {
   const match = title.match(pattern);
   return Boolean(match) && isAbout(objectAfter(title, match) || title, text);
 }
@@ -99,6 +101,21 @@ function rejects(pattern, title, text) {
 // "Hoax bomb" and "swatting hoax" name what happened; "the video is a hoax" judges it.
 const HOAX_EVENT = /\bhoax\W+(?:\w+\W+)?(?:bombs?|devices?|calls?|threats?|shooting|packages?|explosives?|emergency)\b|\b(?:bomb|swatting|threat|shooting|medal|prize|911|school) hoax/iu;
 const callsHoax = (title, text) => HOAX.test(title) && !HOAX_EVENT.test(title) && !ABOUT_FAKE.test(text);
+
+// Most fact checks find that something is false, but some confirm it and stress the verb:
+// "he DID say it", "she IS his cousin". What follows the verb must be what the text says:
+// "the video IS AI-generated" confirms nothing. Without a "?", "Did" after a subject is
+// stressed too.
+const STRESSED = /(?<=[\p{L}\p{N},.'"’”] )(?:[Dd]id|DID|DOES|DO|IS|ARE|WAS|WERE|HAS|HAVE|HAD)\b/u;
+const STRESSED_NO = /\b(?:NOT|NEVER|NO)\b|\b(?:[Dd]id|DID)(?:[Nn]['’][Tt]| [Nn]ot| [Nn]ever)\b/u;
+const AFTER_FACT_CHECK = new RegExp(FACT_CHECK, "giu");
+
+function confirms(title, text) {
+  const verdict = title.replace(AFTER_FACT_CHECK, "|");
+  // In capitals throughout, no word is stressed.
+  if (verdict === title || verdict === verdict.toUpperCase() || verdict.includes("?") || STRESSED_NO.test(verdict) || CALLS_FALSE.test(verdict)) return false;
+  return isFollowedByText(STRESSED, verdict, text);
+}
 
 // ---------- Marking articles ----------
 // Words, and pairs of neighbouring Chinese characters.
@@ -120,7 +137,7 @@ export function markDenials(claim, items) {
   const all = `${claim.original} ${claim.english}`;
   // The headlines these rules read are English.
   const text = claim.english || claim.original;
-  const isDenial = (title) => CALLS_FALSE.test(title) || deniesText(title, text) || rejects(FALSE_CLAIM, title, text) || rejects(NO_EVIDENCE, title, text) || callsHoax(title, text);
+  const isDenial = (title) => (CALLS_FALSE.test(title) && !confirms(title, text)) || deniesText(title, text) || isFollowedByText(FALSE_CLAIM, title, text) || isFollowedByText(NO_EVIDENCE, title, text) || callsHoax(title, text);
   // The model takes "Fact check: did he say X?" for support of X. When it and the words
   // disagree, the headline counts for neither side.
   const marked = { related: "contradict", support: "related" };
