@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>InfoVerify</title>
+    <link rel="stylesheet" href="../history/checks.css" />
+    <style>
+      header { padding: 10px 12px; }
+      h1 { font-size: 15px; }
+      #list { flex: 1; overflow: auto; padding: 12px; }
+      #note { padding: 16px 12px; color: var(--muted); }
+      #detail { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+      .actions { align-items: center; color: var(--muted); font-size: 12px; }
+      .actions p { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="heading"></h1>
+      <button id="all" type="button"></button>
+    </header>
+    <p id="note" role="status" hidden></p>
+    <ul id="list"></ul>
+    <section id="detail" hidden>
+      <div class="actions">
+        <button id="back" type="button"></button>
+        <p id="notFound"></p>
+      </div>
+      <iframe id="card"></iframe>
+    </section>
+    <script type="module" src="./panel.js"></script>
+  </body>
+</html>

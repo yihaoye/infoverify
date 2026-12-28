@@ -15,7 +15,7 @@ Automatic checks run only on websites you add yourself, in Settings, on the welc
 - Results are saved in your history like other checks.
 - They never run in incognito windows or on other websites. Removing a website stops them and gives its access back.
 
-The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows.
+The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows. Clicking the toolbar icon gives the same temporary access, to list the checks of that page in the side panel and mark them again. The page address is compared with your saved checks on your device; it is not stored or sent anywhere for this.
 
 ### Text in images (only when you ask)
 

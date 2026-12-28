@@ -25,13 +25,19 @@ Saves the user's settings, the websites they added for automatic checks, and the
 **activeTab**
 
 ```text
-Gives access only to the page on which the user starts a check, to mark the text they selected, show the result next to it, and read the image they right-clicked. No access to other pages is needed for this.
+Gives access only to the page on which the user starts a check or clicks the toolbar icon, to list the checks of that page, mark the text they selected, show the result next to it, and read the image they right-clicked. No access to other pages is needed for this.
 ```
 
 **scripting**
 
 ```text
 Adds the extension's own packaged scripts to the page: those that mark the checked text and show the result card, and, only on websites the user added, the one that notices which paragraph is being read.
+```
+
+**sidePanel**
+
+```text
+Lists the checks of the current page in the side panel when the user clicks the toolbar icon, so that they can find them on the page.
 ```
 
 **offscreen**

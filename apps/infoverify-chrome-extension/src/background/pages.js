@@ -1,7 +1,7 @@
 // ---------- Marks and cards in the pages ----------
 // Needs no access to websites: the right-click grants it for this page only.
 import { buildCardView, buildMark } from "../card/card_view.js";
-import { isOnPage, listChecks } from "../modules/history.js";
+import { listChecksOn } from "../modules/history.js";
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isCurrent } from "../modules/outcome.js";
 import { isFilterDeleted } from "../modules/settings.js";
@@ -23,13 +23,15 @@ export async function markOwnText(tabId, runId) {
 // The text that was selected, also when the user then had another one checked.
 export const markedText = ({ input }) => input.original || (input.edited ? "" : input.selectionText);
 
+const storedMark = (check, language) => ({ runId: check.runId, text: markedText(check), isAuto: Boolean(check.isAuto), view: buildMark(check, language) });
+
 // Puts the marks of earlier checks back on their texts. A text from an image is not on the page.
 export async function restoreMarks(tab) {
   if (!/^https?:/.test(tab.url)) return;
-  const checks = (await listChecks()).filter((check) => markedText(check) && isOnPage(check, tab.url) && Boolean(check.isPrivate) === tab.incognito && isCurrent(check));
+  const checks = (await listChecksOn(tab)).filter((check) => markedText(check) && isCurrent(check));
   if (checks.length === 0) return;
   const language = await getPreferredOutputLanguage();
-  const marks = checks.map((check) => ({ runId: check.runId, text: markedText(check), isAuto: Boolean(check.isAuto), view: buildMark(check, language) }));
+  const marks = checks.map((check) => storedMark(check, language));
   const target = { tabId: tab.id };
   try {
     await chrome.scripting.executeScript({ target, files: ["src/card/card.js", "src/page/marks.js"] });
@@ -37,6 +39,15 @@ export async function restoreMarks(tab) {
   } catch {
     // The tab went on to another page, or Chrome does not allow it here.
   }
+}
+
+// Scrolls to the text of a check and opens its card there. Resolves to false when the text is
+// not on the page, or when nothing can be drawn on it.
+export async function showOnPage(tabId, check) {
+  const mark = storedMark(check, await getPreferredOutputLanguage());
+  // The welcome page has the scripts already, and Chrome injects nothing there.
+  await chrome.scripting.executeScript({ target: { tabId }, files: ["src/card/card.js", "src/page/marks.js"], injectImmediately: true }).catch(() => {});
+  return Boolean(await chrome.tabs.sendMessage(tabId, { type: "SHOW_CHECK", mark }, { frameId: 0 }).catch(() => false));
 }
 
 export async function openCardWindow(runId) {

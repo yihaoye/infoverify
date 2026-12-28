@@ -10,13 +10,13 @@ import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
 import { inOrder } from "./background/order.js";
 import { restoreMarks } from "./background/pages.js";
+import { openPanel } from "./background/panel.js";
 import { resumeLostChecks } from "./background/recovery.js";
 import { removeCloudMode } from "./modules/cloud_removal.js";
 import { giveTextIds } from "./modules/history.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
 import { removeOldSettings } from "./modules/settings.js";
 
-const HISTORY_PATH = "src/history/history.html";
 const WELCOME_PATH = "src/welcome/welcome.html";
 // The last version that changed what is saved or sent. The store wants users of earlier ones
 // to be told, and the welcome page says it.
@@ -44,7 +44,7 @@ chrome.runtime.onStartup.addListener(() => {
 
 // ---------- What the user does in Chrome ----------
 chrome.contextMenus.onClicked.addListener(onMenuClick);
-chrome.action.onClicked.addListener(() => void chrome.tabs.create({ url: HISTORY_PATH }));
+chrome.action.onClicked.addListener(openPanel);
 // The user can take the access to a website back in Chrome's settings.
 chrome.permissions.onRemoved.addListener(() => void registerReader());
 

@@ -1,5 +1,6 @@
 // ---------- One check in a list ----------
 // The same on the history page and in the side panel.
+import { toPoints } from "../card/card_view.js";
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { outcomeOf } from "../modules/outcome.js";
 import { HISTORY_COPY } from "./history_copy.js";
@@ -18,16 +19,18 @@ export function element(tag, className, text) {
   return node;
 }
 
-function describeState({ state, stage, result }) {
+function describeState({ state, stage, result }, showScore) {
   if (state !== "done") return { text: stage === "waiting" ? copy.waiting : copy.running };
   if (result.failed) return { text: copy.failed };
-  const publishers = result.coverage.publishers;
+  const { coverage: { publishers }, overall_score: overall } = result;
+  if (showScore && overall != null) return { text: toPoints(overall), isCount: true };
   return { text: copy.publishers(publishers), isCount: true };
 }
 
-export function checkItem(check, onClick) {
+// `showScore`: the number that the mark on the page has, instead of the publishers.
+export function checkItem(check, onClick, showScore = false) {
   const { runId, input, result, startedAt } = check;
-  const { text, isCount } = describeState(check);
+  const { text, isCount } = describeState(check, showScore);
   // The same colours as on the page.
   const outcome = isDone(check) ? outcomeOf(result) : "";
   const button = element("button", `check ${outcome}`, "");
