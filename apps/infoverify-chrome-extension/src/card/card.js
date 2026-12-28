@@ -64,9 +64,11 @@
     .title.covered::before, .title.disputed::before, .title.mixed::before, .title.unconfirmed::before, .title.unclear::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
     .title.covered::before { background: #22a35a; }
     .title.disputed::before { background: #e11d48; }
-    .score .rules { margin: 0 0 6px 10px; }
+    .score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; font-weight: 600; }
+    .score b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .score small { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .score.none { color: var(--muted); }
     .about { color: var(--muted); font-size: 11.5px; }
-    .insufficient { margin-top: 10px; color: var(--muted); font-weight: 600; }
     .rules { margin-top: 10px; border-top: 1px solid var(--line); }
     details { border-bottom: 1px solid var(--line); }
     summary { display: grid; grid-template-columns: 9.5em 1fr 2em 10px; align-items: center; gap: 8px; padding: 9px 0; cursor: pointer; font-weight: 550; list-style: none; }
@@ -87,13 +89,12 @@
     details ul { margin: 0 0 4px; }
     details li:last-child { border-bottom: 0; }
     .rules details:last-child { border-bottom: 0; }
-    ul + .rules { margin-top: 0; border-top: 0; }
+    details > details { border-top: 1px solid var(--line); }
     .group { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; font-weight: 600; }
     .group + dl { margin: 2px 0 4px; }
     .group + ul { margin-top: 6px; }
     .quotes li { padding: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
     .wikipedia { margin-top: 10px; }
-    .wikipedia + .rules { border-top: 1px solid var(--line); }
     .wikipedia blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; }
     .wikipedia a { color: var(--accent); font-size: 12px; }
     .wikipedia .about { margin-top: 4px; }
@@ -264,7 +265,7 @@
       return list;
     }
 
-    // Apart from the articles, because it is not one of them.
+    // Below the articles, and with a note that it does not count towards the score.
     function wikipediaPart({ label, note, title, url, sentence }) {
       const part = element("section", "wikipedia");
       const quote = element("blockquote", "", sentence);
@@ -322,23 +323,36 @@
       return row;
     }
 
-    function articlesRow({ label, related, unrelated, unrelatedLabel, query }) {
-      const row = foldedRow("rows", element("span", "", label), element("span"), element("span", "number", String(related.length + unrelated.length)));
-      if (related.length) row.append(itemList(related));
-      if (unrelated.length) row.append(element("p", "group", `${unrelatedLabel} (${unrelated.length})`), itemList(unrelated));
-      if (query) row.append(element("p", "query", query));
-      return row;
+    // What was found about the text, with what the filter removed folded at its end.
+    function articleParts({ related, wikipedia, unrelated, unrelatedLabel, query }) {
+      const parts = [];
+      if (related.length) parts.push(itemList(related));
+      if (wikipedia) parts.push(wikipediaPart(wikipedia));
+      if (unrelated.length) {
+        const row = foldedRow("articles", element("span", "", unrelatedLabel), element("span"), element("span", "number", String(unrelated.length)));
+        row.append(itemList(unrelated));
+        parts.push(row);
+      }
+      if (query) parts.push(element("p", "query", query));
+      return parts;
     }
 
-    // Folded: well-reported news often gets no more than 60 points, which looks like a
-    // bad mark next to a green text.
-    function scoreRow(score) {
-      const row = foldedRow("rows", element("span", "", score.label), element("span"), element("span", "number", String(score.value)));
-      row.classList.add("score");
-      const rules = element("div", "rules");
-      rules.append(...score.rules.map(ruleRow));
-      row.append(element("p", "about", score.note), rules);
-      return row;
+    // `label` stands alone when there is too little for a score.
+    function scoreParts({ label, value, note }) {
+      if (value == null) return [element("p", "score none", label)];
+      const line = element("p", "score");
+      const number = element("b", "", String(value));
+      number.append(element("small", "", " / 100"));
+      line.append(element("span", "", label), number);
+      return [line, element("p", "about", note)];
+    }
+
+    // The rules, with the articles in the one that is about them.
+    function ruleList(rules, articles) {
+      const list = element("div", "rules");
+      list.append(...rules.map(ruleRow));
+      list.children[rules.findIndex(({ id }) => id === "cross_validation")].append(...articles);
+      return list;
     }
 
     let finished = false;
@@ -354,17 +368,10 @@
       const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
       if (view.checked) parts.push(checkedPart(view.checked));
       if (view.form) parts.push(textForm(view.form));
-      const rows = [];
       if (view.items?.length) parts.push(itemList(view.items));
-      if (view.wikipedia) parts.push(wikipediaPart(view.wikipedia));
-      if (view.score?.rules) rows.push(scoreRow(view.score));
-      else if (view.score) parts.push(element("p", "insufficient", view.score.insufficient));
-      if (view.articles?.related.length || view.articles?.unrelated.length) rows.push(articlesRow(view.articles));
-      if (rows.length) {
-        const list = element("div", "rules");
-        list.append(...rows);
-        parts.push(list);
-      }
+      if (view.score) parts.push(...scoreParts(view.score));
+      const articles = view.articles ? articleParts(view.articles) : [];
+      parts.push(...(view.score?.rules ? [ruleList(view.score.rules, articles)] : articles));
       if (view.action) {
         const footer = element("footer");
         footer.append(actionButton(view.action));

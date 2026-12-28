@@ -92,8 +92,8 @@ test("Wikipedia is quoted next to the news and changes nothing else", async () =
   assert.deepEqual([wikipedia.sentence, searches.length], [text, 1]);
   const without = await run(false);
   assert.deepEqual(without, { ...others, wikipedia: null, searches: [] });
-  assert.equal(buildCardView({ state: "done", result: { ...others, wikipedia } }, "en").wikipedia.sentence, text);
-  assert.equal(buildCardView({ state: "done", result: others }, "en").wikipedia, null);
+  assert.equal(buildCardView({ state: "done", result: { ...others, wikipedia } }, "en").articles.wikipedia.sentence, text);
+  assert.equal(buildCardView({ state: "done", result: others }, "en").articles.wikipedia, null);
 });
 
 test("in a long text the point is looked up, wherever it is", async () => {

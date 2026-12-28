@@ -42,7 +42,8 @@ test("grey unless many report it or several deny it", () => {
   assert.equal(markOf({ reason: "newsFailed" }).state, "unclear");
   assert.equal(markOf({ publishers: 8, related: 8 }, { overall_score: 0.6 }).state, "covered");
   assert.equal(markOf({ publishers: 5, related: 5, denyingPublishers: 3 }).state, "disputed");
-  assert.equal(markOf({ publishers: 1, related: 1, denyingPublishers: 1 }).state, "unclear");
+  const single = markOf({ publishers: 2, related: 2, denyingPublishers: 1 }, { overall_score: 0.1 });
+  assert.deepEqual([single.state, single.badge], ["unclear", "10"]);
 });
 
 for (const language of ["es", "ja", "zh"]) {

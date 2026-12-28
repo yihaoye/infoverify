@@ -42,8 +42,7 @@ export function mergeEvidence(items, input) {
       title: title || url || "Evidence",
       url,
       ...(byline ? { byline } : {}),
-      ...(item?.stance ? { stance: String(item.stance) } : {}),
-      ...(item?.site?.ratings?.length ? { ratings: item.site.ratings } : {})
+      ...(item?.stance ? { stance: String(item.stance) } : {})
     });
   }
 

@@ -26,13 +26,13 @@ const markOf = (result, input = { selectionText: ORIGINAL }) =>
 
 test("the mark says when only a part was checked, and which", () => {
   const mark = markOf({ checked: "Boeing fired 2,000 workers.", excerpts: [BOEING.sentence] });
-  assert.deepEqual([mark.excerpts, mark.text], [[BOEING.sentence], "8 publishers for part of this"]);
+  assert.deepEqual([mark.excerpts, mark.badge], [[BOEING.sentence], "60"]);
   assert.match(mark.label, /^Only this part was checked: “Boeing fired 2,000 workers\.”\nReported by 8 publishers/);
 });
 
 test("a text that was checked as a whole is one colour", () => {
   const mark = markOf({ checked: "", excerpts: null });
-  assert.deepEqual([mark.excerpts, mark.text], [null, "8 publishers"]);
+  assert.deepEqual([mark.excerpts, mark.badge], [null, "60"]);
 });
 
 test("no part is shown as checked when it is not known", () => {
