@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
 import { scoreByRules } from "../apps/infoverify-chrome-extension/src/modules/scoring.js";
-import { DETAIL_WEIGHTS, OVERALL_WEIGHTS } from "../apps/infoverify-chrome-extension/src/modules/weights.js";
+import { COVERED, DETAIL_WEIGHTS, OVERALL_WEIGHTS } from "../apps/infoverify-chrome-extension/src/modules/weights.js";
 
 const TEXT = "Boeing fired 2,000 workers in Seattle.";
 const FOUND = findFacts({ original: TEXT });
@@ -83,4 +83,21 @@ test("agreeing publishers count for less when the text hardly says anything", ()
   const lost = (result) => result.details.cross_validation.find(({ id }) => id === "sparse").points;
   assert.ok(lost(vague) < 0);
   assert.equal(Math.abs(lost(exact)), 0);
+});
+
+test("Wikipedia supports a text, but has no reputation as a publisher", () => {
+  const wikipedia = articles(1, { domain: "en.wikipedia.org", stance: "support", ...rated("unreliable") });
+  const good = articles(2, { stance: "support", ...rated("reliable") });
+  const both = score([...good, ...wikipedia]);
+  assert.ok(both.scores.cross_validation > score(good).scores.cross_validation);
+  assert.equal(both.scores.source_reputation, score(good).scores.source_reputation);
+});
+
+test("Wikipedia alone gives a green text a score that fits, also a short one, unless someone denies it", () => {
+  const [wikipedia] = articles(1, { domain: "en.wikipedia.org", stance: "support" });
+  const short = { found: findFacts({ original: "Nauru has no official capital city." }) };
+  assert.ok(score([wikipedia], short).overall >= COVERED.minOverall);
+  assert.ok(score(articles(1, { stance: "support" }), short).overall < COVERED.minOverall);
+  const denied = [wikipedia, ...articles(1, { stance: "contradict" })];
+  assert.deepEqual(score(denied).scores, score(denied.map((item) => ({ ...item, domain: `${item.domain}.example` }))).scores);
 });

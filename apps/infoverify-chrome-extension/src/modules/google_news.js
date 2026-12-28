@@ -292,7 +292,6 @@ function normalizeGoogleNewsItem(item) {
     title: headline || title || url || "Google News hit",
     url,
     retrieved_at: publishedAt || new Date().toISOString(),
-    source_type: "google_news",
     source,
     domain: normalizeHostname(sourceURL) || normalizeHostname(url)
   };

@@ -14,7 +14,8 @@ import { MIN_SCORED_PUBLISHERS } from "./weights.js";
 import { stanceStats, distinctDomains } from "./stance.js";
 import { mergeEvidence } from "./evidence.js";
 import { findExcerpts } from "./excerpts.js";
-import { claimToLookUp, findInWikipedia } from "./wikipedia.js";
+import { normalizeHostname } from "./utils.js";
+import { claimToLookUp, findInWikipedia, isWikipedia } from "./wikipedia.js";
 
 // Most related articles listed and counted; the search returns more candidates
 // than that so the relevance filter has something to choose from.
@@ -65,6 +66,7 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
     publishers: distinctDomains(related),
     supportingPublishers: supportDomains,
     denyingPublishers: contradictDomains,
+    inWikipedia: related.some((item) => isWikipedia(item) && item.stance === "support"),
     filtered,
     labeled,
     reason: news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
@@ -143,8 +145,10 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   choosing?.catch(() => {});
   // Text that could not be translated stays as it is.
   const isEnglish = english !== original || mayBeEnglish(original, language);
+  // Wikipedia cannot confirm what it says itself.
+  const mayLookUp = settings.useWikipedia && isEnglish && !found.opinion && !/(^|\.)wikipedia\.org$/.test(normalizeHostname(input.url));
   const lookUp = (chosen) => {
-    const text = settings.useWikipedia && isEnglish && !found.opinion ? claimToLookUp(english, found.english, chosen) : "";
+    const text = mayLookUp ? claimToLookUp(english, found.english, chosen) : "";
     const looking = text ? findInWikipedia(text, signal) : Promise.resolve(null);
     // Rejects only when the check is stopped, which the search below notices too.
     looking.catch(() => {});
@@ -184,15 +188,18 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   // With a headline of the page in front, that is the clearest.
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
+  const quote = filtered.filtered && await wikipedia;
+  if (quote) filtered.related.push(quote);
   const articles = await labelArticles(claim, filtered, signal, onUpdate);
   const { page, items: related } = await rateSources(rate, input.url, articles.related);
   // Only related articles count towards the scores.
   const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });
+  const coverage = describeCoverage({ ...articles, related }, news, preparedInput.translationPending, found.opinion);
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
-  const scored = articles.filtered && distinctDomains(related) >= MIN_SCORED_PUBLISHERS;
+  const scored = articles.filtered && (coverage.publishers >= MIN_SCORED_PUBLISHERS || coverage.inWikipedia);
   return {
-    coverage: describeCoverage({ ...articles, related }, news, preparedInput.translationPending, found.opinion),
+    coverage,
     rule_scores: scores,
     score_details: details,
     reputation,
@@ -201,7 +208,6 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     excerpts: parts && findExcerpts(original, parts, related),
     overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
-    wikipedia: await wikipedia,
     news_query: news.query
   };
 }

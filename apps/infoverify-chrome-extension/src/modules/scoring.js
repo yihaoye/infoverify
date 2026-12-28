@@ -11,6 +11,7 @@ import {
 } from "./weights.js";
 import { confirmedDetails } from "./confirmation.js";
 import { stanceStats, distinctDates } from "./stance.js";
+import { isWikipedia } from "./wikipedia.js";
 
 // Each rule score with the reasons it is made of: { scores, details, reputation,
 // overall }. A score is null for sources without a rating and for details that could
@@ -75,20 +76,24 @@ function explainDetail({ facts, details, opinion }) {
 // that no headline mentions costs nothing: headlines leave most of them out.
 //
 // `richness` is the detail score, null when it could not be judged. Many publishers agreeing
-// with a text that hardly says anything is no strong confirmation.
+// with a text that hardly says anything is no strong confirmation. Wikipedia saying the same is
+// enough for green (see outcome.js), so it gives all the points for support, whatever the detail.
 function explainCrossValidation(items, details, pageUrl, richness) {
   const stats = stanceStats(items);
   if (stats.support + stats.contradict + stats.unknown === 0) return [part("noEvidence", CW.noEvidence)];
 
   const support = capped(stats.supportDomains, CW.supportStep, CW.supportCap);
-  const unknown = Math.min(capped(stats.unknownDomains, CW.unknownStep, CW.unknownCap), CW.supportCap - support);
+  const inWikipedia = stats.contradict === 0 && items.some((item) => isWikipedia(item) && item.stance === "support");
+  const wikipedia = inWikipedia ? CW.supportCap - support : 0;
+  const unknown = Math.min(capped(stats.unknownDomains, CW.unknownStep, CW.unknownCap), CW.supportCap - support - wikipedia);
   const days = distinctDates(stats.corroborating);
   const confirmed = stats.contradict > 0 ? [] : confirmedDetails(details, stats.corroborating, pageUrl);
   const agreement = confirmed.reduce((sum, { publishers }) => sum + (publishers > 1 ? 1 : 0.5), 0);
-  const share = richness == null ? 1 : CW.sparseShare + (1 - CW.sparseShare) * Math.min(1, richness / CW.enoughDetail);
+  const share = richness == null || inWikipedia ? 1 : CW.sparseShare + (1 - CW.sparseShare) * Math.min(1, richness / CW.enoughDetail);
   return [
     part("base", CW.base),
     part("support", support, stats.supportDomains),
+    part("wikipedia", wikipedia),
     part("related", unknown, stats.unknownDomains),
     part("sparse", -(support + unknown) * (1 - share)),
     part("days", capped(Math.max(0, days - 1), CW.dateStep, CW.dateCap), days),
@@ -119,6 +124,8 @@ function judgeSources(page, items) {
   const pageHost = normalizeHostname(page?.url);
   const publishers = new Map();
   for (const { domain, source, site } of counted) {
+    // Its editors rate it as a source for its own articles, which is something else.
+    if (isWikipedia({ domain })) continue;
     // The page's own publisher is already counted, and two articles are one publisher.
     if (!domain || publishers.has(domain) || (pageHost && isSameSite(domain, pageHost))) continue;
     publishers.set(domain, { name: source || domain, ratings: site?.ratings || [], score: siteScore(site) });
