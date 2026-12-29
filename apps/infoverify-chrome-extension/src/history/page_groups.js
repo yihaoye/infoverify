@@ -1,9 +1,16 @@
-// ---------- Checks by page ----------
+// ---------- Checks by website, and there by page ----------
 import { withoutHash } from "../modules/saved_checks.js";
+import { normalizeHostname } from "../modules/utils.js";
 
-// [{ url, title, checks }], in the order of the checks. Those that were not made on a page
-// have an empty `url` and `title`.
-export function groupByPage(checks) {
+// [{ site, pages: [{ url, title, checks }] }], in the order of the checks. Those that were not
+// made on a page have an empty `site`, `url` and `title`. Subdomains other than "www" are
+// websites of their own, since many belong to different people.
+export function groupBySite(checks) {
+  const bySite = Map.groupBy(checks, ({ input }) => normalizeHostname(input.url));
+  return [...bySite].map(([site, onSite]) => ({ site, pages: groupByPage(onSite) }));
+}
+
+function groupByPage(checks) {
   const byPage = Map.groupBy(checks, ({ input }) => withoutHash(input.url));
   return [...byPage].map(([url, onPage]) => ({ url, title: titleOf(url, onPage), checks: onPage }));
 }
