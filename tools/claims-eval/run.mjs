@@ -66,8 +66,8 @@ for (const { row, place, text } of rows) {
     console.log(`${row.id}: search refused, waiting`);
     await wait(REFUSED_PAUSE_MS);
   }
-  const { outcome, coverage, evidence, overall_score: overall, excerpts } = result;
-  results.push({ id: row.id, set: row.set, truth: row.truth, source: row.source, form, place, claim: row.text, outcome, coverage, overall, excerpts, evidence: evidence.map(({ title, source, stance, publishedAt }) => ({ title, source, stance, publishedAt })) });
+  const { outcome, coverage, evidence, overall_score: overall, rule_scores: scores, reputation: { own, confirmed }, excerpts } = result;
+  results.push({ id: row.id, set: row.set, truth: row.truth, source: row.source, form, place, claim: row.text, outcome, coverage, overall, scores, own, confirmed, excerpts, evidence: evidence.map(({ title, source, stance, publishedAt }) => ({ title, source, stance, publishedAt })) });
   await writeFile(file, JSON.stringify(results, null, 1));
   console.log(`${row.id} ${outcome} ${coverage.publishers}/${coverage.supportingPublishers}/${coverage.denyingPublishers}`);
   await wait(PAUSE_MS);
