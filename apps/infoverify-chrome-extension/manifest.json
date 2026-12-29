@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "InfoVerify",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Shows who else reports a claim: looks up text you select in Google News and Wikipedia and compares it on your device.",
   "minimum_chrome_version": "138",
   "permissions": [
