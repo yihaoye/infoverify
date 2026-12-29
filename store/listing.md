@@ -43,7 +43,7 @@ PRIVACY
 GOOD TO KNOW
 • Needs Chrome 138 or later on a computer.
 • After the installation or an update it downloads AI models once (about 577 MB). Until then, results are not filtered. Reading images needs another 31 MB, downloaded when you first use it.
-• Works best with English text. Other languages are translated on your device where Chrome's built-in translation is available. The extension itself is in English, Spanish, Japanese and Chinese.
+• Works best with English text. Text in other languages is first translated on your device, so it can only be checked where Chrome's built-in translation is available. The extension itself is in English, Spanish, Japanese and Chinese.
 • Chrome asks for access to news.google.com. InfoVerify only reads search results there.
 
 Website reliability ratings come from source lists kept by Wikipedia editors (CC BY-SA 4.0).
