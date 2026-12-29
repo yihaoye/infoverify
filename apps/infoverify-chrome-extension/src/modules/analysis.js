@@ -59,7 +59,8 @@ async function labelArticles(claim, articles, signal, onUpdate) {
 
 // What was found, never whether the claim is true. `translationPending` is the
 // language Chrome still has to download, or "". `opinion`: the text states no fact.
-function describeCoverage({ related, filtered, labeled, reason }, news, { isEnglish, translationPending }, opinion) {
+// `incomplete`: some searches failed, so there may be more, also denials.
+function describeCoverage({ related, filtered, labeled, reason }, news, { isEnglish, translationPending }, opinion, incomplete) {
   const { supportDomains, contradictDomains } = stanceStats(related);
   return {
     related: related.length,
@@ -71,7 +72,8 @@ function describeCoverage({ related, filtered, labeled, reason }, news, { isEngl
     labeled,
     reason: !isEnglish ? "untranslated" : news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
     translationPending,
-    opinion
+    opinion,
+    incomplete
   };
 }
 
@@ -96,8 +98,8 @@ function checkedParts(text, claim, chosen) {
 const PARTS_FOR_CHOICE = 1;
 
 // The sentences to check in a long text, each with what its search found:
-// the page's headline if it fits, then the point of the text. null when it failed;
-// the rules then decide alone.
+// the page's headline if it fits, then the point of the text. `chosen` is empty when it
+// failed; the rules then decide alone. `incomplete`: a search failed, for whichever sentence.
 async function findStatement(input, signal) {
   try {
     const headline = headlineOf(input.selectionText, input.title);
@@ -111,11 +113,11 @@ async function findStatement(input, signal) {
       const scores = await scoreRelevance({ text, originalOf: input.originalOf }, search.items, signal, PARTS_FOR_CHOICE);
       matched.push({ ...candidates[index], search, articles: search.items.filter((_, item) => scores[item] >= RELEVANCE_THRESHOLD) });
     }
-    return [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)];
+    return { chosen: [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)], incomplete: searches.some((search) => search.incomplete) };
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("statement", err);
-    return null;
+    return { chosen: [], incomplete: false };
   }
 }
 
@@ -127,7 +129,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   // May download the website lists, so it runs next to everything else.
   const rate = startRating(signal);
 
-  const preparedInput = await prepareEnglishAnalysisInput(input);
+  const preparedInput = await prepareEnglishAnalysisInput(input, settings.languageGuess);
   signal?.throwIfAborted();
   onUpdate({ stage: "news" });
   const { sourceSelectionText: original, selectionText: text, isEnglish, originalOf } = preparedInput;
@@ -154,12 +156,14 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   let statement = null;
   let parts = checkedParts(text, claim);
   let filtered = null;
+  let { incomplete = false } = news;
   if (choosing) {
     // Shown while the point is still being looked for, so only direct matches.
     const early = await filterArticles({ ...claim, isLong: false }, news.items, signal);
     if (early.filtered) onUpdate({ stage: "refining", found: mergeEvidence(early.related, preparedInput) });
-    const chosen = await choosing;
-    if (chosen?.length > 0) {
+    const { chosen, incomplete: choiceIncomplete } = await choosing;
+    incomplete ||= choiceIncomplete;
+    if (chosen.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
       const point = { text: statement.join("\n"), isLong: false, isList: true, originalOf };
       const added = addSearches(news, chosen.map(({ search }) => search));
@@ -185,7 +189,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const { page, items: related } = await rateSources(rate, input.url, articles.related);
   // Only related articles count towards the scores.
   const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });
-  const coverage = describeCoverage({ ...articles, related }, news, preparedInput, found.opinion);
+  const coverage = describeCoverage({ ...articles, related }, news, preparedInput, found.opinion, incomplete);
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && (coverage.publishers >= MIN_SCORED_PUBLISHERS || coverage.inWikipedia);

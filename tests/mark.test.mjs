@@ -42,3 +42,10 @@ test("the card says when no headline says the same", () => {
   assert.match(notes(0)[0], /No headline clearly says the same/);
   assert.match(notes(1)[0], /Related does not mean confirmed/);
 });
+
+test("the tooltip says that searches are missing, not that the result is old", () => {
+  const labelOf = (more) => buildMark({ state: "done", startedAt: Date.now(), result: resultOf({ publishers: 1, related: 1, ...more }) }, "en").label;
+  assert.match(labelOf({ incomplete: true }), /did not answer every search/);
+  assert.doesNotMatch(labelOf({ incomplete: true }), /Checked on/);
+  assert.doesNotMatch(labelOf({}), /every search/);
+});

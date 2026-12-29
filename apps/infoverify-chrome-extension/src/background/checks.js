@@ -98,7 +98,7 @@ export function startAutoCheck({ runId, input, pageTitle, tabId }) {
 export async function runCheck({ runId, input, isAuto = false }) {
   starting.add(runId);
   try {
-    await sendToOffscreen({ type: "RUN_CHECK", runId, input, isAuto, settings: await getCheckSettings(isAuto) });
+    await sendToOffscreen({ type: "RUN_CHECK", runId, input, isAuto, settings: await getCheckSettings(input, isAuto) });
   } catch (err) {
     await updateCheck(runId, { state: "done", result: failedResult(formatError(err)) });
   } finally {

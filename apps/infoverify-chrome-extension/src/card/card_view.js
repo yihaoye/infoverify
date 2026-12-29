@@ -34,6 +34,7 @@ export const CARD_COPY = {
     newsDeniedNote: "Right-click the text again and choose Allow.",
     newsFailed: "Google News could not be searched",
     newsFailedNote: "Please try again in a moment.",
+    incomplete: "Google News did not answer every search, so reports may be missing. Please try again in a few minutes.",
     inWikipedia: "Wikipedia says the same",
     covered: (publishers) => `Reported by ${plural(publishers, "source", "sources")}`,
     disputed: (denying, publishers) => `${denying} of ${plural(publishers, "source", "sources")} den${denying === 1 ? "ies" : "y"} it or report${denying === 1 ? "s" : ""} the opposite`,
@@ -72,6 +73,7 @@ export const CARD_COPY = {
     newsDeniedNote: "Haz clic derecho otra vez en el texto y elige Permitir.",
     newsFailed: "No se pudo buscar en Google News",
     newsFailedNote: "Vuelve a intentarlo en un momento.",
+    incomplete: "Google News no respondió a todas las búsquedas, así que pueden faltar noticias. Vuelve a intentarlo en unos minutos.",
     inWikipedia: "Wikipedia dice lo mismo",
     covered: (publishers) => `Publicado por ${plural(publishers, "fuente", "fuentes")}`,
     disputed: (denying, publishers) => `${denying} de ${plural(publishers, "fuente", "fuentes")} lo ${denying === 1 ? "desmiente" : "desmienten"} o ${denying === 1 ? "publica" : "publican"} lo contrario`,
@@ -110,6 +112,7 @@ export const CARD_COPY = {
     newsDeniedNote: "もう一度テキストを右クリックし、「許可」を選んでください。",
     newsFailed: "Google News を検索できませんでした",
     newsFailedNote: "しばらくしてからもう一度お試しください。",
+    incomplete: "Google News が一部の検索に応答しなかったため、見つかっていない記事があるかもしれません。数分後にもう一度お試しください。",
     inWikipedia: "ウィキペディアに同じ内容があります",
     covered: (publishers) => `${publishers} の情報源が報じています`,
     disputed: (denying, publishers) => `${publishers} の情報源のうち ${denying} が、否定または反対の内容を報じています`,
@@ -148,6 +151,7 @@ export const CARD_COPY = {
     newsDeniedNote: "请重新右键这段文字，然后选择“允许”。",
     newsFailed: "没能搜索 Google News",
     newsFailedNote: "请稍后再试一次。",
+    incomplete: "Google News 没有回应全部搜索，可能漏掉了报道。请过几分钟再试一次。",
     inWikipedia: "维基百科里有同样的说法",
     covered: (publishers) => `有 ${publishers} 个来源报道`,
     disputed: (denying, publishers) => `${publishers} 个来源里有 ${denying} 个否认、辟谣，或报道相反`,
@@ -310,7 +314,7 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   return {
     ...base,
     ...text,
-    notes: text.notes.filter(Boolean),
+    notes: [...text.notes, result.coverage.incomplete && outcomeOf(result) !== "failed" && copy.incomplete].filter(Boolean),
     checked: describeChecked(result, input, runId, copy),
     score: related.length > 0 ? describeScores(result, SCORE_COPY[language]) : null,
     articles: {
@@ -367,7 +371,9 @@ export function buildMark(check, outputLanguage) {
       excerpts && copy.part(checkedText(result, input)),
       `${outcome === "covered" ? describeCovered(coverage, card) : describeBriefly(result, outcome, brief, coverage ? denyingCount(result) : 0)}. ${copy[outcome]}`,
       describeScore(overall, SCORE_COPY[language]),
-      !result.failed && isOutdated(check) && copy.outdated(new Date(startedAt).toLocaleDateString(language, { dateStyle: "medium" }))
+      coverage?.incomplete && outcome !== "failed" && card.incomplete,
+      // Not for one that never counted.
+      expiresAt > startedAt && isOutdated(check) && copy.outdated(new Date(startedAt).toLocaleDateString(language, { dateStyle: "medium" }))
     ].filter(Boolean).join("\n"),
     excerpts,
     // One that failed is shown until the page is left. It is not used again.
