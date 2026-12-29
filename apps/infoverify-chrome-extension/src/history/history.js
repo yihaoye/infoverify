@@ -1,20 +1,20 @@
-// ---------- History page: every check by page, newest first ----------
+// ---------- History page: every check by website and page, newest first ----------
 // Checks in progress are listed too. The result itself is the usual card, in a frame.
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { MAX_SAVED, listChecks, onChecksChange } from "../modules/history.js";
 import { outcomeOf } from "../modules/outcome.js";
 import { historyDays, historyEnabled } from "../modules/settings.js";
-import { normalizeHostname, safeHref } from "../modules/utils.js";
+import { safeHref } from "../modules/utils.js";
 import { checkItem, copy, element, formatTime, isDone, language } from "./check_item.js";
-import { groupByPage } from "./page_groups.js";
+import { groupBySite } from "./page_groups.js";
 
 const byId = (id) => document.getElementById(id);
 const [mainEl, listEl, detailEl, cardEl, clearEl] = ["main", "list", "detail", "card", "clear"].map(byId);
 
 let checks = [];
 let selectedId = "";
-// The addresses of the pages whose checks are shown.
-const openPages = new Set();
+// The websites whose checks are shown.
+const openSites = new Set();
 
 const send = (message) => chrome.runtime.sendMessage(message).catch(() => {});
 
@@ -24,40 +24,49 @@ function listItem(check) {
   return item;
 }
 
-// What the checks of a page came to, so that it can be seen without opening the page.
+// What the checks of a website came to, so that it can be seen without opening the group.
 function summary(checks) {
   const line = element("span", "outcomes", "");
   const byOutcome = Map.groupBy(checks, (check) => (isDone(check) ? outcomeOf(check.result) : "running"));
-  // The same order on every page.
+  // The same order in every group.
   for (const [outcome, name] of Object.entries({ running: copy.running, ...copy.outcomes })) {
     if (byOutcome.has(outcome)) line.append(element("span", `sign ${outcome}`, `${name} ${byOutcome.get(outcome).length}`));
   }
   return line;
 }
 
-function pageItem({ url, title, checks: onPage }) {
-  const heading = document.createElement("summary");
-  heading.dataset.id = url;
-  heading.append(
-    element("span", "text", title || copy.noPage),
-    element("span", "byline", [normalizeHostname(url), formatTime(onPage[0].startedAt)].filter(Boolean).join(" · ")),
-    summary(onPage)
-  );
+function pageItem({ title, checks: onPage }) {
+  const item = document.createElement("li");
+  if (title) item.append(element("h2", "text", title));
   const list = document.createElement("ul");
   list.append(...onPage.map(listItem));
-  const page = document.createElement("details");
-  page.open = openPages.has(url);
-  page.addEventListener("toggle", () => (page.open ? openPages.add(url) : openPages.delete(url)));
-  page.append(heading, list);
+  item.append(list);
+  return item;
+}
+
+function siteItem({ site, pages }) {
+  const heading = document.createElement("summary");
+  heading.dataset.id = site;
+  heading.append(
+    element("span", "text", site || copy.noPage),
+    element("span", "byline", formatTime(pages[0].checks[0].startedAt)),
+    summary(pages.flatMap((page) => page.checks))
+  );
+  const list = document.createElement("ul");
+  list.append(...pages.map(pageItem));
+  const group = document.createElement("details");
+  group.open = openSites.has(site);
+  group.addEventListener("toggle", () => (group.open ? openSites.add(site) : openSites.delete(site)));
+  group.append(heading, list);
   const item = document.createElement("li");
-  item.append(page);
+  item.append(group);
   return item;
 }
 
 function render() {
   const selected = checks.find(({ runId }) => runId === selectedId);
   const focusedId = document.activeElement.dataset.id;
-  listEl.replaceChildren(...groupByPage(checks).map(pageItem));
+  listEl.replaceChildren(...groupBySite(checks).map(siteItem));
   [...listEl.querySelectorAll("[data-id]")].find(({ dataset }) => dataset.id === focusedId)?.focus();
   byId("empty").hidden = checks.length > 0;
   clearEl.hidden = checks.length === 0;
@@ -81,7 +90,7 @@ function select(runId) {
 async function refresh() {
   const wasEmpty = checks.length === 0;
   checks = await listChecks();
-  if (wasEmpty && checks.length > 0) openPages.add(groupByPage(checks)[0].url);
+  if (wasEmpty && checks.length > 0) openSites.add(groupBySite(checks)[0].site);
   byId("off").hidden = await historyEnabled();
   byId("kept").textContent = copy.kept(await historyDays(), MAX_SAVED.toLocaleString(language));
   render();
