@@ -4,7 +4,7 @@ import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { canFindPoint, choosePoints, findCandidates } from "../apps/infoverify-chrome-extension/src/modules/statement.js";
 import { longPosts } from "./helpers/data.mjs";
-import { fakeModel } from "./helpers/fake_model.mjs";
+import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 
 beforeEach(() => fakeModel(() => [0]));
 
@@ -78,4 +78,17 @@ test("old dates count against a sentence in news, not in a text about the past",
 test("searches in the past take the place of other sentences", async () => {
   const sentences = Array.from({ length: 8 }, (_, index) => `Boeing fired ${index + 2},000 workers in Seattle in March 201${index}.`);
   assert.equal((await findCandidates(sentences.join(" "), false)).length, 3);
+});
+
+test("the searches stay within the limit of the privacy policy, also in two languages and for the past", async () => {
+  fakeModel(sharedWords);
+  const old = Array.from({ length: 8 }, (_, index) => `Boeing fired ${index + 2},000 workers in Seattle in March 2015.`).join(" ");
+  // The searches for the whole text, and the limit.
+  for (const [editions, whole, limit] of [[1, 3, 10], [2, 4, 16]]) {
+    for (const hasHeadline of [false, true]) {
+      const candidates = await findCandidates(old, hasHeadline, undefined, editions);
+      const searches = candidates.reduce((sum, { period }) => sum + (period ? 2 : 1) * editions, whole + (hasHeadline ? editions : 0));
+      assert.ok(candidates.length > 1 && candidates.every(({ period }) => period) && searches <= limit, `${searches} searches`);
+    }
+  }
 });

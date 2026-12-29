@@ -147,7 +147,7 @@ test("a text in another language is checked like its English translation, wherev
   }
 });
 
-test("a text in another language is also searched for in its own words and edition, within ten searches", async (t) => {
+test("a text in another language is also searched for in its own words and edition, within sixteen searches", async (t) => {
   translation(t);
   // Only the local edition has the story.
   const local = NEWS.map((article) => ({ ...article, title: SPANISH.get(article.title) ?? article.title }));
@@ -156,7 +156,7 @@ test("a text in another language is also searched for in its own words and editi
   const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
   assert.equal(coverage.supportingPublishers, 5);
   assert.ok(evidence.every(({ title, own }) => title === local[0].title && !own));
-  assert.ok(searches.length <= 10, `${searches.length} searches`);
+  assert.ok(searches.length <= 16, `${searches.length} searches`);
   assert.ok(searches.some(({ query, language }) => language === "es" && /despidió/.test(query)));
 });
 

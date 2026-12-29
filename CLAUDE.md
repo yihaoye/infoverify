@@ -62,7 +62,7 @@ yihao 在 2026-12-28 同意的规则（shift left）。原因：PR 43 没测长�
 改动这些地方时一起处理。处理完就从这里删掉。
 
 - `keywords.js` 的 `buildEnglishQueries`：`opening` 取一段文字的前 8 个词。现在只用来搜已经按内容挑出的事实或句子，不再用于整篇长文。用来搜事实时，这样比按重要程度取词好（相关报道 187 篇对 138 篇），所以保留。
-- `keywords.js` 的 `keyWords`：重要程度相同的词，靠前的胜出。
+- `keywords.js` 的 `keyWords` 和 `longestWords`：重要程度或长度相同的词，靠前的胜出。
 - `statement.js` 的 `withSubject`：给“他”“它”补名字时，出现次数相同的名字，靠前的胜出。
 
 规则挑不出事实的长文，由 `facts.js` 的 `tellingParts` 按名字、数字和日期挑句子。没有这些线索时，它会挑错句子，但不会固定偏向开头。

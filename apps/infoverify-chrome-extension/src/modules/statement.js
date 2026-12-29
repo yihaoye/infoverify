@@ -16,8 +16,8 @@ export const canFindPoint = async (text) => isLongText(text) && await isModelRea
 const MAX_CANDIDATES = 6;
 // The headline of the page already says what the text is about; fewer take less time.
 const MAX_CANDIDATES_WITH_HEADLINE = 3;
-// With the three for the whole text that makes ten, the most that PRIVACY.md allows. In two
-// editions the whole text takes four, and everything else counts twice.
+// In each edition of Google News. PRIVACY.md allows ten in all with one edition, where the
+// whole text takes three, and sixteen with two, where it takes four.
 const MAX_SEARCHES = 6;
 const NEWS_QUESTION = "What happened this week?";
 const QUESTION_WEIGHT = 0.5;
@@ -43,12 +43,12 @@ function withSubject(sentence, before, names) {
 }
 
 // The first `count`, or fewer when their searches would be too many: a sentence with an
-// old date is also searched in that time. In two editions of Google News each one counts twice,
-// and so does the headline, which has a search of its own in one.
+// old date is also searched in that time. With two editions the headline counts as well: in
+// one it has a search of its own.
 function withinSearches(candidates, count, editions, hasHeadline) {
-  const free = editions > 1 && hasHeadline ? MAX_SEARCHES - editions : MAX_SEARCHES;
+  const free = editions > 1 && hasHeadline ? MAX_SEARCHES - 1 : MAX_SEARCHES;
   let searches = 0;
-  return candidates.slice(0, count).filter(({ period }) => (searches += (period ? 2 : 1) * editions) <= free);
+  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= free);
 }
 
 // The sentences that look most like the news, best first: { text, sentence, score, period }.
