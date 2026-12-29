@@ -120,7 +120,7 @@ flowchart TB
   input["选中的文字"] --> lang["识别语言，非英文时翻译<br/>language.js"]
   lang --> facts["挑出能查证的事实<br/>facts.js · dates.js"]
   facts --> search["用事实搜索新闻<br/>google_news.js · keywords.js"]
-  facts --> point["英文长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
+  facts --> point["中英文长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
   facts --> wiki["右键核查：找维基百科里<br/>最接近的一句<br/>wikipedia.js"]
   search --> filter["模型筛掉无关的报道<br/>judgement.js"]
   point --> filter
@@ -159,7 +159,7 @@ stateDiagram-v2
   failed --> waiting: 重新核查
 ```
 
-执行中的 `stage` 依次是 `prepare`、`news`、`filtering`、`refining`（只有英文长文）、`labeling`。没有内容要处理的阶段会跳过。
+执行中的 `stage` 依次是 `prepare`、`news`、`filtering`、`refining`（只有中英文长文）、`labeling`。没有内容要处理的阶段会跳过。
 
 **中断后恢复**（`src/background/recovery.js`）：offscreen document 工作时和后台脚本保持一条连接。连接断开或后台脚本重新启动时，后台脚本问它手上还有哪些核查，存储里有而它没有的就重新排队。只是在排队的核查不算中断次数。
 

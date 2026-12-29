@@ -1,12 +1,12 @@
 // ---------- A check: find news about the claim, on this device ----------
 import { reportError } from "./logging.js";
-import { mayBeEnglish, prepareEnglishAnalysisInput } from "./language.js";
+import { mayBeEnglish, prepareEnglishAnalysisInput, translateToEnglish } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
-import { englishHeadlineOf } from "./keywords.js";
+import { englishHeadlineOf, headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
 import { startRating, rateSources } from "./site_rating.js";
 import { scoreByRules } from "./scoring.js";
@@ -87,7 +87,7 @@ function claimFromFacts(original, english, found) {
 
 // What the card says is being checked. "" for a short text, which is checked as it is.
 function describeChecked(original, facts, statement) {
-  if (statement) return statement.map((sentence) => /[.!?]["'’”]?$/.test(sentence) ? sentence : `${sentence}.`).join(" ");
+  if (statement) return statement.map((sentence) => /[.!?。！？]["'’”]?$/.test(sentence) ? sentence : `${sentence}.`).join(" ");
   return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
 }
 
@@ -101,7 +101,7 @@ function checkedParts(original, claim, chosen) {
 // Six sentences with eight articles each: comparing every part of them would take long.
 const PARTS_FOR_CHOICE = 1;
 
-// The sentences to check in a long English text, each with what its search found:
+// The sentences to check in a long text, each with what its search found:
 // the page's headline if it fits, then the point of the text. null when it failed;
 // the rules then decide alone.
 async function findStatement(original, headline, input, signal) {
@@ -138,8 +138,9 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
   const found = findFacts({ original, english, language, title: input.title });
   // Takes seconds, so the rules search first and this adds to it. The headline of the
-  // page says best what a text is about, when it is about the same.
-  const choosing = settings.googleNewsAllowed && await canFindPoint(original, language)
+  // page says best what a text is about, when it is about the same. The rules already go by
+  // it in a Chinese text.
+  const choosing = settings.googleNewsAllowed && !headlineOf(original, input.title) && await canFindPoint(original, language)
     ? findStatement(original, englishHeadlineOf(original, input.title), preparedInput, signal)
     : null;
   choosing?.catch(() => {});
@@ -171,11 +172,13 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     if (chosen?.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
       const text = statement.join("\n");
+      const inEnglish = await Promise.all(statement.map((sentence) => translateToEnglish(sentence, language)));
+      const point = { original: text, english: statement.map((sentence, index) => inEnglish[index] ?? sentence).join("\n"), isLong: false, isList: true, untranslated: !isEnglish };
       const added = addSearches(news, chosen.map(({ search }) => search));
-      const again = await filterArticles({ original: text, english: text, isLong: false, isList: true }, added.items, signal);
+      const again = await filterArticles(point, added.items, signal);
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
       if (enough || again.related.length >= early.related.length) {
-        claim = { original: text, english: text, isList: true };
+        claim = point;
         parts = checkedParts(original, claim, chosen);
         news = added;
         filtered = again;
@@ -186,7 +189,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     }
   }
   // With a headline of the page in front, that is the clearest.
-  wikipedia ??= lookUp(statement?.[0]);
+  wikipedia ??= lookUp(statement && claim.english.split("\n")[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
   const quote = filtered.filtered && await wikipedia;
   if (quote) filtered.related.push(quote);

@@ -124,11 +124,11 @@ function bestRun(clauses, skip, focus) {
 }
 
 // Numbers and dates are in side details as often as in the main point, which is what a
-// Chinese text keeps coming back to. English texts have a model for this (statement.js).
+// Chinese text keeps coming back to. Always 0 for other languages.
 const FOCUS_WORDS = 6;
 const FOCUS_BONUS = 4;
 
-function focusOf(text, title) {
+export function focusOf(text, title) {
   const words = chineseKeyWords(text, title).filter(({ recurs }) => recurs).slice(0, FOCUS_WORDS);
   const total = words.reduce((sum, { weight }) => sum + weight, 0);
   return (part) => (total ? FOCUS_BONUS * words.reduce((sum, { word, weight }) => sum + (part.includes(word) ? weight : 0), 0) / total : 0);

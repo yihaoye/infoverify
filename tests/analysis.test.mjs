@@ -36,6 +36,21 @@ for (const [place, at] of [["start", 0], ["middle", 1], ["end", 3]]) {
   });
 }
 
+const CHINESE_POINT = "波音公司周一宣布在西雅图裁员两千人。";
+const CHINESE_TALK = ["这家公司成立于 1916 年，最早生产木制的水上飞机。", "当时的工厂设在一间旧船坞里，只有二十多名工人。", "1958 年推出的客机卖出了一千多架。"];
+
+// Two characters in a row stand for a word.
+const sharedPairs = ([left, right]) => [[...right].filter((_, index) => index > 0 && left.includes(right.slice(index - 1, index + 1))).length >= 3 ? 9 : -9];
+
+for (const at of [0, 1, 3]) {
+  test(`a Chinese text without a headline is checked by its point, not its background: ${at}`, async () => {
+    const news = NEWS.map((article) => ({ ...article, title: "波音西雅图裁员两千人" }));
+    start(({ query }) => (/裁员/.test(query) ? news : []), (pair, name) => name === "stance" ? [0, 9, 0] : sharedPairs(pair));
+    const { coverage, checked } = await analyse(CHINESE_TALK.toSpliced(at, 0, CHINESE_POINT).join(""), "某某资讯网");
+    assert.deepEqual([checked, coverage.publishers], [CHINESE_POINT, 5]);
+  });
+}
+
 test("a short text is checked as a whole", async () => {
   start(() => NEWS);
   const { checked, excerpts } = await analyse("Boeing fired 2,000 workers in Seattle.");

@@ -143,6 +143,7 @@ export function buildEnglishQueries(text) {
 
 // How many words of a sentence say what it is about.
 export function countContentWords(sentence) {
+  if (isChinese(sentence)) return chineseKeyWords(sentence).length;
   return cleanQueryTokens(sentence).filter((token) => !isStopword(token) && !GENERIC_WORDS.has(token.toLowerCase()) && !DATE_WORDS.has(token.toLowerCase())).length;
 }
 
@@ -203,7 +204,7 @@ const GENERIC_CHINESE = new Set((
   "来自 关于 对于 相比 例如 比如 甚至 仍然 只有 只能 无法 不能 是否 如何 什么 为何 达到 左右 以上 以下 之间 万人 美元 欧元"
 ).split(" "));
 
-const isChinese = (text) => /\p{Script=Han}/u.test(text) && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
+export const isChinese = (text) => /\p{Script=Han}/u.test(text) && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
 
 // Words and names. The segmenter takes names it does not know apart ("肯 德 基"),
 // so loose characters in a row are joined again.
@@ -237,11 +238,12 @@ function chineseWords(text) {
 const countOf = (text, word) => text.split(word).length - 1;
 
 // [{ word, weight, recurs }], the most telling first; empty for other languages. The title only
-// adds weight to words of the text: the text may be about something else on the page.
-export function chineseKeyWords(text, title = "") {
+// adds weight to words of the text: the text may be about something else on the page. For a
+// sentence, `whole` is the text that it is from, where its words may recur.
+export function chineseKeyWords(text, title = "", whole = text) {
   if (!isChinese(text)) return [];
   const weighted = [...new Set(chineseWords(text))].map((word) => {
-    const count = countOf(text, word);
+    const count = countOf(whole, word);
     const inTitle = title.includes(word);
     return { word, weight: Math.min(count, 4) + (inTitle ? 3 : 0) + (/^[A-Za-z]/.test(word) ? 1 : 0), recurs: count > 1 || inTitle };
   });
@@ -250,9 +252,9 @@ export function chineseKeyWords(text, title = "") {
   return weighted.sort((left, right) => right.weight - left.weight || right.word.length - left.word.length);
 }
 
-export function chineseQuery(text, title) {
+export function chineseQuery(text, title, whole) {
   const words = [];
-  for (const { word } of chineseKeyWords(text, title)) {
+  for (const { word } of chineseKeyWords(text, title, whole)) {
     if (words.length === MAX_CHINESE_KEY_WORDS) break;
     if (!words.some((other) => other.includes(word) || word.includes(other))) words.push(word);
   }

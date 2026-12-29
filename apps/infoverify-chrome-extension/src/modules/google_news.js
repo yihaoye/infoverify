@@ -4,7 +4,7 @@ import { reportError } from "./logging.js";
 import { translateText } from "./language.js";
 import { hasNews, isWithin, pastPeriod, recentDay, searchLimit, withoutDates } from "./dates.js";
 import { isLongText, pastOf, tellingParts } from "./facts.js";
-import { MAX_ENGLISH_QUERIES, chineseQuery, englishQueries, keyWords } from "./keywords.js";
+import { MAX_ENGLISH_QUERIES, chineseQuery, englishQueries, isChinese, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
@@ -43,7 +43,7 @@ async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
     : [];
   const original = String(input?.sourceSelectionText || claim);
   const searches = [
-    ...addDatedSearch(localQueries, localLanguage, original, found.inOriginalWords ? found.topic : null, (text) => cleanLocalQuery(chineseQuery(text, "") || text)),
+    ...addDatedSearch(localQueries, localLanguage, original, found.inOriginalWords ? found.topic : null, (text) => localKeyWords(text)),
     ...addDatedSearch(inEnglish, "en", claim, englishFacts, keyWords).slice(0, MAX_ENGLISH_QUERIES)
   ];
   const query = joinQueries(searches.map((search) => search.query));
@@ -88,16 +88,18 @@ function keepBest(items, language, anchorTime, period, count) {
     .map((item) => ({ ...item, language, inPeriod: isWithin(period, getItemDate(item)) }));
 }
 
-// One search per English sentence, for its most important words, and another in its
-// `period` if it has one. Returns the articles of each: { query, items }. One that fails
+const localKeyWords = (text, whole) => cleanLocalQuery(chineseQuery(text, "", whole) || text);
+
+// One search per sentence, in English or Chinese, for its most important words, and another
+// in its `period` if it has one. Returns the articles of each: { query, items }. One that fails
 // has none.
 export async function searchSentences(sentences, input, signal) {
   const anchorTime = extractAnchorTime(input);
-  const search = async (query, period) => {
+  const search = async (query, language, period) => {
     if (!query) return [];
     try {
-      const { items } = await fetchGoogleNewsItems(query, signal);
-      return keepBest(items, "en", anchorTime, period, FIRST_QUERY_ITEMS);
+      const { items } = await fetchGoogleNewsItems(query, signal, NEWS_EDITIONS[language]);
+      return keepBest(items, language, anchorTime, period, FIRST_QUERY_ITEMS);
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
@@ -105,9 +107,10 @@ export async function searchSentences(sentences, input, signal) {
     }
   };
   return await Promise.all(sentences.map(async ({ text, period = null }) => {
-    const words = period && keyWords(withoutDates(text));
-    const queries = [words && `${words} ${searchLimit(period)}`, keyWords(text)].filter(Boolean);
-    return { query: joinQueries(queries), items: mergeNewsItems(await Promise.all(queries.map((query) => search(query, period)))) };
+    const [language, toQuery] = isChinese(text) ? ["zh", (words) => localKeyWords(words, input.sourceSelectionText)] : ["en", keyWords];
+    const words = period && toQuery(withoutDates(text));
+    const queries = [words && `${words} ${searchLimit(period)}`, toQuery(text)].filter(Boolean);
+    return { query: joinQueries(queries), items: mergeNewsItems(await Promise.all(queries.map((query) => search(query, language, period)))) };
   }));
 }
 
