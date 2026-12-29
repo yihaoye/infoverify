@@ -61,7 +61,7 @@ Website reliability ratings come from source lists kept by Wikipedia editors (CC
 
 图标用 `assets/icon128.png`，已经在安装包里。
 
-画面是 2026-12-28 用 0.3.0 真实核查得到的，来源数和分数没有改过；网页文字是 Claude 写的示例。小宣传图上的句子和分数是照真实结果重新画的。界面改了要重拍。
+画面是 2026-12-28 和 29 日用 0.3.0 真实核查得到的，来源数和分数没有改过；网页文字是 Claude 写的示例。小宣传图上的句子和分数是照真实结果重新画的。界面改了要重拍。
 
 ## 发布步骤
 
