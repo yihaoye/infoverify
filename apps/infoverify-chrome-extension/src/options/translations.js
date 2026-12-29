@@ -9,14 +9,17 @@ function translatorLanguage(tag) {
   return language === "zh" && script === "Hant" ? "zh-Hant" : language;
 }
 
-// Languages the user reads, and the one the last check could not translate.
-async function neededLanguages() {
+// Pairs of [from, to]: what the user reads, and what the last check could not translate, into
+// English to be checked, and English into the language of the cards. Each needs its own click.
+async function neededTranslations() {
   const { translationPending } = await chrome.storage.session.get({ translationPending: "" });
-  const tags = [translationPending, await getPreferredOutputLanguage(), ...navigator.languages];
-  return [...new Set(tags.filter(Boolean).map(translatorLanguage))].filter((language) => language !== "en");
+  const output = await getPreferredOutputLanguage();
+  const tags = [translationPending, output, ...navigator.languages];
+  const languages = [...new Set(tags.filter(Boolean).map(translatorLanguage))].filter((language) => language !== "en");
+  return [...languages.map((language) => [language, "en"]), ...(output === "en" ? [] : [["en", output]])];
 }
 
-async function translationRow(language, name, copy) {
+async function translationRow(from, to, name, copy) {
   const stateEl = element("p", { className: "state", role: "status" });
   const button = element("button", { type: "button", textContent: copy.download, ariaLabel: `${copy.download}: ${name}` });
   const show = (state, text = copy[state]) => {
@@ -28,13 +31,13 @@ async function translationRow(language, name, copy) {
   button.addEventListener("click", async () => {
     show("running", copy.running(0));
     try {
-      await downloadTranslation(language, (percent) => show("running", copy.running(percent)));
+      await downloadTranslation(from, to, (percent) => show("running", copy.running(percent)));
       show("ready");
     } catch {
       show("failed");
     }
   });
-  const availability = await translationAvailability(language);
+  const availability = await translationAvailability(from, to);
   show({ available: "ready", unavailable: "unavailable" }[availability] ?? "missing");
   return element("div", { className: "item line" }, element("div", {}, element("h3", { textContent: name }), stateEl), button);
 }
@@ -42,9 +45,9 @@ async function translationRow(language, name, copy) {
 export async function showTranslations({ section, container, copy, language }) {
   const names = new Intl.DisplayNames([language], { type: "language" });
   async function refresh() {
-    const languages = await neededLanguages();
-    section.hidden = languages.length === 0;
-    container.replaceChildren(...await Promise.all(languages.map((code) => translationRow(code, names.of(code), copy))));
+    const pairs = await neededTranslations();
+    section.hidden = pairs.length === 0;
+    container.replaceChildren(...await Promise.all(pairs.map(([from, to]) => translationRow(from, to, `${names.of(from)} → ${names.of(to)}`, copy))));
   }
   chrome.storage.onChanged.addListener((changes) => {
     if (changes.translationPending) void refresh();

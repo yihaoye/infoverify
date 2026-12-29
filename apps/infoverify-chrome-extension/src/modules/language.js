@@ -114,11 +114,12 @@ const mayBeEnglish = (text, language) => /^(?:en|unknown)/.test(language || "unk
 
 // "available", "downloadable", "downloading" or "unavailable". Chrome only starts a
 // download after a click on an extension page: see downloadTranslation.
-export async function translationAvailability(language) {
+export async function translationAvailability(from, to) {
   try {
     const states = await Promise.all([
-      LanguageDetector.availability(),
-      Translator.availability({ sourceLanguage: language, targetLanguage: "en" })
+      // Only a text to check has a language that must be found out.
+      to === "en" ? LanguageDetector.availability() : "available",
+      Translator.availability({ sourceLanguage: from, targetLanguage: to })
     ]);
     return ["unavailable", "downloading", "downloadable"].find((state) => states.includes(state)) || "available";
   } catch {
@@ -126,16 +127,15 @@ export async function translationAvailability(language) {
   }
 }
 
-// Must be called directly from a click. `onProgress` receives an integer percentage.
-export async function downloadTranslation(language, onProgress) {
+// Must be called directly from a click. Chrome allows one direction per click, also when the
+// language itself is there already. `onProgress` receives an integer percentage.
+export async function downloadTranslation(from, to, onProgress) {
   const monitor = (target) => target.addEventListener("downloadprogress", ({ loaded }) => onProgress(Math.floor(loaded * 100)));
   const created = await Promise.all([
-    LanguageDetector.create(),
-    Translator.create({ sourceLanguage: language, targetLanguage: "en", monitor }),
-    // What the card quotes is translated the other way; the check works without it.
-    Translator.create({ sourceLanguage: "en", targetLanguage: language }).catch(() => null)
+    to === "en" && LanguageDetector.create(),
+    Translator.create({ sourceLanguage: from, targetLanguage: to, monitor })
   ]);
-  created.forEach((api) => api?.destroy());
+  created.forEach((api) => api && api.destroy());
 }
 
 function needsEnglishTranslation({ language, confidence }) {
@@ -171,7 +171,7 @@ export async function prepareEnglishAnalysisInput(input) {
     selectionText: english,
     title: headlines.map(({ english }) => english).join(" - "),
     originalOf: (text) => text === english.trim() ? selectionText : [...sentences, ...headlines].find((part) => part.english.includes(text))?.original || text,
-    translationPending: !isEnglish && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
+    translationPending: !isEnglish && /^download/.test(await translationAvailability(detected.language, "en")) ? detected.language : ""
   };
 }
 
