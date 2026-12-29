@@ -202,3 +202,9 @@ test("the icon says that the model is still missing", async () => {
   await noteModelChange();
   assert.equal(badge, "on");
 });
+
+test("a pause as well when it refused only some of the searches", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  await noteFinished({ coverage: { reason: "", incomplete: true } });
+  assert.equal((await read([NEWS])).waitMs, 15 * 60 * 1000);
+});

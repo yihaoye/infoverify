@@ -5,7 +5,7 @@ import { runAnalysis } from "../apps/infoverify-chrome-extension/src/modules/ana
 import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 import { fakeNews } from "./helpers/fake_news.mjs";
 import { fakeWikipedia } from "./helpers/fake_wikipedia.mjs";
-import { outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
+import { isReusable, outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
 import { buildCardView } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
 
 const POINT = "Boeing announced on Monday that it fired 2,000 workers in Seattle.";
@@ -176,4 +176,34 @@ test("a text that cannot be translated is not searched, and the card says so", a
     assert.deepEqual(searches, [[], []]);
     assert.deepEqual([outcomeOf(result), buildCardView({ state: "done", result }, "en").title], ["failed", "This text could not be translated into English"]);
   }
+});
+
+test("when Google News refuses some of the searches, the result says so and is not used again", async () => {
+  const refused = (isRefused) => {
+    let count = 0;
+    return start(({ query }) => (isRefused(count += 1) ? 429 : query.includes("Boeing") ? NEWS : []));
+  };
+  const { error } = console;
+  console.error = () => {};
+  try {
+    for (const [number, isRefused] of [[2100, () => false], [2200, (count) => count === 1], [2300, (count) => count === 5], [2400, (count) => count > 1]]) {
+      const searches = refused(isRefused);
+      const result = await analyse([...TALK, POINT.replace("2,000", number)].join(" "));
+      const isIncomplete = number !== 2100;
+      assert.ok(searches.length >= 5);
+      assert.equal(result.coverage.incomplete, isIncomplete, `${number}`);
+      const check = { state: "done", startedAt: Date.now(), input: {}, result };
+      assert.equal(isReusable(check), !isIncomplete);
+      assert.equal(buildCardView(check, "en").notes.some((note) => /did not answer every search/.test(note)), isIncomplete);
+    }
+  } finally {
+    console.error = error;
+  }
+});
+
+test("without Chrome's detector, a text in a guessed language is not taken for English", async () => {
+  const searches = start(() => NEWS);
+  const text = "Boeing a annoncé lundi avoir licencié 2 000 employés à Seattle.";
+  const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, languageGuess: "fr" }, undefined, () => {});
+  assert.deepEqual([outcomeOf(result), result.coverage.reason, searches], ["failed", "untranslated", []]);
 });
