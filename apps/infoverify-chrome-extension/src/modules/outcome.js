@@ -12,7 +12,7 @@
 import { COVERED, DISPUTED_SHARE } from "./weights.js";
 
 // Reasons given by analysis.js.
-const NOT_SEARCHED = ["newsDenied", "newsFailed"];
+const NOT_SEARCHED = ["untranslated", "newsDenied", "newsFailed"];
 
 // In place of a result, for a check that did not finish.
 export const failedResult = (reason) => ({ failed: true, summary: reason });

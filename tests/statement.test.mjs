@@ -1,4 +1,4 @@
-// Which sentences of a long text are searched, and which one is checked. The
+// Which sentences of a long English text are searched, and which one is checked. The
 // model is replaced by one that finds every sentence equally likely to be the news.
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -10,15 +10,9 @@ beforeEach(() => fakeModel(() => [0]));
 
 const LONG = "Tyson Foods announced on Monday that it is closing a beef plant in Nebraska, and the town says that more than three thousand people will lose their jobs.";
 
-const FREENET = ["诞生于 1999 年的 Freenet 是世界第一个去中心化的网络。", "少数公司控制着绝大部分的互联网服务和基础设施。", "Freenet 本周发布了 1.0 版本。", "这些公司拥有巨大的权力，但基本上不需要承担任何责任。", "它们能审查内容，将用户驱逐出服务之外。", "二十年前的硬盘只有几百兆。"];
-
-test("only long English and Chinese texts have a point to look for", async () => {
-  assert.equal(await canFindPoint(LONG, "en"), true);
-  assert.equal(await canFindPoint(LONG, "unknown"), true);
-  assert.equal(await canFindPoint(LONG, "de"), false);
-  assert.equal(await canFindPoint(FREENET.join(""), "zh"), true);
-  assert.equal(await canFindPoint(FREENET[2], "zh"), false);
-  assert.equal(await canFindPoint("Tyson closes a plant.", "en"), false);
+test("only long texts have a point to look for", async () => {
+  assert.equal(await canFindPoint(LONG), true);
+  assert.equal(await canFindPoint("Tyson closes a plant."), false);
 });
 
 for (const [place, least] of [["start", 28], ["middle", 27], ["end", 26], ["far", 26]]) {
@@ -37,15 +31,6 @@ for (const [place, least] of [["start", 28], ["middle", 27], ["end", 26], ["far"
 test("fewer sentences are searched when the page has a fitting headline", async () => {
   const [{ text }] = longPosts("start");
   assert.equal((await findCandidates(text, true)).length, 3);
-});
-
-test("what a Chinese text keeps coming back to is searched, wherever it is, in at most four searches", async () => {
-  const [origin, , release, ...others] = FREENET;
-  for (const place of [0, 2, 4]) {
-    const candidates = await findCandidates([origin, ...others].toSpliced(place, 0, release).join(""), false);
-    assert.ok(candidates.length <= 4);
-    assert.ok(candidates.slice(0, 2).some(({ text }) => text === release), candidates.map(({ text }) => text).join("\n"));
-  }
 });
 
 test("a sentence that does not say who is meant gets the name", async () => {

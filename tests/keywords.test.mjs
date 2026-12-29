@@ -1,7 +1,7 @@
 // The words that are searched for.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildEnglishQueries, chineseKeyWords, chineseQuery, countContentWords, englishHeadlineOf, englishQueries, findNames, headlineOf, keyWords, sharesTopic, splitSentences } from "../apps/infoverify-chrome-extension/src/modules/keywords.js";
+import { buildEnglishQueries, countContentWords, englishQueries, findNames, headlineOf, keyWords, splitSentences } from "../apps/infoverify-chrome-extension/src/modules/keywords.js";
 
 test("sentences end where one would say so", () => {
   assert.deepEqual(splitSentences("The U.S. Supreme Court ruled. Mr. Smith left.\nIt cost 3.5 dollars."), ["The U.S. Supreme Court ruled.", "Mr. Smith left.", "It cost 3.5 dollars."]);
@@ -44,34 +44,8 @@ test("words that say nothing do not count", () => {
   assert.equal(countContentWords("Boeing fired workers in Seattle"), 4);
 });
 
-// ---------- Chinese ----------
-const KFC = "肯德基宣布在上海关闭门店。门店关闭后，肯德基员工获得赔偿。";
-
-test("a Chinese text is searched for by the words that recur, wherever they are", () => {
-  assert.equal(chineseQuery(KFC, ""), "肯德基 关闭 门店 上海");
-  const talk = "昨晚下了一场大雨，楼下的小猫一直在叫。";
-  const more = "早上起来洗完衣服，又去菜场转了一圈。";
-  for (const text of [KFC + talk + more, talk + KFC + more, talk + more + KFC]) {
-    const words = chineseQuery(text, "").split(" ");
-    assert.ok(words.includes("肯德基") && words.includes("门店"), words.join(" "));
-  }
-  assert.deepEqual(chineseKeyWords("ニュースを見た"), []);
-});
-
-test("one Chinese word alone is no search, unless it is exact", () => {
-  assert.equal(chineseQuery("肯德基", ""), "");
-  assert.equal(chineseQuery("Freenet 1.0 发布了", ""), "Freenet 1.0");
-});
-
 test("the headline of the page is used when the text is about it", () => {
-  assert.equal(headlineOf(KFC, "肯德基关闭上海门店 - 新浪"), "肯德基关闭上海门店");
-  assert.equal(headlineOf(KFC, "世界杯决赛今晚开始 - 新浪"), "");
   const text = "The governor vetoed the housing bill on Friday after months of talks.";
-  assert.equal(englishHeadlineOf(text, "Governor Vetoes Housing Bill - Slashdot"), "Governor Vetoes Housing Bill");
-  assert.equal(englishHeadlineOf(text, "Slashdot: News for nerds, stuff that matters"), "");
-});
-
-test("a fact belongs to a headline when they share two words", () => {
-  assert.equal(sharesTopic("肯德基在上海关闭了三家店", "肯德基关闭上海门店"), true);
-  assert.equal(sharesTopic("肯德基推出新品", "肯德基关闭上海门店"), false);
+  assert.equal(headlineOf(text, "Governor Vetoes Housing Bill - Slashdot"), "Governor Vetoes Housing Bill");
+  assert.equal(headlineOf(text, "Slashdot: News for nerds, stuff that matters"), "");
 });

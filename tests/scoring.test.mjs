@@ -6,7 +6,7 @@ import { scoreByRules } from "../apps/infoverify-chrome-extension/src/modules/sc
 import { COVERED, DETAIL_WEIGHTS, OVERALL_WEIGHTS } from "../apps/infoverify-chrome-extension/src/modules/weights.js";
 
 const TEXT = "Boeing fired 2,000 workers in Seattle.";
-const FOUND = findFacts({ original: TEXT });
+const FOUND = findFacts(TEXT);
 const articles = (count, more = {}) => Array.from({ length: count }, (_, index) => ({
   title: "Boeing cuts jobs", domain: `paper${index}.com`, source: `Paper ${index}`, stance: "related", retrieved_at: "Tue, 01 Dec 2026 08:00:00 GMT", ...more
 }));
@@ -47,7 +47,7 @@ test("the reasons shown add up to the score", () => {
 });
 
 test("exact details score, their place, repetition and small talk do not", () => {
-  const detail = (original) => score([], { found: findFacts({ original }) }).scores.detail_richness;
+  const detail = (original) => score([], { found: findFacts(original) }).scores.detail_richness;
   const exact = "On January 15, 2025 Boeing fired 2,000 workers in Seattle because orders fell 12%.";
   const talk = "The morning was quiet and nobody hurried.";
   assert.ok(detail(exact) > detail("Some people at a company lost their jobs recently."));
@@ -55,7 +55,7 @@ test("exact details score, their place, repetition and small talk do not", () =>
 });
 
 test("nothing is scored that cannot be judged", () => {
-  const { scores, overall } = score(articles(3), { found: findFacts({ original: "보잉이 직원을 해고했다", language: "ko" }) });
+  const { scores, overall } = score(articles(3), { found: findFacts("보잉이 직원을 해고했다", false) });
   assert.equal(scores.detail_richness, null);
   assert.equal(scores.source_reputation, null);
   assert.equal(overall, scores.cross_validation);
@@ -70,7 +70,7 @@ test("good publishers do not make up for a bad website, bad ones lower a good on
 });
 
 test("what a text says counts for more than the website it is on", () => {
-  const overall = (original, level) => score([], { found: findFacts({ original }), own: page(level) }).overall;
+  const overall = (original, level) => score([], { found: findFacts(original), own: page(level) }).overall;
   assert.ok(overall("On January 15, 2025 Boeing fired 2,000 workers in Seattle because orders fell 12%.", "mixed") > overall("Some workers lost their jobs.", "reliable"));
 });
 
@@ -81,7 +81,7 @@ test("a publisher that denies the text does not lend it its reputation", () => {
 
 test("agreeing publishers count for less when the text hardly says anything", () => {
   const supported = articles(6, { ...rated("reliable"), stance: "support" });
-  const scored = (original) => score(supported, { found: findFacts({ original }) });
+  const scored = (original) => score(supported, { found: findFacts(original) });
   const [vague, plain, exact] = ["Boeing fired workers.", "Boeing fired workers in Seattle.", "On January 15, 2025 Boeing fired 2,000 workers in Seattle because orders fell 12%."].map(scored);
   assert.ok(vague.scores.cross_validation < plain.scores.cross_validation && plain.scores.cross_validation < exact.scores.cross_validation);
   assert.ok(exact.overall - vague.overall > 0.15, `${vague.overall} ${exact.overall}`);
@@ -100,7 +100,7 @@ test("Wikipedia supports a text, but has no reputation as a publisher", () => {
 
 test("Wikipedia alone gives a green text a score that fits, also a short one, unless someone denies it", () => {
   const [wikipedia] = articles(1, { domain: "en.wikipedia.org", stance: "support" });
-  const short = { found: findFacts({ original: "Nauru has no official capital city." }) };
+  const short = { found: findFacts("Nauru has no official capital city.") };
   assert.ok(score([wikipedia], short).overall >= COVERED.minOverall);
   assert.ok(score(articles(1, { stance: "support" }), short).overall < COVERED.minOverall);
   const denied = [wikipedia, ...articles(1, { stance: "contradict" })];

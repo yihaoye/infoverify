@@ -32,8 +32,8 @@ const evaluate = (cases) => page.evaluate(async (cases) => {
   await models.scorePairs("stance", [["a", "b"]]);
   const rows = [];
   const ms = { relevance: [], stance: [] };
-  for (const { id, claim: original, items } of cases) {
-    const claim = { original: focusOnFacts(original, findFacts({ original }).facts), english: "", isLong: isLongText(original), isList: isLongText(original) };
+  for (const { id, claim: text, items } of cases) {
+    const claim = { text: focusOnFacts(text, findFacts(text).facts), isLong: isLongText(text), isList: isLongText(text) };
     let from = performance.now();
     const matches = await judgement.matchParts(claim, items);
     const direct = matches.map(({ score }) => score);

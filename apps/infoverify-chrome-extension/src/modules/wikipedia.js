@@ -62,12 +62,11 @@ function linkTo(title, sentence) {
   return `${SITE}/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}#:~:text=${start}`;
 }
 
-// The one sentence to look up in an English text: `chosen` if the check settled on one,
-// the clearest fact, or the most telling part. "" for other languages.
-export function claimToLookUp(english, facts, chosen = "") {
-  if (/[^\p{Script=Latin}\p{Script=Greek}\p{N}\p{P}\p{S}\s]/u.test(english)) return "";
-  if (!isLongText(english)) return english;
-  return chosen || facts[0]?.text || tellingParts(english, Infinity, 1)[0] || "";
+// The one sentence to look up: `chosen` if the check settled on one,
+// the clearest fact, or the most telling part.
+export function claimToLookUp(text, facts, chosen = "") {
+  if (!isLongText(text)) return text;
+  return chosen || facts?.[0]?.text || tellingParts(text, Infinity, 1)[0] || "";
 }
 
 // The sentence closest to `claim`, as an article like those of google_news.js. null when

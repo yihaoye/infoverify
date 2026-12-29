@@ -1,18 +1,16 @@
 // ---------- Google News RSS query generation, caching, and parsing ----------
 import { googleNewsCacheTtlMs } from "./constants.js";
 import { reportError } from "./logging.js";
-import { translateText } from "./language.js";
 import { hasNews, isWithin, pastPeriod, recentDay, searchLimit, withoutDates } from "./dates.js";
 import { isLongText, pastOf, tellingParts } from "./facts.js";
-import { MAX_ENGLISH_QUERIES, chineseQuery, englishQueries, isChinese, keyWords } from "./keywords.js";
+import { MAX_ENGLISH_QUERIES, englishQueries, keyWords } from "./keywords.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
   return { query: "", items: [], errorMessage };
 }
 
-// Collects candidate articles for the claim: English searches plus the claim's
-// own language edition. `found` holds its facts (see facts.js). More are returned
+// Collects candidate articles for the claim. `found` holds its facts (see facts.js). More are returned
 // than are shown, because unrelated ones are filtered out afterwards. Failures are
 // returned as `errorMessage`, never thrown; only an aborted run throws.
 export async function searchGoogleNews(input, found, signal, { googleNewsAllowed }) {
@@ -35,17 +33,8 @@ async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
   // The selection is the claim to verify; page text is intentionally not used.
   const claim = String(input?.selectionText || "").trim();
   const [mainPoint] = tellingParts(claim, Infinity, 1);
-  const englishFacts = found.english.length > 0 || !mainPoint ? found.english : [{ text: mainPoint }];
-  const inEnglish = englishQueries(claim, englishFacts);
-  const localLanguage = detectClaimLanguage(input);
-  const localQueries = localLanguage
-    ? await buildLocalNewsQueries(input, found, inEnglish[0], localLanguage, signal)
-    : [];
-  const original = String(input?.sourceSelectionText || claim);
-  const searches = [
-    ...addDatedSearch(localQueries, localLanguage, original, found.inOriginalWords ? found.topic : null, (text) => localKeyWords(text)),
-    ...addDatedSearch(inEnglish, "en", claim, englishFacts, keyWords).slice(0, MAX_ENGLISH_QUERIES)
-  ];
+  const facts = found.facts.length > 0 || !mainPoint ? found.facts : [{ text: mainPoint }];
+  const searches = addDatedSearch(englishQueries(claim, facts), claim, facts).slice(0, MAX_ENGLISH_QUERIES);
   const query = joinQueries(searches.map((search) => search.query));
   if (!query) return emptyNewsBundle("");
 
@@ -53,9 +42,9 @@ async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
   const cached = getGoogleNewsCachedBundle(cacheKey);
   if (cached) return cached;
 
-  const results = await Promise.all(searches.map(async ({ query: text, language, period, isMain }) => {
-    const { items, errorMessage } = await fetchGoogleNewsItems(text, signal, NEWS_EDITIONS[language]);
-    return { items: keepBest(items, language, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), errorMessage };
+  const results = await Promise.all(searches.map(async ({ query: text, period, isMain }) => {
+    const { items, errorMessage } = await fetchGoogleNewsItems(text, signal);
+    return { items: keepBest(items, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), errorMessage };
   }));
   const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
   const bundle = {
@@ -72,34 +61,32 @@ async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
 // `queries` as searches, and for a text about the past one more, second in order, that is
 // limited to the time of the event. That one leaves the date out of its words: news on
 // the day seldom names it.
-function addDatedSearch(queries, language, text, facts, toQuery) {
-  const [main, ...others] = queries.map((query, index) => ({ query, language, period: pastOf(text), isMain: index === 0 }));
+function addDatedSearch(queries, text, facts) {
+  const [main, ...others] = queries.map((query, index) => ({ query, period: pastOf(text), isMain: index === 0 }));
   if (!main || !main.period) return main ? [main, ...others] : [];
   const about = isLongText(text) ? facts?.find((fact) => pastPeriod(fact.text))?.text ?? facts?.[0]?.text ?? "" : text;
   const period = pastPeriod(about) ?? main.period;
-  const words = toQuery(withoutDates(about));
+  const words = keyWords(withoutDates(about));
   if (!words || !hasNews(period)) return [main, ...others];
-  return [main, { query: `${words} ${searchLimit(period)}`, language, period, isMain: true }, ...others];
+  return [main, { query: `${words} ${searchLimit(period)}`, period, isMain: true }, ...others];
 }
 
 // `inPeriod`: published when the event in the text is said to have happened.
-function keepBest(items, language, anchorTime, period, count) {
+function keepBest(items, anchorTime, period, count) {
   return rankGoogleNewsItems(items, anchorTime).slice(0, count)
-    .map((item) => ({ ...item, language, inPeriod: isWithin(period, getItemDate(item)) }));
+    .map((item) => ({ ...item, inPeriod: isWithin(period, getItemDate(item)) }));
 }
 
-const localKeyWords = (text, whole) => cleanLocalQuery(chineseQuery(text, "", whole) || text);
-
-// One search per sentence, in English or Chinese, for its most important words, and another
-// in its `period` if it has one. Returns the articles of each: { query, items }. One that fails
+// One search per sentence, for its most important words, and another in its
+// `period` if it has one. Returns the articles of each: { query, items }. One that fails
 // has none.
 export async function searchSentences(sentences, input, signal) {
   const anchorTime = extractAnchorTime(input);
-  const search = async (query, language, period) => {
+  const search = async (query, period) => {
     if (!query) return [];
     try {
-      const { items } = await fetchGoogleNewsItems(query, signal, NEWS_EDITIONS[language]);
-      return keepBest(items, language, anchorTime, period, FIRST_QUERY_ITEMS);
+      const { items } = await fetchGoogleNewsItems(query, signal);
+      return keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS);
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
@@ -107,10 +94,9 @@ export async function searchSentences(sentences, input, signal) {
     }
   };
   return await Promise.all(sentences.map(async ({ text, period = null }) => {
-    const [language, toQuery] = isChinese(text) ? ["zh", (words) => localKeyWords(words, input.sourceSelectionText)] : ["en", keyWords];
-    const words = period && toQuery(withoutDates(text));
-    const queries = [words && `${words} ${searchLimit(period)}`, toQuery(text)].filter(Boolean);
-    return { query: joinQueries(queries), items: mergeNewsItems(await Promise.all(queries.map((query) => search(query, language, period)))) };
+    const words = period && keyWords(withoutDates(text));
+    const queries = [words && `${words} ${searchLimit(period)}`, keyWords(text)].filter(Boolean);
+    return { query: joinQueries(queries), items: mergeNewsItems(await Promise.all(queries.map((query) => search(query, period)))) };
   }));
 }
 
@@ -131,72 +117,11 @@ function joinQueries(queries) {
   return [...new Set(queries.filter(Boolean))].join(QUERY_SEPARATOR);
 }
 
-// ------------ Local-language Google News edition ------------
-// The English (US) edition is always searched.
-// A claim written in one of these languages also searches that language's edition,
-// since local stories are often missing from the English one.
-const NEWS_EDITIONS = {
-  en: { hl: "en-US", gl: "US", ceid: "US:en" },
-  zh: { hl: "zh-CN", gl: "CN", ceid: "CN:zh-Hans" },
-  ja: { hl: "ja", gl: "JP", ceid: "JP:ja" },
-  ko: { hl: "ko", gl: "KR", ceid: "KR:ko" },
-  es: { hl: "es", gl: "ES", ceid: "ES:es" },
-  fr: { hl: "fr", gl: "FR", ceid: "FR:fr" },
-  de: { hl: "de", gl: "DE", ceid: "DE:de" },
-  pt: { hl: "pt-BR", gl: "BR", ceid: "BR:pt-419" },
-  it: { hl: "it", gl: "IT", ceid: "IT:it" },
-  ru: { hl: "ru", gl: "RU", ceid: "RU:ru" }
-};
 // Articles taken from the main search of an edition and from the extra ones.
 const FIRST_QUERY_ITEMS = 8;
 const EXTRA_QUERY_ITEMS = 6;
 // Each candidate costs time in the relevance filter.
 const MAX_CANDIDATES = 20;
-const MAX_LOCAL_QUERY_CHARS = 40;
-const MAX_LOCAL_FACTS = 2;
-
-// Language of the original claim: the detector's result when it ran, otherwise
-// a script guess (short selections are not sent to the detector).
-function detectClaimLanguage(input) {
-  const detected = String(input?.analysisLanguage || "").toLowerCase().split("-")[0];
-  if (detected === "en") return "";
-  if (NEWS_EDITIONS[detected]) return detected;
-  if (detected && detected !== "unknown") return "";
-  const text = String(input?.sourceSelectionText || input?.selectionText || "");
-  if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return "ja";
-  if (/[\p{Script=Hangul}]/u.test(text)) return "ko";
-  if (/[\p{Script=Han}]/u.test(text)) return "zh";
-  return "";
-}
-
-// The facts in their original words, which keeps names that a translation garbles.
-// Without facts: the English query translated into the claim's language, and the most
-// telling parts of the original claim.
-async function buildLocalNewsQueries(input, { topic, inOriginalWords }, englishQuery, language, signal) {
-  const original = String(input?.sourceSelectionText || input?.selectionText || "");
-  const whole = cleanLocalQuery(original);
-  const isShort = whole.length <= MAX_LOCAL_QUERY_CHARS;
-  const byKeyWords = cleanLocalQuery(chineseQuery(original, input?.sourceTitle || input?.title));
-  if (!isShort && inOriginalWords && topic.length > 0) {
-    const byFact = topic.slice(0, MAX_LOCAL_FACTS).map((fact) => cleanLocalQuery(tellingParts(fact.text, MAX_LOCAL_QUERY_CHARS, 1)[0]));
-    return [...new Set([byKeyWords, ...byFact].filter(Boolean))];
-  }
-  const translated = englishQuery ? await translateText(englishQuery, "en", language) : "";
-  const own = isShort ? [whole] : tellingParts(original, MAX_LOCAL_QUERY_CHARS, MAX_LOCAL_FACTS, { brief: true }).map(cleanLocalQuery);
-  const queries = [translated === englishQuery ? "" : cleanLocalQuery(translated), ...own, byKeyWords];
-  return [...new Set(queries.filter(Boolean))];
-}
-
-function cleanLocalQuery(value) {
-  return String(value || "")
-    .normalize("NFKC")
-    .replace(/["'`“”‘’「」『』《》【】()（）\[\]]/g, " ")
-    // "313,148" and "Freenet 1.0" stay as they are.
-    .replace(/(?<=\d),(?=\d{3})/g, "")
-    .replace(/[。，、；：！？,;:!?]+|\.(?!\d)|(?<!\d)\./g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 // Takes the best result of each search in turn, so that no search crowds out the
 // others, and drops articles that came back more than once.
@@ -235,12 +160,12 @@ function setGoogleNewsCachedBundle(cacheKey, bundle) {
   newsCache.set(cacheKey, { createdAt: Date.now(), bundle });
 }
 
-async function fetchGoogleNewsItems(query, signal, edition = NEWS_EDITIONS.en) {
+async function fetchGoogleNewsItems(query, signal) {
   const endpoint = new URL("https://news.google.com/rss/search");
   endpoint.searchParams.set("q", query);
-  endpoint.searchParams.set("hl", edition.hl);
-  endpoint.searchParams.set("gl", edition.gl);
-  endpoint.searchParams.set("ceid", edition.ceid);
+  endpoint.searchParams.set("hl", "en-US");
+  endpoint.searchParams.set("gl", "US");
+  endpoint.searchParams.set("ceid", "US:en");
 
   const resp = await fetch(endpoint.toString(), {
     signal,

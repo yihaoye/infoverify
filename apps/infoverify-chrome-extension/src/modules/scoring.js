@@ -41,30 +41,27 @@ function overallScore(scores) {
 
 // How much the text commits itself to: the more exact it is, the more there is to catch
 // it out by.
-function explainDetail({ facts, details, opinion }) {
-  if (!details) return null;
+function explainDetail({ facts, details: found, opinion }) {
+  if (!found) return null;
   const says = (key) => (facts || []).some((fact) => fact[key]);
-  const explain = (found) => {
-    const steps = (id) => part(id, DW[id].slice(0, found[id].length).reduce((sum, points) => sum + points, 0), found[id].length, found[id]);
-    const once = (id) => part(id, found[id].length > 0 ? DW[id] : 0, found[id].length, found[id]);
-    const parts = [
-      steps("amounts"),
-      steps("names"),
-      found.exactTime.length > 0 ? once("exactTime") : once("roughTime"),
-      ...["where", "why", "how", "evidence", "meaning"].map(once),
-      part("who", says("who") || found.named.length > 0 ? DW.who : 0),
-      part("what", says("what") ? DW.what : 0)
-    ];
-    const given = parts.filter(({ points }) => points > 0);
-    const missing = parts.filter(({ points }) => points === 0).map(({ id }) => id);
-    return [
-      ...given,
-      part("vague", -capped(found.vague.length, DW.vagueStep, DW.vagueCap), found.vague.length, found.vague),
-      part("opinion", opinion ? -DW.opinion : 0),
-      part("missing", 0, missing.length, missing)
-    ].filter(({ points, count }) => points !== 0 || count > 0);
-  };
-  return details.map(explain).reduce((best, next) => (scoreOf(next) > scoreOf(best) ? next : best));
+  const steps = (id) => part(id, DW[id].slice(0, found[id].length).reduce((sum, points) => sum + points, 0), found[id].length, found[id]);
+  const once = (id) => part(id, found[id].length > 0 ? DW[id] : 0, found[id].length, found[id]);
+  const parts = [
+    steps("amounts"),
+    steps("names"),
+    found.exactTime.length > 0 ? once("exactTime") : once("roughTime"),
+    ...["where", "why", "how", "evidence", "meaning"].map(once),
+    part("who", says("who") || found.named.length > 0 ? DW.who : 0),
+    part("what", says("what") ? DW.what : 0)
+  ];
+  const given = parts.filter(({ points }) => points > 0);
+  const missing = parts.filter(({ points }) => points === 0).map(({ id }) => id);
+  return [
+    ...given,
+    part("vague", -capped(found.vague.length, DW.vagueStep, DW.vagueCap), found.vague.length, found.vague),
+    part("opinion", opinion ? -DW.opinion : 0),
+    part("missing", 0, missing.length, missing)
+  ].filter(({ points, count }) => points !== 0 || count > 0);
 }
 
 // Independent publishers that support the claim raise the score; publishers that

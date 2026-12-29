@@ -1,5 +1,6 @@
 // ---------- Language resolution, detection, and translation ----------
 import { SUPPORTED_OUTPUT_LANGUAGES } from "./constants.js";
+import { splitSentences } from "./keywords.js";
 
 let detector = null;
 const translators = new Map();
@@ -39,9 +40,7 @@ function detectByScript(sample) {
 
 export async function detectLanguage(text) {
   const sample = String(text || "").trim();
-  if (!sample || sample.length < 20) {
-    return { language: "unknown", confidence: 0 };
-  }
+  if (sample.length < 20) return detectByScript(sample);
 
   const api = globalThis.LanguageDetector;
   if (!api) return detectByScript(sample);
@@ -110,14 +109,8 @@ export async function translateText(value, sourceLanguage, targetLanguage) {
   }
 }
 
-// null when Chrome cannot translate it.
-export async function translateToEnglish(text, language) {
-  const english = await translateText(text, language, "en");
-  return english === text ? null : english;
-}
-
 // Short texts have no detected language, but their script may tell.
-export const mayBeEnglish = (text, language) => /^(?:en|unknown)/.test(language || "unknown") && detectByScript(text).language === "unknown";
+const mayBeEnglish = (text, language) => /^(?:en|unknown)/.test(language || "unknown") && detectByScript(text).language === "unknown";
 
 // "available", "downloadable", "downloading" or "unavailable". Chrome only starts a
 // download after a click on an extension page: see downloadTranslation.
@@ -139,7 +132,7 @@ export async function downloadTranslation(language, onProgress) {
   const created = await Promise.all([
     LanguageDetector.create(),
     Translator.create({ sourceLanguage: language, targetLanguage: "en", monitor }),
-    // Search terms are translated the other way too; the check works without it.
+    // What the card quotes is translated the other way; the check works without it.
     Translator.create({ sourceLanguage: "en", targetLanguage: language }).catch(() => null)
   ]);
   created.forEach((api) => api?.destroy());
@@ -154,26 +147,44 @@ function languageSample(input) {
   return [input?.selectionText, input?.title].filter(Boolean).join(" ").slice(0, 2400);
 }
 
+// A text in another language is checked like an English one, so it is translated first:
+// `selectionText` and `title` are in English unless `isEnglish` is false. `originalOf` finds
+// the sentence of the text that an English one, or a part of it, was translated from.
 export async function prepareEnglishAnalysisInput(input) {
   const selectionText = String(input?.selectionText || "");
   const title = String(input?.title || "");
-
   const detected = await detectLanguage(languageSample(input));
-  const detectedLanguage = String(detected.language || "unknown").toLowerCase();
+  const language = String(detected.language || "unknown").toLowerCase();
+  const prepared = { ...input, analysisLanguage: language, sourceSelectionText: selectionText, translationPending: "", originalOf: (text) => text };
+  if (!needsEnglishTranslation({ language, confidence: detected.confidence })) return { ...prepared, isEnglish: mayBeEnglish(selectionText, language) };
 
-  if (!needsEnglishTranslation({ language: detectedLanguage, confidence: detected.confidence })) {
-    return { ...input, analysisLanguage: detectedLanguage, sourceSelectionText: selectionText, translationPending: "" };
-  }
-
-  const translatedSelectionText = await translateText(selectionText, detectedLanguage, "en");
-  const translatedTitle = await translateText(title, detectedLanguage, "en");
+  const paragraphs = await Promise.all(selectionText.split(/\n+/).map((paragraph) =>
+    Promise.all(splitSentences(paragraph).map(async (original) => ({ original, english: await translateText(original, language, "en") })))));
+  const sentences = paragraphs.flat();
+  const isEnglish = sentences.some(({ original, english }) => english !== original);
   return {
-    ...input,
-    selectionText: translatedSelectionText || selectionText,
-    title: translatedTitle || title,
-    analysisLanguage: detectedLanguage,
-    sourceSelectionText: selectionText,
-    sourceTitle: title,
-    translationPending: translatedSelectionText === selectionText && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
+    ...prepared,
+    isEnglish,
+    selectionText: paragraphs.map((paragraph) => paragraph.map(({ english }) => english).join(" ")).join("\n"),
+    title: await translateText(title, language, "en"),
+    originalOf: (text) => sentences.find(({ english }) => english.includes(text))?.original || text,
+    translationPending: !isEnglish && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
+  };
+}
+
+// `result` for the reader: what is quoted in it, in their language. The sentences of a text
+// that is in that language already are shown as they are.
+export async function translateResult(result, { originalOf, analysisLanguage }, outputLanguage) {
+  const translate = (text) => translateText(text, "en", outputLanguage);
+  const isOwn = analysisLanguage.split("-")[0] === outputLanguage;
+  const quote = (text) => isOwn && originalOf(text) !== text ? originalOf(text) : translate(text);
+  const all = (list, change) => Promise.all(list.map(change));
+  return {
+    ...result,
+    checked: (await all(result.checked, quote)).join(" "),
+    facts: result.facts && [...new Set(await all(result.facts, quote))],
+    evidence: await all(result.evidence, async (item) => ({ ...item, title: await translate(item.title) })),
+    score_details: Object.fromEntries(await all(Object.entries(result.score_details), async ([rule, parts]) =>
+      [rule, parts && await all(parts, async (reason) => reason.id === "missing" || !reason.items ? reason : { ...reason, items: await all(reason.items, translate) })]))
   };
 }

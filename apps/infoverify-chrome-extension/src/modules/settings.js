@@ -2,6 +2,7 @@
 // Used by the background script and the Settings page. The offscreen document has no
 // chrome.storage or chrome.permissions, so a check receives them from here.
 import { GOOGLE_NEWS_ORIGIN } from "./constants.js";
+import { getPreferredOutputLanguage } from "./language.js";
 
 // Finished checks are kept on this device unless turned off (Settings).
 export async function historyEnabled() {
@@ -32,7 +33,7 @@ export async function neededModels() {
 // Everything a check needs to know. Automatic ones do not ask Wikipedia: they are about
 // news, and what somebody reads should not go to one more website without their asking.
 export async function getCheckSettings(isAuto) {
-  return { googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }), useWikipedia: !isAuto };
+  return { googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }), useWikipedia: !isAuto, outputLanguage: await getPreferredOutputLanguage() };
 }
 
 // What earlier versions let the user choose.

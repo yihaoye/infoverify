@@ -1,12 +1,12 @@
 // ---------- A check: find news about the claim, on this device ----------
 import { reportError } from "./logging.js";
-import { mayBeEnglish, prepareEnglishAnalysisInput, translateToEnglish } from "./language.js";
+import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
-import { englishHeadlineOf, headlineOf } from "./keywords.js";
+import { headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
 import { startRating, rateSources } from "./site_rating.js";
 import { scoreByRules } from "./scoring.js";
@@ -59,7 +59,7 @@ async function labelArticles(claim, articles, signal, onUpdate) {
 
 // What was found, never whether the claim is true. `translationPending` is the
 // language Chrome still has to download, or "". `opinion`: the text states no fact.
-function describeCoverage({ related, filtered, labeled, reason }, news, translationPending, opinion) {
+function describeCoverage({ related, filtered, labeled, reason }, news, { isEnglish, translationPending }, opinion) {
   const { supportDomains, contradictDomains } = stanceStats(related);
   return {
     related: related.length,
@@ -69,33 +69,27 @@ function describeCoverage({ related, filtered, labeled, reason }, news, translat
     inWikipedia: related.some((item) => isWikipedia(item) && item.stance === "support"),
     filtered,
     labeled,
-    reason: news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
+    reason: !isEnglish ? "untranslated" : news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
     translationPending,
     opinion
   };
 }
 
 // Headlines report facts, so a long text is compared by those alone.
-function claimFromFacts(original, english, found) {
-  return {
-    original: focusOnFacts(original, found.topic),
-    english: focusOnFacts(english, found.english),
-    isLong: isLongText(original),
-    isList: isLongText(original)
-  };
-}
+const claimFromFacts = (text, facts) => ({ text: focusOnFacts(text, facts), isLong: isLongText(text), isList: isLongText(text) });
 
-// What the card says is being checked. "" for a short text, which is checked as it is.
-function describeChecked(original, facts, statement) {
-  if (statement) return statement.map((sentence) => /[.!?。！？]["'’”]?$/.test(sentence) ? sentence : `${sentence}.`).join(" ");
-  return isLongText(original) ? (facts || []).map((fact) => fact.text).join("\n") : "";
+// What the card says is being checked, as a list of sentences. Empty for a short text, which is
+// checked as it is.
+function describeChecked(text, facts, statement) {
+  const checked = statement || (isLongText(text) ? (facts || []).map((fact) => fact.text) : []);
+  return checked.map((sentence) => /[.!?]["'’”]?$/.test(sentence) ? sentence : `${sentence}.`);
 }
 
 // The parts of a long text that were checked: { text, sentence }, as compared with the
 // articles and as it stands in the text. null when the text was checked as a whole.
-function checkedParts(original, claim, chosen) {
-  if (chosen) return chosen.map(({ text, sentence = text }) => ({ text, sentence }));
-  return isLongText(original) ? claim.original.split("\n").map((text) => ({ text, sentence: text })) : null;
+function checkedParts(text, claim, chosen) {
+  if (chosen) return chosen.map(({ text: checked, sentence = checked }) => ({ text: checked, sentence }));
+  return isLongText(text) ? claim.text.split("\n").map((part) => ({ text: part, sentence: part })) : null;
 }
 
 // Six sentences with eight articles each: comparing every part of them would take long.
@@ -104,16 +98,17 @@ const PARTS_FOR_CHOICE = 1;
 // The sentences to check in a long text, each with what its search found:
 // the page's headline if it fits, then the point of the text. null when it failed;
 // the rules then decide alone.
-async function findStatement(original, headline, input, signal) {
+async function findStatement(input, signal) {
   try {
-    const candidates = await findCandidates(original, Boolean(headline), signal);
+    const headline = headlineOf(input.selectionText, input.title);
+    const candidates = await findCandidates(input.selectionText, Boolean(headline), signal);
     const sentences = [...(headline ? [{ text: headline }] : []), ...candidates];
     const searches = await searchSentences(sentences, input, signal);
     const results = sentences.map(({ text }, index) => ({ text, search: searches[index] }));
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
     for (const [index, { text, search }] of results.entries()) {
-      const scores = await scoreRelevance({ original: text, english: text }, search.items, signal, PARTS_FOR_CHOICE);
+      const scores = await scoreRelevance({ text }, search.items, signal, PARTS_FOR_CHOICE);
       matched.push({ ...candidates[index], search, articles: search.items.filter((_, item) => scores[item] >= RELEVANCE_THRESHOLD) });
     }
     return [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)];
@@ -135,34 +130,29 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const preparedInput = await prepareEnglishAnalysisInput(input);
   signal?.throwIfAborted();
   onUpdate({ stage: "news" });
-  const { sourceSelectionText: original, selectionText: english, analysisLanguage: language } = preparedInput;
-  const found = findFacts({ original, english, language, title: input.title });
+  const { sourceSelectionText: original, selectionText: text, isEnglish, originalOf } = preparedInput;
+  const found = findFacts(text, isEnglish);
   // Takes seconds, so the rules search first and this adds to it. The headline of the
-  // page says best what a text is about, when it is about the same. The rules already go by
-  // it in a Chinese text.
-  const choosing = settings.googleNewsAllowed && !headlineOf(original, input.title) && await canFindPoint(original, language)
-    ? findStatement(original, englishHeadlineOf(original, input.title), preparedInput, signal)
-    : null;
+  // page says best what a text is about, when it is about the same.
+  const choosing = isEnglish && settings.googleNewsAllowed && await canFindPoint(text) ? findStatement(preparedInput, signal) : null;
   choosing?.catch(() => {});
-  // Text that could not be translated stays as it is.
-  const isEnglish = english !== original || mayBeEnglish(original, language);
   // Wikipedia cannot confirm what it says itself.
   const mayLookUp = settings.useWikipedia && isEnglish && !found.opinion && !/(^|\.)wikipedia\.org$/.test(normalizeHostname(input.url));
   const lookUp = (chosen) => {
-    const text = mayLookUp ? claimToLookUp(english, found.english, chosen) : "";
-    const looking = text ? findInWikipedia(text, signal) : Promise.resolve(null);
+    const point = mayLookUp ? claimToLookUp(text, found.facts, chosen) : "";
+    const looking = point ? findInWikipedia(point, signal) : Promise.resolve(null);
     // Rejects only when the check is stopped, which the search below notices too.
     looking.catch(() => {});
     return looking;
   };
   // Next to the news search when the claim is known already.
   let wikipedia = choosing ? null : lookUp();
-  let news = await searchGoogleNews(preparedInput, found, signal, settings);
+  let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
   onUpdate({ stage: "filtering" });
-  let claim = { ...claimFromFacts(original, english, found), untranslated: !isEnglish };
+  let claim = claimFromFacts(text, found.facts);
   let statement = null;
-  let parts = checkedParts(original, claim);
+  let parts = checkedParts(text, claim);
   let filtered = null;
   if (choosing) {
     // Shown while the point is still being looked for, so only direct matches.
@@ -171,15 +161,13 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     const chosen = await choosing;
     if (chosen?.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
-      const text = statement.join("\n");
-      const inEnglish = await Promise.all(statement.map((sentence) => translateToEnglish(sentence, language)));
-      const point = { original: text, english: statement.map((sentence, index) => inEnglish[index] ?? sentence).join("\n"), isLong: false, isList: true, untranslated: !isEnglish };
+      const point = { text: statement.join("\n"), isLong: false, isList: true };
       const added = addSearches(news, chosen.map(({ search }) => search));
       const again = await filterArticles(point, added.items, signal);
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
       if (enough || again.related.length >= early.related.length) {
         claim = point;
-        parts = checkedParts(original, claim, chosen);
+        parts = checkedParts(text, claim, chosen);
         news = added;
         filtered = again;
       } else {
@@ -189,7 +177,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     }
   }
   // With a headline of the page in front, that is the clearest.
-  wikipedia ??= lookUp(statement && claim.english.split("\n")[0]);
+  wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
   const quote = filtered.filtered && await wikipedia;
   if (quote) filtered.related.push(quote);
@@ -197,20 +185,21 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const { page, items: related } = await rateSources(rate, input.url, articles.related);
   // Only related articles count towards the scores.
   const { scores, details, reputation, overall } = scoreByRules(found, related, { ...page, url: input.url });
-  const coverage = describeCoverage({ ...articles, related }, news, preparedInput.translationPending, found.opinion);
+  const coverage = describeCoverage({ ...articles, related }, news, preparedInput, found.opinion);
   // Unfiltered articles may be about something else, and one publisher says too
   // little: a low score would then read as "false".
   const scored = articles.filtered && (coverage.publishers >= MIN_SCORED_PUBLISHERS || coverage.inWikipedia);
-  return {
+  const result = {
     coverage,
     rule_scores: scores,
     score_details: details,
     reputation,
     facts: found.facts?.map((fact) => fact.text) ?? null,
-    checked: describeChecked(original, found.topic, statement),
-    excerpts: parts && findExcerpts(original, parts, related),
+    checked: describeChecked(text, found.facts, statement),
+    excerpts: parts && findExcerpts(original, parts.map((part) => ({ ...part, sentence: originalOf(part.sentence) })), related),
     overall_score: scored ? overall : null,
     evidence: mergeEvidence([...related, ...articles.offTopic], preparedInput),
     news_query: news.query
   };
+  return translateResult(result, preparedInput, settings.outputLanguage || "en");
 }

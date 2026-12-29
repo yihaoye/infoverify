@@ -4,25 +4,14 @@
 // background is not. So a few promising sentences are searched, wherever they are in
 // the text, and the one that the news covers best is checked. Compared with letting a
 // model write the point in tools/fact-eval.
-import { focusOf, isLongText, newsworthiness, pastOf } from "./facts.js";
+import { isLongText, newsworthiness, pastOf } from "./facts.js";
 import { hasNews, pastPeriod } from "./dates.js";
-import { countContentWords, findNames, isChinese, splitSentences } from "./keywords.js";
+import { countContentWords, findNames, splitSentences } from "./keywords.js";
 import { isModelReady, scorePairs } from "./local_models.js";
 
-// Chrome's language detector is not always there. These words make up about a
-// quarter of any English text and are rare in other languages.
-const ENGLISH_WORDS = /\b(?:the|of|and|to|is|was|for|that|with|by|has|are|said)\b/gi;
-
-function isEnglish(text, language) {
-  if (language && language !== "unknown") return language.startsWith("en");
-  return (text.match(ENGLISH_WORDS) || []).length >= text.split(/\s+/).length * 0.08;
-}
-
-// Whether this can be used: the text is long, in English or Chinese, and the model that
-// tells which articles match is downloaded.
-export async function canFindPoint(text, language) {
-  return isLongText(text) && (isChinese(text) || isEnglish(text, language)) && await isModelReady("relevance");
-}
+// Whether this can be used: the text is long, and the model that tells which articles match
+// is downloaded.
+export const canFindPoint = async (text) => isLongText(text) && await isModelReady("relevance");
 
 // Each one is a search. With the three of the rules and the headline that makes ten,
 // the most that PRIVACY.md allows.
@@ -30,8 +19,6 @@ const MAX_CANDIDATES = 6;
 // The headline of the page already says what the text is about; fewer take less time.
 const MAX_CANDIDATES_WITH_HEADLINE = 3;
 const MAX_SEARCHES = 6;
-// For a Chinese text the rules search in both languages, and once more for the past.
-const maxChineseSearches = (isPast) => isPast ? 3 : 4;
 const NEWS_QUESTION = "What happened this week?";
 const QUESTION_WEIGHT = 0.5;
 // "This week brought a new turn" is recent but says nothing. One point less for each
@@ -49,18 +36,17 @@ const SENTENCES_BEFORE = 2;
 // `names` has those of the whole text, most frequent first; one that was just
 // mentioned goes before the others.
 function withSubject(sentence, before, names) {
-  if (isChinese(sentence)) return sentence;
   if (findNames(`x ${sentence}`).length > 0 && !REFERS_BACK.test(sentence)) return sentence;
   const others = names.filter((name) => !sentence.includes(name));
   const name = others.find((other) => before.includes(other)) || others[0];
   return name ? `${name}: ${sentence}` : sentence;
 }
 
-// The first ones whose searches are not too many: a sentence with an old date is also
-// searched in that time.
-function withinSearches(candidates, max) {
+// The first `count`, or fewer when their searches would be too many: a sentence with an
+// old date is also searched in that time.
+function withinSearches(candidates, count) {
   let searches = 0;
-  return candidates.filter(({ period }) => (searches += period ? 2 : 1) <= max);
+  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= MAX_SEARCHES);
 }
 
 // The sentences that look most like the news, best first: { text, sentence, score, period }.
@@ -74,19 +60,17 @@ export async function findCandidates(text, hasHeadline, signal) {
     return hasNews(period) ? period : null;
   };
   const names = findNames(text);
-  const focus = focusOf(text, "");
   const answers = await scorePairs("relevance", sentences.map((sentence) => [NEWS_QUESTION, sentence]), signal);
   const candidates = sentences
     .map((sentence, index) => ({
       sentence,
       text: withSubject(sentence, sentences.slice(Math.max(0, index - SENTENCES_BEFORE), index).join(" "), names),
       period: periodOf(sentence),
-      score: newsworthiness(sentence, new Date(), isPast) + QUESTION_WEIGHT * answers[index][0] + focus(sentence)
+      score: newsworthiness(sentence, new Date(), isPast) + QUESTION_WEIGHT * answers[index][0]
         - (PERSONAL.test(sentence) ? 1 : 0) - Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence))
     }))
     .sort((left, right) => right.score - left.score);
-  if (isChinese(text)) return withinSearches(candidates, maxChineseSearches(isPast));
-  return withinSearches(candidates.slice(0, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES), MAX_SEARCHES);
+  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES);
 }
 
 const COVERAGE_WEIGHT = 1.5;

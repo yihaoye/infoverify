@@ -55,11 +55,10 @@ test("a stopped check stops here too", async () => {
   await assert.rejects(findInWikipedia(POINT, AbortSignal.abort()));
 });
 
-test("one sentence of a long text is looked up, and only in English", () => {
+test("one sentence of a long text is looked up", () => {
   const long = `${OTHER.join(" ")} ${POINT} ${OTHER.join(" ")}`;
   assert.equal(claimToLookUp(POINT, []), POINT);
   assert.equal(claimToLookUp(long, [{ text: "fact" }]), "fact");
   assert.equal(claimToLookUp(long, [{ text: "fact" }], "chosen"), "chosen");
   assert.equal(claimToLookUp(long, []), POINT);
-  assert.equal(claimToLookUp("柏林墙在1989年倒塌。", []), "");
 });

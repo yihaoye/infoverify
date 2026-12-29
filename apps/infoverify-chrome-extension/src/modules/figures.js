@@ -1,5 +1,5 @@
 // ---------- The numbers in a text, and whether two of them are the same ----------
-const SCALES = [[/trillion|万亿|萬億|兆/i, 1e12], [/billion|\dbn\b/i, 1e9], [/亿|億/, 1e8], [/million|\dM\b/, 1e6], [/万|萬/, 1e4], [/thousand|\dk\b/i, 1e3]];
+const SCALES = [[/trillion/i, 1e12], [/billion|\dbn\b/i, 1e9], [/million|\dM\b/, 1e6], [/thousand|\dk\b/i, 1e3]];
 
 const significant = (number) => number.replace(/\D/g, "").replace(/^0+|0+$/g, "").length;
 

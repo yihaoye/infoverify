@@ -51,7 +51,7 @@ export const OPTIONS_COPY = {
       }
     },
     translation: "Translation to English",
-    translationHelp: "Lets text in these languages also find English news. Chrome translates on this device and keeps the downloaded languages itself, so they cannot be deleted here.",
+    translationHelp: "Text in these languages is translated into English before it is checked. Chrome translates on this device and keeps the downloaded languages itself, so they cannot be deleted here.",
     languagePack: {
       download: "Download",
       ready: "Ready",
@@ -113,7 +113,7 @@ export const OPTIONS_COPY = {
       }
     },
     translation: "Traducción al inglés",
-    translationHelp: "Permite que los textos en estos idiomas encuentren también noticias en inglés. Chrome traduce en este dispositivo y guarda él mismo los idiomas descargados, por lo que no se pueden eliminar aquí.",
+    translationHelp: "Los textos en estos idiomas se traducen al inglés antes de comprobarlos. Chrome traduce en este dispositivo y guarda él mismo los idiomas descargados, por lo que no se pueden eliminar aquí.",
     languagePack: {
       download: "Descargar",
       ready: "Listo",
@@ -175,7 +175,7 @@ export const OPTIONS_COPY = {
       }
     },
     translation: "英語への翻訳",
-    translationHelp: "これらの言語の文章でも、英語のニュースを探せるようになります。翻訳は Chrome がこの端末で行い、言語データも Chrome が管理するため、ここでは削除できません。",
+    translationHelp: "これらの言語の文章は、英語に訳してから確認します。翻訳は Chrome がこの端末で行い、言語データも Chrome が管理するため、ここでは削除できません。",
     languagePack: {
       download: "ダウンロード",
       ready: "準備完了",
@@ -237,7 +237,7 @@ export const OPTIONS_COPY = {
       }
     },
     translation: "翻译成英文",
-    translationHelp: "让这些语言的文字也能找到英文新闻。翻译由 Chrome 在本机完成，语言包也由 Chrome 保管，所以不能在这里删除。",
+    translationHelp: "这些语言的文字会先译成英文再核查。翻译由 Chrome 在本机完成，语言包也由 Chrome 保管，所以不能在这里删除。",
     languagePack: {
       download: "下载",
       ready: "已下载",
