@@ -19,7 +19,7 @@ Adds the right-click items that start a check: one for selected text and one for
 **storage**
 
 ```text
-Saves the user's settings, the websites they added for automatic checks, and the history of checks, so that results can be found again. The history stays on the device, is deleted after 30 days unless the user chooses otherwise, and can be deleted or turned off at any time.
+Saves the user's settings, the websites they added for automatic checks, and the checks in progress, so that they go on when the browser is restarted. Finished checks are kept in the extension's own database, so that they can be found again. This history stays on the device, is deleted after 30 days unless the user chooses otherwise, and can be deleted or turned off at any time.
 ```
 
 **activeTab**
