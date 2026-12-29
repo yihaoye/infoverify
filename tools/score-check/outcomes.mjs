@@ -24,7 +24,7 @@ console.log("true but red:", claims.filter((claim) => claim.true && colorOf(clai
 
 console.log("\nOther limits (claims with support and without a denial): green of the true / of the false");
 for (const minPublishers of [2, 3, 4, 5, 6, 7]) {
-  const cells = [0, 0.45, 0.5, 0.55].map((minOverall) => {
+  const cells = [0, 0.4, 0.45, 0.5].map((minOverall) => {
     const green = claims.filter(({ denials, supports, publishers, overall }) => denials === 0 && supports >= COVERED.minSupporting && publishers >= minPublishers && overall >= minOverall);
     const isUsed = minPublishers === COVERED.minPublishers && minOverall === COVERED.minOverall;
     return `score ${minOverall}: ${green.filter((claim) => claim.true).length} / ${green.filter((claim) => !claim.true).length}${isUsed ? " (used)" : ""}`;

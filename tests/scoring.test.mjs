@@ -69,6 +69,11 @@ test("good publishers do not make up for a bad website, bad ones lower a good on
   assert.ok(reputation("unreliable", "reliable", "support") > 0.2);
 });
 
+test("what a text says counts for more than the website it is on", () => {
+  const overall = (original, level) => score([], { found: findFacts({ original }), own: page(level) }).overall;
+  assert.ok(overall("On January 15, 2025 Boeing fired 2,000 workers in Seattle because orders fell 12%.", "mixed") > overall("Some workers lost their jobs.", "reliable"));
+});
+
 test("a publisher that denies the text does not lend it its reputation", () => {
   assert.equal(score(articles(2, { ...rated("reliable"), stance: "contradict" })).scores.source_reputation, null);
 });

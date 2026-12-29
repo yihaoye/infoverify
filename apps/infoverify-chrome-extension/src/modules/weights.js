@@ -71,14 +71,15 @@ export const SITE_RATING_SCORES = {
 // not make up for the bad website it is on.
 export const OWN_WEBSITE_SHARE = 2 / 3;
 
-// Share of each rule in the overall score. Detail counts least: a hoax can be full of
-// invented details, and only the coverage shows that they are wrong. A rule
+// Share of each rule in the overall score. Coverage counts most: a hoax can be full of
+// invented details, and only the coverage shows that they are wrong. Then what the text
+// itself says, and last who published it (yihao, 2026-12-29; tools/claims-eval). A rule
 // without a score (sources nobody has rated) is left out and the others keep their
 // proportions.
 export const OVERALL_WEIGHTS = {
   cross_validation: 0.5,
-  source_reputation: 0.3,
-  detail_richness: 0.2
+  source_reputation: 0.2,
+  detail_richness: 0.3
 };
 
 // Fewer publishers than this say too little for a score.
@@ -88,8 +89,10 @@ export const MIN_SCORED_PUBLISHERS = 2;
 // events from rumors best is how many publishers write about them; the overall score
 // alone does not (tools/score-check/outcomes.mjs). News with one fact changed finds the same
 // articles as the real news, so a headline must also say the same as the text. Asking for two
-// would lose half of the true news (tools/auto-check/README.md).
-export const COVERED = { minPublishers: 5, minOverall: 0.45, minSupporting: 1 };
+// would lose half of the true news (tools/auto-check/README.md). The score only keeps out
+// the weakest: with these weights 0.4 gives the same greens as 0.45 did when reputation
+// counted for more than detail (tools/claims-eval/README.md).
+export const COVERED = { minPublishers: 5, minOverall: 0.4, minSupporting: 1 };
 
 // How close a sentence in Wikipedia must be to the text to be quoted, as scored by the
 // relevance model. Higher than for headlines, because an article says many things about its
