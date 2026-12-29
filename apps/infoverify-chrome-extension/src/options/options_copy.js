@@ -40,7 +40,7 @@ export const OPTIONS_COPY = {
       names: {
         news: {
           title: "Article comparison",
-          about: "Removes unrelated articles, compares headlines with the text, and finds the main point of longer English text. Recommended.",
+          about: "Removes unrelated articles, compares headlines with the text, and finds the main point of longer text. Recommended.",
           without: "Without it, results are unfiltered and get no score or colour, and automatic checks stop. It is not downloaded again until you ask for it here."
         },
         imageText: {
@@ -102,7 +102,7 @@ export const OPTIONS_COPY = {
       names: {
         news: {
           title: "Comparación de artículos",
-          about: "Quita los artículos no relacionados, compara los titulares con el texto y encuentra lo principal de los textos largos en inglés. Recomendado.",
+          about: "Quita los artículos no relacionados, compara los titulares con el texto y encuentra lo principal de los textos largos. Recomendado.",
           without: "Sin él, los resultados no se filtran ni tienen puntuación o color, y se detienen las comprobaciones automáticas. No se vuelve a descargar hasta que lo pidas aquí."
         },
         imageText: {
@@ -164,7 +164,7 @@ export const OPTIONS_COPY = {
       names: {
         news: {
           title: "記事の比較",
-          about: "無関係な記事を除き、見出しと内容を比べ、英語の長文の要点を見つけます。推奨。",
+          about: "無関係な記事を除き、見出しと内容を比べ、長文の要点を見つけます。推奨。",
           without: "削除すると、結果は選別されず、評価も色も付きません。自動確認も止まります。ここでダウンロードするまで、自動では再ダウンロードしません。"
         },
         imageText: {
@@ -226,7 +226,7 @@ export const OPTIONS_COPY = {
       names: {
         news: {
           title: "报道对照",
-          about: "去掉无关的报道，对照标题和原文，并找出英文长文的重点。建议保留。",
+          about: "去掉无关的报道，对照标题和原文，并找出长文的重点。建议保留。",
           without: "删除后，结果不再筛选，也没有评分和颜色；自动核查会停用。除非你在这里重新下载，否则不会自动下载。"
         },
         imageText: {
