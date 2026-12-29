@@ -17,18 +17,14 @@ const place = (position, point, small) => ({
 const totals = new Map();
 const searches = [];
 for (const { set, lang, claim, key, point } of cases) {
-  const [space, stop] = lang === "zh" ? ["", "。"] : [" ", "."];
   for (const position of ["start", "middle", "end"]) {
-    const text = place(position, point + stop, filler[set][lang]).join(space);
-    // Without a translator, as when Chrome has not downloaded the language.
-    const { facts } = findFacts({ original: text, language: lang });
+    const text = place(position, `${point}.`, filler[set][lang]).join(" ");
+    const { facts } = findFacts(text);
     if (facts?.length > 0) continue;
     // Long enough for the limit of 600 characters to matter.
     const small = filler[set][lang];
-    const long = place(position, point + stop, Array(5).fill(small).flat()).join(space);
-    const queries = lang === "en"
-      ? { before: englishQueries(text, []), after: englishQueries(text, [{ text: tellingParts(text, Infinity, 1)[0] }]) }
-      : { before: [text.slice(0, 40)], after: tellingParts(text, 40, 2, { brief: true }) };
+    const long = place(position, `${point}.`, Array(5).fill(small).flat()).join(" ");
+    const queries = { before: englishQueries(text, []), after: englishQueries(text, [{ text: tellingParts(text, Infinity, 1)[0] }]) };
     const row = totals.get(`${set} ${position}`) || { texts: 0, "first search, before": 0, "first search, after": 0, "compared, before": 0, "compared, after": 0 };
     row.texts += 1;
     row["first search, before"] += queries.before[0].includes(key);

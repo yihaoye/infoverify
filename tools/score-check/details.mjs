@@ -9,7 +9,7 @@ import { scoreByRules } from "../../apps/infoverify-chrome-extension/src/modules
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const { filler } = await read("../fact-eval/no-facts.json");
 const explain = (text) => {
-  const { scores, details } = scoreByRules(findFacts({ original: text }), [], null);
+  const { scores, details } = scoreByRules(findFacts(text), [], null);
   return { score: Math.round(scores.detail_richness * 100), parts: details.detail_richness };
 };
 

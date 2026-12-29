@@ -40,6 +40,7 @@ export function mergeEvidence(items, input) {
       title: title || url || "Evidence",
       url,
       ...(byline ? { byline } : {}),
+      ...(item?.own ? { own: item.own } : {}),
       ...(item?.stance ? { stance: String(item.stance) } : {})
     });
   }

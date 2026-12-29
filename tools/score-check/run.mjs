@@ -22,7 +22,7 @@ const rows = [];
 for (const { set, claim, items } of claims) {
   const marked = items.map((item) => ({ stance: "related", ...item }));
   const { items: rated } = await rateSources(startRating(), "", marked);
-  const found = findFacts({ original: claim });
+  const found = findFacts(claim);
   const score = (level, articles = rated) => scoreByRules(found, articles, { ratings: level ? [{ level }] : [] });
   const overall = (level, articles) => (distinctDomains(marked) < MIN_SCORED_PUBLISHERS ? "not scored" : points(score(level, articles).overall));
   const { scores, reputation } = score("");

@@ -38,7 +38,9 @@ export const CARD_COPY = {
     covered: (publishers) => `Reported by ${plural(publishers, "source", "sources")}`,
     disputed: (denying, publishers) => `${denying} of ${plural(publishers, "source", "sources")} den${denying === 1 ? "ies" : "y"} it or report${denying === 1 ? "s" : ""} the opposite`,
     stanceUnknown: "Whether these articles agree with the text was not checked.",
-    translationPending: "Only the original wording was searched. Download the translation to add English news.",
+    translationPending: "Download the translation first: text in other languages is checked in English.",
+    untranslated: "This text could not be translated into English",
+    translationMissing: "Chrome has no translation for it on this device.",
     failed: "The check did not finish",
     tag: { support: "Likely supports", contradict: "Likely contradicts" },
     unrelated: "Probably unrelated",
@@ -47,7 +49,7 @@ export const CARD_COPY = {
     settings: "Open Settings",
     checked: { label: "Checking", edit: "Edit", submit: "Check this instead", question: "What should be checked?" },
     mark: { outdated: (date) => `Checked on ${date}. There may be newer reports.`, part: (quote) => `Only this part was checked: “${quote}”`, progress: "Click to see the progress", covered: "Click for details.", disputed: "Sources deny this or report the opposite. Click for details.", mixed: "Most of the sources found do not deny it, but some do. Click for details.", unconfirmed: "It is not known whether they say the same. Click to compare the details.", unclear: "Not enough reports to tell. Click for details.", failed: "The check did not finish. Click for details." },
-    brief: { related: (count) => `Related reports: ${count}`, denied: (denying, publishers) => `Contradicted by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notSearched: "Search failed", notFinished: "Not finished" },
+    brief: { related: (count) => `Related reports: ${count}`, denied: (denying, publishers) => `Contradicted by ${denying} of ${publishers}`, none: "Nothing found", opinion: "Mostly opinion", unfiltered: "Not filtered", notTranslated: "Not translated", notSearched: "Search failed", notFinished: "Not finished" },
     close: "Close"
   },
   es: {
@@ -74,7 +76,9 @@ export const CARD_COPY = {
     covered: (publishers) => `Publicado por ${plural(publishers, "fuente", "fuentes")}`,
     disputed: (denying, publishers) => `${denying} de ${plural(publishers, "fuente", "fuentes")} lo ${denying === 1 ? "desmiente" : "desmienten"} o ${denying === 1 ? "publica" : "publican"} lo contrario`,
     stanceUnknown: "No se comprobó si estos artículos coinciden con el texto.",
-    translationPending: "Solo se buscó con el texto original. Descarga la traducción para añadir noticias en inglés.",
+    translationPending: "Descarga primero la traducción: los textos en otros idiomas se comprueban en inglés.",
+    untranslated: "No se pudo traducir este texto al inglés",
+    translationMissing: "Chrome no tiene traducción para este idioma en este dispositivo.",
     failed: "La comprobación no terminó",
     tag: { support: "Quizá a favor", contradict: "Quizá en contra" },
     unrelated: "Probablemente no relacionados",
@@ -83,7 +87,7 @@ export const CARD_COPY = {
     settings: "Abrir ajustes",
     checked: { label: "Comprobando", edit: "Editar", submit: "Comprobar esto", question: "¿Qué se debe comprobar?" },
     mark: { outdated: (date) => `Comprobado el ${date}. Puede haber noticias más recientes.`, part: (quote) => `Solo se comprobó esta parte: «${quote}»`, progress: "Haz clic para ver el progreso", covered: "Haz clic para ver los detalles.", disputed: "Hay fuentes que lo desmienten o publican lo contrario. Haz clic para ver los detalles.", mixed: "La mayoría de las fuentes encontradas no lo desmiente, pero alguna sí. Haz clic para ver los detalles.", unconfirmed: "No se sabe si dicen lo mismo. Haz clic para comparar los detalles.", unclear: "No hay suficientes noticias para saberlo. Haz clic para ver los detalles.", failed: "La comprobación no terminó. Haz clic para ver los detalles." },
-    brief: { related: (count) => `Noticias relacionadas: ${count}`, denied: (denying, publishers) => `${denying} de ${publishers} ${denying === 1 ? "dice" : "dicen"} lo contrario`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
+    brief: { related: (count) => `Noticias relacionadas: ${count}`, denied: (denying, publishers) => `${denying} de ${publishers} ${denying === 1 ? "dice" : "dicen"} lo contrario`, none: "Sin resultados", opinion: "Sobre todo opinión", unfiltered: "Sin filtrar", notTranslated: "Sin traducir", notSearched: "Falló la búsqueda", notFinished: "No terminó" },
     close: "Cerrar"
   },
   ja: {
@@ -110,7 +114,9 @@ export const CARD_COPY = {
     covered: (publishers) => `${publishers} の情報源が報じています`,
     disputed: (denying, publishers) => `${publishers} の情報源のうち ${denying} が、否定または反対の内容を報じています`,
     stanceUnknown: "これらの記事が内容と一致しているかは確認していません。",
-    translationPending: "原文だけで検索しました。翻訳をダウンロードすると、英語のニュースも検索します。",
+    translationPending: "先に翻訳をダウンロードしてください。英語以外の文章は英語に訳してから確認します。",
+    untranslated: "この文章を英語に翻訳できませんでした",
+    translationMissing: "この端末の Chrome では、この言語を翻訳できません。",
     failed: "確認を完了できませんでした",
     tag: { support: "支持の可能性", contradict: "反論の可能性" },
     unrelated: "無関係と思われる結果",
@@ -119,7 +125,7 @@ export const CARD_COPY = {
     settings: "設定を開く",
     checked: { label: "確認中の内容", edit: "編集", submit: "この内容で確認", question: "何を確認しますか？" },
     mark: { outdated: (date) => `${date} に確認。その後の報道があるかもしれません。`, part: (quote) => `確認したのはこの部分だけです：「${quote}」`, progress: "クリックすると進み具合を表示します", covered: "クリックで詳細を表示", disputed: "否定する情報源や、反対の内容を伝える情報源があります。クリックで詳細を表示", mixed: "否定している情報源が一部あります。クリックで詳細を表示", unconfirmed: "同じ内容かどうかはわかりません。クリックして詳細を比べてください", unclear: "判断できるだけの報道がありません。クリックで詳細を表示", failed: "確認を完了できませんでした。クリックで詳細を表示" },
-    brief: { related: (count) => `関連する情報源 ${count}`, denied: (denying, publishers) => `${publishers} の情報源中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notSearched: "検索できませんでした", notFinished: "未完了" },
+    brief: { related: (count) => `関連する情報源 ${count}`, denied: (denying, publishers) => `${publishers} の情報源中 ${denying} が否定`, none: "記事なし", opinion: "ほとんどが意見", unfiltered: "未選別", notTranslated: "未翻訳", notSearched: "検索できませんでした", notFinished: "未完了" },
     close: "閉じる"
   },
   zh: {
@@ -146,7 +152,9 @@ export const CARD_COPY = {
     covered: (publishers) => `有 ${publishers} 个来源报道`,
     disputed: (denying, publishers) => `${publishers} 个来源里有 ${denying} 个否认、辟谣，或报道相反`,
     stanceUnknown: "没有判断这些报道是支持还是反对。",
-    translationPending: "这次只用原文搜索。下载翻译后，可以补上英文新闻。",
+    translationPending: "请先下载翻译：其他语言的文字要先译成英文再核查。",
+    untranslated: "没能把这段文字译成英文",
+    translationMissing: "这台设备上的 Chrome 不能翻译这种语言。",
     failed: "核查没有完成",
     tag: { support: "可能支持", contradict: "可能反对" },
     unrelated: "可能无关",
@@ -155,7 +163,7 @@ export const CARD_COPY = {
     settings: "打开设置",
     checked: { label: "正在核查", edit: "修改", submit: "核查这句", question: "要核查什么？" },
     mark: { outdated: (date) => `这是 ${date} 的结果，之后可能有新的报道。`, part: (quote) => `只核查了这一部分：“${quote}”`, progress: "点击查看进度", covered: "点击看详情", disputed: "有来源否认、辟谣，或报道相反。点击看详情", mixed: "多数来源没有否认，但有少数否认。点击看详情", unconfirmed: "不能确定说的是不是一样。点击对照细节", unclear: "报道不足，无法确认。点击看详情", failed: "核查没有完成。点击看详情" },
-    brief: { related: (count) => `${count} 个来源讲了相关的事`, denied: (denying, publishers) => `${publishers} 个来源中 ${denying} 个说法相反`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notSearched: "搜索失败", notFinished: "没有完成" },
+    brief: { related: (count) => `${count} 个来源讲了相关的事`, denied: (denying, publishers) => `${publishers} 个来源中 ${denying} 个说法相反`, none: "没有找到报道", opinion: "主要是观点", unfiltered: "未筛选", notTranslated: "没能翻译", notSearched: "搜索失败", notFinished: "没有完成" },
     close: "关闭"
   }
 };
@@ -168,24 +176,25 @@ const describeCovered = ({ inWikipedia, publishers }, copy) => (inWikipedia && p
 
 function describeResult(result, copy, filterState) {
   const { related, publishers, filtered, labeled, reason, translationPending, opinion } = result.coverage;
+  if (reason === "untranslated") {
+    return { title: copy.untranslated, notes: [translationPending ? copy.translationPending : copy.translationMissing], action: translationPending ? copy.getTranslation : "" };
+  }
   if (reason === "newsDenied" || reason === "newsFailed") return { title: copy[reason], notes: [copy[`${reason}Note`]] };
-  const pending = translationPending ? copy.translationPending : "";
-  const action = translationPending ? copy.getTranslation : "";
   if (related === 0 && opinion) return { title: copy.opinion, notes: [copy.opinionNote] };
-  if (related === 0) return { title: copy.none, notes: [copy.noneNote, pending], action };
+  if (related === 0) return { title: copy.none, notes: [copy.noneNote] };
   if (filtered) {
     // What the colour of the mark stands for comes first.
     const outcome = outcomeOf(result);
     const denyingPublishers = denyingCount(result);
-    if (denyingPublishers > 0) return { tone: outcome, title: copy.disputed(denyingPublishers, publishers), notes: [pending], action };
+    if (denyingPublishers > 0) return { tone: outcome, title: copy.disputed(denyingPublishers, publishers), notes: [] };
     const title = outcome === "covered" ? describeCovered(result.coverage, copy) : copy.found(related, publishers);
-    return { tone: outcome, title, notes: [!labeled ? copy.stanceUnknown : supportingCount(result) === 0 ? copy.unconfirmedNote : copy.foundNote, pending], action };
+    return { tone: outcome, title, notes: [!labeled ? copy.stanceUnknown : supportingCount(result) === 0 ? copy.unconfirmedNote : copy.foundNote] };
   }
   const cause = (reason === "needsDownload" && CAUSES[filterState]) || reason;
   return {
     title: copy.unfiltered(related, publishers),
-    notes: [copy.unfilteredNote[cause], pending],
-    action: action || (Object.values(CAUSES).includes(cause) ? copy.settings : "")
+    notes: [copy.unfilteredNote[cause]],
+    action: Object.values(CAUSES).includes(cause) ? copy.settings : ""
   };
 }
 
@@ -325,7 +334,7 @@ function excerptsOf(result, input) {
 // The result in a few words. Not for green, which has a sentence of its own.
 function describeBriefly({ failed, coverage }, outcome, copy, denying) {
   if (failed) return copy.notFinished;
-  if (outcome === "failed") return copy.notSearched;
+  if (outcome === "failed") return coverage.reason === "untranslated" ? copy.notTranslated : copy.notSearched;
   if (coverage.related === 0) return coverage.opinion ? copy.opinion : copy.none;
   if (!coverage.filtered) return copy.unfiltered;
   return denying > 0 ? copy.denied(denying, coverage.publishers) : copy.related(coverage.publishers);

@@ -120,18 +120,60 @@ test("in a long text the point is looked up, wherever it is", async () => {
   }
 });
 
-test("text in another language is not looked up in English Wikipedia", async () => {
-  start(() => []);
-  globalThis.LanguageDetector = { availability: async () => "available", create: async () => ({ detect: async () => [{ detectedLanguage: "es", confidence: 1 }] }) };
-  const searches = fakeWikipedia({});
-  await runAnalysis({ selectionText: "El Muro de Berlín cayó en noviembre de 1989.", title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
-  delete globalThis.LanguageDetector;
-  assert.deepEqual(searches, []);
+// Chrome's translation, with the sentences that it knows. Without one, any text stays as it is.
+const SPANISH = new Map([[POINT, "Boeing anunció el lunes que despidió a 2.000 trabajadores en Seattle."], [TALK[0], "La mañana fue tranquila y el café sabía mejor que nunca."], [TALK[1], "Nadie tenía prisa y el perro durmió hasta las diez."], [TALK[2], "Luego pintamos la vieja valla durante toda la tarde."], [NEWS[0].title, "Boeing despidió a trabajadores en Seattle"]]);
+const known = new Map([...SPANISH].flatMap(([english, spanish]) => [[english, spanish], [spanish, english]]));
+
+function translation(t, language = "es") {
+  globalThis.LanguageDetector = { availability: async () => "available", create: async () => ({ detect: async () => [{ detectedLanguage: language, confidence: 1 }] }) };
+  globalThis.Translator = { availability: async () => "available", create: async () => ({ translate: async (text) => known.get(text) ?? text }) };
+  t.after(() => { delete globalThis.LanguageDetector; delete globalThis.Translator; });
+}
+
+test("a text in another language is checked like its English translation, wherever the point is", async (t) => {
+  for (const at of [0, 1, 3]) {
+    const english = TALK.toSpliced(at, 0, POINT);
+    const results = [];
+    for (const text of [english.join(" "), english.map((sentence) => SPANISH.get(sentence)).join(" ")]) {
+      if (results.length > 0) translation(t);
+      const searches = start(({ query }) => (query.includes("Boeing") ? NEWS : []));
+      results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "en" }, undefined, () => {}), searches });
+      delete globalThis.LanguageDetector;
+    }
+    const [own, translated] = results.map(({ excerpts, searches, news_query: query, ...result }) => result);
+    assert.deepEqual(translated, own);
+    // The page has the text in its own language.
+    assert.deepEqual(results.map(({ excerpts }) => excerpts), [[POINT], [SPANISH.get(POINT)]]);
+  }
 });
 
-test("nor is a text too short for its language to be detected", async () => {
-  start(() => []);
-  const searches = fakeWikipedia({});
-  await runAnalysis({ selectionText: "柏林墙于1989年倒塌", title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
-  assert.deepEqual(searches, []);
+test("a text in another language is also searched for in its own words and edition, within sixteen searches", async (t) => {
+  translation(t);
+  // Only the local edition has the story.
+  const local = NEWS.map((article) => ({ ...article, title: SPANISH.get(article.title) ?? article.title }));
+  const searches = start(({ query, language }) => (language === "es" && query.includes("Boeing") ? local : []));
+  const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
+  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  assert.equal(coverage.supportingPublishers, 5);
+  assert.ok(evidence.every(({ title, own }) => title === local[0].title && !own));
+  assert.ok(searches.length <= 16, `${searches.length} searches`);
+  assert.ok(searches.some(({ query, language }) => language === "es" && /despidió/.test(query)));
+});
+
+test("what the card quotes is in the language of the reader", async (t) => {
+  translation(t);
+  start(({ query }) => (query.includes("Boeing") ? NEWS : []));
+  const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
+  const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  assert.equal(checked, SPANISH.get(POINT));
+  assert.ok(evidence.length > 0 && evidence.every(({ title }) => title === SPANISH.get(NEWS[0].title)));
+});
+
+test("a text that cannot be translated is not searched, and the card says so", async () => {
+  for (const text of ["柏林墙于1989年倒塌", "보잉이 월요일에 시애틀에서 직원 2,000명을 해고했다고 발표했다."]) {
+    const searches = [start(() => []), fakeWikipedia({})];
+    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
+    assert.deepEqual(searches, [[], []]);
+    assert.deepEqual([outcomeOf(result), buildCardView({ state: "done", result }, "en").title], ["failed", "This text could not be translated into English"]);
+  }
 });

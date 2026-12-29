@@ -6,9 +6,9 @@ import { findDetails } from "./details.js";
 import { readNumber, sameValue } from "./figures.js";
 import { normalizeHostname } from "./utils.js";
 
-const SCALE_WORDS = /trillion|billion|million|thousand|bn\b|[万萬亿億兆]/giu;
+const SCALE_WORDS = /trillion|billion|million|thousand|bn\b/giu;
 const PERCENT = /%|percent|per cent/i;
-const CURRENCY = /[$€£¥₹]|dollar|euro|pound|美元|欧元|日元|元|円/i;
+const CURRENCY = /[$€£¥₹]|dollar|euro|pound/i;
 
 function readAmount(text) {
   const number = readNumber(text);
@@ -45,14 +45,11 @@ export function confirmedDetails(details, items, pageUrl) {
     .filter(({ domain }) => domain && !(pageHost && isSameSite(domain, pageHost)))
     .map(({ domain, title }) => ({ domain, ...findDetails(title) }));
   const confirmed = new Map();
-  for (const found of details || []) {
-    for (const kind of ["amounts", "names", "exactTime"]) {
-      for (const detail of found[kind]) {
-        const publishers = new Set(headlines.filter((headline) => mentions(headline, kind, detail)).map(({ domain }) => domain)).size;
-        // A translation repeats the details of the original.
-        const same = [...confirmed.keys()].find((other) => plain(other) === plain(detail) || sameAmount(readAmount(other), readAmount(detail)));
-        if (publishers > 0 && !same) confirmed.set(detail, publishers);
-      }
+  for (const kind of ["amounts", "names", "exactTime"]) {
+    for (const detail of details?.[kind] || []) {
+      const publishers = new Set(headlines.filter((headline) => mentions(headline, kind, detail)).map(({ domain }) => domain)).size;
+      const same = [...confirmed.keys()].find((other) => plain(other) === plain(detail) || sameAmount(readAmount(other), readAmount(detail)));
+      if (publishers > 0 && !same) confirmed.set(detail, publishers);
     }
   }
   return [...confirmed].map(([detail, publishers]) => ({ detail, publishers }));

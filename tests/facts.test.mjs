@@ -11,8 +11,8 @@ const textsOf = (facts) => facts.map(({ text }) => text).join("\n");
 const correctOf = (sentences) => sentences.filter(({ text, fact }) => (extractFacts(text).length > 0) === Boolean(fact)).length;
 
 test("facts are told from opinions as well as before", () => {
-  assert.ok(correctOf(readData("fact-eval/sentences.json")) >= 112, "of 120 sentences");
-  assert.ok(correctOf(readData("fact-eval/posts.json")) >= 85, "of 89 posts");
+  assert.ok(correctOf(readData("fact-eval/sentences.json")) >= 55, "of 60 sentences");
+  assert.ok(correctOf(readData("fact-eval/posts.json")) >= 44, "of 45 posts");
 });
 
 for (const [place, least] of [["start", 24], ["middle", 21], ["end", 21], ["far", 21]]) {
@@ -25,7 +25,7 @@ for (const [place, least] of [["start", 24], ["middle", 21], ["end", 21], ["far"
 
 const TALK = "I woke up late and made some coffee for everyone.";
 const NEWS = "Tyson Foods announced on Monday that it is closing a beef plant in Nebraska.";
-const around = (point, talk = TALK, space = " ") => [[point, talk, talk], [talk, point, talk], [talk, talk, point]].map((parts) => parts.join(space));
+const around = (point, talk = TALK) => [[point, talk, talk], [talk, point, talk], [talk, talk, point]].map((parts) => parts.join(" "));
 
 test("a fact is found wherever it is, without who said it", () => {
   for (const text of around("According to a report, Boeing fired 2,000 workers in Seattle.")) {
@@ -54,16 +54,8 @@ test("last year's date is news in January, not in December", () => {
 });
 
 test("a text of opinions is called one, a plain statement is not", () => {
-  assert.equal(findFacts({ original: "I think we should all be ashamed. What a terrible idea!" }).opinion, true);
-  assert.equal(findFacts({ original: "The Earth is flat." }).opinion, false);
-});
-
-test("a language without word lists is judged by its translation", () => {
-  const original = "보잉이 시애틀에서 직원 2,000명을 해고했다.";
-  const { facts, inOriginalWords } = findFacts({ original, english: "Boeing fired 2,000 workers in Seattle.", language: "ko" });
-  assert.equal(inOriginalWords, false);
-  assert.equal(textsOf(facts), "Boeing fired 2,000 workers in Seattle");
-  assert.equal(findFacts({ original, language: "ko" }).facts, null);
+  assert.equal(findFacts("I think we should all be ashamed. What a terrible idea!").opinion, true);
+  assert.equal(findFacts("The Earth is flat.").opinion, false);
 });
 
 // ---------- Texts in which no fact is recognised ----------
@@ -72,13 +64,12 @@ test("the part with the name is picked, wherever it is", () => {
   let picked = 0;
   let total = 0;
   for (const { set, lang, key, point } of cases) {
-    const [space, stop] = lang === "zh" ? ["", "。"] : [" ", "."];
-    for (const text of around(point + stop, filler[set][lang].join(space), space)) {
+    for (const text of around(`${point}.`, filler[set][lang].join(" "))) {
       total += 1;
-      picked += tellingParts(text, 40, 2, { brief: true }).some((part) => part.includes(key));
+      picked += tellingParts(text, Infinity, 1)[0].includes(key);
     }
   }
-  assert.ok(picked >= 72, `${picked} of ${total}`);
+  assert.equal(picked, total);
 });
 
 test("shortening keeps the telling sentence and the order", () => {

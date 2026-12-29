@@ -11,20 +11,16 @@ const WEEKDAY = "(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day";
 // The most exact first; what one pattern took is not read again by the next.
 const PATTERNS = [
   String.raw`(?<!\d)${YEAR}[/-](?<month>\d{1,2})[/-]${DAY}(?!\d)`,
-  String.raw`(?<year>\d{4})年(?<month>\d{1,2})月${DAY}[日号號]`,
   String.raw`(?<!\d)(?<month>\d{1,2})/${DAY}/${YEAR}`,
   String.raw`\b(?:${WEEKDAY},? )?(?<name>${MONTH}) ${DAY}(?:st|nd|rd|th)?,? ${YEAR}`,
   String.raw`\b(?:${WEEKDAY},? )?${DAY}(?:st|nd|rd|th)? (?:of )?(?<name>${MONTH}),? ${YEAR}`,
-  String.raw`(?<year>\d{4})年(?<month>\d{1,2})月`,
   String.raw`\b(?<name>${MONTH}),? (?:of )?${YEAR}`,
-  String.raw`(?<year>(?:1[5-9]|20)\d\d)年`,
   // A bare number is a year only where a year is expected: "2000 workers" is none.
   String.raw`(?<=\b(?:[Ii]n|[Oo]f|[Dd]uring|[Bb]y|[Tt]he|[Ee]arly|[Ll]ate|[Mm]id|[Ss]ince|[Tt]han|[Uu]ntil)[ -]|\()${YEAR}(?!s)\b`
 ];
 // "Since 2009" and "more than in 2009" compare something with a year; nothing is said
 // to have happened in it.
 const COMPARES = /\b(?:since|than|until|than in|than the|since the|compared (?:with|to)(?: the)?|since (?:early|late|mid))[ -]$/i;
-const COMPARES_AFTER = /^\s*(?:年?\d*月?\d*[日号號]?)(?:以来|以來|至今|起)/u;
 
 function toDate({ year, month, name, day }) {
   const monthIndex = name ? MONTHS.findIndex((full) => full.startsWith(name.slice(0, 3).toLowerCase())) : month && month - 1;
@@ -46,7 +42,7 @@ export function findDates(text) {
       const index = groups.at(-3);
       const date = toDate(groups.at(-1));
       if (!date) return match;
-      const compares = COMPARES.test(rest.slice(0, index)) || COMPARES_AFTER.test(rest.slice(index + match.length));
+      const compares = COMPARES.test(rest.slice(0, index));
       if (!compares) dates.push({ ...date, text: match, index });
       return " ".repeat(match.length);
     });
@@ -76,8 +72,7 @@ export function recentDay(text, now = Date.now()) {
 // are in its background. Not the weekday of a full date.
 const FRESH = new RegExp([
   String.raw`\b(?:today|yesterday|tonight|this (?:week|weekend|month|morning|year)|last (?:night|week|month)|${WEEKDAY})\b`,
-  String.raw`\b(?:is|are) (?:\w+ )?\w+ing\b|\bhas \w+ed\b|\bwill\b`,
-  "今[天日早晚年]|昨[天日晚]|近日|日前|本[周月]|上周"
+  String.raw`\b(?:is|are) (?:\w+ )?\w+ing\b|\bhas \w+ed\b|\bwill\b`
 ].join("|"), "iu");
 
 // The time in the past that `text` is about: { start, end, exactness } with the days in

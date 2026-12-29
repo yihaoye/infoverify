@@ -44,7 +44,7 @@ flowchart TB
 
   subgraph net["外部服务"]
     news["Google News RSS"]
-    wiki["英文维基百科"]
+    wiki["维基百科<br/>英文和文字的语言"]
     meta["Wikimedia<br/>网站评级列表"]
     hf["Hugging Face<br/>模型文件"]
   end
@@ -117,10 +117,10 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  input["选中的文字"] --> lang["识别语言，非英文时翻译<br/>language.js"]
+  input["选中的文字"] --> lang["识别语言，非英文时逐句译成英文<br/>language.js"]
   lang --> facts["挑出能查证的事实<br/>facts.js · dates.js"]
   facts --> search["用事实搜索新闻<br/>google_news.js · keywords.js"]
-  facts --> point["英文长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
+  facts --> point["长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
   facts --> wiki["右键核查：找维基百科里<br/>最接近的一句<br/>wikipedia.js"]
   search --> filter["模型筛掉无关的报道<br/>judgement.js"]
   point --> filter
@@ -130,9 +130,11 @@ flowchart TB
   stance --> rate["给网站评级<br/>site_rating.js"]
   rate --> score["三项评分和总评分<br/>scoring.js · weights.js"]
   score --> result["结果 result"]
-  result --> outcome["显示时算出颜色<br/>outcome.js"]
+  result --> back["引用的内容译成用户的语言<br/>language.js"]
+  back --> outcome["显示时算出颜色<br/>outcome.js"]
 ```
 
+- **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的 Google News 和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
 - **缺少模型时也能用。** 筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
 - **颜色不存进结果。** 保存的是报道和评分，颜色和有效期每次由 `outcomeOf`、`expiryOf` 现算。改了颜色规则后，旧记录会按新规则显示，不用迁移数据。
 - **阈值和权重只写在一处。** 权重和颜色的界限在 `weights.js`，模型的阈值在 `judgement.js`。
@@ -159,7 +161,7 @@ stateDiagram-v2
   failed --> waiting: 重新核查
 ```
 
-执行中的 `stage` 依次是 `prepare`、`news`、`filtering`、`refining`（只有英文长文）、`labeling`。没有内容要处理的阶段会跳过。
+执行中的 `stage` 依次是 `prepare`、`news`、`filtering`、`refining`（只有中英文长文）、`labeling`。没有内容要处理的阶段会跳过。
 
 **中断后恢复**（`src/background/recovery.js`）：offscreen document 工作时和后台脚本保持一条连接。连接断开或后台脚本重新启动时，后台脚本问它手上还有哪些核查，存储里有而它没有的就重新排队。只是在排队的核查不算中断次数。
 

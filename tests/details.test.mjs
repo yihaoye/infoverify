@@ -35,12 +35,7 @@ test("a detail counts once, wherever it is and however often it is repeated", ()
 
 test("the numbers of a list are no amounts", () => assert.deepEqual(findDetails("1. Wash your hands\n2. Dry them").amounts, []));
 
-test("Chinese details", () => {
-  const { exactTime, amounts } = findDetails("2026年3月5日，该公司裁员3000人，营收下降12%。");
-  assert.deepEqual([exactTime, amounts], [["2026年3月5日"], ["3000人", "12%"]]);
-});
-
-const confirm = (text, titles, pageUrl = "") => confirmedDetails([findDetails(text)], titles.map((title, index) => ({ title, domain: `paper${index}.com` })), pageUrl);
+const confirm = (text, titles, pageUrl = "") => confirmedDetails(findDetails(text), titles.map((title, index) => ({ title, domain: `paper${index}.com` })), pageUrl);
 
 test("a figure is confirmed by other publishers, also when they round it", () => {
   assert.deepEqual(confirm("Boeing pays $1.66 billion.", ["Boeing to pay $1.7 billion", "Boeing agrees to $1.66bn deal", "Boeing in talks"]), [{ detail: "$1.66 billion", publishers: 2 }]);

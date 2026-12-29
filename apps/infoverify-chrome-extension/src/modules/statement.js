@@ -1,4 +1,4 @@
-// ---------- What a long English text is about: the sentence to check ----------
+// ---------- What a long text is about: the sentence to check ----------
 // Rules alone cannot tell the news in a text from background with figures in it, but
 // the news itself can: an event is reported by several publishers within days,
 // background is not. So a few promising sentences are searched, wherever they are in
@@ -9,26 +9,15 @@ import { hasNews, pastPeriod } from "./dates.js";
 import { countContentWords, findNames, splitSentences } from "./keywords.js";
 import { isModelReady, scorePairs } from "./local_models.js";
 
-// Chrome's language detector is not always there. These words make up about a
-// quarter of any English text and are rare in other languages.
-const ENGLISH_WORDS = /\b(?:the|of|and|to|is|was|for|that|with|by|has|are|said)\b/gi;
+// Whether this can be used: the text is long, and the model that tells which articles match
+// is downloaded.
+export const canFindPoint = async (text) => isLongText(text) && await isModelReady("relevance");
 
-function isEnglish(text, language) {
-  if (language && language !== "unknown") return language.startsWith("en");
-  return (text.match(ENGLISH_WORDS) || []).length >= text.split(/\s+/).length * 0.08;
-}
-
-// Whether this can be used: the text is long and English, and the model that tells
-// which articles match is downloaded.
-export async function canFindPoint(text, language) {
-  return isLongText(text) && isEnglish(text, language) && await isModelReady("relevance");
-}
-
-// Each one is a search. With the three of the rules and the headline that makes ten,
-// the most that PRIVACY.md allows.
 const MAX_CANDIDATES = 6;
 // The headline of the page already says what the text is about; fewer take less time.
 const MAX_CANDIDATES_WITH_HEADLINE = 3;
+// In each edition of Google News. PRIVACY.md allows ten in all with one edition, where the
+// whole text takes three, and sixteen with two, where it takes four.
 const MAX_SEARCHES = 6;
 const NEWS_QUESTION = "What happened this week?";
 const QUESTION_WEIGHT = 0.5;
@@ -54,16 +43,18 @@ function withSubject(sentence, before, names) {
 }
 
 // The first `count`, or fewer when their searches would be too many: a sentence with an
-// old date is also searched in that time.
-function withinSearches(candidates, count) {
+// old date is also searched in that time. With two editions the headline counts as well: in
+// one it has a search of its own.
+function withinSearches(candidates, count, editions, hasHeadline) {
+  const free = editions > 1 && hasHeadline ? MAX_SEARCHES - 1 : MAX_SEARCHES;
   let searches = 0;
-  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= MAX_SEARCHES);
+  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= free);
 }
 
 // The sentences that look most like the news, best first: { text, sentence, score, period }.
 // `sentence` is `text` as it stands in the text, without an added name. `period` is the
 // time to search in when the text is about the past, or null.
-export async function findCandidates(text, hasHeadline, signal) {
+export async function findCandidates(text, hasHeadline, signal, editions = 1) {
   const sentences = splitSentences(text);
   const isPast = Boolean(pastOf(text));
   const periodOf = (sentence) => {
@@ -81,7 +72,7 @@ export async function findCandidates(text, hasHeadline, signal) {
         - (PERSONAL.test(sentence) ? 1 : 0) - Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence))
     }))
     .sort((left, right) => right.score - left.score);
-  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES);
+  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES, editions, hasHeadline);
 }
 
 const COVERAGE_WEIGHT = 1.5;

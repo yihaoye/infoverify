@@ -2,7 +2,6 @@
 import { withoutDates } from "./dates.js";
 import { newsworthiness } from "./facts.js";
 import { splitSentences } from "./keywords.js";
-import { translateToEnglish } from "./language.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
 
@@ -14,12 +13,6 @@ export const RELEVANCE_THRESHOLD = 1.558;
 // tools/old-events: at 0 and above, such headlines were about the event, and for invented
 // events there were none.
 const PERIOD_BONUS = RELEVANCE_THRESHOLD;
-
-// The claim in the headline's language when a translation exists: matching
-// across languages is the relevance model's weak spot.
-function claimFor(claim, item) {
-  return item.language === "en" ? claim.english || claim.original : claim.original || claim.english;
-}
 
 // A headline covers one point, so against a long text even an exact match scores
 // low. Long claims are therefore also compared part by part.
@@ -61,14 +54,16 @@ function claimParts(text, isList, limit) {
 }
 
 // The best match of each article with any part of the claim: { score, part, statement }. Fewer
-// `parts` take less time.
+// `parts` take less time. An article found in the language of the text is compared in that
+// language, which the model reads as well: a translation of both would garble the names twice.
 export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
-    claimParts(claimFor(claim, item), claim.isList, parts).map(({ part, statement }) => ({ index, statement, pair: [part, item.title] })));
+    claimParts(claim.text, claim.isList, parts).map(({ part, statement }) =>
+      ({ index, part, statement, pair: item.own ? [claim.originalOf(part), item.own.title] : [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
   const matches = items.map(() => ({ score: -Infinity, part: "", statement: "" }));
-  pairs.forEach(({ index, statement, pair: [part] }, i) => {
+  pairs.forEach(({ index, part, statement }, i) => {
     const score = logits[i][0] + (items[index].inPeriod ? PERIOD_BONUS : 0);
     if (score > matches[index].score) matches[index] = { score, part, statement };
   });
@@ -145,26 +140,19 @@ function stanceOf(forward, back) {
   return Math.max(entailed, chancesOf(back)[0]) > SURE ? "support" : "related";
 }
 
-// A headline and what it is compared with, both in English, the only language that the model
-// reads. null when Chrome has no translation for them.
-async function englishPair(claim, item) {
-  if (item.language === "en") return claim.untranslated ? null : [item.title, item.statement || claim.english];
-  const pair = await Promise.all([item.title, item.statement || claim.original].map((text) => translateToEnglish(text, item.language)));
-  return pair.every(Boolean) ? pair : null;
-}
-
 // A headline reports one thing, so it never says all that a list of statements says. Each
 // item is therefore compared with its `statement`, the one that matches it best, or with
 // the whole claim when it has none. Measured in tools/stance-eval/README.md.
+// A headline that was translated may support a text but not contradict it: a name translated in
+// two ways reads like a contradiction, never like support. Measured in tools/claims-eval.
 export async function labelStances(claim, items, signal) {
-  const pairs = await Promise.all(items.map((item) => englishPair(claim, item)));
+  const pairs = items.map((item) => [item.title, item.statement || claim.text]);
   // Headlines of the day do not name the day, so to the model a claim with its date says more
   // than they do.
-  const both = pairs.flatMap((pair, index) => pair ? [[pair[0], items[index].inPeriod ? withoutDates(pair[1]) : pair[1]], pair.toReversed()] : []);
+  const both = pairs.flatMap((pair, index) => [[pair[0], items[index].inPeriod ? withoutDates(pair[1]) : pair[1]], pair.toReversed()]);
   const logits = await scorePairs("stance", both, signal);
   return items.map((item, index) => {
-    const stance = pairs[index] ? stanceOf(...logits.splice(0, 2)) : "related";
-    // A name that is translated in two ways reads like a contradiction, never like support.
-    return { ...item, stance: stance === "contradict" && item.language !== "en" ? "related" : stance };
+    const stance = stanceOf(logits[index * 2], logits[index * 2 + 1]);
+    return { ...item, stance: item.own && stance === "contradict" ? "related" : stance };
   });
 }
