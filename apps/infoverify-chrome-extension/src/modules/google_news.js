@@ -8,7 +8,7 @@ import { translateText } from "./language.js";
 import { normalizeHostname, safeReadText } from "./utils.js";
 
 function emptyNewsBundle(errorMessage) {
-  return { query: "", items: [], errorMessage };
+  return { query: "", items: [], errorMessage, incomplete: Boolean(errorMessage) };
 }
 
 // Collects candidate articles for the claim. `found` holds its facts (see facts.js). More are returned
@@ -18,7 +18,7 @@ export async function searchGoogleNews(input, found, signal, { googleNewsAllowed
   const anchorTime = extractAnchorTime(input);
   try {
     if (!googleNewsAllowed) {
-      return { ...emptyNewsBundle("Google News access was not granted."), denied: true };
+      return { ...emptyNewsBundle("Google News access was not granted."), denied: true, incomplete: false };
     }
     return await fetchGoogleNewsBundle(input, found, anchorTime, signal);
   } catch (err) {
@@ -55,10 +55,11 @@ async function fetchGoogleNewsBundle(input, found, anchorTime, signal) {
     query,
     items,
     // Report a failure only when nothing came back from any search.
-    errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : ""
+    errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : "",
+    incomplete: results.some((result) => result.errorMessage)
   };
   // Only cache successful results so transient RSS errors do not become stuck.
-  if (!bundle.errorMessage) setGoogleNewsCachedBundle(cacheKey, bundle);
+  if (!bundle.incomplete) setGoogleNewsCachedBundle(cacheKey, bundle);
   return bundle;
 }
 
@@ -82,18 +83,18 @@ function keepBest(items, anchorTime, period, count) {
 }
 
 // One search per sentence and edition, for its most important words, and another in its
-// `period` if it has one. Returns the articles of each: { query, items }. One that fails
-// has none.
+// `period` if it has one. Returns the articles of each: { query, items, incomplete }. A
+// search that fails has none, and `incomplete` says that there was one.
 export async function searchSentences(sentences, input, signal) {
   const anchorTime = extractAnchorTime(input);
   const search = async (query, language, period) => {
     try {
-      const { items } = await fetchGoogleNewsItems(query, signal, language);
-      return await inEnglishWords(keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS), language);
+      const { items, errorMessage } = await fetchGoogleNewsItems(query, signal, language);
+      return { items: await inEnglishWords(keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS), language), failed: Boolean(errorMessage) };
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
-      return [];
+      return { items: [], failed: true };
     }
   };
   const queriesOf = ({ text, sentence = text, period = null }) => editionsOf(input).flatMap((language) => {
@@ -103,7 +104,8 @@ export async function searchSentences(sentences, input, signal) {
   });
   return await Promise.all(sentences.map(async (sentence) => {
     const queries = queriesOf(sentence);
-    return { query: joinQueries(queries.map(({ query }) => query)), items: mergeNewsItems(await Promise.all(queries.map(({ query, language, period }) => search(query, language, period)))) };
+    const results = await Promise.all(queries.map(({ query, language, period }) => search(query, language, period)));
+    return { query: joinQueries(queries.map(({ query }) => query)), items: mergeNewsItems(results.map(({ items }) => items)), incomplete: results.some(({ failed }) => failed) };
   }));
 }
 

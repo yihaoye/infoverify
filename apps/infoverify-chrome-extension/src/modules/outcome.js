@@ -56,7 +56,8 @@ const VALID_MS = { covered: 6 * HOUR_MS, disputed: 24 * HOUR_MS, mixed: 24 * HOU
 export const SHORTEST_VALID_MS = VALID_MS.covered;
 
 // When the result of a finished check ends to count, in the time of Date.now().
-export const expiryOf = ({ result, startedAt }) => startedAt + VALID_MS[outcomeOf(result)];
+// One for which some searches failed is made again as soon as the text is read again.
+export const expiryOf = ({ result, startedAt }) => startedAt + (result.coverage?.incomplete ? 0 : VALID_MS[outcomeOf(result)]);
 
 const isFresh = (check) => check.state !== "done" || Date.now() < expiryOf(check);
 

@@ -18,7 +18,7 @@ const MAX_PER_HOUR = 100;
 // Automatic checks that wait or run. More would be done long after the text was read.
 const MAX_UNFINISHED = 3;
 const HOUR_MS = 60 * 60 * 1000;
-// After Google News did not answer.
+// After Google News did not answer, or not every search.
 const PAUSE_MS = 15 * 60 * 1000;
 // Run ids of the texts that were checked since the browser started, so that one that the
 // user deleted is not checked again.
@@ -164,7 +164,7 @@ async function countOnIcon(tabId) {
 }
 
 export async function noteFinished({ coverage }) {
-  if (coverage?.reason !== "newsFailed") return;
+  if (coverage?.reason !== "newsFailed" && !coverage?.incomplete) return;
   await inOrder(async () => writeState({ ...await readState(), pausedUntil: Date.now() + PAUSE_MS }));
 }
 

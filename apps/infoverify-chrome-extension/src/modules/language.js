@@ -22,8 +22,7 @@ export function resolveOutputLanguage(value) {
   return "en";
 }
 
-// For when Chrome's detector is missing: enough to notice that a translation is
-// needed for the languages with a script of their own.
+// For when Chrome's detector is missing: the languages with a script of their own.
 const SCRIPTS = [
   ["ja", /[\p{Script=Hiragana}\p{Script=Katakana}]/gu],
   ["ko", /\p{Script=Hangul}/gu],
@@ -38,16 +37,34 @@ function detectByScript(sample) {
   return found ? { language: found[0], confidence: 1 } : { language: "unknown", confidence: 0 };
 }
 
-export async function detectLanguage(text) {
-  const sample = String(text || "").trim();
-  if (sample.length < 20) return detectByScript(sample);
+// For the others then: Chrome's older detector, which needs no download. Many names make it
+// take English for something else, so only these common languages count, and only when it is
+// sure: it was wrong for 14 of 3045 English headlines, and found 554 of 670 in these
+// languages. Without being sure it was 73 and 631. Only the background script has it (see
+// getCheckSettings).
+const GUESSED = ["es", "fr", "de", "pt", "it"];
+const MIN_SAMPLE_CHARS = 20;
 
+export async function guessLanguage(input) {
+  const { isReliable, languages: [top] } = await chrome.i18n.detectLanguage(languageSample(input));
+  return isReliable && GUESSED.includes(top?.language) ? top.language : "";
+}
+
+// `guess`: from guessLanguage.
+export async function detectLanguage(text, guess = "") {
+  const sample = String(text || "").trim();
+  if (sample.length < MIN_SAMPLE_CHARS) return detectByScript(sample);
+
+  const withoutDetector = () => {
+    const found = detectByScript(sample);
+    return found.language === "unknown" && guess ? { language: guess, confidence: 1 } : found;
+  };
   const api = globalThis.LanguageDetector;
-  if (!api) return detectByScript(sample);
+  if (!api) return withoutDetector();
 
   try {
     // Creating it fails while its model still has to be downloaded.
-    if (await api.availability() !== "available") return detectByScript(sample);
+    if (await api.availability() !== "available") return withoutDetector();
 
     if (!detector) {
       detector = await api.create();
@@ -150,10 +167,10 @@ function languageSample(input) {
 // A text in another language is checked like an English one, so it is translated first:
 // `selectionText` and `title` are in English unless `isEnglish` is false. `originalOf` finds
 // the sentence of the text that an English one, or a part of it, was translated from.
-export async function prepareEnglishAnalysisInput(input) {
+export async function prepareEnglishAnalysisInput(input, languageGuess) {
   const selectionText = String(input?.selectionText || "");
   const title = String(input?.title || "");
-  const detected = await detectLanguage(languageSample(input));
+  const detected = await detectLanguage(languageSample(input), languageGuess);
   const language = String(detected.language || "unknown").toLowerCase();
   const prepared = { ...input, analysisLanguage: language, sourceSelectionText: selectionText, translationPending: "", originalOf: (text) => text };
   if (!needsEnglishTranslation({ language, confidence: detected.confidence })) return { ...prepared, isEnglish: mayBeEnglish(selectionText, language) };

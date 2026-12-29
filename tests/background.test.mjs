@@ -31,6 +31,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
   await save(...saved);
   const requests = [];
   const inputs = [];
+  const guesses = [];
   const models = [];
   const chrome = {
     runtime: {
@@ -43,6 +44,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
         if (/_MODEL$/.test(message.type)) models.push(`${message.type} ${message.name}`);
         if (message.type === "RUN_CHECK") requests.push(message.runId);
         if (message.type === "RUN_CHECK") inputs.push(message.input);
+        if (message.type === "RUN_CHECK") guesses.push(message.settings.languageGuess);
         return true;
       }
     },
@@ -52,13 +54,15 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
     permissions: { contains: async () => true, onRemoved: event() },
     tabs: { onUpdated: event(), sendMessage: async () => {}, query: async () => [] },
     scripting: { getRegisteredContentScripts: async () => [], executeScript: async () => [] },
-    offscreen: { createDocument: async () => {} }
+    offscreen: { createDocument: async () => {} },
+    // Takes many names for a rare language.
+    i18n: { detectLanguage: async (text) => ({ isReliable: !/Dengue/.test(text), languages: [{ language: /anunció|Dengue/.test(text) ? "es" : /Taiz/.test(text) ? "fy" : "en" }] }) }
   };
   globalThis.chrome = chrome;
   version += 1;
   await import(`../apps/infoverify-chrome-extension/src/background.js?${version}`);
   await settle();
-  return { chrome, requests, inputs, models };
+  return { chrome, requests, inputs, guesses, models };
 }
 const savedById = async () => Object.fromEntries((await listSaved()).map((saved) => [saved.runId, saved]));
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
@@ -416,4 +420,10 @@ test("an old check that is made again is not stopped, and stays", async () => {
   assert.equal(chrome.storage.session.stored["check:a"].state, "loading");
   await finish(chrome, "a");
   assert.equal((await savedById()).a.startedAt, TODAY + 1);
+});
+
+test("a check is told which language its text may be in, but not a rare one or an unsure guess", async () => {
+  const texts = ["Boeing anunció el lunes despidos en Seattle", "Fifty civilians are killed by shelling in Taiz, Yemen", "Peru declares emergency over Dengue"];
+  const { guesses } = await startBackground({ local: Object.fromEntries(texts.map((text, index) => [`pending:${index}`, check(`${index}`, { startedAt: TODAY + index, input: { selectionText: text, url: "", title: "" } })])) });
+  assert.deepEqual(guesses, ["es", "", ""]);
 });
