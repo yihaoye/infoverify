@@ -18,7 +18,7 @@
 ```text
 InfoVerify helps you fact-check what you read: see who else reports a claim before you believe or share it.
 
-Select any text on a web page, right-click it and choose "Check with InfoVerify". InfoVerify searches Google News and English Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
+Select any text on a web page, right-click it and choose "Check with InfoVerify". InfoVerify searches Google News and Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
 
 WHAT THE COLOURS MEAN
 • Green: several sources report it and at least one clearly says the same, or Wikipedia clearly says the same.
@@ -36,7 +36,7 @@ MORE WAYS TO CHECK
 
 PRIVACY
 • The AI models that compare and read run on your device. No account and no API key needed.
-• To find articles, short search queries made from the text are sent to Google News. When you start a check yourself, up to five key words also go to English Wikipedia.
+• To find articles, short search queries made from the text are sent to Google News. When you start a check yourself, up to five key words also go to English Wikipedia and, for text in some other languages, to the Wikipedia in that language.
 • With automatic checks on, this happens without a click on the websites you added.
 • No ads, and your data is not sold.
 
