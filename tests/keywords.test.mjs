@@ -1,7 +1,7 @@
 // The words that are searched for.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildEnglishQueries, countContentWords, englishQueries, findNames, headlineOf, keyWords, splitSentences } from "../apps/infoverify-chrome-extension/src/modules/keywords.js";
+import { buildEnglishQueries, countContentWords, englishQueries, findNames, headlineOf, keyWords, longestWords, splitSentences } from "../apps/infoverify-chrome-extension/src/modules/keywords.js";
 
 test("sentences end where one would say so", () => {
   assert.deepEqual(splitSentences("The U.S. Supreme Court ruled. Mr. Smith left.\nIt cost 3.5 dollars."), ["The U.S. Supreme Court ruled.", "Mr. Smith left.", "It cost 3.5 dollars."]);
@@ -48,4 +48,11 @@ test("the headline of the page is used when the text is about it", () => {
   const text = "The governor vetoed the housing bill on Friday after months of talks.";
   assert.equal(headlineOf(text, "Governor Vetoes Housing Bill - Slashdot"), "Governor Vetoes Housing Bill");
   assert.equal(headlineOf(text, "Slashdot: News for nerds, stuff that matters"), "");
+});
+
+test("a sentence in another language is searched for by its longest words, wherever they are", () => {
+  assert.equal(longestWords("Y el lunes por la tarde Boeing despidió a 2.000 trabajadores en Seattle", "es"), "Boeing despidió trabajadores Seattle");
+  // Grammar, single characters and figures say the least.
+  assert.equal(longestWords("古巴空域受限，美国航空暂停往返委内瑞拉航班", "zh"), "古巴 空域 受限 委内瑞拉");
+  assert.match(longestWords("これは新しいニュースですが、トヨタは工場を閉鎖した", "ja"), /トヨタ.*工場.*閉鎖/);
 });

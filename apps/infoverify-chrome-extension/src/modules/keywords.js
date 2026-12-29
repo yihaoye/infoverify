@@ -169,6 +169,32 @@ export function keyWords(sentence) {
     .join(" ");
 }
 
+// The same for a sentence in any other language, which is searched for in its own words because
+// a translation garbles names. Common words are short in every language, so the longest ones
+// say the most, and a capital marks a name; no word lists. Compared in tools/fact-eval.
+const MAX_LONGEST_WORDS = 4;
+// A character of Chinese or Japanese says as much as some letters.
+const LETTERS_PER_CHARACTER = 2.5;
+const CAPITAL_LETTERS = 4;
+
+export function longestWords(text, language) {
+  const words = [...new Intl.Segmenter(language, { granularity: "word" }).segment(text.normalize("NFKC"))].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
+  const lengthOf = (word) => {
+    if (/^\p{N}/u.test(word)) return 1;
+    const characters = (word.match(/[\p{Script=Han}\p{Script=Katakana}]/gu) || []).length;
+    return word.length + characters * (LETTERS_PER_CHARACTER - 1) + (/^\p{Lu}/u.test(word) ? CAPITAL_LETTERS : 0);
+  };
+  return [...new Set(words)]
+    // A single character, and a word in Hiragana only, is grammar.
+    .filter((word) => word.length > 1 && !/^\p{Script=Hiragana}+$/u.test(word))
+    .map((word, index) => ({ word, index, length: lengthOf(word) }))
+    .sort((left, right) => right.length - left.length)
+    .slice(0, MAX_LONGEST_WORDS)
+    .sort((left, right) => left.index - right.index)
+    .map(({ word }) => word)
+    .join(" ");
+}
+
 // Up to three searches. A long text is searched by its facts, clearest first, which
 // skips hooks and opinions; the topic of the whole text fills a free place.
 export const MAX_ENGLISH_QUERIES = 3;
@@ -191,12 +217,15 @@ export function englishQueries(text, facts) {
 // Words count as the same when they begin alike ("Vetoes" and "vetoed").
 const HEADLINE_SHARE = 0.6;
 
+// "Headline - Website", and "标题_网站" in Chinese.
+export const titleParts = (title) => String(title || "").split(/\s+[-–—|]\s+|[_|｜]/).filter((part) => part.trim());
+
 export function headlineOf(text, title) {
   const stem = (word) => word.toLowerCase().slice(0, 5);
   const stems = (value) => new Set(cleanQueryTokens(value)
     .filter((word) => !isStopword(word) && !GENERIC_WORDS.has(word.toLowerCase())).map(stem));
   const inText = stems(text);
-  const covered = String(title || "").split(/\s+[-–—|]\s+/).map((part) => {
+  const covered = titleParts(title).map((part) => {
     const words = [...stems(part)];
     return { part: part.trim(), words, share: words.filter((word) => inText.has(word)).length / words.length };
   }).filter(({ words, share }) => words.length >= 3 && share >= HEADLINE_SHARE);

@@ -44,7 +44,7 @@ flowchart TB
 
   subgraph net["外部服务"]
     news["Google News RSS"]
-    wiki["英文维基百科"]
+    wiki["维基百科<br/>英文和文字的语言"]
     meta["Wikimedia<br/>网站评级列表"]
     hf["Hugging Face<br/>模型文件"]
   end
@@ -134,7 +134,7 @@ flowchart TB
   back --> outcome["显示时算出颜色<br/>outcome.js"]
 ```
 
-- **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
+- **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的 Google News 和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
 - **缺少模型时也能用。** 筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
 - **颜色不存进结果。** 保存的是报道和评分，颜色和有效期每次由 `outcomeOf`、`expiryOf` 现算。改了颜色规则后，旧记录会按新规则显示，不用迁移数据。
 - **阈值和权重只写在一处。** 权重和颜色的界限在 `weights.js`，模型的阈值在 `judgement.js`。

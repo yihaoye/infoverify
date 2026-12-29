@@ -4,7 +4,7 @@ import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { searchGoogleNews, searchSentences, addSearches } from "./google_news.js";
+import { searchGoogleNews, searchSentences, addSearches, editionsOf } from "./google_news.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
@@ -101,14 +101,14 @@ const PARTS_FOR_CHOICE = 1;
 async function findStatement(input, signal) {
   try {
     const headline = headlineOf(input.selectionText, input.title);
-    const candidates = await findCandidates(input.selectionText, Boolean(headline), signal);
+    const candidates = await findCandidates(input.selectionText, Boolean(headline), signal, editionsOf(input).length);
     const sentences = [...(headline ? [{ text: headline }] : []), ...candidates];
     const searches = await searchSentences(sentences, input, signal);
     const results = sentences.map(({ text }, index) => ({ text, search: searches[index] }));
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
     for (const [index, { text, search }] of results.entries()) {
-      const scores = await scoreRelevance({ text }, search.items, signal, PARTS_FOR_CHOICE);
+      const scores = await scoreRelevance({ text, originalOf: input.originalOf }, search.items, signal, PARTS_FOR_CHOICE);
       matched.push({ ...candidates[index], search, articles: search.items.filter((_, item) => scores[item] >= RELEVANCE_THRESHOLD) });
     }
     return [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)];
@@ -140,7 +140,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const mayLookUp = settings.useWikipedia && isEnglish && !found.opinion && !/(^|\.)wikipedia\.org$/.test(normalizeHostname(input.url));
   const lookUp = (chosen) => {
     const point = mayLookUp ? claimToLookUp(text, found.facts, chosen) : "";
-    const looking = point ? findInWikipedia(point, signal) : Promise.resolve(null);
+    const looking = point ? findInWikipedia(point, preparedInput, signal) : Promise.resolve(null);
     // Rejects only when the check is stopped, which the search below notices too.
     looking.catch(() => {});
     return looking;
@@ -150,7 +150,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
   onUpdate({ stage: "filtering" });
-  let claim = claimFromFacts(text, found.facts);
+  let claim = { ...claimFromFacts(text, found.facts), originalOf };
   let statement = null;
   let parts = checkedParts(text, claim);
   let filtered = null;
@@ -161,7 +161,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     const chosen = await choosing;
     if (chosen?.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
-      const point = { text: statement.join("\n"), isLong: false, isList: true };
+      const point = { text: statement.join("\n"), isLong: false, isList: true, originalOf };
       const added = addSearches(news, chosen.map(({ search }) => search));
       const again = await filterArticles(point, added.items, signal);
       const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;

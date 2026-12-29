@@ -6,7 +6,7 @@ export function fakeWikipedia(articles) {
   const others = globalThis.fetch;
   globalThis.fetch = async (address, ...rest) => {
     const { hostname, pathname, searchParams } = new URL(address);
-    if (hostname !== "en.wikipedia.org") return others(address, ...rest);
+    if (!hostname.endsWith(".wikipedia.org")) return others(address, ...rest);
     if (pathname.includes("/search/")) searches.push(searchParams.get("q"));
     if (typeof articles === "number") return new Response("", { status: articles });
     if (pathname.includes("/search/")) return Response.json({ pages: Object.keys(articles).map((title) => ({ title })) });

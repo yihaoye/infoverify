@@ -140,11 +140,24 @@ test("a text in another language is checked like its English translation, wherev
       results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "en" }, undefined, () => {}), searches });
       delete globalThis.LanguageDetector;
     }
-    const [own, translated] = results.map(({ excerpts, searches, ...result }) => result);
+    const [own, translated] = results.map(({ excerpts, searches, news_query: query, ...result }) => result);
     assert.deepEqual(translated, own);
     // The page has the text in its own language.
     assert.deepEqual(results.map(({ excerpts }) => excerpts), [[POINT], [SPANISH.get(POINT)]]);
   }
+});
+
+test("a text in another language is also searched for in its own words and edition, within ten searches", async (t) => {
+  translation(t);
+  // Only the local edition has the story.
+  const local = NEWS.map((article) => ({ ...article, title: SPANISH.get(article.title) ?? article.title }));
+  const searches = start(({ query, language }) => (language === "es" && query.includes("Boeing") ? local : []));
+  const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
+  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  assert.equal(coverage.supportingPublishers, 5);
+  assert.ok(evidence.every(({ title, own }) => title === local[0].title && !own));
+  assert.ok(searches.length <= 10, `${searches.length} searches`);
+  assert.ok(searches.some(({ query, language }) => language === "es" && /despidió/.test(query)));
 });
 
 test("what the card quotes is in the language of the reader", async (t) => {

@@ -54,14 +54,16 @@ function claimParts(text, isList, limit) {
 }
 
 // The best match of each article with any part of the claim: { score, part, statement }. Fewer
-// `parts` take less time.
+// `parts` take less time. An article found in the language of the text is compared in that
+// language, which the model reads as well: a translation of both would garble the names twice.
 export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
-    claimParts(claim.text, claim.isList, parts).map(({ part, statement }) => ({ index, statement, pair: [part, item.title] })));
+    claimParts(claim.text, claim.isList, parts).map(({ part, statement }) =>
+      ({ index, part, statement, pair: item.own ? [claim.originalOf(part), item.own.title] : [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
   const matches = items.map(() => ({ score: -Infinity, part: "", statement: "" }));
-  pairs.forEach(({ index, statement, pair: [part] }, i) => {
+  pairs.forEach(({ index, part, statement }, i) => {
     const score = logits[i][0] + (items[index].inPeriod ? PERIOD_BONUS : 0);
     if (score > matches[index].score) matches[index] = { score, part, statement };
   });
@@ -141,11 +143,16 @@ function stanceOf(forward, back) {
 // A headline reports one thing, so it never says all that a list of statements says. Each
 // item is therefore compared with its `statement`, the one that matches it best, or with
 // the whole claim when it has none. Measured in tools/stance-eval/README.md.
+// A headline that was translated may support a text but not contradict it: a name translated in
+// two ways reads like a contradiction, never like support. Measured in tools/claims-eval.
 export async function labelStances(claim, items, signal) {
   const pairs = items.map((item) => [item.title, item.statement || claim.text]);
   // Headlines of the day do not name the day, so to the model a claim with its date says more
   // than they do.
   const both = pairs.flatMap((pair, index) => [[pair[0], items[index].inPeriod ? withoutDates(pair[1]) : pair[1]], pair.toReversed()]);
   const logits = await scorePairs("stance", both, signal);
-  return items.map((item, index) => ({ ...item, stance: stanceOf(logits[index * 2], logits[index * 2 + 1]) }));
+  return items.map((item, index) => {
+    const stance = stanceOf(logits[index * 2], logits[index * 2 + 1]);
+    return { ...item, stance: item.own && stance === "contradict" ? "related" : stance };
+  });
 }

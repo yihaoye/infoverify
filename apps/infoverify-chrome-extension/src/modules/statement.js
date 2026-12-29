@@ -13,11 +13,11 @@ import { isModelReady, scorePairs } from "./local_models.js";
 // is downloaded.
 export const canFindPoint = async (text) => isLongText(text) && await isModelReady("relevance");
 
-// Each one is a search. With the three of the rules and the headline that makes ten,
-// the most that PRIVACY.md allows.
 const MAX_CANDIDATES = 6;
 // The headline of the page already says what the text is about; fewer take less time.
 const MAX_CANDIDATES_WITH_HEADLINE = 3;
+// With the three for the whole text that makes ten, the most that PRIVACY.md allows. In two
+// editions the whole text takes four, and everything else counts twice.
 const MAX_SEARCHES = 6;
 const NEWS_QUESTION = "What happened this week?";
 const QUESTION_WEIGHT = 0.5;
@@ -43,16 +43,18 @@ function withSubject(sentence, before, names) {
 }
 
 // The first `count`, or fewer when their searches would be too many: a sentence with an
-// old date is also searched in that time.
-function withinSearches(candidates, count) {
+// old date is also searched in that time. In two editions of Google News each one counts twice,
+// and so does the headline, which has a search of its own in one.
+function withinSearches(candidates, count, editions, hasHeadline) {
+  const free = editions > 1 && hasHeadline ? MAX_SEARCHES - editions : MAX_SEARCHES;
   let searches = 0;
-  return candidates.slice(0, count).filter(({ period }) => (searches += period ? 2 : 1) <= MAX_SEARCHES);
+  return candidates.slice(0, count).filter(({ period }) => (searches += (period ? 2 : 1) * editions) <= free);
 }
 
 // The sentences that look most like the news, best first: { text, sentence, score, period }.
 // `sentence` is `text` as it stands in the text, without an added name. `period` is the
 // time to search in when the text is about the past, or null.
-export async function findCandidates(text, hasHeadline, signal) {
+export async function findCandidates(text, hasHeadline, signal, editions = 1) {
   const sentences = splitSentences(text);
   const isPast = Boolean(pastOf(text));
   const periodOf = (sentence) => {
@@ -70,7 +72,7 @@ export async function findCandidates(text, hasHeadline, signal) {
         - (PERSONAL.test(sentence) ? 1 : 0) - Math.max(0, MIN_CONTENT_WORDS - countContentWords(sentence))
     }))
     .sort((left, right) => right.score - left.score);
-  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES);
+  return withinSearches(candidates, hasHeadline ? MAX_CANDIDATES_WITH_HEADLINE : MAX_CANDIDATES, editions, hasHeadline);
 }
 
 const COVERAGE_WEIGHT = 1.5;

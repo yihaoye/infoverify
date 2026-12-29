@@ -1,6 +1,6 @@
 // ---------- Language resolution, detection, and translation ----------
 import { SUPPORTED_OUTPUT_LANGUAGES } from "./constants.js";
-import { splitSentences } from "./keywords.js";
+import { splitSentences, titleParts } from "./keywords.js";
 
 let detector = null;
 const translators = new Map();
@@ -158,16 +158,19 @@ export async function prepareEnglishAnalysisInput(input) {
   const prepared = { ...input, analysisLanguage: language, sourceSelectionText: selectionText, translationPending: "", originalOf: (text) => text };
   if (!needsEnglishTranslation({ language, confidence: detected.confidence })) return { ...prepared, isEnglish: mayBeEnglish(selectionText, language) };
 
-  const paragraphs = await Promise.all(selectionText.split(/\n+/).map((paragraph) =>
-    Promise.all(splitSentences(paragraph).map(async (original) => ({ original, english: await translateText(original, language, "en") })))));
+  const translated = (parts) => Promise.all(parts.map(async (original) => ({ original, english: await translateText(original, language, "en") })));
+  const paragraphs = await Promise.all(selectionText.split(/\n+/).map((paragraph) => translated(splitSentences(paragraph))));
+  // Without the name of the website, which is another part.
+  const headlines = await translated(titleParts(title));
   const sentences = paragraphs.flat();
+  const english = paragraphs.map((paragraph) => paragraph.map((sentence) => sentence.english).join(" ")).join("\n");
   const isEnglish = sentences.some(({ original, english }) => english !== original);
   return {
     ...prepared,
     isEnglish,
-    selectionText: paragraphs.map((paragraph) => paragraph.map(({ english }) => english).join(" ")).join("\n"),
-    title: await translateText(title, language, "en"),
-    originalOf: (text) => sentences.find(({ english }) => english.includes(text))?.original || text,
+    selectionText: english,
+    title: headlines.map(({ english }) => english).join(" - "),
+    originalOf: (text) => text === english.trim() ? selectionText : [...sentences, ...headlines].find((part) => part.english.includes(text))?.original || text,
     translationPending: !isEnglish && /^download/.test(await translationAvailability(detected.language)) ? detected.language : ""
   };
 }
@@ -183,7 +186,7 @@ export async function translateResult(result, { originalOf, analysisLanguage }, 
     ...result,
     checked: (await all(result.checked, quote)).join(" "),
     facts: result.facts && [...new Set(await all(result.facts, quote))],
-    evidence: await all(result.evidence, async (item) => ({ ...item, title: await translate(item.title) })),
+    evidence: await all(result.evidence, async ({ own, ...item }) => ({ ...item, title: own?.language === outputLanguage ? own.title : await translate(item.title) })),
     score_details: Object.fromEntries(await all(Object.entries(result.score_details), async ([rule, parts]) =>
       [rule, parts && await all(parts, async (reason) => reason.id === "missing" || !reason.items ? reason : { ...reason, items: await all(reason.items, translate) })]))
   };

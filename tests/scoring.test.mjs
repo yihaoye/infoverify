@@ -91,7 +91,7 @@ test("agreeing publishers count for less when the text hardly says anything", ()
 });
 
 test("Wikipedia supports a text, but has no reputation as a publisher", () => {
-  const wikipedia = articles(1, { domain: "en.wikipedia.org", stance: "support", ...rated("unreliable") });
+  const wikipedia = articles(1, { domain: "wikipedia.org", stance: "support", ...rated("unreliable") });
   const good = articles(2, { stance: "support", ...rated("reliable") });
   const both = score([...good, ...wikipedia]);
   assert.ok(both.scores.cross_validation > score(good).scores.cross_validation);
@@ -99,7 +99,7 @@ test("Wikipedia supports a text, but has no reputation as a publisher", () => {
 });
 
 test("Wikipedia alone gives a green text a score that fits, also a short one, unless someone denies it", () => {
-  const [wikipedia] = articles(1, { domain: "en.wikipedia.org", stance: "support" });
+  const [wikipedia] = articles(1, { domain: "wikipedia.org", stance: "support" });
   const short = { found: findFacts("Nauru has no official capital city.") };
   assert.ok(score([wikipedia], short).overall >= COVERED.minOverall);
   assert.ok(score(articles(1, { stance: "support" }), short).overall < COVERED.minOverall);

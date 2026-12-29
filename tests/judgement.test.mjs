@@ -66,3 +66,21 @@ test("a headline that contradicts the text stays against it", async () => {
   fakeModel(([premise]) => (premise === DETAILED ? [9, 0, 0] : [0, 0, 9]));
   assert.equal(await stanceOf("No deaths in Kinshasa"), "contradict");
 });
+
+test("an article in the language of the text is compared in that language", async () => {
+  const pairs = [];
+  fakeModel((pair) => { pairs.push(pair); return [9]; });
+  const [{ part }] = await matchParts({ text: FIRED, originalOf: () => "Boeing despidió a 2.000 trabajadores en Seattle." }, [{ title: "Boeing said goodbye", own: { title: "Boeing despide a miles", language: "es" } }]);
+  assert.deepEqual(pairs, [["Boeing despidió a 2.000 trabajadores en Seattle.", "Boeing despide a miles"]]);
+  assert.equal(part, FIRED);
+});
+
+test("a translated headline can support a text, but not contradict it", async () => {
+  const own = { title: "Boeing despide a miles", language: "es" };
+  // A headline for each, because results are kept.
+  for (const [logits, expected] of [[[9, 0, 0], "support"], [[0, 0, 9], "related"]]) {
+    fakeModel(() => logits);
+    const [{ stance }] = await labelStances({ text: FIRED }, [{ title: `Boeing ${expected}`, own }]);
+    assert.equal(stance, expected);
+  }
+});
