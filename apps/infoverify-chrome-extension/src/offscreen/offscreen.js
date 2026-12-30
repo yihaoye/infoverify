@@ -36,9 +36,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 // The background script notices by this connection when the document ends early, for
 // example because memory ran out. That script stops whenever it is idle, which ends the
 // connection too, so it is opened again.
+let connection = null;
 function stayConnected() {
-  if (activeJobs === 0) return;
-  chrome.runtime.connect({ name: "checks" }).onDisconnect.addListener(stayConnected);
+  if (activeJobs === 0 || connection) return;
+  connection = chrome.runtime.connect({ name: "checks" });
+  connection.onDisconnect.addListener(() => {
+    connection = null;
+    stayConnected();
+  });
 }
 
 // Closes the document some time after its last job, once the cached searches have
