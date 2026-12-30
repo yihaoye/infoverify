@@ -54,6 +54,7 @@ test("recent headlines are collected by language, without repetitions, and only 
 test("a day is added to the archive, and what it has stays", async () => {
   const today = Date.UTC(2026, 11, 29);
   const url = "https://www.bbc.co.uk/news/ice";
+  const unrated = "https://unrated.example/1";
   const add = async (articles, now, before) => {
     internet(articles, before, ARCHIVE_URL);
     const files = new Map(), rows = [];
@@ -64,12 +65,14 @@ test("a day is added to the archive, and what it has stays", async () => {
   const { console: { log } } = globalThis;
   console.log = () => {};
   try {
-    const first = await add({ 202612271000: [{ title: "Ice on Mars", url }, { title: "Unrated", url: "https://unrated.example/1" }] }, today - 24 * HOUR);
-    assert.deepEqual(first.rows, [{ title: "Ice on Mars", url, day: today - 48 * HOUR }]);
+    const first = await add({ 202612271000: [{ title: "Ice on Mars", url }, { title: "Unrated", url: unrated }], 202610011000: [{ title: "Unrated and old", url: unrated }] }, today - 24 * HOUR);
+    assert.deepEqual(first.rows, [{ title: "Ice on Mars", url, day: today - 48 * HOUR }, { title: "Unrated", url: unrated, day: today - 48 * HOUR }]);
     const second = await add({ 202612281000: [{ title: "Rain on Mars", url: `${url}-2` }] }, today, first.files);
     assert.deepEqual(second.rows, [...first.rows, { title: "Rain on Mars", url: `${url}-2`, day: today - 24 * HOUR }]);
-    // An old day leaves.
-    assert.deepEqual((await add({}, today + 549 * 24 * HOUR, second.files)).rows, [second.rows[1]]);
+    // Websites without a rating leave first, then the day.
+    const later = await add({}, today + 59 * 24 * HOUR, second.files);
+    assert.deepEqual(later.rows, [second.rows[0], second.rows[2]]);
+    assert.deepEqual((await add({}, today + 439 * 24 * HOUR, later.files)).rows, [second.rows[2]]);
   } finally {
     console.log = log;
   }

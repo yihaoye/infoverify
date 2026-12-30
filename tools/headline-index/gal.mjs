@@ -11,7 +11,7 @@ const AT_ONCE = 24;
 
 const { ratings } = JSON.parse(await readFile(new URL("../../apps/infoverify-chrome-extension/src/data/site_ratings.json", import.meta.url)));
 const rated = new Set(ratings.map(({ site }) => site.split("/", 1)[0]));
-const isRated = (domain) => domain.split(".").some((_, index, labels) => rated.has(labels.slice(index).join(".")));
+export const isRated = (domain) => domain.split(".").some((_, index, labels) => rated.has(labels.slice(index).join(".")));
 
 const parts = (time) => new Date(time).toISOString().match(/\d+/g).slice(0, 5).join("");
 
@@ -73,7 +73,7 @@ export async function readHeadlines(from, to, languages, { onlyRated = false } =
     // Chinese is "zh" or "zh-Hant".
     const list = headlines.get(article.lang?.split("-")[0]);
     if (!list || !article.title?.trim() || !URL.canParse(article.url)) return;
-    const reliable = isRated(article.domain);
+    const reliable = isRated(new URL(article.url).hostname);
     if (reliable || !onlyRated) list.push({ title: decode(article.title), url: article.url, reliable });
   });
   // Downloads end in any order; the address makes the result the same each time.

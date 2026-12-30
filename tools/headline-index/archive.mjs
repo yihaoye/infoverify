@@ -7,10 +7,13 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { restore, shorten } from "../../apps/infoverify-chrome-extension/src/headlines/address.js";
 import { ARCHIVE_URL, BLOCK, WORD_FILES, termsOf, wordFileOf } from "../../apps/infoverify-chrome-extension/src/headlines/archive.js";
-import { DAY_MS, readHeadlines, readPublished, remember } from "./gal.mjs";
+import { DAY_MS, isRated, readHeadlines, readPublished, remember } from "./gal.mjs";
 
-// A website on GitHub may have 1 GB, and 533 days took 684 MB.
-const DAYS = 550;
+// A website on GitHub may have 1 GB. A day takes about 6.4 MB with all websites, and 1.3 MB with
+// only those that have a rating, so the others stay for the last days only. Without them, news of
+// some weeks ago often had fewer than 5 publishers (tools/headline-index/README.md).
+const DAYS = 440;
+const DAYS_WITH_ALL_WEBSITES = 60;
 // GitHub takes files up to 100 MB.
 const BLOCKS_IN_A_PART = 3000;
 
@@ -70,8 +73,8 @@ export async function makeArchive(rows, folder, write) {
   console.log(`${count} headlines, ${words.size} words, ${parts.length} parts`);
 }
 
-// The headlines on the website, from the day `first`: { title, url, day }, by day.
-async function* published(about, first) {
+// The headlines on the website: { title, url, day }, by day.
+async function* published(about) {
   let number = 0, place = 0;
   for (const [part, starts] of about.parts.entries()) {
     const bytes = await readPublished(ARCHIVE_URL, `${about.folder}/titles-${part}`);
@@ -80,7 +83,7 @@ async function* published(about, first) {
       for (let line = 0; line < lines.length / 2; line += 1, number += 1) {
         while (about.days[place + 1]?.[1] <= number) place += 1;
         const day = about.days[place][0];
-        if (day >= first) yield { title: lines[line], url: restore(lines[lines.length / 2 + line], lines[line]), day };
+        yield { title: lines[line], url: restore(lines[lines.length / 2 + line], lines[line]), day };
       }
     }
   }
@@ -89,14 +92,15 @@ async function* published(about, first) {
 // What the website has, and the days after that up to yesterday.
 export async function* rowsUntil(today) {
   const first = today - DAYS * DAY_MS;
+  const withAll = today - DAYS_WITH_ALL_WEBSITES * DAY_MS;
   const about = await readPublished(ARCHIVE_URL, "about.json").then((bytes) => bytes && JSON.parse(bytes));
-  if (about) yield* published(about, first);
+  if (about) for await (const row of published(about)) if (row.day >= withAll || (row.day >= first && isRated(new URL(row.url).hostname))) yield row;
   let isNew = remember();
   const start = about ? about.days.at(-1)[0] + DAY_MS : first;
   for (let day = start; day < today; day += DAY_MS) {
     // For a month: a Set does not hold the headlines of all days.
     if (new Date(day).getUTCDate() === 1) isNew = remember();
-    const headlines = (await readHeadlines(day, day + DAY_MS, ["en"], { onlyRated: true })).get("en").filter(isNew);
+    const headlines = (await readHeadlines(day, day + DAY_MS, ["en"], { onlyRated: day < withAll })).get("en").filter(isNew);
     console.log(`${new Date(day).toISOString().slice(0, 10)}: ${headlines.length} headlines`);
     yield* headlines.map(({ title, url }) => ({ title, url, day }));
   }
