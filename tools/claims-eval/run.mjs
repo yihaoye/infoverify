@@ -2,7 +2,7 @@
 // Usage (repo root): node tools/claims-eval/run.mjs results.json [short|long] [part/parts] [set]
 //   short: each claim as a post with small talk, as in tools/auto-check.
 //   long: only the events and their altered versions, inside about 220 words of filler.
-//   set: only the cases of this set: tune, held, check, final, model or headlines.
+//   set: only the cases of this set: tune, held, check, final, model, headlines or archive.
 //   SINCE=2026-12-19: only claims from that day on.
 //   SOURCES=events,altered: only claims from these sources.
 //   HEADLINES=folder: search these headlines instead (tools/headline-index).
