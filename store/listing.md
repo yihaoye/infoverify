@@ -18,7 +18,7 @@
 ```text
 InfoVerify helps you fact-check what you read: see who else reports a claim before you believe or share it.
 
-Select any text on a web page, right-click it and choose "Check with InfoVerify". Or turn on the "Check" button: it appears next to text you select, and one click is enough. InfoVerify searches Google News and Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
+Select a sentence on a web page and click the "Check" button next to it (turn it on once, on the welcome page), or right-click and choose "Check with InfoVerify". InfoVerify searches Google News and Wikipedia, removes articles that are not about the claim, and shows the result right next to the text.
 
 WHAT THE COLOURS MEAN
 • Green: several sources report it and at least one clearly says the same, or Wikipedia clearly says the same.
@@ -64,12 +64,12 @@ Website reliability ratings come from source lists kept by Wikipedia editors (CC
 
 图标用 `assets/icon128.png`，已经在安装包里。
 
-画面是 2026-12-28 和 29 日用 0.3.0 真实核查得到的，来源数和分数没有改过；网页文字是 Claude 写的示例。小宣传图上的句子和分数是照真实结果重新画的。界面改了要重拍。
+画面是 2026-12-28 到 30 日真实核查得到的，前两张用 1.0.0，其他用 0.3.0，来源数和分数没有改过；网页文字是 Claude 写的示例。小宣传图上的句子和分数是照真实结果重新画的。界面改了要重拍。
 
 ## 发布步骤
 
 1. 运行 `npm test`。
-2. 确认 `manifest.json` 的 `version` 比商店里的大。0.3.0 已在 2026-12-29 提交审核，现在是 0.3.1。
+2. 确认 `manifest.json` 的 `version` 比商店里的大。0.3.0 已在 2026-12-29 提交审核，下一版是 1.0.0（0.3.1 没有发布）。
 3. 这一版如果改变了保存或发送的数据，把 `background.js` 的 `DATA_USE_CHANGED_IN` 改成这一版的版本号，并检查欢迎页写清楚了。
 4. 打包：`git archive --format=zip -o infoverify.zip HEAD:apps/infoverify-chrome-extension`。
 5. 上传后填好本页和 [privacy.md](privacy.md) 的内容，再提交审核。

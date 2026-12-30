@@ -342,7 +342,6 @@
       const parts = [title, ...(view.notes || []).map((note) => element("p", "note", note))];
       if (view.checked) parts.push(checkedPart(view.checked));
       if (view.form) parts.push(textForm(view.form));
-      if (view.items?.length) parts.push(itemList(view.items));
       if (view.score) parts.push(...scoreParts(view.score));
       const articles = view.articles ? articleParts(view.articles) : [];
       parts.push(...(view.score?.rules ? [ruleList(view.score.rules, articles)] : articles));

@@ -121,7 +121,7 @@ async function findStatement(input, signal) {
   }
 }
 
-// `onUpdate` receives each stage as it starts, and the articles found so far.
+// `onUpdate` receives each stage as it starts.
 export async function runAnalysis(input, settings, signal, onUpdate) {
   // Loading takes seconds after a pause; do it while Google News is searched.
   for (const name of partsOf("news")) void isModelReady(name).then((ready) => ready && preloadModel(name));
@@ -134,7 +134,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   onUpdate({ stage: "news" });
   const { sourceSelectionText: original, selectionText: text, isEnglish, originalOf } = preparedInput;
   const found = findFacts(text, isEnglish);
-  // Takes seconds, so the rules search first and this adds to it. The headline of the
+  // The rules search as well, in case that this misses the point. The headline of the
   // page says best what a text is about, when it is about the same.
   const choosing = isEnglish && settings.googleNewsAllowed && await canFindPoint(text) ? findStatement(preparedInput, signal) : null;
   choosing?.catch(() => {});
@@ -151,34 +151,35 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   let wikipedia = choosing ? null : lookUp();
   let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
-  onUpdate({ stage: "filtering" });
   let claim = { ...claimFromFacts(text, found.facts), originalOf };
   let statement = null;
   let parts = checkedParts(text, claim);
   let filtered = null;
   let { incomplete = false } = news;
   if (choosing) {
-    // Shown while the point is still being looked for, so only direct matches.
-    const early = await filterArticles({ ...claim, isLong: false }, news.items, signal);
-    if (early.filtered) onUpdate({ stage: "refining", found: mergeEvidence(early.related, preparedInput) });
+    onUpdate({ stage: "refining" });
     const { chosen, incomplete: choiceIncomplete } = await choosing;
     incomplete ||= choiceIncomplete;
+    onUpdate({ stage: "filtering" });
     if (chosen.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
       const point = { text: statement.join("\n"), isLong: false, isList: true, originalOf };
       const added = addSearches(news, chosen.map(({ search }) => search));
       const again = await filterArticles(point, added.items, signal);
-      const enough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS;
-      if (enough || again.related.length >= early.related.length) {
+      // Finding too little to score, and less than the rules do, means that it missed the point.
+      const isEnough = distinctDomains(again.related) >= MIN_SCORED_PUBLISHERS
+        || again.related.length >= (await filterArticles({ ...claim, isLong: false }, news.items, signal)).related.length;
+      if (isEnough) {
         claim = point;
         parts = checkedParts(text, claim, chosen);
         news = added;
         filtered = again;
       } else {
-        // Finding too little to score, and less than the rules did, means that it missed the point.
         statement = null;
       }
     }
+  } else {
+    onUpdate({ stage: "filtering" });
   }
   // With a headline of the page in front, that is the clearest.
   wikipedia ??= lookUp(statement?.[0]);

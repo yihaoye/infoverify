@@ -133,12 +133,14 @@ const chancesOf = (logits) => {
 
 // `forward`: whether the text follows from the headline. `back`: whether the headline follows
 // from the text. A headline is shorter than the text, so it supports the text as well when it
-// only says a part of the same.
-function stanceOf(forward, back) {
+// only says a part of the same. The second is only asked when the first decides nothing.
+function stanceOf(forward) {
   const [entailed, , contradicted] = chancesOf(forward);
   if (contradicted > SURE) return "contradict";
-  return Math.max(entailed, chancesOf(back)[0]) > SURE ? "support" : "related";
+  return entailed > SURE ? "support" : "";
 }
+
+const isPartOf = (back) => chancesOf(back)[0] > SURE;
 
 // A headline reports one thing, so it never says all that a list of statements says. Each
 // item is therefore compared with its `statement`, the one that matches it best, or with
@@ -149,10 +151,12 @@ export async function labelStances(claim, items, signal) {
   const pairs = items.map((item) => [item.title, item.statement || claim.text]);
   // Headlines of the day do not name the day, so to the model a claim with its date says more
   // than they do.
-  const both = pairs.flatMap((pair, index) => [[pair[0], items[index].inPeriod ? withoutDates(pair[1]) : pair[1]], pair.toReversed()]);
-  const logits = await scorePairs("stance", both, signal);
+  const forward = await scorePairs("stance", pairs.map(([title, text], index) => [title, items[index].inPeriod ? withoutDates(text) : text]), signal);
+  const stances = forward.map(stanceOf);
+  const undecided = pairs.filter((_, index) => !stances[index]);
+  const back = undecided.length > 0 ? await scorePairs("stance", undecided.map((pair) => pair.toReversed()), signal) : [];
   return items.map((item, index) => {
-    const stance = stanceOf(logits[index * 2], logits[index * 2 + 1]);
+    const stance = stances[index] || (isPartOf(back.shift()) ? "support" : "related");
     return { ...item, stance: item.own && stance === "contradict" ? "related" : stance };
   });
 }

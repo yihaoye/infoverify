@@ -8,9 +8,6 @@ import { sortByStance } from "../modules/stance.js";
 import { denyingCount, expiryOf, isOutdated, isWorthInterrupting, outcomeOf, supportingCount } from "../modules/outcome.js";
 import { safeHref } from "../modules/utils.js";
 
-// Shown while the check goes on.
-const MAX_FOUND = 3;
-
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export const CARD_COPY = {
@@ -304,7 +301,7 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   const language = resolveOutputLanguage(outputLanguage);
   const copy = CARD_COPY[language];
   const base = { language, closeLabel: copy.close };
-  const { state, stage, result, found = [], input, runId } = verification;
+  const { state, stage, result, input, runId } = verification;
   const toItem = ({ title, url, byline = "", stance }) => ({
     title,
     url: safeHref(url).replace(/^#$/, ""),
@@ -315,7 +312,7 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   });
   if (state !== "done") {
     const title = copy.stage[stage] || copy.stage.prepare;
-    return { ...base, loading: true, title, items: sortByStance(found).slice(0, MAX_FOUND).map(toItem) };
+    return { ...base, loading: true, title };
   }
   if (result.failed) {
     return { ...base, title: copy.failed, notes: [result.summary], action: checkAgain(copy) };
