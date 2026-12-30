@@ -1,6 +1,6 @@
 # InfoVerify 设计文档
 
-按 1.0.0 版的代码写成。功能和评分细则见[插件 README](../apps/infoverify-chrome-extension/README.md)，对外发送的数据见[隐私说明](../apps/infoverify-chrome-extension/PRIVACY.md)，这里不重复。文中的路径都在 `apps/infoverify-chrome-extension/` 下。
+按 1.1.0 版的代码写成。功能和评分细则见[插件 README](../apps/infoverify-chrome-extension/README.md)，对外发送的数据见[隐私说明](../apps/infoverify-chrome-extension/PRIVACY.md)，这里不重复。文中的路径都在 `apps/infoverify-chrome-extension/` 下。
 
 - [1. 总体架构](#1-总体架构)
 - [2. 系统设计](#2-系统设计)
@@ -11,7 +11,7 @@
 
 ## 1. 总体架构
 
-InfoVerify 是一个 Chrome 插件（Manifest V3），没有自己的服务器，也没有账号。搜索时直接访问 Google News 和维基百科，比较和评分在用户的电脑上完成。
+InfoVerify 是一个 Chrome 插件（Manifest V3），没有自己的服务器，也没有账号。新闻标题由 GitHub Actions 定时收集，放在 GitHub Pages 上，插件下载到用户的电脑里搜索（见 [2.8](#28-新闻标题从哪里来)）；比较和评分也在用户的电脑上完成。用户可以在设置里改用 Google News。
 
 ```mermaid
 flowchart TB
@@ -41,10 +41,11 @@ flowchart TB
 
   storage[("chrome.storage<br/>设置、进行中的状态")]
   database[("IndexedDB<br/>核查历史")]
-  cache[("Cache Storage<br/>模型文件、网站评级")]
+  cache[("Cache Storage<br/>模型文件、网站评级、近期标题")]
 
   subgraph net["外部服务"]
-    news["Google News RSS"]
+    news["GitHub Pages<br/>近期和旧的新闻标题"]
+    google["Google News RSS<br/>只在用户选用时"]
     wiki["维基百科<br/>英文和文字的语言"]
     meta["Wikimedia<br/>网站评级列表"]
     hf["Hugging Face<br/>模型文件"]
@@ -88,7 +89,7 @@ sequenceDiagram
   participant bg as 后台脚本
   participant store as chrome.storage
   participant osd as offscreen document
-  participant net as Google News、维基百科
+  participant net as 标题网站、维基百科
 
   user->>bg: 选中文字，右键核查
   bg->>bg: 用文字算出编号 runId
@@ -101,8 +102,9 @@ sequenceDiagram
     bg->>store: 写入进行中的状态
     bg->>osd: RUN_CHECK（文字和设置）
     osd->>osd: 排队，用户自己的排在自动核查前面
-    osd->>net: 搜索
+    osd->>net: 取还没有的标题，查维基百科
     net-->>osd: 标题、维基百科词条
+    osd->>osd: 在本机搜索标题
     loop 每进入一个阶段
       osd->>bg: CHECK_UPDATE（stage）
       bg->>store: 更新状态
@@ -123,12 +125,13 @@ sequenceDiagram
 flowchart TB
   input["选中的文字"] --> lang["识别语言，非英文时逐句译成英文<br/>language.js"]
   lang --> facts["挑出能查证的事实<br/>facts.js · dates.js"]
-  facts --> search["用事实搜索新闻<br/>news_search.js · keywords.js"]
+  facts --> search["用事实搜索近两周的标题<br/>news_search.js · keywords.js · src/headlines/"]
   facts --> point["长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
   facts --> wiki["右键核查：找维基百科里<br/>最接近的一句<br/>wikipedia.js"]
   search --> filter["模型筛掉无关的报道<br/>judgement.js"]
   point --> filter
   point -. "长文用选出的那句" .-> wiki
+  filter -. "不到 3 家媒体：再搜旧标题" .-> older["旧标题<br/>archive.js"] -.-> filter
   filter --> stance["模型判断标题支持还是反对<br/>judgement.js"]
   wiki --> stance
   stance --> rate["给网站评级<br/>site_rating.js"]
@@ -138,9 +141,9 @@ flowchart TB
   back --> outcome["显示时算出颜色<br/>outcome.js"]
 ```
 
-- **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的 Google News 和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
-- **缺少模型时也能用。** 手动核查的结果会在模型下载完后自动补查。筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
-- **部分搜索失败时说明不完整。** 只要有一次搜索失败（例如被 Google News 限流），结果就带 `incomplete`：颜色按已找到的报道算，卡片写明可能漏掉报道，再次核查时重新搜索，不沿用这个结果。
+- **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的新闻和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
+- **缺少模型时也能用。** 手动核查的结果会在模型下载完后自动补查。筛选模型没有下载好时，直接列出搜索的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
+- **部分搜索失败时说明不完整。** 只要有一次搜索失败（例如下载不到标题，或被 Google News 限流），结果就带 `incomplete`：颜色按已找到的报道算，卡片写明可能漏掉报道，再次核查时重新搜索，不沿用这个结果。
 - **不影响结果的计算不做。** 长文先选句子，只有选出的句子找到的媒体不足以评分时，才再按规则筛一遍来比较；标题已经能判断支持或反对时，不再反方向比较。2026-12-30 用 22 段文字、同样的搜索结果比较，改前改后的结果完全相同。
 - **语言识别有两种。** 优先用 Chrome 的 `LanguageDetector`。它还没下载时，由后台脚本用 `chrome.i18n.detectLanguage` 猜（offscreen document 里没有这个接口），只认它有把握的西班牙文、法文、德文、葡萄牙文和意大利文，因为它会把名字多的英文短句认成别的语言。
 - **颜色不存进结果。** 保存的是报道和评分，颜色和有效期每次由 `outcomeOf`、`expiryOf` 现算。改了颜色规则后，旧记录会按新规则显示，不用迁移数据。
@@ -178,7 +181,7 @@ stateDiagram-v2
 
 1. `reader.js` 在网页里计时。一段文字在屏幕上停留 3 秒后，把它发给后台脚本（`AUTO_READ`）。
 2. offscreen document 先把其他语言的段落译成英文（和核查时同一段代码，`prepareEnglishAnalysisInput`），`choose.js` 再按内容打分，不像新闻的不搜索（`CHOOSE`）。标记和记录仍用原文。Chrome 的翻译没下载时，直接给原文打分，但不跳过，下载后再查。
-3. `auto_check.js` 先看有没有可以沿用的结果，再检查频率限制（`limits.js`）：两次至少间隔 5 秒，每小时最多 100 次，最多 3 个没查完的。一小时内第 1、2 次有搜索被 Google News 拒绝时暂停 2、5 分钟，之后每次 15 分钟；一次都没回应时直接 15 分钟。用户自己发起的核查被拒绝也算。没在查时，图标和侧边栏的开关下面写明原因和恢复时间（`readStatus`）。
+3. `auto_check.js` 先看有没有可以沿用的结果，再检查频率限制（`limits.js`）：两次至少间隔 5 秒，每小时最多 100 次，最多 3 个没查完的。一小时内第 1、2 次搜索失败（下载不到标题，或被 Google News 拒绝）时暂停 2、5 分钟，之后每次 15 分钟；一次都没回应时直接 15 分钟。用户自己发起的核查被拒绝也算。没在查时，图标和侧边栏的开关下面写明原因和恢复时间（`readStatus`）。
 4. `byline.js` 用筛选相关报道的模型（offscreen 里，`IS_BYLINE`）认出署名、发布时间这类不是正文的文字，跳过，不搜索也不标记，也不占次数。模型出错时照常核查。
 5. 通过后走同一套核查流程，但不查维基百科，也不带网页标题。
 
@@ -208,8 +211,39 @@ stateDiagram-v2
 | `activeTab`、`scripting` | 右键或点图标后，读取当前网页的网址，画标记和卡片 |
 | `sidePanel` | 点图标后在侧边栏列出本页的核查 |
 | `offscreen` | 在后台执行核查 |
-| `https://news.google.com/*` | 读取搜索结果 |
+| 可选：`https://news.google.com/*` | 用户在设置里选用 Google News 时才申请 |
 | 可选：`*://*/*` | 自动核查：用户添加一个网站时，只申请那一个网站。“Check”按钮：用户开启时，申请所有网站 |
+
+### 2.8 新闻标题从哪里来
+
+```mermaid
+flowchart LR
+  gdelt["GDELT Article List<br/>公开的静态文件，每分钟一份"]
+  subgraph actions["GitHub Actions（tools/headline-index/）"]
+    recent["recent.mjs<br/>每 3 小时"]
+    archive["archive.mjs<br/>每周"]
+  end
+  subgraph sites["GitHub Pages，两个网站"]
+    lists["infoverify-headlines<br/>近 14 天，10 种语言，每 3 小时一个文件"]
+    old["infoverify-headlines-archive<br/>近 550 天，英文，有评级的网站"]
+  end
+  subgraph browser["用户的浏览器"]
+    store["store.js<br/>整份下载，存在本机"]
+    find["search.js<br/>在本机搜索"]
+    piece["archive.js<br/>只取需要的几块"]
+    store --> find
+  end
+  gdelt --> recent --> lists -- "核查时，只下载没有的" --> store
+  gdelt --> archive --> old -- "近期报道不到 3 家媒体时" --> piece
+```
+
+- **为什么这样做。** 直接搜 Google News 需要安装时的权限提示，会被限流，条款也不允许。换来源前后的准确率、速度和下载量见 `tools/headline-index/README.md`。
+- **近期标题在本机搜。** 只在核查时下载，不用就不下载；只下载英文和文字本身的语言。每个文件写好后不再改，所以每次只补新的。索引 `index.json` 每 3 小时最多看一次。搜索用 BM25，不建索引，读进内存后空闲 2 分钟就放掉。
+- **旧标题留在网站上。** 约 700 MB，不可能整份下载。每个词记着哪些标题含有它，按词分成 2048 个文件；标题每 256 条一块。一次查找先取几个词的文件，算出最相关的几条，再用 HTTP Range 只取那几块。每次更新都放进新的文件夹，正在进行的查找不会读到两个版本混在一起的数据。
+- **收集程序不需要数据库。** 它先读网站上已有的文件，只向 GDELT 要缺的那几段。漏跑几次，下一次会自动补上；网站清空了，也会从 GDELT 重新收集。
+- **为什么是两个网站。** 近期标题每天更新 8 次，只有约 130 MB；旧标题一周一次，约 700 MB。分开后不用每次重新上传旧标题，其中一个出问题也不影响另一个。每个网站是一个仓库，里面只有一个定时任务，调用本仓库的 `.github/workflows/headlines.yml`。
+- **GDELT 停更时。** 12 小时没有新标题，定时任务就报错，GitHub 会发邮件；标题停在一天以前时，卡片写明最新的新闻到哪一天。
+- **两种来源的接口相同。** `headlines.js` 和 `google_news.js` 都回答 `{ items, errorMessage }`，`news_search.js` 按设置选一个，后面的流程不知道用的是哪一个。
 
 ## 3. 数据存储设计
 
@@ -221,7 +255,7 @@ stateDiagram-v2
 | `chrome.storage.local` | 其他设置、没查完的核查 | 直到查完或卸载插件 |
 | IndexedDB | 历史 | 默认 30 天，或者到删除、超过上限、卸载插件为止 |
 | `chrome.storage.session` | 进行中的状态、不保存的结果 | 关闭浏览器就清空。Chrome 把它放在内存里，不写入硬盘 |
-| Cache Storage | 模型文件、网站评级列表 | 模型可以在设置里删除；卸载插件时全部清除 |
+| Cache Storage | 模型文件、网站评级列表、近期标题 | 模型可以在设置里删除；标题过了 14 天就删除；卸载插件时全部清除 |
 | 内存（offscreen document） | 搜索结果、模型输出的缓存 | 搜索结果 15 分钟；offscreen document 空闲 15 分钟后关闭，全部清空 |
 
 ### 3.1 结构图
@@ -276,6 +310,7 @@ erDiagram
     string translationPending "还要下载的语言包"
     boolean opinion "主要是观点"
     boolean incomplete "有的搜索失败，可能漏掉报道"
+    string newsUntil "标题停更时，最新的新闻到什么时候"
   }
   EVIDENCE {
     string title "报道标题"
@@ -313,6 +348,7 @@ erDiagram
 | `keepHistory` | 布尔，`true` | 是否保存历史 |
 | `historyDays` | 数字，`30` | 核查保留几天：7、30、90，0 是不按时间删除 |
 | `filterDeleted` | 布尔，`false` | 用户删除了新闻模型，不再自动下载 |
+| `googleNews` | 布尔，`false` | 改为搜索 Google News。还要有它的权限才生效 |
 | `selectButton` | 布尔，`false` | 是否显示选中文字后的按钮。还要有所有网站的权限才生效 |
 | `selectUsed` | 数字，`0` | 点过几次选中文字后的按钮。3 次以后按钮只显示图标 |
 | `autoSites` | 字符串数组，`[]` | 开了自动核查的网站，例如 `bbc.com`，包含子域名 |
@@ -347,6 +383,7 @@ erDiagram
 | 缓存名 | 内容 | 更新和清理 |
 |---|---|---|
 | `infoverify-models` | 模型文件，键是固定了版本的 Hugging Face 地址 | 完整下载后才保存。插件更新时删除不再使用的版本 |
+| `infoverify-headlines` | 近 14 天的标题（英文约 37 MB）和索引 | 核查时更新，索引不再提到的文件马上删除 |
 | `infoverify-site-lists` | 解析过的网站评级列表和 `savedAt` | 超过 7 天重新下载，失败时继续用旧的 |
 
 另外，`src/data/site_ratings.json` 是随插件打包的评级列表，只读。先查它，没有找到才用在线列表。
@@ -398,7 +435,9 @@ flowchart LR
 ## 4. 已知限制
 
 - **只看标题。** 核查不读报道正文，标题没写的细节无法印证。
-- **新闻只有一个来源。** Google News 没有响应时，核查会显示没查成，没有备用的搜索。
+- **标题没有收全。** 没有路透社、美联社、CNN、纽约时报、华盛顿邮报、彭博社和《华尔街日报》自己网站上的标题，多数辟谣网站也没有。刚发生的新闻常要 2 小时以上才会出现。
+- **旧新闻只有英文。** 两周以前的事，其他语言只能靠英文报道。
+- **没有备用的来源。** 下载不到标题时用本机已有的；一点都没有时，核查显示没查成。
 - **一次只查一条。** 核查共用本机模型，排队时后面的要等。
 - **历史只在本机。** 不同步，也不能导出，卸载插件后就没有了。
 - **记录没有版本号。** 目前靠判断字段是否存在来兼容旧记录。以后要改已有字段的含义时，应先加上版本号。

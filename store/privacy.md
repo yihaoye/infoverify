@@ -5,7 +5,7 @@
 ## Single purpose
 
 ```text
-InfoVerify shows whether other sources report a claim: it looks up text the user selects, or reads on websites they chose, in Google News and Wikipedia and shows the matching articles next to the text.
+InfoVerify shows whether other sources report a claim: it looks up text the user selects, or reads on websites they chose, in news headlines and Wikipedia and shows the matching articles next to the text.
 ```
 
 ## Permission justification
@@ -46,24 +46,24 @@ Lists the checks of the current page in the side panel when the user clicks the 
 Runs the packaged WebAssembly runtime for the on-device models that compare articles with the text and read text in images. It also parses the search results. A service worker has no DOM and may be stopped during a check.
 ```
 
-**Host permission: news.google.com, and the optional \*://\*/\***
+**Optional host permission: \*://\*/\***
 
 ```text
-news.google.com: reads the search results (RSS) for the text being checked. This is the extension's main function. Nothing on the site is changed.
-
-*://*/* is optional and not granted at installation. It is requested in two cases, each after a click of the user.
+*://*/* is optional and not granted at installation. It is requested in three cases, each after a click of the user.
 
 1. The "Check" button next to selected text, off by default. When the user turns it on, Chrome asks for access to all websites, because the button has to appear wherever the user selects text. The script looks at the selection only and sends nothing until the user clicks the button. The access is also used to mark the user's earlier checks on a page again.
 
 2. Automatic checks while reading are off by default. When the user adds a website for them, Chrome asks for access to that website only. The pattern is broad because the user can choose any website. Removing the website gives the access back.
+
+3. Google News in place of the headlines that the extension downloads, off by default. When the user chooses it in Settings, Chrome asks for access to news.google.com only, to read the search results (RSS). Nothing on the site is changed.
 ```
 
 ## Remote code
 
-选 **No, I am not using remote code**。运行的代码都在安装包里，包括 `src/vendor/` 的 JavaScript 和 WebAssembly。从 Hugging Face 下载的是模型数据，从 Wikimedia 下载的是网站评级列表，都不是代码。如果审核问起：
+选 **No, I am not using remote code**。运行的代码都在安装包里，包括 `src/vendor/` 的 JavaScript 和 WebAssembly。从 Hugging Face 下载的是模型数据，从 Wikimedia 下载的是网站评级列表，从 GitHub Pages 下载的是新闻标题，都不是代码。如果审核问起：
 
 ```text
-All JavaScript and WebAssembly is in the package. The extension downloads model weights and tokenizer data from Hugging Face and a list of website ratings from Wikimedia. These are data files that the packaged runtime reads; none of them is executed as code.
+All JavaScript and WebAssembly is in the package. The extension downloads model weights and tokenizer data from Hugging Face, a list of website ratings from Wikimedia, and news headlines from GitHub Pages. These are data files that the packaged runtime reads; none of them is executed as code.
 ```
 
 ## Data usage
@@ -72,7 +72,7 @@ All JavaScript and WebAssembly is in the package. The extension downloads model 
 
 | 类别 | 勾选 | 原因 |
 |---|---|---|
-| Website content | 是 | 选中的文字、图片里的文字、自动核查读到的段落；由它们生成的搜索词会发给 Google News 和维基百科 |
+| Website content | 是 | 选中的文字、图片里的文字、自动核查读到的段落；由它们生成的搜索词会发给维基百科；用户选用 Google News 时也发给它；查旧新闻时，向 GitHub Pages 要哪几个文件会透露大概在查什么 |
 | Web history | 是 | 历史记录里保存核查过的网页地址和标题，只存在本机，默认 30 天后删除 |
 | 其他各项 | 否 | 不收集身份、健康、财务、登录、通讯、位置信息。自动核查会看页面有没有滚动、鼠标有没有动，只用来判断用户是否在读；“Check”按钮会看用户什么时候选完文字。都不记录 |
 

@@ -128,7 +128,7 @@ test("a check is remembered for a restart, except in an incognito window", async
 });
 
 test("the welcome page opens after the installation, and once after the update that changed the use of data", async () => {
-  for (const [reason, previousVersion, count] of [["install", undefined, 1], ["update", "0.2.8", 1], ["update", "0.3.0", 0], ["update", "0.10.0", 0], ["chrome_update", undefined, 0]]) {
+  for (const [reason, previousVersion, count] of [["install", undefined, 1], ["update", "0.2.8", 1], ["update", "1.0.0", 1], ["update", "1.1.0", 0], ["update", "1.10.0", 0], ["chrome_update", undefined, 0]]) {
     const { chrome } = await startBackground({});
     const opened = [];
     chrome.tabs.create = async ({ url }) => opened.push(url);

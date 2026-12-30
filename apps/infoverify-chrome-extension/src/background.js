@@ -23,7 +23,7 @@ import { onButtonChange, registerButton } from "./select/select_access.js";
 const WELCOME_PATH = "src/welcome/welcome.html";
 // The last version that changed what is saved or sent. The store wants users of earlier ones
 // to be told, and the welcome page says it.
-const DATA_USE_CHANGED_IN = "0.3.0";
+const DATA_USE_CHANGED_IN = "1.1.0";
 const isOlder = (version, other) => version.localeCompare(other, "en", { numeric: true }) < 0;
 
 function startPageScripts() {
