@@ -84,3 +84,9 @@ test("a translated headline can support a text, but not contradict it", async ()
     assert.equal(stance, expected);
   }
 });
+
+test("a headline that is only roughly about the same does not contradict the text", async () => {
+  fakeModel(() => [0, 0, 9]);
+  const items = [1.7, 4].map((score) => ({ title: "Two killed in Cairo", score }));
+  assert.deepEqual((await labelStances({ text: "Three killed in Asyut" }, items)).map(({ stance }) => stance), ["related", "contradict"]);
+});
