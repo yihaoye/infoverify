@@ -30,13 +30,27 @@ async function readArticles(from, to, onArticle) {
   }));
 }
 
-const letters = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const decode = (text) => text.replace(/&quot;/g, "\"").replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-// "Headline | BBC News" without the publisher's name.
-function headlineOf({ title, outletName = "", domain }) {
-  const [, headline, end] = decode(title).match(/^(.+)\s[|–—-]\s(.+?)$/u) ?? [];
-  const isPublisher = end && [letters(outletName), letters(domain)].some((name) => name && (name.includes(letters(end)) || letters(end).includes(name)));
-  return isPublisher ? headline : decode(title);
+
+// "Headline - Politics - BBC News" without what the website adds. That is the end which this
+// often comes back on the same website, so no names of publishers and sections are needed.
+const MIN_REPEATS = 3;
+const REPEATED_SHARE = 0.3;
+const MAX_ENDS = 3;
+const LAST_PART = /^(.*[^\s|｜_：–—-])\s*(?:[|｜_：]|[-–—]+)\s*([^|｜_：–—-]{1,60})$/u;
+
+export function withoutRepeatedEnds(headlines) {
+  let titles = headlines.map(({ title }) => title);
+  const websites = headlines.map(({ url }) => new URL(url).host);
+  const count = (keys) => keys.reduce((counts, key) => counts.set(key, (counts.get(key) ?? 0) + 1), new Map());
+  const pages = count(websites);
+  for (let round = 0; round < MAX_ENDS; round += 1) {
+    const parts = titles.map((title) => title.match(LAST_PART));
+    const ends = parts.map((part, index) => part && `${websites[index]} ${part[2]}`);
+    const repeats = count(ends);
+    titles = titles.map((title, index) => parts[index] && repeats.get(ends[index]) >= Math.max(MIN_REPEATS, REPEATED_SHARE * pages.get(websites[index])) ? parts[index][1] : title);
+  }
+  return headlines.map((headline, index) => ({ ...headline, title: titles[index] }));
 }
 
 // Whether a headline is new, by its address and its words.
@@ -58,13 +72,13 @@ export async function readHeadlines(from, to, languages, { onlyRated = false } =
   await readArticles(from, to, (article) => {
     // Chinese is "zh" or "zh-Hant".
     const list = headlines.get(article.lang?.split("-")[0]);
-    if (!list || !article.title || !article.url) return;
+    if (!list || !article.title?.trim() || !URL.canParse(article.url)) return;
     const reliable = isRated(article.domain);
-    if (reliable || !onlyRated) list.push({ title: headlineOf(article), url: article.url, reliable });
+    if (reliable || !onlyRated) list.push({ title: decode(article.title), url: article.url, reliable });
   });
   // Downloads end in any order; the address makes the result the same each time.
-  for (const list of headlines.values()) list.sort((left, right) => right.reliable - left.reliable || (left.url < right.url ? -1 : 1));
-  return headlines;
+  return new Map([...headlines].map(([language, list]) => [language, withoutRepeatedEnds(list)
+    .sort((left, right) => right.reliable - left.reliable || (left.url < right.url ? -1 : 1))]));
 }
 
 // A file of a website made here earlier, or null when it is not there yet.

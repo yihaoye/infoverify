@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 import { ARCHIVE_URL } from "../apps/infoverify-chrome-extension/src/headlines/archive.js";
 import { HEADLINES_URL } from "../apps/infoverify-chrome-extension/src/headlines/website.js";
 import { makeArchive, rowsUntil } from "../tools/headline-index/archive.mjs";
+import { withoutRepeatedEnds } from "../tools/headline-index/gal.mjs";
 import { makeRecent } from "../tools/headline-index/recent.mjs";
 
 const HOUR = 60 * 60 * 1000;
@@ -19,7 +20,7 @@ function internet(articles, files = new Map(), website = HEADLINES_URL) {
     asked.push(url);
     if (url.startsWith(website)) return files.has(url.slice(website.length)) ? new Response(files.get(url.slice(website.length))) : new Response("", { status: 404 });
     const list = articles[url.match(/(\d{12})00\.gal\.json\.gz$/)?.[1]];
-    return list ? new Response(gzipSync(list.map((article) => JSON.stringify({ lang: "en", outletName: "", domain: new URL(article.url).hostname, ...article })).join("\n"))) : new Response("", { status: 404 });
+    return list ? new Response(gzipSync(list.map((article) => JSON.stringify({ lang: "en", domain: new URL(article.url).hostname, ...article })).join("\n"))) : new Response("", { status: 404 });
   };
   return asked;
 }
@@ -32,7 +33,7 @@ const listsOf = (files, language) => JSON.parse(files.get("index.json")).languag
 
 test("recent headlines are collected by language, without repetitions, and only once", async () => {
   const articles = {
-    202612290905: [{ title: "Ice on Mars | Paper", outletName: "Paper", url: "https://paper.com/ice" }, { title: "火星有冰", lang: "zh-Hant", url: "https://paper.tw/1" }],
+    202612290905: [{ title: "Ice on Mars", url: "https://paper.com/ice" }, { title: "火星有冰", lang: "zh-Hant", url: "https://paper.tw/1" }],
     202612291010: [{ title: "Ice on Mars", url: "https://other.com/ice" }, { title: "Rain", lang: "sw", url: "https://paper.ke/1" }],
     202612281010: [{ title: "Older news", url: "https://paper.com/older" }],
     202612291205: [{ title: "Too new", url: "https://paper.com/new" }]
@@ -72,4 +73,15 @@ test("a day is added to the archive, and what it has stays", async () => {
   } finally {
     console.log = log;
   }
+});
+
+test("what a website adds to its headlines is left out, in any language", () => {
+  const headlines = (website, titles) => titles.map((title, index) => ({ title, url: `https://${website}/${index}` }));
+  const cleaned = (website, titles) => withoutRepeatedEnds(headlines(website, titles)).map(({ title }) => title);
+  assert.deepEqual(cleaned("people.com.cn", ["李强会见洪玛奈--时政--人民网", "寒潮来袭--社会--人民网", "股市上涨--时政--人民网", "高考改革--时政--人民网"]), ["李强会见洪玛奈", "寒潮来袭--社会", "股市上涨", "高考改革"]);
+  assert.deepEqual(cleaned("paper.com", ["Ice on Mars | Paper", "Rain - again | Paper", "COVID-19 | Paper", "Snow"]), ["Ice on Mars", "Rain - again", "COVID-19", "Snow"]);
+  // Two are no habit, nor are a few of very many.
+  assert.deepEqual(cleaned("paper.com", ["Ice | Mars", "Rain | Mars"]), ["Ice | Mars", "Rain | Mars"]);
+  const few = [...Array.from({ length: 20 }, (_, index) => `News ${index}`), "Ice - live", "Rain - live", "Snow - live"];
+  assert.deepEqual(cleaned("paper.com", few), few);
 });
