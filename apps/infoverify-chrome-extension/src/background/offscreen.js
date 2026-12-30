@@ -22,7 +22,7 @@ async function createOffscreen() {
   await chrome.offscreen.createDocument({
     url: OFFSCREEN_PATH,
     reasons: ["WORKERS", "DOM_PARSER"],
-    justification: "Reads Google News results, and downloads and runs the on-device model that filters them."
+    justification: "Reads and searches headlines, and downloads and runs the on-device model that filters them."
   });
 }
 

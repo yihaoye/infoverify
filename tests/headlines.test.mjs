@@ -5,6 +5,8 @@ import { gzipSync } from "node:zlib";
 import { restore, shorten } from "../apps/infoverify-chrome-extension/src/headlines/address.js";
 import { fetchHeadlines } from "../apps/infoverify-chrome-extension/src/headlines/headlines.js";
 import { prepareList, searcherOf } from "../apps/infoverify-chrome-extension/src/headlines/search.js";
+import { searchArchive } from "../apps/infoverify-chrome-extension/src/headlines/archive.js";
+import { makeArchive } from "../tools/headline-index/archive.mjs";
 import { HEADLINES_URL } from "../apps/infoverify-chrome-extension/src/headlines/website.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -116,32 +118,19 @@ test("lists are downloaded once, kept while the index names them, and searched b
 });
 
 test("an archive answers with the headlines of the days asked for, and fetches only parts of it", async () => {
-  const { execFileSync } = await import("node:child_process");
-  const { mkdtempSync, readFileSync, statSync } = await import("node:fs");
-  const { tmpdir } = await import("node:os");
-  const { DatabaseSync } = await import("node:sqlite");
-  const { searchArchive } = await import("../apps/infoverify-chrome-extension/src/headlines/archive.js");
-  const folder = mkdtempSync(`${tmpdir()}/archive-`);
-  const database = new DatabaseSync(`${folder}/list.db`);
-  database.exec("CREATE TABLE headlines (title, url, date)");
-  const insert = database.prepare("INSERT INTO headlines VALUES (?, ?, ?)");
   // More than a block of others before, between and after.
   const old = ["Bridge collapses in Genoa", "Genoa bridge collapse kills 43", "Moon landing succeeds"];
-  database.exec("BEGIN");
-  old.forEach((title, place) => {
-    const day = `2026-0${place + 1}-10T00:00:00Z`;
-    for (let index = 0; index < 700; index += 1) insert.run(`Town ${place * 700 + index} elects a mayor`, `https://www.paper.com/${place}/${index}`, day);
-    insert.run(title, addressOf(title), day);
-  });
-  database.exec("COMMIT");
-  database.close();
-  execFileSync(process.execPath, ["--no-warnings", "tools/headline-index/archive.mjs", `${folder}/list.db`, `${folder}/site`, "2027-01-01"]);
+  const files = new Map();
+  makeArchive(old.flatMap((title, place) => {
+    const day = `2026-0${place + 1}-10`;
+    return [...Array.from({ length: 700 }, (_, index) => ({ title: `Town ${place * 700 + index} elects a mayor`, url: `https://www.paper.com/${place}/${index}`, day })), { title, url: addressOf(title), day }];
+  }), (name, content) => files.set(name, Buffer.from(content)));
   const asked = [];
   globalThis.fetch = async (url, { headers: { Range: range } }) => {
     const name = url.slice(`${HEADLINES_URL}archive/`.length);
-    asked.push(range ? name : `${name} whole`);
-    const [from, to] = range?.match(/\d+/g).map(Number) ?? [0, statSync(`${folder}/site/${name}`).size - 1];
-    return new Response(readFileSync(`${folder}/site/${name}`).subarray(from, to + 1));
+    asked.push(name);
+    const [from, to] = range?.match(/\d+/g).map(Number) ?? [0, Infinity];
+    return new Response(files.get(name).subarray(from, to + 1));
   };
   assert.deepEqual((await searchArchive("Genoa bridge collapsed", 8)).map(({ title }) => title), ["Genoa bridge collapse kills 43", "Bridge collapses in Genoa"]);
   assert.deepEqual(asked.filter((name) => name.startsWith("titles")), ["titles-0", "titles-0"]);

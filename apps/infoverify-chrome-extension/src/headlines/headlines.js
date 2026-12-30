@@ -17,13 +17,13 @@ function toItem({ title, url, time }) {
   return { title, url, retrieved_at: new Date(time).toISOString(), source: domain, domain };
 }
 
-// Both return { items, errorMessage }, as `fetchGoogleNews` does.
+// Both return { items, errorMessage }, as `fetchGoogleNews` does. `until`: no news after that.
 export async function fetchHeadlines(query, signal, language) {
-  const { find } = await openHeadlines(language);
+  const { find, until } = await openHeadlines(language);
   signal?.throwIfAborted();
   const { words, after, before } = readQuery(query);
   const found = find(words, MAX_RESULTS, ({ from, to }) => to > after && from < before);
-  return { items: found.map(({ title, address, list }) => toItem({ title, url: restore(address, title), time: list.from })), errorMessage: "" };
+  return { items: found.map(({ title, address, list }) => toItem({ title, url: restore(address, title), time: list.from })), errorMessage: "", until };
 }
 
 // Those from before the lists on this device. In English only.

@@ -1,6 +1,5 @@
 // ---------- Welcome page: opened after the installation and after some updates ----------
-// Turns on the button next to selected text, explains the access to Google News and has texts
-// to try a check on.
+// Turns on the button next to selected text and has texts to try a check on.
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isModelReady } from "../modules/local_models.js";
 import { neededModels } from "../modules/settings.js";

@@ -7,12 +7,12 @@ export const PANEL_COPY = {
     emptyWithButton: "Nothing on this page has been checked yet. Select text and click “Check”.",
     selectButton: "“Check” button next to text you select",
     auto: (site) => `Check automatically on ${site}`,
-    autoPrivacy: "Search words from what you read here then go to Google News.",
+    autoPrivacy: "The search for it runs on this device, or on Google News if you turned that on in Settings.",
     autoStatus: {
       on: (passed) => `On. Text that stays on your screen for a few seconds is checked, if it reads like news. Passed by so far: ${passed}.`,
       starting: "Not running in this tab yet. If this stays, reload the page.",
       untranslated: (name) => `On, but text in ${name} is passed by until you download its translation in Settings.`,
-      paused: (time) => `Paused until ${time}, because Google News did not answer every search.`,
+      paused: (time) => `Paused until ${time}, because some searches got no answer.`,
       limit: (time) => `Paused until ${time}, because 100 checks were made in the last hour.`,
       download: () => "Waiting for the on-device model. Settings show how far the download is.",
       deleted: () => "Needs the article comparison, which is not downloaded. Download it in Settings."
@@ -28,12 +28,12 @@ export const PANEL_COPY = {
     emptyWithButton: "Aún no se ha comprobado nada en esta página. Selecciona texto y haz clic en «Check».",
     selectButton: "Botón «Check» junto al texto seleccionado",
     auto: (site) => `Comprobar automáticamente en ${site}`,
-    autoPrivacy: "Las palabras de búsqueda de lo que leas aquí se envían a Google News.",
+    autoPrivacy: "La búsqueda se hace en este dispositivo, o en Google News si lo activaste en Ajustes.",
     autoStatus: {
       on: (passed) => `Activado. Se comprueba el texto que permanece unos segundos en pantalla, si parece una noticia. Omitidos hasta ahora: ${passed}.`,
       starting: "Aún no funciona en esta pestaña. Si no cambia, recarga la página.",
       untranslated: (name) => `Activado, pero el texto en ${name} se omite hasta que descargues su traducción en Ajustes.`,
-      paused: (time) => `En pausa hasta las ${time}, porque Google News no respondió a todas las búsquedas.`,
+      paused: (time) => `En pausa hasta las ${time}, porque algunas búsquedas no tuvieron respuesta.`,
       limit: (time) => `En pausa hasta las ${time}, porque se hicieron 100 comprobaciones en la última hora.`,
       download: () => "Esperando el modelo del dispositivo. En Ajustes se ve el progreso de la descarga.",
       deleted: () => "Necesita la comparación de artículos, que no está descargada. Descárgala en Ajustes."
@@ -49,12 +49,12 @@ export const PANEL_COPY = {
     emptyWithButton: "このページではまだ何も確認していません。文章を選択して「Check」をクリックしてください。",
     selectButton: "選択した文章の横に「Check」ボタンを表示",
     auto: (site) => `${site} で自動的に確認`,
-    autoPrivacy: "ここで読んだ文章の検索語が Google News に送信されます。",
+    autoPrivacy: "検索はこの端末内で行います。設定で Google News をオンにした場合は Google News で行います。",
     autoStatus: {
       on: (passed) => `オンです。画面に数秒間表示された、ニュースらしい文章を確認します。これまでの対象外：${passed} 件。`,
       starting: "このタブではまだ動いていません。変わらない場合は、ページを再読み込みしてください。",
       untranslated: (name) => `オンですが、${name}の文章は、設定で翻訳をダウンロードするまで対象外です。`,
-      paused: (time) => `Google News が一部の検索に応答しなかったため、${time} まで一時停止しています。`,
+      paused: (time) => `一部の検索に応答がなかったため、${time} まで一時停止しています。`,
       limit: (time) => `直近 1 時間に 100 件確認したため、${time} まで一時停止しています。`,
       download: () => "端末内モデルのダウンロードを待っています。進み具合は設定で確認できます。",
       deleted: () => "記事の比較モデルがダウンロードされていません。設定からダウンロードしてください。"
@@ -70,12 +70,12 @@ export const PANEL_COPY = {
     emptyWithButton: "这一页还没有核查过。选中文字，点“Check”。",
     selectButton: "选中文字后显示“Check”按钮",
     auto: (site) => `在 ${site} 自动核查`,
-    autoPrivacy: "开启后，你在这里读到的内容会生成搜索词，发给 Google News。",
+    autoPrivacy: "搜索在这台设备上进行；如果你在设置里打开了 Google News，就在那里搜。",
     autoStatus: {
       on: (passed) => `已开启。在屏幕上停留几秒、像新闻的文字会被核查。到现在跳过了 ${passed} 段。`,
       starting: "还没有在这个标签页运行。如果一直这样，请刷新网页。",
       untranslated: (name) => `已开启，但${name}文字会跳过，要先在设置页下载翻译。`,
-      paused: (time) => `暂停到 ${time}，因为 Google News 没有回应全部搜索。`,
+      paused: (time) => `暂停到 ${time}，因为有些搜索没有得到回应。`,
       limit: (time) => `暂停到 ${time}，因为一小时内已经查了 100 次。`,
       download: () => "在等本机模型下载完，进度见设置页。",
       deleted: () => "需要“文章比较”模型，但还没有下载。请在设置页下载。"

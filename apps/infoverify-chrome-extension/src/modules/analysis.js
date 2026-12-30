@@ -58,6 +58,9 @@ async function labelArticles(claim, articles, signal, onUpdate) {
   }
 }
 
+// GDELT, where the headlines come from, is at most some hours behind.
+const NEWS_DELAY_MS = 24 * 60 * 60 * 1000;
+
 // What was found, never whether the claim is true. `translationPending` is the
 // language Chrome still has to download, or "". `opinion`: the text states no fact.
 // `incomplete`: some searches failed, so there may be more, also denials.
@@ -74,7 +77,9 @@ function describeCoverage({ related, filtered, labeled, reason }, news, { isEngl
     reason: !isEnglish ? "untranslated" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
     translationPending,
     opinion,
-    incomplete
+    incomplete,
+    // The day on which the news on this device ends, if that is some time ago.
+    newsUntil: news.until < Date.now() - NEWS_DELAY_MS ? new Date(news.until).toISOString() : ""
   };
 }
 

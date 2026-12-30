@@ -12,11 +12,11 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export const CARD_COPY = {
   en: {
-    stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching Google News…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…" },
+    stage: { waiting: "Waiting for the earlier checks…", prepare: "Preparing the check…", news: "Searching the news…", filtering: "Picking out the related articles…", labeling: "Comparing headlines with the text…", refining: "Looking for more articles…" },
     found: (articles, publishers) => `Found ${plural(articles, "related article", "related articles")} from ${plural(publishers, "source", "sources")}`,
     unconfirmedNote: "No headline clearly says the same as the text. Compare the details: numbers, times, and who did what.",
     foundNote: "Related does not mean confirmed. Open them and compare.",
-    unfiltered: (articles, publishers) => `Google News returned ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
+    unfiltered: (articles, publishers) => `The search found ${plural(articles, "article", "articles")} from ${plural(publishers, "publisher", "publishers")}`,
     unfilteredNote: {
       needsDownload: "Not filtered yet: the model is still downloading. Some may be about something else. This is checked again by itself when it is ready.",
       downloadFailed: "Not filtered: the filter model could not be downloaded. Some may be about something else.",
@@ -27,11 +27,10 @@ export const CARD_COPY = {
     noneNote: "That does not make it false. It may be too new, too local, or worded differently.",
     opinion: "This is mostly opinion, so there is little to check",
     opinionNote: "Opinions cannot be confirmed by news. Try selecting a sentence that says what happened.",
-    newsDenied: "Google News access is needed to search",
-    newsDeniedNote: "Right-click the text again and choose Allow.",
-    newsFailed: "Google News could not be searched",
+    newsFailed: "The news could not be searched",
     newsFailedNote: "Please try again in a moment.",
-    incomplete: "Google News did not answer every search, so reports may be missing. Please try again in a few minutes.",
+    newsUntil: (date) => `The news on this device ends on ${date}, so newer reports are missing.`,
+    incomplete: "Some searches got no answer, so reports may be missing. Please try again in a few minutes.",
     inWikipedia: "Wikipedia says the same",
     covered: (publishers) => `Reported by ${plural(publishers, "source", "sources")}`,
     disputed: (denying, publishers) => `${denying} of ${plural(publishers, "source", "sources")} den${denying === 1 ? "ies" : "y"} it or report${denying === 1 ? "s" : ""} the opposite`,
@@ -53,11 +52,11 @@ export const CARD_COPY = {
     close: "Close"
   },
   es: {
-    stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en Google News…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…" },
+    stage: { waiting: "Esperando a las comprobaciones anteriores…", prepare: "Preparando la comprobación…", news: "Buscando en las noticias…", filtering: "Seleccionando los artículos relacionados…", labeling: "Comparando los titulares con el texto…", refining: "Buscando más artículos…" },
     found: (articles, publishers) => `${plural(articles, "artículo relacionado", "artículos relacionados")} de ${plural(publishers, "fuente", "fuentes")}`,
     unconfirmedNote: "Ningún titular dice claramente lo mismo que el texto. Compara los detalles: cifras, fechas y quién hizo qué.",
     foundNote: "Relacionado no significa confirmado. Ábrelos y compáralos.",
-    unfiltered: (articles, publishers) => `Google News devolvió ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
+    unfiltered: (articles, publishers) => `La búsqueda encontró ${plural(articles, "artículo", "artículos")} de ${plural(publishers, "medio", "medios")}`,
     unfilteredNote: {
       needsDownload: "Aún sin filtrar: el modelo todavía se está descargando. Algunos pueden tratar de otra cosa. Se comprobará otra vez automáticamente cuando esté listo.",
       downloadFailed: "Sin filtrar: no se pudo descargar el modelo. Algunos pueden tratar de otra cosa.",
@@ -68,11 +67,10 @@ export const CARD_COPY = {
     noneNote: "Eso no lo hace falso. Puede ser demasiado reciente, demasiado local o estar redactado de otra forma.",
     opinion: "Es sobre todo opinión: hay poco que comprobar",
     opinionNote: "Las noticias no pueden confirmar opiniones. Prueba a seleccionar una frase que diga qué ocurrió.",
-    newsDenied: "Se necesita acceso a Google News para buscar",
-    newsDeniedNote: "Haz clic derecho otra vez en el texto y elige Permitir.",
-    newsFailed: "No se pudo buscar en Google News",
+    newsFailed: "No se pudo buscar en las noticias",
     newsFailedNote: "Vuelve a intentarlo en un momento.",
-    incomplete: "Google News no respondió a todas las búsquedas, así que pueden faltar noticias. Vuelve a intentarlo en unos minutos.",
+    newsUntil: (date) => `Las noticias en este dispositivo llegan hasta el ${date}, así que faltan las más recientes.`,
+    incomplete: "Algunas búsquedas no tuvieron respuesta, así que pueden faltar noticias. Vuelve a intentarlo en unos minutos.",
     inWikipedia: "Wikipedia dice lo mismo",
     covered: (publishers) => `Publicado por ${plural(publishers, "fuente", "fuentes")}`,
     disputed: (denying, publishers) => `${denying} de ${plural(publishers, "fuente", "fuentes")} lo ${denying === 1 ? "desmiente" : "desmienten"} o ${denying === 1 ? "publica" : "publican"} lo contrario`,
@@ -94,11 +92,11 @@ export const CARD_COPY = {
     close: "Cerrar"
   },
   ja: {
-    stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "Google News を検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…" },
+    stage: { waiting: "前の確認が終わるのを待っています…", prepare: "確認の準備をしています…", news: "ニュースを検索しています…", filtering: "関連する記事を選んでいます…", labeling: "見出しと比較しています…", refining: "さらに記事を探しています…" },
     found: (articles, publishers) => `関連記事が ${articles} 件（${publishers} 情報源）見つかりました`,
     unconfirmedNote: "同じ内容だとはっきり言える見出しはありません。数字、時期、誰が何をしたかを比べてください。",
     foundNote: "関連があっても、正しいとは限りません。記事を開いて比べてください。",
-    unfiltered: (articles, publishers) => `Google News で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
+    unfiltered: (articles, publishers) => `検索で記事が ${articles} 件（${publishers} 媒体）見つかりました`,
     unfilteredNote: {
       needsDownload: "モデルをダウンロード中のため、まだ選別していません。別の話題が含まれる場合があります。準備ができると自動でもう一度確認します。",
       downloadFailed: "選別モデルをダウンロードできなかったため、選別していません。別の話題が含まれる場合があります。",
@@ -109,11 +107,10 @@ export const CARD_COPY = {
     noneNote: "誤りという意味ではありません。新しすぎる、地域的すぎる、または表現が違う可能性があります。",
     opinion: "ほとんどが意見のため、確認できることがあまりありません",
     opinionNote: "意見はニュースでは確認できません。何が起きたかを述べた文を選んでみてください。",
-    newsDenied: "検索には Google News へのアクセス許可が必要です",
-    newsDeniedNote: "もう一度テキストを右クリックし、「許可」を選んでください。",
-    newsFailed: "Google News を検索できませんでした",
+    newsFailed: "ニュースを検索できませんでした",
     newsFailedNote: "しばらくしてからもう一度お試しください。",
-    incomplete: "Google News が一部の検索に応答しなかったため、見つかっていない記事があるかもしれません。数分後にもう一度お試しください。",
+    newsUntil: (date) => `この端末のニュースは ${date} までのため、それより新しい報道は含まれていません。`,
+    incomplete: "一部の検索に応答がなかったため、見つかっていない記事があるかもしれません。数分後にもう一度お試しください。",
     inWikipedia: "ウィキペディアに同じ内容があります",
     covered: (publishers) => `${publishers} の情報源が報じています`,
     disputed: (denying, publishers) => `${publishers} の情報源のうち ${denying} が、否定または反対の内容を報じています`,
@@ -135,11 +132,11 @@ export const CARD_COPY = {
     close: "閉じる"
   },
   zh: {
-    stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索 Google News…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…" },
+    stage: { waiting: "正在排队，等前面的核查完成…", prepare: "正在准备核查…", news: "正在搜索新闻…", filtering: "正在挑出相关报道…", labeling: "正在对照标题…", refining: "正在补充搜索…" },
     found: (articles, publishers) => `找到 ${articles} 篇相关报道，来自 ${publishers} 个来源`,
     unconfirmedNote: "没有标题明确说了同样的事。请对照细节：数字、时间、谁做了什么。",
     foundNote: "相关不等于证实，请打开对照。",
-    unfiltered: (articles, publishers) => `Google News 返回 ${articles} 篇报道，来自 ${publishers} 家媒体`,
+    unfiltered: (articles, publishers) => `搜到 ${articles} 篇报道，来自 ${publishers} 家媒体`,
     unfilteredNote: {
       needsDownload: "模型还在下载，这次没有筛选，可能有无关的内容。下载完会自动再查一次。",
       downloadFailed: "筛选模型没有下载成功，这次没有筛选，可能有无关的内容。",
@@ -150,11 +147,10 @@ export const CARD_COPY = {
     noneNote: "这不代表它是假的，也可能是太新、太小众，或者新闻里的说法不同。",
     opinion: "这段话主要是观点，无法核查",
     opinionNote: "观点没法用新闻证实。可以试试只选讲了具体事情的那一句。",
-    newsDenied: "需要允许访问 Google News 才能搜索",
-    newsDeniedNote: "请重新右键这段文字，然后选择“允许”。",
-    newsFailed: "没能搜索 Google News",
+    newsFailed: "没能搜索新闻",
     newsFailedNote: "请稍后再试一次。",
-    incomplete: "Google News 没有回应全部搜索，可能漏掉了报道。请过几分钟再试一次。",
+    newsUntil: (date) => `这台设备上的新闻只到 ${date}，之后的报道没有搜到。`,
+    incomplete: "有些搜索没有得到回应，可能漏掉了报道。请过几分钟再试一次。",
     inWikipedia: "维基百科里有同样的说法",
     covered: (publishers) => `有 ${publishers} 个来源报道`,
     disputed: (denying, publishers) => `${publishers} 个来源里有 ${denying} 个否认、辟谣，或报道相反`,
@@ -192,8 +188,8 @@ function describeResult(result, copy, filterState) {
   if (reason === "untranslated") {
     return { title: copy.untranslated, notes: [translationPending ? copy.translationPending : copy.translationMissing], action: translationPending ? openSettings(copy.getTranslation) : null };
   }
-  if (reason === "newsDenied") return { title: copy.newsDenied, notes: [copy.newsDeniedNote] };
-  if (reason === "newsFailed") return { title: copy.newsFailed, notes: [copy.newsFailedNote], action: checkAgain(copy) };
+  // The first of them only comes from versions that needed access to Google News.
+  if (["newsDenied", "newsFailed"].includes(reason)) return { title: copy.newsFailed, notes: [copy.newsFailedNote], action: checkAgain(copy) };
   if (related === 0 && opinion) return { title: copy.opinion, notes: [copy.opinionNote] };
   if (related === 0) return { title: copy.none, notes: [copy.noneNote] };
   if (filtered) {
@@ -324,10 +320,11 @@ export function buildCardView(verification, outputLanguage, filterState = "") {
   const unrelated = result.evidence.filter(isUnrelated).map(toItem);
 
   const text = describeResult(result, copy, filterState);
+  const { newsUntil } = result.coverage;
   return {
     ...base,
     ...text,
-    notes: [...text.notes, isIncomplete(result) && copy.incomplete].filter(Boolean),
+    notes: [...text.notes, isIncomplete(result) && copy.incomplete, newsUntil && copy.newsUntil(new Date(newsUntil).toLocaleDateString(language, { dateStyle: "medium" }))].filter(Boolean),
     action: text.action ?? (isIncomplete(result) ? checkAgain(copy) : null),
     checked: describeChecked(result, input, runId, copy),
     score: related.length > 0 && result.coverage.filtered ? describeScores(result, SCORE_COPY[language]) : null,

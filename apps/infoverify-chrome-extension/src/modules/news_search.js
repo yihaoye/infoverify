@@ -44,13 +44,13 @@ async function findNews(input, found, anchorTime, signal, search) {
   const query = joinQueries(searches.map((search) => search.query));
   if (!query) return emptyNewsBundle("");
 
-  const cacheKey = cacheKeyOf(input, query, anchorTime);
+  const cacheKey = `${search.name}::${cacheKeyOf(input, query, anchorTime)}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
   const results = await Promise.all(searches.map(async ({ query: text, language, period, isMain }) => {
-    const { items, errorMessage } = await search(text, signal, language);
-    return { items: await inEnglishWords(keepBest(items, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), language), errorMessage };
+    const { items, errorMessage, until } = await search(text, signal, language);
+    return { until, items: await inEnglishWords(keepBest(items, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), language), errorMessage };
   }));
   const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
   const bundle = {
@@ -58,7 +58,9 @@ async function findNews(input, found, anchorTime, signal, search) {
     items,
     // Report a failure only when nothing came back from any search.
     errorMessage: items.length === 0 ? results.find((result) => result.errorMessage)?.errorMessage || "" : "",
-    incomplete: results.some((result) => result.errorMessage)
+    incomplete: results.some((result) => result.errorMessage),
+    // Unknown for Google News, which is never behind.
+    until: Math.min(...results.map(({ until = Infinity }) => until))
   };
   // Only cache successful results so transient RSS errors do not become stuck.
   if (!bundle.incomplete) setCached(cacheKey, bundle);

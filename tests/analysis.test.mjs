@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { runAnalysis } from "../apps/infoverify-chrome-extension/src/modules/analysis.js";
 import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 import { fakeNews } from "./helpers/fake_news.mjs";
+import { headlineSite } from "./helpers/headline_site.mjs";
 import { fakeWikipedia } from "./helpers/fake_wikipedia.mjs";
 import { isReusable, outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
 import { buildCardView } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
@@ -194,7 +195,7 @@ test("when Google News refuses some of the searches, the result says so and is n
       assert.equal(result.coverage.incomplete, isIncomplete, `${number}`);
       const check = { state: "done", startedAt: Date.now(), input: {}, result };
       assert.equal(isReusable(check), !isIncomplete);
-      assert.equal(buildCardView(check, "en").notes.some((note) => /did not answer every search/.test(note)), isIncomplete);
+      assert.equal(buildCardView(check, "en").notes.some((note) => /searches got no answer/.test(note)), isIncomplete);
     }
   } finally {
     console.error = error;
@@ -206,4 +207,25 @@ test("without Chrome's detector, a text in a guessed language is not taken for E
   const text = "Boeing a annoncé lundi avoir licencié 2 000 employés à Seattle.";
   const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, languageGuess: "fr" }, undefined, () => {});
   assert.deepEqual([outcomeOf(result), result.coverage.reason, searches], ["failed", "untranslated", []]);
+});
+
+test("older headlines are searched when the recent ones have too few publishers, and the card says when the news ends", async (t) => {
+  const NOW = Date.UTC(2026, 11, 29, 12);
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
+  const reports = (day, count) => ["one", "two", "three", "four", "five"].slice(0, count).map((publisher) => ({ title: `Boeing fired workers in Seattle, ${publisher} says`, url: `https://${publisher}.com/a`, day }));
+  const others = Array.from({ length: 300 }, (_, index) => ({ title: `Town ${index} elects a mayor`, url: `https://town.com/${index}`, day: "2026-12-01" }));
+  for (const [lastDay, recent, older, isBehind] of [["2026-12-29", 4, 0, false], ["2026-12-29", 1, 5, false], ["2026-12-25", 4, 0, true]]) {
+    start(() => []);
+    const lists = caches.open;
+    const stored = new Map();
+    caches.open = async (name) => (name === "infoverify-headlines" ? { match: async (url) => stored.get(url)?.clone(), put: async (url, response) => void stored.set(url, response), keys: async () => [], delete: async () => true } : lists());
+    const asked = headlineSite({ recent: [...others.map((row) => ({ ...row, day: lastDay })), ...reports(lastDay, recent)], older: [...others, ...reports("2026-12-02", older)] });
+    const result = await runAnalysis({ selectionText: `Boeing fired workers in Seattle, ${recent}${older}${lastDay} say.`, title: "", url: "" }, {}, undefined, () => {});
+    assert.equal(result.coverage.publishers, older || recent);
+    assert.equal(asked.some((name) => name.startsWith("archive/titles")), older > 0);
+    const { notes } = buildCardView({ state: "done", startedAt: NOW, input: {}, result }, "en");
+    assert.equal(notes.some((note) => /ends on Dec 2\d, 2026/.test(note)), isBehind);
+    // The lists in memory are given up.
+    t.mock.timers.tick(5 * 60 * 1000);
+  }
 });
