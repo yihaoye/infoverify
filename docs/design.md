@@ -1,6 +1,6 @@
 # InfoVerify 设计文档
 
-按 0.3.0 版的代码写成。功能和评分细则见[插件 README](../apps/infoverify-chrome-extension/README.md)，对外发送的数据见[隐私说明](../apps/infoverify-chrome-extension/PRIVACY.md)，这里不重复。文中的路径都在 `apps/infoverify-chrome-extension/` 下。
+按 1.0.0 版的代码写成。功能和评分细则见[插件 README](../apps/infoverify-chrome-extension/README.md)，对外发送的数据见[隐私说明](../apps/infoverify-chrome-extension/PRIVACY.md)，这里不重复。文中的路径都在 `apps/infoverify-chrome-extension/` 下。
 
 - [1. 总体架构](#1-总体架构)
 - [2. 系统设计](#2-系统设计)
