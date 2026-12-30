@@ -150,6 +150,64 @@ test("a text on the welcome page is marked there, and the page does not count as
   assert.deepEqual(input, { selectionText: "A text", url: "", title: "" });
 });
 
+test("the button next to selected text starts a check of it, in the page or on the welcome page", async () => {
+  const click = async (chrome, url) => {
+    chrome.runtime.onMessage.emit({ type: "CHECK_SELECTION", text: "A text" }, { url, tab: { id: 7, url, title: "Title" } }, () => {});
+    await settle();
+  };
+  const { chrome, inputs } = await startBackground({});
+  await click(chrome, "https://a.example/");
+  assert.deepEqual(inputs, [{ selectionText: "A text", url: "https://a.example/", title: "Title" }]);
+  const own = await startBackground({});
+  own.chrome.tabs.sendMessage = async () => true;
+  await click(own.chrome, "chrome-extension://id/src/welcome/welcome.html");
+  assert.deepEqual(own.inputs, [{ selectionText: "A text", url: "", title: "" }]);
+});
+
+test("the button runs on all websites while it is on and Chrome allows it, and starts no automatic checks", async () => {
+  const { turnButtonOff, turnButtonOn } = await import("../apps/infoverify-chrome-extension/src/select/select_access.js");
+  const { chrome } = await startBackground({});
+  const scripts = new Map();
+  const told = [];
+  let isAllowed = false;
+  let answer = false;
+  chrome.permissions.contains = async () => isAllowed;
+  chrome.permissions.request = async () => {
+    isAllowed ||= answer;
+    return isAllowed;
+  };
+  Object.assign(chrome.scripting, {
+    getRegisteredContentScripts: async ({ ids }) => ids.filter((id) => scripts.has(id)).map((id) => ({ id })),
+    registerContentScripts: async (list) => list.forEach(({ id, matches }) => scripts.set(id, matches)),
+    unregisterContentScripts: async ({ ids }) => ids.forEach((id) => scripts.delete(id))
+  });
+  chrome.tabs.query = async () => [{ id: 7 }];
+  chrome.tabs.sendMessage = async (tabId, { type }) => void told.push(type);
+  const stored = chrome.storage.local.stored;
+  const change = async (work) => {
+    await work();
+    chrome.storage.onChanged.emit({ selectButton: {} }, "local");
+    await settle();
+    return [...scripts];
+  };
+
+  // The user declines Chrome's prompt.
+  assert.deepEqual(await change(turnButtonOn), []);
+  assert.equal(stored.selectButton, undefined);
+  answer = true;
+  const everywhere = [["select", ["*://*/*"]]];
+  assert.deepEqual(await change(turnButtonOn), everywhere);
+  told.length = 0;
+  assert.deepEqual(await change(turnButtonOff), []);
+  assert.deepEqual(told, ["SELECT_BUTTON_OFF"]);
+  assert.deepEqual(await change(turnButtonOn), everywhere);
+  // Taken back in Chrome.
+  isAllowed = false;
+  chrome.permissions.onRemoved.emit();
+  await settle();
+  assert.deepEqual([...scripts], []);
+});
+
 test("the icon opens the side panel of its tab, or the history page where there is none", async () => {
   const { chrome } = await startBackground({});
   const calls = [];

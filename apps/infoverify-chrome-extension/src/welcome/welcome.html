@@ -13,6 +13,9 @@
       h2 { margin: 36px 0 10px; font-size: 18px; }
       .muted { color: var(--muted); }
       #intro { margin-top: 8px; font-size: 17px; }
+      #selectAccess { margin-top: 6px; }
+      #selectOn { margin-top: 14px; padding: 9px 16px; background: var(--text); color: var(--surface); }
+      #selectState { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
       ol, ul { padding-left: 22px; }
       li + li { margin-top: 4px; }
       #status { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--muted); }
@@ -31,6 +34,11 @@
     <div class="brand"><img src="../../assets/icon32.png" alt="" width="24" height="24" />InfoVerify</div>
     <h1 id="heading"></h1>
     <p id="intro" class="muted"></p>
+    <h2 id="selectHeading"></h2>
+    <p id="selectAbout"></p>
+    <p id="selectAccess" class="muted"></p>
+    <button id="selectOn" type="button" hidden></button>
+    <p id="selectState" class="sign covered" role="status" hidden></p>
     <h2 id="tryHeading"></h2>
     <ol id="steps"></ol>
     <div id="status"><span id="statusText" aria-live="polite"></span><button id="retry" type="button" hidden></button></div>

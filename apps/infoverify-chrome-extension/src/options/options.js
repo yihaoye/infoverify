@@ -3,6 +3,8 @@ import { getPreferredOutputLanguage } from "../modules/language.js";
 import { historyEnabled, isFilterDeleted } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
 import { getSites } from "../auto/sites.js";
+import { isButtonOn, onButtonChange, turnButtonOff, turnButtonOn } from "../select/select_access.js";
+import { SELECT_COPY } from "../select/select_copy.js";
 import { showHistoryAge } from "./history_age.js";
 import { showModels } from "./models.js";
 import { showTranslations } from "./translations.js";
@@ -64,11 +66,27 @@ historyEl.addEventListener("change", async () => {
   await chrome.storage.local.set({ keepHistory: historyEl.checked });
   showSaved();
 });
+// ---------- The button next to selected text ----------
+const selectEl = byId("selectButton");
+const { heading, about, access, keepsAccess } = SELECT_COPY[language];
+byId("selectHeading").textContent = heading;
+async function showSelectButton() {
+  selectEl.checked = await isButtonOn();
+  byId("selectAbout").textContent = `${about} ${selectEl.checked ? keepsAccess : access}`;
+}
+selectEl.addEventListener("change", async () => {
+  await (selectEl.checked ? turnButtonOn() : turnButtonOff());
+  // Chrome's prompt can be declined.
+  await showSelectButton();
+});
+onButtonChange(showSelectButton);
+
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.filterDeleted || changes.autoSites) void showAutoPaused();
 });
 
 await Promise.all([
+  showSelectButton(),
   showHistoryAge({ container: byId("historyAge"), copy: copy.historyAge, language, onSaved: showSaved }),
   showModels({ container: byId("modelRows"), totalEl: byId("modelTotal"), copy: copy.model, language }),
   showTranslations({ section: byId("translation"), container: byId("translations"), copy: copy.languagePack, language }),

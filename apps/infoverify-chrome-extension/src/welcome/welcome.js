@@ -1,9 +1,12 @@
 // ---------- Welcome page: opened after the installation and after some updates ----------
-// Explains the access to Google News and has texts to try the right-click on.
+// Turns on the button next to selected text, explains the access to Google News and has texts
+// to try a check on.
 import { getPreferredOutputLanguage } from "../modules/language.js";
 import { isModelReady } from "../modules/local_models.js";
 import { neededModels } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
+import { isButtonOn, onButtonChange, turnButtonOn } from "../select/select_access.js";
+import { SELECT_COPY } from "../select/select_copy.js";
 import { WELCOME_COPY } from "./welcome_copy.js";
 
 // Old news that many publishers covered (green on 2026-12-28) and a false claim that several
@@ -17,6 +20,7 @@ const SAMPLES = [
 const byId = (id) => document.getElementById(id);
 const language = await getPreferredOutputLanguage();
 const copy = WELCOME_COPY[language];
+const selectCopy = SELECT_COPY[language];
 
 function item(text, className = "") {
   const node = document.createElement("li");
@@ -45,6 +49,19 @@ async function showModelState() {
   byId("retry").hidden = !failed;
 }
 
+// Chrome runs no page scripts here, so the button for the samples is started by the page itself.
+async function showSelectButton() {
+  const isOn = await isButtonOn();
+  byId("selectOn").hidden = isOn;
+  byId("selectAccess").hidden = isOn;
+  byId("selectState").hidden = !isOn;
+  byId("steps").replaceChildren(...[copy.steps[0], isOn ? selectCopy.step : copy.steps[1], copy.steps[2]].map((text) => item(text)));
+  if (!isOn) return;
+  const script = document.createElement("script");
+  script.src = "../select/select_button.js";
+  document.body.append(script);
+}
+
 // The background script cannot put its scripts into this page, so it asks for the mark.
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.type !== "MARK_SELECTION") return;
@@ -60,7 +77,14 @@ chrome.storage.onChanged.addListener((changes) => {
 document.documentElement.lang = language;
 document.title = `${copy.heading} · InfoVerify`;
 for (const id of ["heading", "intro", "tryHeading", "colorsHeading", "privacyHeading", "more", "retry"]) byId(id).textContent = copy[id];
-byId("steps").append(...copy.steps.map((text) => item(text)));
+byId("selectHeading").textContent = selectCopy.heading;
+byId("selectAbout").textContent = selectCopy.about;
+byId("selectAccess").textContent = selectCopy.access;
+byId("selectOn").textContent = selectCopy.turnOn;
+byId("selectState").textContent = selectCopy.isOn;
+byId("selectOn").addEventListener("click", () => void turnButtonOn());
+onButtonChange(showSelectButton);
+await showSelectButton();
 byId("colors").append(...Object.entries(copy.colors).map(([outcome, text]) => item(text, `sign ${outcome}`)));
 byId("privacy").append(...copy.privacy.map((text) => item(text)));
 byId("samples").append(...SAMPLES.map(sample));

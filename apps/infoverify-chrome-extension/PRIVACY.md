@@ -1,21 +1,27 @@
 # InfoVerify Privacy Policy
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 InfoVerify is a Chrome extension that analyzes text you explicitly select. If you turn it on, it also analyzes what you read on websites you choose.
 
-By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the **Check with InfoVerify** context-menu action.
+By default InfoVerify does not read pages by itself and does not run on any website. Its verification action appears only after you select text and invoke the **Check with InfoVerify** context-menu action, or click a button that you can turn on.
+
+### The button next to selected text (off by default)
+
+If you turn it on, on the welcome page or in Settings, a small **Check** button appears when you select text on a web page. Chrome then asks for access to all websites, because the button has to appear there. On every page you open, a small part of the extension then notices on your device when you finish selecting and counts the words. It sends nothing until you click the button; the click starts the same check as the context-menu action. The button does not appear in fields where you write. Turning it on does not turn on automatic checks.
+
+With this access the extension can also see the address of the pages you open. It compares it with your saved checks on your device, to mark them on the page again; it is not stored or sent anywhere for this. Turning the button off in Settings removes it from all pages. The access stays until you take it back in the details of InfoVerify on Chrome's extensions page.
 
 ### Automatic checks (off by default)
 
-Automatic checks run only on websites you add yourself, in Settings, on the welcome page, or from the menu of the toolbar icon. Chrome asks for access to each of them. On these websites:
+Automatic checks run only on websites you add yourself, in Settings, on the welcome page, or from the menu of the toolbar icon. Chrome asks for access to each of them, unless you already allowed all websites. On these websites:
 
 - The extension reads the text of the page on your device to notice which paragraphs stay in view while you read. Paragraphs that look like news are then checked without a click, and short search queries derived from them are sent to Google News, as described below. This tells Google something about what you read there.
 - At most one check starts every 5 seconds and 100 in an hour.
 - Results are saved in your history like other checks.
-- They never run in incognito windows or on other websites. Removing a website stops them and gives its access back.
+- They never run in incognito windows or on other websites. Removing a website stops them and gives its own access back.
 
-The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows. Clicking the toolbar icon gives the same temporary access, to list the checks of that page in the side panel and mark them again. The page address is compared with your saved checks on your device; it is not stored or sent anywhere for this.
+The extension marks the selected text on the page with a colour, and shows the result in a small card when you click it. For this it gets temporary access to that one page when you invoke the action, unless it has access already. While the page stays open, it looks through the page's text on your device to keep the mark in the right place; that text is not stored or sent anywhere. The page cannot read what the card shows. Clicking the toolbar icon gives the same temporary access, to list the checks of that page in the side panel and mark them again. The page address is compared with your saved checks on your device; it is not stored or sent anywhere for this.
 
 ### Text in images (only when you ask)
 
