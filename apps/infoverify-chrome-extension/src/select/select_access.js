@@ -17,8 +17,7 @@ export async function turnButtonOn() {
 }
 
 // The access stays until the user takes it back in Chrome. Giving it back here would also take
-// away Google News, which came with the installation, and Chrome would ask for that again
-// (Chromium 159, 2026-12-30).
+// away Google News from those who turned it on (Chromium 159, 2026-12-30).
 export const turnButtonOff = () => chrome.storage.local.set({ selectButton: false });
 
 export function onButtonChange(listener) {

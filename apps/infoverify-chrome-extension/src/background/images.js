@@ -90,8 +90,7 @@ export async function checkImageText({ runId, text }, sender) {
     // Like a text the user typed, it is not in the page's own text.
     input: { ...image.input, selectionText, edited: true },
     isPrivate: image.isPrivate,
-    shown: Promise.resolve(pageTabOf(sender)),
-    permission: Promise.resolve()
+    shown: Promise.resolve(pageTabOf(sender))
   });
 }
 

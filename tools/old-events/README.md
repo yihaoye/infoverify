@@ -1,6 +1,6 @@
 # 旧新闻和历史事件
 
-检查插件能不能查过去的事，以及从维基百科引出的句子对不对。做法在 `apps/infoverify-chrome-extension/src/modules/` 的 `dates.js`、`google_news.js` 和 `wikipedia.js`。
+检查插件能不能查过去的事，以及从维基百科引出的句子对不对。做法在 `apps/infoverify-chrome-extension/src/modules/` 的 `dates.js`、`news_search.js` 和 `wikipedia.js`。
 
 ```sh
 node tools/old-events/run.mjs results.json             # 约 10 分钟，联网搜 Google News

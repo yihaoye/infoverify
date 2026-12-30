@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "InfoVerify",
-  "version": "1.0.0",
-  "description": "Shows who else reports a claim: looks up text you select in Google News and Wikipedia and compares it on your device.",
+  "version": "1.1.0",
+  "description": "Shows who else reports a claim: looks up text you select in the news and Wikipedia and compares it on your device.",
   "minimum_chrome_version": "138",
   "permissions": [
     "contextMenus",
@@ -11,9 +11,6 @@
     "scripting",
     "offscreen",
     "sidePanel"
-  ],
-  "host_permissions": [
-    "https://news.google.com/*"
   ],
   "optional_host_permissions": [
     "*://*/*"

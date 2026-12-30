@@ -1,5 +1,5 @@
 {
- "about": "Claims with a known answer, chosen at random before any was checked (random seed 20261228), except that claims about videos, photos and posts were left out. events: 'In the news' sentences from Wikipedia's Current events portal, 18 to 27 December 2026 (CC BY-SA 4.0), url is the news report cited there. altered: the same sentences with one decisive fact changed by Claude, not reviewed. checked-2026: the ClaimReview feed of Data Commons (CC BY), rated by the fact checkers in url. checked-2025: only row numbers of ClaimReview2025Q4 on Hugging Face (CC BY-NC 4.0), which run.mjs downloads. truth is what the source says. set: 'held' cases must not be used to choose rules or limits. 'check' cases (random seed 20261229) and 'final' cases (20261230) were added later in the same way, to accept a change of the rules. The 'model' cases (20261231) were added when the model that compares headlines was replaced.",
+ "about": "Claims with a known answer, chosen at random before any was checked (random seed 20261228), except that claims about videos, photos and posts were left out. events: 'In the news' sentences from Wikipedia's Current events portal, 18 to 27 December 2026 (CC BY-SA 4.0), url is the news report cited there. altered: the same sentences with one decisive fact changed by Claude, not reviewed. checked-2026: the ClaimReview feed of Data Commons (CC BY), rated by the fact checkers in url. checked-2025: only row numbers of ClaimReview2025Q4 on Hugging Face (CC BY-NC 4.0), which run.mjs downloads. truth is what the source says. set: 'held' cases must not be used to choose rules or limits. 'check' cases (random seed 20261229) and 'final' cases (20261230) were added later in the same way, to accept a change of the rules. The 'model' cases (20261231) were added when the model that compares headlines was replaced. The 'headlines' cases (random seed 20270101) were added to accept a list of headlines in place of Google News (tools/headline-index). The 'archive' cases (random seed 20270102) are from November and December 2026 and were added to accept the headlines that are searched on the website, and the higher demand on a headline that contradicts.",
  "cases": [
   {
    "id": "events-1",
@@ -6464,6 +6464,2643 @@
    "truth": "false",
    "source": "checked-2025-false",
    "row": 872
+  },
+  {
+   "id": "events-h1",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A Detective Branch sub-inspector is killed and five others, including four police personnel, are critically injured when Awami League (BAL) activists open fire and detonate bombs at a police patrol in Jessore, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/db-officer-killed-five-injured-awami-league-attack-jashore-police-4371096",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h2",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Six people are killed and three are missing following a shipwreck during stormy weather off the coast of Río Verde Canton, Esmeraldas Province, Ecuador.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/boat-accident-in-ecuador-kills-at-least-six-during-el-nino-fuelled-storms",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h3",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Seven Bangladesh Nationalist Party members are injured when masked assailants on speedboats attack their trawler on the Padma River.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/seven-bnp-men-injured-attack-boat-padma-4369981",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h4",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The 5th Lancang–Mekong Cooperation Leaders' Meeting takes place in Guilin, China.",
+   "url": "https://english.vov.vn/en/politics/pm-hung-attends-plenary-session-of-5th-lancang-mekong-cooperation-leaders-meeting-post1801656.vov",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h5",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The death toll from a landslide two days ago in San Gaban District, Puno, Peru, increases to 64 people.",
+   "url": "https://www.aljazeera.com/news/2026/12/25/peru-landslide-death-toll-climbs-to-64-as-rescue-operations-continue",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h6",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Saudi Arabia intercepts three drones over its airspace fired by the Houthis from the Houthi-controlled territory of Yemen.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h7",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The South Korean health and welfare ministry projects that the country will end 2026 without approving any foreign adoption of South Korean children to nonrelatives, marking the first time in seven decades that the practice has halted, following the government's takeover of adoption services from private agencies in July 2025 and its ratification of the Hague Adoption Convention.",
+   "url": "https://apnews.com/article/south-korea-zero-foreign-adoptions-2026-6ea4ff36fab4b5eb8ced24c257332156",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h8",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Supreme Court of Thailand suspends 25 senators from their legislative duties pending a ruling on an Election Commission petition accusing 77 individuals of manipulating the results of the 2024 Senate election.",
+   "url": "https://philstarlife.com/news-and-views/325472-thai-court-suspends-25-senators-accused-vote-rigging",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h9",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Australian Signals Directorate reports that most cyberattacks affecting Australian organizations in December 2026 were done by overseas criminal groups seeking \"financial gain\" rather than foreign governments.",
+   "url": "https://www.afp.com/en/australia-says-hacks-carried-out-opportunistic-criminals",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-h10",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Eight people, including four Mozambique Defence Armed Forces soldiers, are killed in a shooting attack on the Namacande market in Muidumbe District, Cabo Delgado Province, Mozambique.",
+   "url": "https://abcnews.com/International/wireStory/gunmen-kill-8-christmas-day-attack-mozambique-market-139208728",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h11",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Debris from an intercepted Houthi missile killed two women, an Egyptian and a Syrian, and injures 24 other people in Riyadh, Saudi Arabia.",
+   "url": "https://www.reuters.com/world/middle-east/two-women-killed-by-shrapnel-intercepted-houthi-missile-riyadh-region-saudi-2026-12-26/",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h12",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Japan executes Satoshi Uematsu, convicted of 19 counts of murder in a 2016 stabbing attack on residents of an assisted living facility in Sagamihara, Kanagawa Prefecture, and Shozo Nishiyama, convicted of murdering a woman during a robbery in 1992.",
+   "url": "https://www.france24.com/en/live-news/20261228-japan-executes-two-inmates-including-care-home-mass-killer",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h13",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Iran warns the South Korean navy that it will be held responsible for the consequences of expanding its naval operations closer to the Strait of Hormuz, after the Korean parliament approved the move following months of pressure from the United States.",
+   "url": "https://www.reuters.com/world/asia-pacific/south-korean-parliament-approves-expanded-naval-mission-near-hormuz-2026-12-29/",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h14",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Philippine labor and employment department, announcing its jurisdiction over a dispute involving AirAsia Philippines, suspends the airline's planned layoff of 235 employees on January 1, 2027, as well as a labor strike by the pilots' union scheduled on December 31.",
+   "url": "https://www.abs-cbn.com/news/business/2026/12/29/dole-stops-impending-termination-of-airasia-pilots-fas-1605",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h15",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Four occupants are killed and the remaining survivor is injured after a Embraer 145 crashes near the Sam Mbakwe Airport, Owerri, Nigeria.",
+   "url": "https://punchng.com/just-in-owerri-aircraft-crash-death-toll-rises-to-four-one-survives/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h16",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Paraguayan president Pedro Alliana declares a state of \"climate catastrophe\" and deploys the military to assist evacuation efforts following storms and floods associated with El Niño.",
+   "url": "https://www.afp.com/en/el-nino-rains-push-paraguay-river-record-high-storm-deaths-mount",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h17",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Over 30 flights are canceled at Beirut–Rafic Hariri International Airport as Hezbollah supporters stage their longest sit-in and block roads with rubble from South Beirut caused by Israeli airstrikes.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/beirut-airport-to-suspend-flights-as-hezbollah-stages-longest-sit-in-yet",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h18",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Médecins Sans Frontières condemns a deadly drone attack in Nyala, South Darfur, Sudan, on a crowded market and football pitch that has killed over 43 people, including 10 children.",
+   "url": "https://www.reuters.com/world/africa/msf-condemns-deadly-drone-attack-sudan-market-football-pitch-2026-12-21/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-h19",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Two people are killed and ten others are missing following a residential building collapse in Leverkusen, North Rhine-Westphalia, Germany.",
+   "url": "https://www.koreatimes.co.kr/world/20261229/two-dead-and-10-missing-in-germany-after-apartment-building-collapses",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h20",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "American Airlines and Delta Air Lines cancel flights to Cuba following the U.S. strikes.",
+   "url": "https://www.cbsnews.com/news/american-airlines-cuba-flights-canceled-faa-airspace-ban/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h21",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "One person is killed and 23 others are injured in a shooting shortly after a Hezbollah-organized anti-government protest against plans for the disarmament of Hezbollah in Beirut, Lebanon. A suspect is arrested by the Lebanese Armed Forces.",
+   "url": "https://www.aljazeera.com/news/2026/12/20/hezbollah-rallies-near-government-hq-as-lebanon-power-struggle-intensifies",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-h22",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Israeli forces detain dozens of Palestinians at the Balata refugee camp near Nablus, West Bank, and separately dismantle an unauthorized settler outpost, arresting eight people.",
+   "url": "https://www.dawn.com/news/2053047",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-h23",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Houthi-led government spokesman Yahya Saree says that Saudi warplanes have launched 156 airstrikes and missile attacks in the past 24 hours, including at Sanaa, causing \"dozens\" of casualties.",
+   "url": "https://aje.news/uocksi?update=5272045",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h24",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "An unknown suicide bomber blows himself up at a funeral in Qambar Khel, Khyber Pakhtunkhwa, Pakistan, killing 27 people and injuring several others.",
+   "url": "https://www.aljazeera.com/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h25",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Student List candidate Radomir Saičić wins the election in a landslide victory with at least 85% of the vote, followed by Dačić in second place with under 10% of the vote.",
+   "url": "https://apnews.com/article/serbia-presidential-election-blast-students-f1614757a0eecef97e35f4d5d737ae8d",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h26",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Ivory Coast deploys 750 military personnel to Haiti to join the United Nations Gang Suppression Force, marking the country's first military deployment outside of Africa.",
+   "url": "https://apnews.com/article/ivory-coast-haiti-gangs-troops-db64904c025e76453ff85682055864d6",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h27",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Two people are killed in a car bombing in Safadasht, Tehran province, Iran. Iranian and Israeli media describe the bombing as a targeted assassination of researchers related to the Iranian nuclear program.",
+   "url": "https://today.lorientlejour.com/article/1558351/2-killed-in-vehicle-explosion-near-irans-capital.html",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-h28",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Four people, including three Iranians, are killed and one was injured in an alleged United States drone strike on a car on Highway 6 in Iraq.",
+   "url": "https://www.france24.com/en/live-news/20261222-drone-strike-in-iraq-kills-kataeb-hezbollah-commander-3-iranians",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-h29",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Dominican Republic government seizes 70,000 gallons of fuel from the Comoros Islands-flagged merchant vessel Grace docked in Bajos de Haina, on the suspicion that it was bound for Cuba.",
+   "url": "https://apnews.com/article/cuba-diesel-seize-dominican-republic-dc44950b2b0bf90b9931e6a265db58d4",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h30",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A state of emergency is declared in Christchurch and neighbouring Selwyn District in New Zealand as a bushfire threatens West Melton, burning through 2,300 hectares and destroying homes.",
+   "url": "https://www.1news.co.nz/2026/12/25/homes-destroyed-as-blaze-continues-to-burn-in-canterbury/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h31",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Former Bangladeshi prime minister Sheikh Hasina arrives at the Petrapole border crossing in West Bengal, India, addresses the media for the first time since her 2024 ousting, and is denied entry into Bangladesh after waiting at the immigration check post, despite facing a death sentence for her role in the July massacre, and announces she will return to New Delhi.",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/12/28/live-bangladesh-sheikh-hasina",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h32",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least four Border Guard Bangladesh (BGB) personnel and an Ansar member are injured, and three BGB vehicles are burned, during clashes with BAL supporters enforcing a blockade in Faridpur District, Bangladesh.",
+   "url": "https://www.tbsnews.net/bangladesh/crime/faridpur-violence-4-bgb-members-injured-attack-al-activists-bhanga-1643356",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h33",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A Finnish Air Force F/A-18 Hornet fighter jet shoots down a Russian Kh-101 cruise missile near Pihtipudas, Central Finland.",
+   "url": "https://www.aljazeera.com/news/2026/12/25/finland-says-it-likely-shot-down-an-armed-russian-cruise-missile",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h34",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The government of Tamil Nadu, India declares a state of emergency across all 38 districts due to widespread drought, and allocates Rs 6,000 crore (US$640.7 million) for relief efforts.",
+   "url": "https://www.indiatoday.in/india/tamil-nadu/story/tamil-nadu-drought-all-38-districts-rs-6000-crore-relief-ptag-3070606-2026-12-29",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h35",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Thirty-six people are killed and sixteen others are missing following a mass abduction at a church in Nipepe District, Niassa Province, Mozambique.",
+   "url": "https://www.aa.com.tr/en/africa/at-least-34-people-abducted-from-church-found-dead-in-mozambique/4174671",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-h36",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Sıla Usar İncirli becomes the prime minister of Northern Cyprus, leading a coalition comprising the Republican Turkish Party and the Communal Democracy Party, the territory's first government since 2019 to support the reunification of Cyprus.",
+   "url": "https://www.rfi.fr/en/international-news/20261229-north-cyprus-new-pro-reunification-govt-takes-office",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h37",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Nine illegal miners are found shot and killed in Johannesburg, South Africa, with reports of a shootout with police.",
+   "url": "https://apnews.com/article/south-africa-shooting-illegal-mining-police-5dd6d081df64953a8c7dd7f1cd19139e",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h38",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The 10th Jebtsundamba Khutuktu is formally enthroned as the reincarnation of the Jebtsundamba Khutuktu during a ceremony at Gandantegchinlen Monastery in Ulaanbaatar, Mongolia. In response, the government of China calls on the government of Mongolia to oppose the influence of the 14th Dalai Lama in the country.",
+   "url": "https://www.afp.com/en/mongolia-enthrones-boy-buddhist-leader-risking-china-ire",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h39",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Yemen's internationally-recognized government says that 649 Houthis have been eliminated and 116 pieces of equipment have been destroyed in recent operations across Yemen, the majority of which were in Taiz.",
+   "url": "https://www.arabnews.com/middle-east/yemeni-forces-launch-913-operations-against-houthis-neutralizing-649-targets-3017569",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h40",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Saudi Arabia intercepts four drones launched by the Houthis towards the Riyadh Governorate.",
+   "url": "https://aje.news/uocksi?update=5272238",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h41",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A Kyrgyz parliamentary committee advances a bill to prohibit surrogacy for foreign nationals and impose prison sentences of eight to 20 years for violations, following the discovery of 22 infants born through surrogacy at a residence in Bishkek.",
+   "url": "https://www.france24.com/en/live-news/20261229-kyrgyzstan-moves-to-tighten-laws-as-surrogacy-scandal-grips-country",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h42",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Three children and a woman are killed, and two more children are injured, in a mass stabbing at an apartment in St. Petersburg, Florida, United States. The perpetrator is arrested.",
+   "url": "https://apnews.com/article/florida-st-petersburg-stabbing-murder-family-4bed26151c7526eab594d798db4621fc",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h43",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The United States launches an attack on Havana Harbor in Havana, Cuba, triggering widespread international concern and condemnation. One person is injured in the strikes.",
+   "url": "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h44",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Paraguayan government announces the voluntary evacuation of all 7,500 residents of Alberdi, Ñeembucú Department, as rising Paraguay River levels, caused by rainfall associated with El Niño, threaten to flood the town's only road connection.",
+   "url": "https://www.afp.com/en/paraguay-evacuates-town-7500-amid-floods-linked-el-nino",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h45",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Hundreds of people gather outside the United States embassy in Nicosia, Cyprus, to protest against the American military strikes on Cuba, condemning the intervention as a violation of the United Nations Charter and of Cuba's sovereignty.",
+   "url": "https://cyprus-mail.com/2026/12/29/protest-outside-us-embassy-against-strikes-on-cuba",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h46",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A general of the Yemeni military is killed in combat while leading troops to break the siege.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/yemeni-army-commander-leading-troops-against-houthis-killed-in-taiz",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h47",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least three people are killed by fallen trees caused by a winter storm in Rockbridge County, Virginia, and Clarkstown, New York, United States.",
+   "url": "https://apnews.com/article/severe-weather-rain-snow-3c6b66334a3cbdc896a82e4e8771250b",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h48",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Houthis attempt to storm Taiz after capturing the highest point near the city, resulting in the deaths of at least 25 troops of Yemen's internationally-recognized government and 92 Houthi fighters, the latter mostly from Saudi-led coalition airstrikes.",
+   "url": "https://www.timesofisrael.com/iran-backed-houthis-seize-key-peak-overlooking-besieged-yemen-city/",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h49",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Fourteen insurgents are killed in an airstrike in Adamawa State, Nigeria conducted by state forces as part of the Hadin Kai counterterrorism operation.",
+   "url": "https://punchng.com/troops-repel-terrorist-attack-kill-14-in-adamawa/",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "events-h50",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The U.S. Federal Aviation Administration issues restrictions on U.S. aircraft operating in Cuban airspace following the U.S. strikes.",
+   "url": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h51",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Several people are injured in a large fireworks explosion in Quecholac, Puebla, Mexico.",
+   "url": "https://news.cgtn.com/news/2026-12-26/news-1TbJaeOCAPC/p.html",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h52",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A tanker is attacked while transiting the Strait of Hormuz.",
+   "url": "https://www.iranintl.com/en/202612241188",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h53",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Saudi Arabia \"takes action\" against three vessels in Yemeni waters that it accused of smuggling weapons to the Houthis.",
+   "url": "https://www.reuters.com/world/middle-east/yemens-houthis-threaten-saudi-ports-after-ras-isa-operation-2026-12-19/",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-h54",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "West Bengal Police arrest three men with two pistols and 15 rounds of ammunition in Bongaon, India, after uncovering an alleged plot by a Benapole-based BNP leader to pay for the assassination of Hasina ahead of her planned return through the border crossing.",
+   "url": "https://www.thehindu.com/news/international/alleged-bnp-leader-among-three-held-with-firearms-ahead-of-hasinas-planned-bangladesh-return/article71864056.ece",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h55",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Three people are killed in a Russian drone strike on a bomb shelter in Shostka, Sumy Oblast, Ukraine.",
+   "url": "https://kyivindependent.com/3-killed-after-russian-drone-strikes-entrance-to-shelter-in-shostka-officials-say/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h56",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Israel launches airstrikes on Hezbollah infrastructure in the Beqaa Valley, Lebanon, including a building in Al-Nabi Shayth.",
+   "url": "https://www.theguardian.com/world/2026/dec/27/israel-escalates-military-action-in-lebanon-with-airstrikes-aimed-at-hezbollah",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h57",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Cuba severs diplomatic relations with the United States in response to the attacks, and expels U.S. personnel and suspends deportation flights.",
+   "url": "https://www.wsj.com/livecoverage/us-cuba-conflict-latest-news/card/cuba-breaks-off-diplomatic-ties-with-the-u-s--4nosE0VapDmhQ2HPNVI9",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h58",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Five people are killed after airstrikes against two vehicles targeting Kata'ib Hezbollah militants in Jurf al-Sakhar, Iraq.",
+   "url": "https://www.aljazeera.com/news/2026/12/24/drone-strikes-hit-vehicles-in-former-kataib-hezbollah-stronghold-in-iraq",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "events-h59",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "One person is killed and five others are injured in a mass shooting at a gurdwara in San Joaquin County, California, United States, with the suspect being arrested.",
+   "url": "https://www.reuters.com/world/us/six-people-wounded-shooting-sikh-place-worship-california-2026-12-28/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h60",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Federal Aviation Administration scales back its ban on airlines traveling to and from Cuba following U.S. strikes a day earlier.",
+   "url": "https://www.miamiherald.com/news/business/article318773303.html",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h61",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Houthis update the death toll from the Saudi Arabian airstrike on Mocha, Yemen, to 37 people killed.",
+   "url": "https://www.aljazeera.com/amp/news/2026/12/30/yemens-houthis-claim-attacks-on-saudi-energy-sites-warn-red-sea-ports",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h62",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Iraqi prime minister Ali al-Zaidi orders formations of the militia Harakat Hezbollah al-Nujaba to be detached and placed under the command of the Popular Mobilization Forces, as part of a campaign against Iranian-backed factions.",
+   "url": "https://www.thenationalnews.com/news/mena/2026/12/29/iraq-pm-orders-pmfs-baghdad-belt-command-and-12th-brigade-to-split-from-iran-backed-nujaba-militia/",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h63",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Cameroonian defense ministry reports that twelve soldiers were killed over the weekend in an ambush by Islamist militants near Lake Chad.",
+   "url": "https://apnews.com/article/cameroon-attack-militants-deaths-lake-chad-afe0bb42265de002235423e21a7663e7",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-h64",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 43 police officers and 24 protesters are injured as thousands of supporters of former Prime Minister Benjamin Netanyahu clash with police in Tel Aviv, Israel, blocking the Ayalon Highway, setting fire to a police vehicle, and throwing rocks and pyrotechnics during protests against the new government of current Prime Minister Gadi Eisenkot.",
+   "url": "https://apnews.com/article/israel-government-protest-eisenkot-netanyahu-arabs-e297850b3e5ef2697bd247180a929dd9",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "events-h65",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Border Guard Bangladesh deploys 132 platoons across nine districts amid deadly protests supporting former prime minister Sheikh Hasina's planned return from India.",
+   "url": "https://www.france24.com/en/live-news/20261220-bangladesh-deploys-security-personnel-after-protest-deaths",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "events-h66",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Sixteen people are killed and nineteen others are injured when a bus collides with a truck on the R36 provincial route in Tzaneen, Limpopo, South Africa.",
+   "url": "https://www.sabcnews.com/sabcnews/ten-of-16-people-killed-in-r36-crash-near-tzaneen-identified/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "events-h67",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Islamic Revolutionary Guard Corps Navy says that four oil tankers caught fire after hitting naval mines near the Strait of Hormuz.",
+   "url": "https://aje.news/uocksi?update=5271828",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "events-h68",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A Saudi-led coalition airstrike hits a vessel unloading fuel at a port in the Houthi-controlled territory of Yemen, killing two people and injuring ten others.",
+   "url": "https://www.aljazeera.com/news/2026/12/25/air-attack-kills-two-at-yemen-fuel-port",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h69",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A local Bangladesh Nationalist Party leader is killed and over 50 others, including MP Sarowar Alamgir, an Upazila Nirbahi Officer, and seven police, are injured in clashes over the reopening of a mosque in Fatikchhari Upazila, Chattogram District, leading authorities to impose Section 144.",
+   "url": "https://www.tbsnews.net/bangladesh/bnp-leader-killed-ctg-2-mp-among-over-50-hurt-fatikchhari-mosque-clash-section-144",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h70",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least five police officers are injured during clashes with Awami League supporters attempting to free a detained party leader in Shayestaganj Upazila, Habiganj District, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/politics/news/awami-league-activists-clash-police-over-leaders-detention-habiganj-5-cops-injured-4369426",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h71",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Two people are killed and six others are injured in a residential building collapse in Asyut, Egypt.",
+   "url": "https://www.aljazeera.com/amp/video/newsfeed/2026/12/25/moment-building-collapses-in-egypts-assiut-governorate",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "events-h72",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Seven people are killed and 60 others are injured in a Houthi drone strike on a school in Taiz, Yemen.",
+   "url": "https://www.theguardian.com/world/2026/dec/26/houthi-drone-strike-reportedly-kills-seven-at-school-in-yemeni-city-of-taiz",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "events-h73",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A Houthi missile hits a transformer at a power station in Jeddah, Saudi Arabia.",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/houthis-hit-power-station-jeddah-saudi-arabia",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h74",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 18 people are killed near Taiz, Yemen, by a ballistic missile. The Houthis accuse Saudi Arabia of the attack, while Yemen's internationally-recognized government accuses the Houthis.",
+   "url": "https://www.reuters.com/world/middle-east/eleven-killed-saudi-strike-yemen-houthi-run-tv-reports-2026-12-27/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h75",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "A local Bangladesh Nationalist Party leader is killed and two others are injured when over 200 armed BAL supporters attack a sit-in protest in Pangsha Upazila, Rajbari District, Bangladesh.",
+   "url": "https://bdnews24.com/bangladesh/0nl28ak37u",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h76",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 12 police personnel are injured and two police vehicles are vandalised when Awami League supporters attack officers in Bhanga Upazila, Faridpur District, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/12-police-personnel-injured-awami-league-attack-faridpur-4371126",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h77",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 21 people are killed, several are injured, and fifty women are abducted in a shooting and arson attack in Bukkuyum, Zamfara State, Nigeria.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/gunmen-kill-at-least-21-in-nigerias-northwest-ahead-of-election-rally",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h78",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Ten people are killed and three others are injured in two separate multiple-vehicle collisions on the A121 highway in Sagamu, Ogun State, Nigeria.",
+   "url": "https://guardian.ng/news/nigeria/metro/seven-killed-in-sagamu-crash-as-residents-block-highway-demand-safety-measures/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h79",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Ten people are killed and two children are injured when a van crashes into a median strip on the National Highway 275 in Bidadi, Karnataka, India.",
+   "url": "https://www.democrata.es/en/international/ten-dead-and-two-children-injured-in-a-crash-of-an-suv-in-southern-india/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h80",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Two people are killed and five others are injured when a SUV plunges into a ravine in Mussoorie, Uttarakhand, India.",
+   "url": "https://theprint.in/india/two-killed-five-injured-as-suv-carrying-tourists-falls-into-gorge-near-mussoorie/3137982/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-h81",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Houthi-run Saba News Agency reports that 28 people were killed, twelve were wounded and several others are missing following a Saudi Arabian airstrike in Mocha, Yemen.",
+   "url": "https://www.reuters.com/world/middle-east/houthi-run-saba-says-more-than-10-killed-reported-saudi-strike-yemens-mocha-2026-12-28/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h82",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least three civilians are killed during fighting in Taiz, Yemen, between the Houthis and Yemen's internationally-recognized government backed by the Saudi-led coalition.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h83",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "The Gazan health ministry reports that the total death toll of people killed in Israeli military operations in the Gaza Strip since the start of the war in 2023 has surpassed 75,000 people. This number does not include those killed from cold, malnutrition, disease, severe weather, or building collapses.",
+   "url": "https://www.gulf-times.com/article/741062/region/gaza-war-death-toll-reaches-75000-health-ministry",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h84",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Eight people are killed in Russian drone strikes in Kyiv and Barvinkove, Kharkiv Oblast, Ukraine. DTEK reports that the attacks caused power outages across Kyiv Oblast.",
+   "url": "https://www.france24.com/en/europe/20261228-russian-strikes-ukraine-kill-at-least-4-cut-power-kyiv-ahead-planned-holiday-ceasefire",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h85",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 41 people are killed and over 70 more are injured after a truck crashes along the Lapai–Lambata road in Niger State, Nigeria.",
+   "url": "https://www.reuters.com/world/africa/truck-crash-kills-least-41-nigeria-2026-12-29/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h86",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Six people are killed and ten others are injured when a vehicle carrying cricket players collides with a truck in Kurnool district, Andhra Pradesh, India.",
+   "url": "https://theprint.in/india/six-cricketers-killed-in-lorry-car-collision-in-andhra-cm-naidu-condoles/3137968/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h87",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Three people are killed and 34 others are injured in a head-on collision between two government buses in Sriperumbudur, Tamil Nadu, India.",
+   "url": "https://www.newindianexpress.com/states/tamil-nadu/2026/Dec/28/three-killed-34-injured-after-government-buses-collide-near-sriperumbudur-in-kanchipuram-district",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h88",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "Saddam Haftar is sworn in as the commander-in-chief of the Libyan Arab Armed Forces, succeeding his father Khalifa Haftar to become the de facto leader of the Government of National Stability.",
+   "url": "https://www.newarab.com/news/new-commander-chief-eastern-libyas-army-sworn",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-h89",
+   "set": "headlines",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 23 people are killed when a record-breaking 75-hour continuous snowfall causes multiple snow avalanches and a rockslide in Jammu and Kashmir, India.",
+   "url": "https://www.indiatoday.in/india/jammu-and-kashmir/story/kashmir-snowfall-16-dead-avalanches-rockslide-sonamarg-evacuations-3070566-2026-12-29",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h1",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A Detective Branch sub-inspector is critically injured but no one is killed when Awami League (BAL) activists open fire and detonate bombs at a police patrol in Jessore, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/db-officer-killed-five-injured-awami-league-attack-jashore-police-4371096",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h2",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Twenty-six people are killed and three are missing following a shipwreck during stormy weather off the coast of Río Verde Canton, Esmeraldas Province, Ecuador.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/boat-accident-in-ecuador-kills-at-least-six-during-el-nino-fuelled-storms",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h3",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Seven Bangladesh Nationalist Party members are injured when masked assailants on speedboats attack their trawler on the Hooghly River in India.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/seven-bnp-men-injured-attack-boat-padma-4369981",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h4",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The 5th Lancang–Mekong Cooperation Leaders' Meeting takes place in Hanoi, Vietnam.",
+   "url": "https://english.vov.vn/en/politics/pm-hung-attends-plenary-session-of-5th-lancang-mekong-cooperation-leaders-meeting-post1801656.vov",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h5",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The death toll from a landslide two days ago in San Gaban District, Puno, Peru, increases to 164 people.",
+   "url": "https://www.aljazeera.com/news/2026/12/25/peru-landslide-death-toll-climbs-to-64-as-rescue-operations-continue",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h6",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Saudi Arabia fails to intercept three drones over its airspace fired by the Houthis from the Houthi-controlled territory of Yemen.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h7",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The South Korean health and welfare ministry projects that the country will end 2026 with a record number of foreign adoptions of South Korean children to nonrelatives, marking the first time in seven decades that the practice has halted, following the government's takeover of adoption services from private agencies in July 2025 and its ratification of the Hague Adoption Convention.",
+   "url": "https://apnews.com/article/south-korea-zero-foreign-adoptions-2026-6ea4ff36fab4b5eb8ced24c257332156",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h8",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Supreme Court of Thailand clears 25 senators to continue their legislative duties pending a ruling on an Election Commission petition accusing 77 individuals of manipulating the results of the 2024 Senate election.",
+   "url": "https://philstarlife.com/news-and-views/325472-thai-court-suspends-25-senators-accused-vote-rigging",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h9",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Australian Signals Directorate reports that most cyberattacks affecting Australian organizations in December 2026 were done by foreign governments rather than criminal groups seeking \"financial gain\".",
+   "url": "https://www.afp.com/en/australia-says-hacks-carried-out-opportunistic-criminals",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-h10",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Eight people, including four Mozambique Defence Armed Forces soldiers, are killed in a shooting attack on the Namacande market in Mtwara, Tanzania.",
+   "url": "https://abcnews.com/International/wireStory/gunmen-kill-8-christmas-day-attack-mozambique-market-139208728",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-h11",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Debris from an intercepted Israeli missile killed two women, an Egyptian and a Syrian, and injures 24 other people in Riyadh, Saudi Arabia.",
+   "url": "https://www.reuters.com/world/middle-east/two-women-killed-by-shrapnel-intercepted-houthi-missile-riyadh-region-saudi-2026-12-26/",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h12",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Japan pardons Satoshi Uematsu, convicted of 19 counts of murder in a 2016 stabbing attack on residents of an assisted living facility in Sagamihara, Kanagawa Prefecture, and Shozo Nishiyama, convicted of murdering a woman during a robbery in 1992.",
+   "url": "https://www.france24.com/en/live-news/20261228-japan-executes-two-inmates-including-care-home-mass-killer",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h13",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Iran warns the South Korean navy that it will be held responsible for the consequences of expanding its naval operations closer to the Strait of Hormuz, after the Korean parliament rejected the move following months of pressure from the United States.",
+   "url": "https://www.reuters.com/world/asia-pacific/south-korean-parliament-approves-expanded-naval-mission-near-hormuz-2026-12-29/",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h14",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Philippine labor and employment department, announcing its jurisdiction over a dispute involving AirAsia Philippines, approves the airline's planned layoff of 235 employees on January 1, 2027, as well as a labor strike by the pilots' union scheduled on December 31.",
+   "url": "https://www.abs-cbn.com/news/business/2026/12/29/dole-stops-impending-termination-of-airasia-pilots-fas-1605",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h15",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "All five occupants survive after a Embraer 145 crashes near the Sam Mbakwe Airport, Owerri, Nigeria.",
+   "url": "https://punchng.com/just-in-owerri-aircraft-crash-death-toll-rises-to-four-one-survives/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h16",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Paraguayan president Pedro Alliana refuses to declare a state of \"climate catastrophe\" and deploys the military to assist evacuation efforts following storms and floods associated with El Niño.",
+   "url": "https://www.afp.com/en/el-nino-rains-push-paraguay-river-record-high-storm-deaths-mount",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-h17",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Over 30 flights are canceled at Beirut–Rafic Hariri International Airport as airport workers stage their longest sit-in and block roads with rubble from South Beirut caused by Israeli airstrikes.",
+   "url": "https://www.aljazeera.com/news/2026/12/27/beirut-airport-to-suspend-flights-as-hezbollah-stages-longest-sit-in-yet",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h18",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Médecins Sans Frontières condemns a deadly drone attack in Nyala, South Darfur, Sudan, on a crowded market and football pitch that has killed over 430 people, including 10 children.",
+   "url": "https://www.reuters.com/world/africa/msf-condemns-deadly-drone-attack-sudan-market-football-pitch-2026-12-21/",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-h19",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Two people are killed and ten others are missing following a residential building collapse in Rotterdam, Netherlands.",
+   "url": "https://www.koreatimes.co.kr/world/20261229/two-dead-and-10-missing-in-germany-after-apartment-building-collapses",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h20",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "American Airlines and Delta Air Lines resume flights to Cuba following the U.S. strikes.",
+   "url": "https://www.cbsnews.com/news/american-airlines-cuba-flights-canceled-faa-airspace-ban/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h21",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "One person is killed and 23 others are injured in a shooting shortly after a Hezbollah-organized anti-government protest against plans for the disarmament of Hezbollah in Beirut, Lebanon. No one is arrested by the Lebanese Armed Forces.",
+   "url": "https://www.aljazeera.com/news/2026/12/20/hezbollah-rallies-near-government-hq-as-lebanon-power-struggle-intensifies",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-h22",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Israeli forces detain dozens of Palestinians at the Balata refugee camp near Beirut, Lebanon, and separately dismantle an unauthorized settler outpost, arresting eight people.",
+   "url": "https://www.dawn.com/news/2053047",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-h23",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Houthi-led government spokesman Yahya Saree says that Saudi warplanes have launched 15 airstrikes and missile attacks in the past 24 hours, including at Sanaa, causing \"dozens\" of casualties.",
+   "url": "https://aje.news/uocksi?update=5272045",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-h24",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "An unknown suicide bomber blows himself up at a funeral in Qambar Khel, Khyber Pakhtunkhwa, Pakistan, killing 7 people and injuring several others.",
+   "url": "https://www.aljazeera.com/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h25",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Student List candidate Radomir Saičić loses the election with under 10% of the vote to Dačić, who wins with at least 85% of the vote.",
+   "url": "https://apnews.com/article/serbia-presidential-election-blast-students-f1614757a0eecef97e35f4d5d737ae8d",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h26",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Ivory Coast withdraws 750 military personnel from Haiti to join the United Nations Gang Suppression Force, marking the country's first military deployment outside of Africa.",
+   "url": "https://apnews.com/article/ivory-coast-haiti-gangs-troops-db64904c025e76453ff85682055864d6",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h27",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Two people are killed in a car bombing in Safadasht, Tehran province, Iran. Iranian and Israeli media describe the bombing as a targeted assassination of opposition politicians.",
+   "url": "https://today.lorientlejour.com/article/1558351/2-killed-in-vehicle-explosion-near-irans-capital.html",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-h28",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Four people, including three Iranians, are killed and one was injured in an alleged Turkish drone strike on a car on Highway 6 in Iraq.",
+   "url": "https://www.france24.com/en/live-news/20261222-drone-strike-in-iraq-kills-kataeb-hezbollah-commander-3-iranians",
+   "day": "2026-12-21"
+  },
+  {
+   "id": "altered-h29",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Dominican Republic government seizes 70,000 gallons of fuel from the Comoros Islands-flagged merchant vessel Grace docked in Bajos de Haina, on the suspicion that it was bound for Venezuela.",
+   "url": "https://apnews.com/article/cuba-diesel-seize-dominican-republic-dc44950b2b0bf90b9931e6a265db58d4",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h30",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A state of emergency is declared in Hobart and neighbouring districts in Australia as a bushfire threatens West Melton, burning through 2,300 hectares and destroying homes.",
+   "url": "https://www.1news.co.nz/2026/12/25/homes-destroyed-as-blaze-continues-to-burn-in-canterbury/",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-h31",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Former Bangladeshi prime minister Sheikh Hasina arrives at the Petrapole border crossing in West Bengal, India, addresses the media for the first time since her 2024 ousting, and is allowed entry into Bangladesh after waiting at the immigration check post, despite facing a death sentence for her role in the July massacre, and announces she will return to New Delhi.",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/12/28/live-bangladesh-sheikh-hasina",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h32",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least forty Border Guard Bangladesh (BGB) personnel and an Ansar member are injured, and three BGB vehicles are burned, during clashes with BAL supporters enforcing a blockade in Faridpur District, Bangladesh.",
+   "url": "https://www.tbsnews.net/bangladesh/crime/faridpur-violence-4-bgb-members-injured-attack-al-activists-bhanga-1643356",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h33",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A Finnish Air Force F/A-18 Hornet fighter jet shoots down a Ukrainian drone near Pihtipudas, Central Finland.",
+   "url": "https://www.aljazeera.com/news/2026/12/25/finland-says-it-likely-shot-down-an-armed-russian-cruise-missile",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-h34",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The government of Tamil Nadu, India declares a state of emergency across all 38 districts due to widespread flooding, and allocates Rs 6,000 crore (US$640.7 million) for relief efforts.",
+   "url": "https://www.indiatoday.in/india/tamil-nadu/story/tamil-nadu-drought-all-38-districts-rs-6000-crore-relief-ptag-3070606-2026-12-29",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h35",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Six people are killed and sixteen others are missing following a mass abduction at a church in Nipepe District, Niassa Province, Mozambique.",
+   "url": "https://www.aa.com.tr/en/africa/at-least-34-people-abducted-from-church-found-dead-in-mozambique/4174671",
+   "day": "2026-12-20"
+  },
+  {
+   "id": "altered-h36",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Sıla Usar İncirli becomes the prime minister of Northern Cyprus, leading a coalition comprising the Republican Turkish Party and the Communal Democracy Party, the territory's first government since 2019 to oppose the reunification of Cyprus.",
+   "url": "https://www.rfi.fr/en/international-news/20261229-north-cyprus-new-pro-reunification-govt-takes-office",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h37",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Nine police officers are found shot and killed in Johannesburg, South Africa, with reports of a shootout with police.",
+   "url": "https://apnews.com/article/south-africa-shooting-illegal-mining-police-5dd6d081df64953a8c7dd7f1cd19139e",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h38",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The 10th Jebtsundamba Khutuktu is formally enthroned as the reincarnation of the Jebtsundamba Khutuktu during a ceremony at Gandantegchinlen Monastery in Ulaanbaatar, Mongolia. In response, the government of China praises the government of Mongolia for accepting the influence of the 14th Dalai Lama in the country.",
+   "url": "https://www.afp.com/en/mongolia-enthrones-boy-buddhist-leader-risking-china-ire",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h39",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Yemen's internationally-recognized government says that 649 of its own soldiers have been killed and 116 pieces of equipment have been destroyed in recent operations across Yemen, the majority of which were in Taiz.",
+   "url": "https://www.arabnews.com/middle-east/yemeni-forces-launch-913-operations-against-houthis-neutralizing-649-targets-3017569",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-h40",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Saudi Arabia intercepts forty drones launched by Iran towards the Riyadh Governorate.",
+   "url": "https://aje.news/uocksi?update=5272238",
+   "day": "2026-12-23"
+  },
+  {
+   "id": "altered-h41",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A Kyrgyz parliamentary committee rejects a bill to prohibit surrogacy for foreign nationals and impose prison sentences of eight to 20 years for violations, following the discovery of 22 infants born through surrogacy at a residence in Bishkek.",
+   "url": "https://www.france24.com/en/live-news/20261229-kyrgyzstan-moves-to-tighten-laws-as-surrogacy-scandal-grips-country",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h42",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "No one is killed, and two more children are injured, in a mass stabbing at an apartment in St. Petersburg, Florida, United States. The perpetrator is arrested.",
+   "url": "https://apnews.com/article/florida-st-petersburg-stabbing-murder-family-4bed26151c7526eab594d798db4621fc",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h43",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Israel launches an attack on Havana Harbor in Havana, Cuba, triggering widespread international concern and condemnation. One person is injured in the strikes.",
+   "url": "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h44",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Paraguayan government announces the voluntary evacuation of all 75,000 residents of Alberdi, Ñeembucú Department, as rising Paraguay River levels, caused by rainfall associated with El Niño, threaten to flood the town's only road connection.",
+   "url": "https://www.afp.com/en/paraguay-evacuates-town-7500-amid-floods-linked-el-nino",
+   "day": "2026-12-26"
+  },
+  {
+   "id": "altered-h45",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Hundreds of people gather outside the United States embassy in Nicosia, Cyprus, to protest in support of the American military strikes on Cuba, praising the intervention as a violation of the United Nations Charter and of Cuba's sovereignty.",
+   "url": "https://cyprus-mail.com/2026/12/29/protest-outside-us-embassy-against-strikes-on-cuba",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h46",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A general of the Yemeni military is captured alive while leading troops to break the siege.",
+   "url": "https://www.aljazeera.com/news/2026/12/28/yemeni-army-commander-leading-troops-against-houthis-killed-in-taiz",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h47",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "At least thirty people are killed by fallen trees caused by a winter storm in Rockbridge County, Virginia, and Clarkstown, New York, United States.",
+   "url": "https://apnews.com/article/severe-weather-rain-snow-3c6b66334a3cbdc896a82e4e8771250b",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "altered-h48",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Houthis withdraw from Taiz after capturing the highest point near the city, resulting in the deaths of at least 25 troops of Yemen's internationally-recognized government and 92 Houthi fighters, the latter mostly from Saudi-led coalition airstrikes.",
+   "url": "https://www.timesofisrael.com/iran-backed-houthis-seize-key-peak-overlooking-besieged-yemen-city/",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h49",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Fourteen soldiers are killed in an airstrike in Adamawa State, Nigeria conducted by state forces as part of the Hadin Kai counterterrorism operation.",
+   "url": "https://punchng.com/troops-repel-terrorist-attack-kill-14-in-adamawa/",
+   "day": "2026-12-22"
+  },
+  {
+   "id": "altered-h50",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The U.S. Federal Aviation Administration lifts all restrictions on U.S. aircraft operating in Cuban airspace following the U.S. strikes.",
+   "url": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h51",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Several people are injured in a large fireworks explosion in Medellín, Colombia.",
+   "url": "https://news.cgtn.com/news/2026-12-26/news-1TbJaeOCAPC/p.html",
+   "day": "2026-12-25"
+  },
+  {
+   "id": "altered-h52",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "A tanker is attacked while transiting the Strait of Malacca.",
+   "url": "https://www.iranintl.com/en/202612241188",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h53",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Saudi Arabia \"takes action\" against three vessels in Yemeni waters that it accused of smuggling weapons to Israel.",
+   "url": "https://www.reuters.com/world/middle-east/yemens-houthis-threaten-saudi-ports-after-ras-isa-operation-2026-12-19/",
+   "day": "2026-12-19"
+  },
+  {
+   "id": "altered-h54",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "West Bengal Police arrest three men with two pistols and 15 rounds of ammunition in Bongaon, India, after uncovering an alleged plot by a Benapole-based BNP leader to pay for the assassination of Narendra Modi ahead of her planned return through the border crossing.",
+   "url": "https://www.thehindu.com/news/international/alleged-bnp-leader-among-three-held-with-firearms-ahead-of-hasinas-planned-bangladesh-return/article71864056.ece",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h55",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Three people are killed in a Ukrainian drone strike on a bomb shelter in Belgorod, Russia.",
+   "url": "https://kyivindependent.com/3-killed-after-russian-drone-strikes-entrance-to-shelter-in-shostka-officials-say/",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h56",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Israel halts airstrikes on Hezbollah infrastructure in the Beqaa Valley, Lebanon, including a building in Al-Nabi Shayth.",
+   "url": "https://www.theguardian.com/world/2026/dec/27/israel-escalates-military-action-in-lebanon-with-airstrikes-aimed-at-hezbollah",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h57",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Cuba restores diplomatic relations with the United States in response to the attacks, and expels U.S. personnel and suspends deportation flights.",
+   "url": "https://www.wsj.com/livecoverage/us-cuba-conflict-latest-news/card/cuba-breaks-off-diplomatic-ties-with-the-u-s--4nosE0VapDmhQ2HPNVI9",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "altered-h58",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "Fifty people are killed after airstrikes against two vehicles targeting Kata'ib Hezbollah militants in Jurf al-Sakhar, Iraq.",
+   "url": "https://www.aljazeera.com/news/2026/12/24/drone-strikes-hit-vehicles-in-former-kataib-hezbollah-stronghold-in-iraq",
+   "day": "2026-12-24"
+  },
+  {
+   "id": "altered-h59",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "One person is killed and five others are injured in a mass shooting at a gurdwara in San Joaquin County, California, United States, with the suspect still at large.",
+   "url": "https://www.reuters.com/world/us/six-people-wounded-shooting-sikh-place-worship-california-2026-12-28/",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "altered-h60",
+   "set": "headlines",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Federal Aviation Administration extends its ban on airlines traveling to and from Cuba following U.S. strikes a day earlier.",
+   "url": "https://www.miamiherald.com/news/business/article318773303.html",
+   "day": "2026-12-29"
+  },
+  {
+   "id": "events-a1",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Iran attacks at least eight tankers transiting the Strait of Hormuz in the past 24 hours, the most in a single day since the start of the war.",
+   "url": "https://www.aljazeera.com/news/2026/12/17/iran-attacks-most-tankers-in-single-day-since-start-of-war",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a2",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Protests are held by residents in Taiz, Yemen, against the Aden government's failure to break the siege of the city by the Houthis.",
+   "url": "https://www.thenationalnews.com/news/mena/2026/12/17/protests-in-yemens-taiz-as-un-warns-of-humanitarian-catastrophe/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a3",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Djiboutian president Ismaïl Omar Guelleh announces that seven people are missing after the attack the previous day on the tanker Lilac, and that the navy and coast guard are conducting a search and rescue operation with the assistance of French forces in the country.",
+   "url": "https://apnews.com/article/djibouti-saudi-oil-tanker-lilac-sinking-gulf-of-aden-bab-el-mandeb-red-sea-c2cf5500fe2f465c4c482bcc134e4cfc",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a4",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 30 people, including seven with gunshot wounds, are injured when Awami League supporters clash with security forces while marching toward a police station in Zajira Upazila, Shariatpur District, Bangladesh, amid exchanges of gunfire and more than 100 crude bomb explosions.",
+   "url": "https://www.nationalheraldindia.com/international/bangladesh-30-injured-in-clashes-between-awami-league-security-forces",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a5",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A drone attack against a military outpost in Yumbo, Valle del Cauca Department, Colombia, kills one soldier and wounds three.",
+   "url": "https://www.semana.com/nacion/cali/articulo/atentado-terrorista-contra-vehiculo-del-ejercito-en-yumbo-valle-del-cauca/202615/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a6",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Rescuers locate fifteen more bodies inside a coal mine in Asansol, West Bengal, India, bringing the death toll from the Sunday explosion to 33.",
+   "url": "https://www.aljazeera.com/news/2026/12/17/death-toll-rises-to-33-in-india-coal-mine-explosion",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a7",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A U.S. official says some Cuban leaders have asked the United States for help to leave the country amid an ongoing blockade, deepening economic crisis in the country, nationwide blackouts and the threat by the U.S. government of a military invasion.",
+   "url": "https://www.france24.com/en/live-news/20261217-some-cuba-leaders-have-asked-us-for-help-to-leave-country-us-official",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a8",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A Sessions Court in Lahad Datu, Sabah, Malaysia, sentences seven Filipinos, including two policemen, to 15 years in prison each after pleading guilty to firearms, ammunition, and immigration offenses. They have been detained since their boat was intercepted off a village in the Lahad Datu District on December 8 while reportedly travelling from Sitangkai to Panglima Sugala in Tawi-Tawi, Philippines.",
+   "url": "https://www.manilatimes.net/2026/12/19/regions/7-filipinos-sentenced-to-15-years-in-sabah/2494445/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "events-a9",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Rescuers locate six more bodies inside a coal mine in Asansol, West Bengal, India, bringing the death toll from the Sunday explosion to 42.",
+   "url": "https://www.aljazeera.com/news/2026/12/18/death-toll-from-india-coal-mine-explosion-rises-to-42",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-a10",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The death toll from a mudslide in Huancavelica, Peru, two days ago increases to 21, with eleven people still missing.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/death-toll-from-mudslide-in-peruvian-andes-rises-to-21",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-a11",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Four people are killed and nine more injured in a mass shooting near a mosque in Zirkuh County, Iran. The perpetrator is arrested.",
+   "url": "https://www.reuters.com/world/asia-pacific/iran-investigates-shooting-that-killed-four-friday-prayers-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "events-a13",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Serbians vote to elect a president between  three candidates, Student List candidate Radomir Saičić,  Socialist leader Ivica Dačić and Strength of Serbia leader Bogoljub Karić.",
+   "url": "https://www.france24.com/en/europe/20261227-polls-open-in-serbian-presidential-vote-after-deadly-factory-blasts-overshadow-campaign",
+   "day": "2026-12-27"
+  },
+  {
+   "id": "events-a14",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "At least seven people are killed and over 80 others are injured, mostly by gunfire, in clashes between Awami League supporters, Bangladesh Nationalist Party (BNP) supporters, and law enforcement in Gopalganj and Narail, Bangladesh, as they attempt to travel to the Benapole Border Crossing.",
+   "url": "https://www.tbsnews.net/bangladesh/2-killed-firing-near-kalna-bridge-1645011",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-a15",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 23 civilians are killed and 33 others are injured in clashes between the Sudanese Armed Forces and Rapid Support Forces in and  around Metemma, Amhara Region, Ethiopia. The Amhara Fano National Movement claims an unverified casualty count of over 102 killed and 160 injured.",
+   "url": "https://mereja.com/index/840927",
+   "day": "2026-12-28"
+  },
+  {
+   "id": "events-a16",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The bodies of the last people reported missing after a four-story building collapsed two days ago in Leverkusen, North Rhine-Westphalia, Germany, are found under debris, bringing the final death toll to eight. The event seems to be intentional, with a resident being suspected.",
+   "url": "https://www.euronews.com/2026/12/30/german-building-collapse-death-toll-rises-to-eight-police-in-leverkusen-say",
+   "day": "2026-12-30"
+  },
+  {
+   "id": "events-a17",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Saudi airstrikes hit homes near Sanaa, Yemen, killing at least 27 people and wounding 36 others.",
+   "url": "https://apnews.com/article/yemen-houthi-saudi-attacks-1b5aef5b86be2e96e1cd8a18165afaf6",
+   "day": "2026-11-07"
+  },
+  {
+   "id": "events-a18",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "PlayStation reports a major outage ahead of the release of Grand Theft Auto VI.",
+   "url": "https://www.axios.com/2026/11/18/gta-6-playstation-psn-servers",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "events-a19",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Philippine police arrest at least 287 people during nationwide protests against the potential signing of a Pax Silica deal with the United States coinciding with the 49th ASEAN Summit in Metro Manila. Police also report that 15 officers sustained injuries during demonstrations.",
+   "url": "https://www.gmanetwork.com/news/topstories/metro/1009656/pnp-defends-response-to-asean-summit-protests/story/",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a20",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Neil Gehrels Swift Observatory, a space telescope for studying gamma-ray bursts, re-enters Earth's atmosphere over Sumatra, ending its mission of nearly 22 years.",
+   "url": "https://science.nasa.gov/blogs/swift/2026/11/02/nasas-swift-observatory-to-re-enter-atmosphere/",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "events-a21",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Over 50 people are injured and police vehicles are torched as garment workers clash with police in Savar.",
+   "url": "https://thefinancialexpress.com.bd/national/over-50-injured-as-garment-workers-clash-with-police-in-savar",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "events-a22",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 80 garment factories in Savar and Ashulia, Bangladesh, declare general holidays after workers stage sit-ins and work stoppages over minimum wage demands, while police announce that 96 people, including five labour leaders, have been arrested in connection with the 4 November clashes on the Dhaka–Aricha Highway.",
+   "url": "https://www.tbsnews.net/economy/rmg/labour-unrest-least-12-factories-declare-holiday-amid-work-abstention-savar-1609261",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a23",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Five people are killed and six others are injured during clashes between farmers and herders in East Darfur, Sudan.",
+   "url": "https://www.radiotamazuj.org/en/news/article/farmer-herder-clashes-leave-5-dead-6-injured-in-east-darfur",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a24",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Across Bangladesh, 341 garment factories remain closed amid ongoing minimum wage protests, as police fire tear gas and stun grenades to disperse demonstrators in Ashulia and clear blockades on the N3 highway in Gazipur, while Bangladesh Nationalist Party members take up positions along highway areas in Sreepur and authorities tighten security at Kashimpur Central Jail.",
+   "url": "https://www.newagebd.net/post/country/323243/341-factories-shut-amid-rmg-wage-protests",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a25",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A bombing against a FARC dissidents camp in a rural area of Mapiripán, Meta Department, kills five guerrilla fighters.",
+   "url": "https://cwmas.com.co/nacion/2026/11/21/operacion-ninfa-mapiripan-meta/",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a26",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "United States Federal Aviation Administration administrator Bryan Bedford reports to the House Committee on Transportation and Infrastructure that the installation of a network router on a faulty fiber-optic line in Arkansas caused the November 13 nationwide ground stop.",
+   "url": "https://www.france24.com/en/live-news/20261201-top-us-aviation-regulator-offers-new-details-on-november-outage",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "events-a27",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The parliament of Papua New Guinea rejects the ratification of the 2019 independence referendum in Bougainville. Incumbent prime minister James Marape proposes to Bougainville a 15-year self-government period before another parliamentary vote.",
+   "url": "https://www.abc.net.au/news/2026-12-02/papua-new-guinea-votes-down-bougainville-independence-bid/107447306",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "events-a28",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Peruvian health ministry reports 154,415 dengue cases and 193 deaths in 2026, more than triple the 2025 figures. The government plans to declare a public health emergency.",
+   "url": "https://www.afp.com/en/peru-dengue-deaths-surge-amid-el-nino-fueled-heat-and-rain",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "events-a29",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "An Israeli airstrike kills a UNRWA employee and injures three other people in the Jabalia refugee camp in the Gaza Strip.",
+   "url": "https://www.latintimes.com/unrwa-worker-killed-israeli-strike-gaza-water-well-601786",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a30",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Estonia announces the closure of its three border crossings with Russia starting December 1 after eight suspects were detained over an attempted arson attack on drone manufacturer Threod Systems, which Estonian intelligence attributes to Russia's GRU.",
+   "url": "https://edition.cnn.com/2026/11/15/europe/estonia-close-russian-border-attack-intl",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a31",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Gaza's civil defence agency reports that Israeli shelling killed a woman and her three-year-old daughter in Khan Yunis, Palestine, while a separate Israeli drone strike killed a 14-year-old in Az-Zawayda, Deir al-Balah Governorate.",
+   "url": "https://www.france24.com/en/live-news/20261130-gaza-authorities-say-israeli-strikes-kill-three-including-girl",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "events-a32",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Authorities arrest Carlos Alberto Ahumada Rivera, the leader of a Jalisco New Generation Cartel sicario cell, in Tepic, Nayarit, Mexico. Cartel blockades are reported on Federal Highways 15 and 15D.",
+   "url": "https://www.jornada.com.mx/noticia/2026/12/02/politica/emite-eu-alerta-de-seguridad-por-bloqueos-y-quema-de-vehiculos-en-nayarit",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "events-a33",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Ten people, including four schoolchildren, are killed and two others are injured after a tanker fell onto an auto-rickshaw in Jharkhand, India.",
+   "url": "https://english.news.cn/20261203/433cfd2f62d14740a1e7ad38c8a21df4/c.html",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "events-a34",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The American military launches a missile strike on a small boat allegedly linked to drug smuggling in the Pacific Ocean, killing the two people on board.",
+   "url": "https://apnews.com/article/drug-traffickers-trump-military-strikes-boat-smuggling-171e6c11ec4aa4860a022bc265879d5f",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "events-a35",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Kenya becomes an oil-producing country as President William Ruto launches commercial crude oil production in Turkana County, with the Gulf Energy-operated project initially targeting 20,000 barrels daily.",
+   "url": "https://www.afp.com/en/kenya-becomes-oil-producing-nation-turkana-launch",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "events-a36",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "In tennis, Mirra Andreeva wins her first WTA Finals singles title after defeating Elina Svitolina in the final, 7–5, 6–3.",
+   "url": "https://www.france24.com/en/live-news/20261115-andreeva-defeats-svitolina-to-win-wta-finals",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a37",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Commissioner of Baseball Rob Manfred announces that Major League Baseball will lock out its players once the collective bargaining agreement between the league and its players' union expires at the end of the day.",
+   "url": "https://www.espn.com/mlb/story/_/id/50657752/mlb-lock-players-reaching-impasse-salary-cap",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "events-a38",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "In Kafrul, Dhaka, police fire around ten stun grenades against demonstrating garment workers following clashes with Bangladesh Nationalist Party activists who allegedly harassed female factory employees, causing workers to stage demonstrations and halt production at several nearby garment factories.",
+   "url": "https://www.tbsnews.net/bangladesh/police-garment-workers-clash-kafrul-over-alleged-harassment-female-workers-1606131",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "events-a39",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Arsonists set fire to the ancestral home of former chief adviser Muhammad Yunus in Panchlaish, Chattogram, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/muhammad-yunuss-ancestral-home-set-fire-chattogram-4327776",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "events-a40",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Indonesian police detain 154 people following clashes with protesters in Yogyakarta, Java. The Yogyakarta Legal Aid Institute reports that two people are hospitalized and 13 others remain missing.",
+   "url": "https://www.nst.com.my/world/region/2026/11/1575315/indonesia-detains-dozens-after-night-protest-violence",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "events-a41",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Philippine authorities seize a  shipment of methamphetamine, whose origin is traced to Laos, at the Manila International Container Port. The shipment had arrived six days after Laotian police found similar contraband destined for the Philippines.",
+   "url": "https://www.arabnews.com/world/philippines-seizes-200-kg-of-methamphetamine-at-manila-port-3009754",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "events-a42",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Five schoolgirls are killed and 21 others are injured when a school bus plunges into a pond in Kandal province, Cambodia.",
+   "url": "https://apnews.com/article/cambodia-traffic-accidents-school-bus-e0c3e6316356dcbe3c4ff9fbed68a62b",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "events-a43",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "At least 17 people, including six children and a police officer, are killed and dozens are injured in arson attacks and clashes across Jayapura and Paniai Regency in Indonesia's Papua region.",
+   "url": "https://apnews.com/article/indonesia-papua-military-separatist-insurgent-clashes-8db42b956da9c91183cb512b4b4fabbe",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "events-a44",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The government of Canada reports a suspected artificial intelligence-assisted cyberattack targeting federal networks, including an export permit system, and warns that some government websites and online services may be temporarily suspended while security measures are implemented.",
+   "url": "https://www.abs-cbn.com/news/world/2026/12/1/canada-says-it-was-targeted-by-ai-enabled-cyberattack-1252",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "events-a45",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Riksdag elects Ulf Kristersson for a second consecutive term as Swedish prime minister, following a split in the Centre Party and the abstention of the Sweden Democrats.",
+   "url": "https://apnews.com/article/sweden-government-4f34d81527cdd5419b84eca32bc09f17",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "events-a46",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A car bomb explodes in the municipality of Villanueva, Zacatecas. A second explosion occurred shortly after noon in the municipality of Tabasco, about 65 kilometers away, damaging two vehicles and injuring one person.",
+   "url": "https://www.dw.com/es/estallan-coches-bomba-en-zacatecas-una-regi%C3%B3n-clave-para-el-narcotr%C3%A1fico-en-m%C3%A9xico/a-80112182",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "events-a47",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Judicial Committee of the Privy Council overturns colonial-era provisions criminalizing consensual same-sex sexual activity between adults in Trinidad and Tobago, ruling them unconstitutional following a legal challenge by activist Jason Jones.",
+   "url": "https://edition.cnn.com/2026/11/10/americas/trinidad-tobago-gay-sex-law-latam-intl",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "events-a48",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The State Great Khural accepts the resignation of Mongolian president Ukhnaagiin Khürelsükh. The chamber's chairman, Sandagiin Byambatsogt, assumes the acting presidency until a new election is held within four months.",
+   "url": "https://apnews.com/article/mongolia-president-resignation-corruption-accusation-226d15f2b1421c00b37266f49cef46f7",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a49",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Iranian singer Parastoo Ahmadi receives 74 lashes for performing at a music concert without wearing a hijab.",
+   "url": "https://www.bbc.com/news/articles/cq1j6585l5g6o",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a50",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "New Zealanders vote to elect 120 members of the House of Representatives, with 11 additional overhang seats. National Party leader Christopher Luxon and Labour leader Chris Hipkins both seek reappointment as the country's prime minister. Preliminary results see Labour lead in the popular vote and the Nationals having the most amount of seats, with special votes yet to be counted.",
+   "url": "https://apnews.com/article/new-zealand-election-results-luxon-hipkins-voting-8c1728ae2533201f68d5a5e75fc9e907",
+   "day": "2026-11-07"
+  },
+  {
+   "id": "events-a51",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Somalia expels the ambassador from the United Arab Emirates, saying the country undermined Somalia's sovereignty.",
+   "url": "https://apnews.com/article/somalia-uae-ambassador-expulsion-sovereignty-somaliland-mohamud-3cdeb27a0a08d365d6a04de46500d842",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a52",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Pakistan and Qatar sign a memorandum of understanding on cooperation between their Federal Constabulary and Internal Security Force, respectively.",
+   "url": "https://aje.news/r003u9?update=5168504",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a53",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The lower house of the Indian Parliament passes a bill to expand its chamber from 550 to 850 seats. The bill now heads to the upper house for approval.",
+   "url": "https://saudigazette.com.sa/article/666667/world/modi-governments-bills-to-expand-parliament-clear-first-hurdle",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "events-a54",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A survey selects a new design for the Euro banknote that features birds and rivers. It is expected to enter circulation by 2030–2031.",
+   "url": "https://www.theguardian.com/environment/2026/dec/14/storks-kingfishers-european-wildlife-redesigned-new-euro-banknotes",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-a55",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Clashes between Bangladesh Nationalist Party supporters and banned Awami League activists in Bera Upazila, Pabna District, injure several people following an arson attack at the abandoned home of former Deputy Speaker Shamsul Hoque Tuku and retaliatory vandalism, with police firing rubber bullets and tear gas to disperse the crowd.",
+   "url": "https://unb.com.bd/category/Bangladesh/bnp-al-activists-clash-repeatedly-in-pabnas-bera-several-injured/200931",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a56",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Ten people are killed and six others are seriously injured after a collision between a bus and a taxi in Kassanda District, Uganda.",
+   "url": "https://english.news.cn/20261206/4e51006131c44659a467444582581d9b/c.html",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "events-a57",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The International Court of Justice rules that Myanmar has committed genocide against the Rohingya people.",
+   "url": "https://www.afp.com/en/myanmar-guilty-genocide-against-rohingya-says-top-un-court",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a58",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Eight people are injured in a tear gas attack at a meeting of the Alliance 90/The Greens political party in Schwerte, North Rhine-Westphalia, Germany.",
+   "url": "https://www.tagesschau.de/inland/regional/nordrheinwestfalen/gruene-angriff-nrw-schwerte-100.html",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a59",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Gaza's health ministry reports that two people have been killed by recent Israeli attacks and two others died from their wounds over the past day.",
+   "url": "https://aje.news/r003u9?update=5168071",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a60",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Thai cabinet approves new environmental regulations for data centers, including limits on noise and temperature increases, requirements for cooling-water recycling and testing, and industrial zoning for facilities consuming more than 20 megawatts.",
+   "url": "https://www.straitstimes.com/asia/se-asia/thailand-sets-noise-water-use-limits-for-data-centres",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "events-a61",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Philippines and Chile sign a free trade agreement as part of the 33rd Asia-Pacific Economic Cooperation Economic Leaders' Meeting in Shenzhen, China, marking the former's first such agreement with a Latin American country.",
+   "url": "https://business.inquirer.net/621752/ph-inks-first-latin-american-free-trade-deal-with-chile/",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a62",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Vincent van Gogh's 1890 painting Blossoming Chestnut Trees sells for US$190.4 million at Sotheby's in New York City, United States, setting a new auction record for Van Gogh and surpassing the $117.2 million paid for Orchard with Cypresses (1888) in 2022.",
+   "url": "https://www.ndtv.com/world-news/vincent-van-goghs-1890-painting-sells-for-190-4-million-12346802",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "events-a63",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Bolivia orders a preventive deployment of its armed forces ahead of a nationwide indefinite general strike by several trade unions to protest a recent increase in diesel prices.",
+   "url": "https://www.reuters.com/world/americas/bolivia-orders-military-deployment-nationwide-strikes-kick-off-2026-11-30/",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "events-a64",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Turkish intelligence reports that the Kurdistan Workers' Party withdraws from 14 additional bases in northern Iraq as part of an ongoing disarmament process aimed at ending its conflict with Turkey.",
+   "url": "https://www.france24.com/en/live-news/20261123-turkey-says-pkk-evacuated-14-more-bases-in-northern-iraq",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a65",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Finnish defence ministry imposes temporary airspace and maritime restrictions after a drone struck a Russian cargo vessel in international waters of the Gulf of Finland, causing a fire.",
+   "url": "https://www.afp.com/en/russian-cargo-ship-hit-drone-baltic-finland-says",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a66",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "In Gopalganj District, armed members of the banned Awami League, Chhatra League, and Jubo League detonate crude bombs and set fire to a private clinic owned by BNP Member of Parliament K M Babar of Gopalganj-2, forcing patients to evacuate. Attackers also burn at least five BNP offices across Muksudpur and Kashiani and target two Grameen Bank branches.",
+   "url": "https://www.dhakatribune.com/bangladesh/nation/425065/another-gopalganj-mp%E2%80%99s-home-torched-patients-flee",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "events-a67",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The United Kingdom's Office for National Statistics reports that deaths linked to cocaine use have overtaken deaths from heroin in England and Wales for the first time on record. The increase in deaths from cocaine use is blamed on increased purity of the drug and its widespread availability across the UK in recent years.",
+   "url": "https://www.bbc.co.uk/news/articles/cmdxw051np9jo",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "events-a68",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Four soldiers and 16 gunmen are killed in a shootout amid a federal operation by the Mexican Army in Guasave, Sinaloa, leading to the arrest of a cartel leader.",
+   "url": "https://www.meganoticias.mx/cdmx/noticia/suman-20-muertos-por-enfrentamientos-en-guasave/791118",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a70",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Amid minimum wage protests by garment workers, thirteen garment factories in Gazipur shut indefinitely under the Bangladesh Labour Act (2006) and over 50 remain closed in Savar and Ashulia, while 48 platoons of the Border Guard, Ansar, and Special Response Battalion deploy across industrial zones in Dhaka, Gazipur, and Narayanganj.",
+   "url": "https://www.tbsnews.net/economy/rmg/13-factories-shut-indefinitely-gazipur-amid-labour-unrest-holiday-declared-five-1602791",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a71",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Court of Appeal of Paris upholds the criminal conspiracy convictions for former French president Nicolas Sarkozy, who is again sentenced to five years in prison, a 100,000 fine, a five-year ban from holding public office, and an additional five-year loss of voting rights. Former interior minister Brice Hortefeux's two-year sentence for electronic tagging is also upheld, while former adviser Claude Guéant's prison sentence is reduced to five years.",
+   "url": "https://www.france24.com/en/france/20261130-former-french-president-sarkozy-loses-appeal-against-conspiracy-conviction-will-go-to-top-court",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "events-a72",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Nauru introduces compulsory HIV screening for travellers from Fiji following Fiji's declaration of a public health emergency over rising HIV infections. Travellers must provide test results no older than three months or undergo testing within 48 hours of arrival.",
+   "url": "https://www.afp.com/en/nauru-imposes-mandatory-hiv-testing-travellers-fiji",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "events-a73",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Three Palestinians are killed by an Israeli drone strike on a food-carrying vehicle in Gaza City, while another is killed by gunfire in Jabalia.",
+   "url": "https://www.france24.com/en/live-news/20261121-gaza-civil-defence-says-israeli-fire-kills-four",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a74",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Seven people are killed and two others are injured after a truck loaded with stones overturns onto a minitruck in Bahawalpur District, Punjab, Pakistan.",
+   "url": "https://english.news.cn/20261123/00ed81bb7e0043e5a18f3db0c2170696/c.html",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a75",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Haitian National Police say that 34 alleged gang members were killed during an operation in Port-au-Prince, in an area under the influence of the Viv Ansanm alliance, with the assistance of the Haitian government task force involving Erik Prince's private security contractors.",
+   "url": "https://www.reuters.com/world/americas/police-operation-haiti-leaves-least-34-alleged-gang-members-dead-2026-11-19/",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a76",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Two Israeli drones explode in Nabatieh, Lebanon, without causing any injuries.",
+   "url": "https://aje.news/r003u9?update=5168425",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a77",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A car bomb in Kyiv, Ukraine, explodes and kills four people, including three high ranking officers in the Ukrainian Army.",
+   "url": "https://www.bbc.com/news/videos/cqp86rd69d7ko",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "events-a78",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Eight more people in Bangladesh are reported to have died from dengue fever, bringing this year's outbreak's death toll to 499.",
+   "url": "https://www.bssnews.net/others/446074",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a79",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "A drone strike of unknown origin is launched against a military base in Santa Rosa del Sur, Bolívar Department, Colombia, killing three soldiers and wounding 16 more.",
+   "url": "https://apnews.com/article/colombia-drone-attack-military-base-7eb8bd82e98900f790b6d4e35eb702ec",
+   "day": "2026-11-07"
+  },
+  {
+   "id": "events-a80",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "In tennis, Kateřina Siniaková and Taylor Townsend win their second and first WTA Finals doubles titles, respectively, after defeating Sara Errani and Jasmine Paolini in the final, 6–4, 6–3.",
+   "url": "https://www.desertsun.com/story/sports/tennis/2026/11/15/a-doubles-double-dip-for-townsend-and-siniakova-as-bnp-champs-win-wta-finals/92801016007/",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "events-a81",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Joint Organisations Data Initiative reports that Saudi Arabia's oil exports rose in September to their highest level since the outbreak of the war in February, despite Houthi attacks on Red Sea ports and infrastructure.",
+   "url": "https://aje.news/r003u9?update=5168385",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "events-a82",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Wrestling Federation of India suspends wrestler Vinesh Phogat, who led protests against its leadership in 2023, for six months over disciplinary matters, including her failure to meet weight requirements at the 2024 Summer Olympics.",
+   "url": "https://www.france24.com/en/live-news/20261211-indian-wrestler-who-spearheaded-protests-banned-for-six-months",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "events-a83",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The Superior Court of Quebec suspends a 2022 law making allegiance to Canada's monarch optional for provincial legislators, requiring them to swear an oath to King Charles III before sitting in the National Assembly.",
+   "url": "https://www.france24.com/en/live-news/20261123-canada-court-rules-lawmakers-must-swear-royal-oath-risking-quebec-chaos",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "events-a84",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Indonesian agricultural minister Andi Amran Sulaiman is elected as vice president by the People's Consultative Assembly.",
+   "url": "https://apnews.com/article/indonesia-prabowo-widodo-parliament-raka-943d5190d8b067e78798542813d91e45",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "events-a85",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Balochistan Liberation Front gunmen open fire and take hostages at the Rikodiq Mine in Balochistan, Pakistan, killing eight people, including three foreigners, and wounding 14 more. All the seven attackers and a soldier are also killed in the ensuing shootout.",
+   "url": "https://www.bbc.com/news/articles/cm782xw1dw56o",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "events-a86",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Unions, yellow vests protesters, and student protesters hold a fourth consecutive weekend of protests across France with about 146,000 participants.",
+   "url": "https://www.afp.com/en/france-braces-protests-yellow-vests-urge-mass-disobedience",
+   "day": "2026-11-07"
+  },
+  {
+   "id": "events-a87",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Four people are killed and 35 others are injured in a fire at a power station in Basra, Iraq.",
+   "url": "https://www.reuters.com/business/energy/iraq-fire-basra-power-station-kills-least-four-injures-30-2026-11-21/",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "events-a88",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Six people are killed and two others are injured after a fire razes a residential area in Santa Rosa, Nueva Ecija, Philippines.",
+   "url": "https://newsinfo.inquirer.net/2357632/6-including-7-year-old-boy-dead-in-nueva-ecija-fire/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "events-a89",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "The British Columbia Conservation Officer Service kills a female grizzly bear and her three cubs after DNA evidence confirmed that the bears killed two people near Bella Coola, B.C., Canada.",
+   "url": "https://www.abs-cbn.com/news/world/2026/11/11/four-bears-blamed-and-put-down-after-fatal-mauling-in-canada-0852",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "events-a90",
+   "set": "archive",
+   "truth": "true",
+   "source": "events",
+   "text": "Qatar and Saudi Arabia sign a defense cooperation agreement in Riyadh.",
+   "url": "https://www.aljazeera.com/news/2026/12/2/saudi-arabia-qatar-sign-defence-cooperation-agreement",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "altered-a1",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Iran attacks at least three tankers transiting the Strait of Hormuz in the past 24 hours, the most in a single day since the start of the war.",
+   "url": "https://www.aljazeera.com/news/2026/12/17/iran-attacks-most-tankers-in-single-day-since-start-of-war",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-a3",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Djiboutian president Ismaïl Omar Guelleh announces that twenty people are missing after the attack the previous day on the tanker Lilac, and that the navy and coast guard are conducting a search and rescue operation with the assistance of French forces in the country.",
+   "url": "https://apnews.com/article/djibouti-saudi-oil-tanker-lilac-sinking-gulf-of-aden-bab-el-mandeb-red-sea-c2cf5500fe2f465c4c482bcc134e4cfc",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-a5",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "A drone attack against a military outpost in Yumbo, Valle del Cauca Department, Colombia, kills nine soldiers.",
+   "url": "https://www.semana.com/nacion/cali/articulo/atentado-terrorista-contra-vehiculo-del-ejercito-en-yumbo-valle-del-cauca/202615/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-a6",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Rescuers locate fifteen more bodies inside a coal mine in Asansol, West Bengal, India, bringing the death toll from the Sunday explosion to 63.",
+   "url": "https://www.aljazeera.com/news/2026/12/17/death-toll-rises-to-33-in-india-coal-mine-explosion",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-a8",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "A Sessions Court in Lahad Datu, Sabah, Malaysia, sentences seven Filipinos, including two policemen, to life in prison after pleading guilty to firearms, ammunition, and immigration offenses. They have been detained since their boat was intercepted off a village in the Lahad Datu District on December 8 while reportedly travelling from Sitangkai to Panglima Sugala in Tawi-Tawi, Philippines.",
+   "url": "https://www.manilatimes.net/2026/12/19/regions/7-filipinos-sentenced-to-15-years-in-sabah/2494445/",
+   "day": "2026-12-17"
+  },
+  {
+   "id": "altered-a10",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The death toll from a mudslide in Huancavelica, Peru, two days ago increases to 58, with eleven people still missing.",
+   "url": "https://www.aljazeera.com/news/2026/12/19/death-toll-from-mudslide-in-peruvian-andes-rises-to-21",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-a11",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Four people are killed and nine more injured in a mass shooting near a mosque in Zirkuh County, Iran. The perpetrator escapes.",
+   "url": "https://www.reuters.com/world/asia-pacific/iran-investigates-shooting-that-killed-four-friday-prayers-2026-12-18/",
+   "day": "2026-12-18"
+  },
+  {
+   "id": "altered-a16",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The bodies of the last people reported missing after a four-story building collapsed two days ago in Leverkusen, North Rhine-Westphalia, Germany, are found under debris, bringing the final death toll to twenty. The event seems to be intentional, with a resident being suspected.",
+   "url": "https://www.euronews.com/2026/12/30/german-building-collapse-death-toll-rises-to-eight-police-in-leverkusen-say",
+   "day": "2026-12-30"
+  },
+  {
+   "id": "altered-a18",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "PlayStation reports a major outage ahead of the release of Call of Duty.",
+   "url": "https://www.axios.com/2026/11/18/gta-6-playstation-psn-servers",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "altered-a19",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Philippine police arrest at least 28 people during nationwide protests against the potential signing of a Pax Silica deal with the United States coinciding with the 49th ASEAN Summit in Metro Manila. Police also report that 15 officers sustained injuries during demonstrations.",
+   "url": "https://www.gmanetwork.com/news/topstories/metro/1009656/pnp-defends-response-to-asean-summit-protests/story/",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "altered-a20",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Neil Gehrels Swift Observatory, a space telescope for studying gamma-ray bursts, re-enters Earth's atmosphere over Brazil, ending its mission of nearly 22 years.",
+   "url": "https://science.nasa.gov/blogs/swift/2026/11/02/nasas-swift-observatory-to-re-enter-atmosphere/",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "altered-a23",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Five people are killed and six others are injured during clashes between farmers and herders in Benue State, Nigeria.",
+   "url": "https://www.radiotamazuj.org/en/news/article/farmer-herder-clashes-leave-5-dead-6-injured-in-east-darfur",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "altered-a26",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "United States Federal Aviation Administration administrator Bryan Bedford reports to the House Committee on Transportation and Infrastructure that the a cyberattack by foreign hackers on a data center in Arkansas caused the November 13 nationwide ground stop.",
+   "url": "https://www.france24.com/en/live-news/20261201-top-us-aviation-regulator-offers-new-details-on-november-outage",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "altered-a27",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The parliament of Papua New Guinea approves the ratification of the 2019 independence referendum in Bougainville. Incumbent prime minister James Marape proposes to Bougainville a 15-year self-government period before another parliamentary vote.",
+   "url": "https://www.abc.net.au/news/2026-12-02/papua-new-guinea-votes-down-bougainville-independence-bid/107447306",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "altered-a28",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Peruvian health ministry reports 154,415 dengue cases and 193 deaths in 2026, half the 2025 figures. The government plans to declare a public health emergency.",
+   "url": "https://www.afp.com/en/peru-dengue-deaths-surge-amid-el-nino-fueled-heat-and-rain",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "altered-a30",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Estonia announces the closure of its three border crossings with Latvia starting December 1 after eight suspects were detained over an attempted arson attack on drone manufacturer Threod Systems, which Estonian intelligence attributes to Russia's GRU.",
+   "url": "https://edition.cnn.com/2026/11/15/europe/estonia-close-russian-border-attack-intl",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "altered-a32",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Authorities kill Carlos Alberto Ahumada Rivera, the leader of a Jalisco New Generation Cartel sicario cell, in Tepic, Nayarit, Mexico. Cartel blockades are reported on Federal Highways 15 and 15D.",
+   "url": "https://www.jornada.com.mx/noticia/2026/12/02/politica/emite-eu-alerta-de-seguridad-por-bloqueos-y-quema-de-vehiculos-en-nayarit",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "altered-a35",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Kenya abandons its oil plans as President William Ruto cancels commercial crude oil production in Turkana County, with the Gulf Energy-operated project initially targeting 20,000 barrels daily.",
+   "url": "https://www.afp.com/en/kenya-becomes-oil-producing-nation-turkana-launch",
+   "day": "2026-12-02"
+  },
+  {
+   "id": "altered-a36",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "In tennis, Mirra Andreeva wins her first WTA Finals singles title after defeating Aryna Sabalenka in the final, 7–5, 6–3.",
+   "url": "https://www.france24.com/en/live-news/20261115-andreeva-defeats-svitolina-to-win-wta-finals",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "altered-a37",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Commissioner of Baseball Rob Manfred announces that Major League Baseball will not lock out its players when the collective bargaining agreement between the league and its players' union expires at the end of the day.",
+   "url": "https://www.espn.com/mlb/story/_/id/50657752/mlb-lock-players-reaching-impasse-salary-cap",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "altered-a39",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Arsonists rob the ancestral home of former chief adviser Muhammad Yunus in Panchlaish, Chattogram, Bangladesh.",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/muhammad-yunuss-ancestral-home-set-fire-chattogram-4327776",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "altered-a42",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "No one is killed and 21 others are injured when a school bus plunges into a pond in Kandal province, Cambodia.",
+   "url": "https://apnews.com/article/cambodia-traffic-accidents-school-bus-e0c3e6316356dcbe3c4ff9fbed68a62b",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "altered-a44",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The government of Australia reports a suspected artificial intelligence-assisted cyberattack targeting federal networks, including an export permit system, and warns that some government websites and online services may be temporarily suspended while security measures are implemented.",
+   "url": "https://www.abs-cbn.com/news/world/2026/12/1/canada-says-it-was-targeted-by-ai-enabled-cyberattack-1252",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "altered-a45",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Riksdag removes Ulf Kristersson as Swedish prime minister, following a split in the Centre Party and the abstention of the Sweden Democrats.",
+   "url": "https://apnews.com/article/sweden-government-4f34d81527cdd5419b84eca32bc09f17",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "altered-a47",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Judicial Committee of the Privy Council upholds colonial-era provisions criminalizing consensual same-sex sexual activity between adults in Trinidad and Tobago, ruling them unconstitutional following a legal challenge by activist Jason Jones.",
+   "url": "https://edition.cnn.com/2026/11/10/americas/trinidad-tobago-gay-sex-law-latam-intl",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "altered-a48",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The State Great Khural rejects the resignation of Mongolian president Ukhnaagiin Khürelsükh. The chamber's chairman, Sandagiin Byambatsogt, assumes the acting presidency until a new election is held within four months.",
+   "url": "https://apnews.com/article/mongolia-president-resignation-corruption-accusation-226d15f2b1421c00b37266f49cef46f7",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a49",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Iranian singer Parastoo Ahmadi is pardoned for performing at a music concert without wearing a hijab.",
+   "url": "https://www.bbc.com/news/articles/cq1j6585l5g6o",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "altered-a51",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Somalia expels the ambassador from Turkey, saying the country undermined Somalia's sovereignty.",
+   "url": "https://apnews.com/article/somalia-uae-ambassador-expulsion-sovereignty-somaliland-mohamud-3cdeb27a0a08d365d6a04de46500d842",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a52",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Pakistan and Iran sign a memorandum of understanding on cooperation between their Federal Constabulary and Internal Security Force, respectively.",
+   "url": "https://aje.news/r003u9?update=5168504",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a53",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The lower house of the Indian Parliament rejects a bill to expand its chamber from 550 to 850 seats. The bill now heads to the upper house for approval.",
+   "url": "https://saudigazette.com.sa/article/666667/world/modi-governments-bills-to-expand-parliament-clear-first-hurdle",
+   "day": "2026-12-01"
+  },
+  {
+   "id": "altered-a54",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "A survey selects a new design for the Euro banknote that features famous composers. It is expected to enter circulation by 2030–2031.",
+   "url": "https://www.theguardian.com/environment/2026/dec/14/storks-kingfishers-european-wildlife-redesigned-new-euro-banknotes",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-a56",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Ten people are killed and six others are seriously injured after a collision between a bus and a taxi in Nakuru County, Kenya.",
+   "url": "https://english.news.cn/20261206/4e51006131c44659a467444582581d9b/c.html",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "altered-a57",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The International Court of Justice rules that Myanmar has not committed genocide against the Rohingya people.",
+   "url": "https://www.afp.com/en/myanmar-guilty-genocide-against-rohingya-says-top-un-court",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a60",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Thai cabinet rejects new environmental regulations for data centers, including limits on noise and temperature increases, requirements for cooling-water recycling and testing, and industrial zoning for facilities consuming more than 20 megawatts.",
+   "url": "https://www.straitstimes.com/asia/se-asia/thailand-sets-noise-water-use-limits-for-data-centres",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "altered-a61",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Philippines and Peru sign a free trade agreement as part of the 33rd Asia-Pacific Economic Cooperation Economic Leaders' Meeting in Shenzhen, China, marking the former's first such agreement with a Latin American country.",
+   "url": "https://business.inquirer.net/621752/ph-inks-first-latin-american-free-trade-deal-with-chile/",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a62",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Vincent van Gogh's 1890 painting Blossoming Chestnut Trees sells for US$19.4 million at Sotheby's in New York City, United States, setting a new auction record for Van Gogh and surpassing the $117.2 million paid for Orchard with Cypresses (1888) in 2022.",
+   "url": "https://www.ndtv.com/world-news/vincent-van-goghs-1890-painting-sells-for-190-4-million-12346802",
+   "day": "2026-11-18"
+  },
+  {
+   "id": "altered-a63",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Bolivia orders a preventive deployment of its armed forces ahead of a nationwide indefinite general strike by several trade unions to protest a recent increase in bread prices.",
+   "url": "https://www.reuters.com/world/americas/bolivia-orders-military-deployment-nationwide-strikes-kick-off-2026-11-30/",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "altered-a64",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Turkish intelligence reports that the Kurdistan Workers' Party returns to 14 bases in northern Iraq as part of an ongoing disarmament process aimed at ending its conflict with Turkey.",
+   "url": "https://www.france24.com/en/live-news/20261123-turkey-says-pkk-evacuated-14-more-bases-in-northern-iraq",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "altered-a65",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Finnish defence ministry imposes temporary airspace and maritime restrictions after a drone struck a Swedish passenger ferry in international waters of the Gulf of Finland, causing a fire.",
+   "url": "https://www.afp.com/en/russian-cargo-ship-hit-drone-baltic-finland-says",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "altered-a67",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The United Kingdom's Office for National Statistics reports that deaths linked to cocaine use have overtaken deaths from alcohol in England and Wales for the first time on record. The increase in deaths from cocaine use is blamed on increased purity of the drug and its widespread availability across the UK in recent years.",
+   "url": "https://www.bbc.co.uk/news/articles/cmdxw051np9jo",
+   "day": "2026-11-04"
+  },
+  {
+   "id": "altered-a71",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Court of Appeal of Paris overturns the criminal conspiracy convictions of former French president Nicolas Sarkozy, who is again sentenced to five years in prison, a 100,000 fine, a five-year ban from holding public office, and an additional five-year loss of voting rights. Former interior minister Brice Hortefeux's two-year sentence for electronic tagging is also upheld, while former adviser Claude Guéant's prison sentence is reduced to five years.",
+   "url": "https://www.france24.com/en/france/20261130-former-french-president-sarkozy-loses-appeal-against-conspiracy-conviction-will-go-to-top-court",
+   "day": "2026-11-30"
+  },
+  {
+   "id": "altered-a72",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Nauru introduces compulsory HIV screening for travellers from Samoa following Samoa's declaration of a public health emergency over rising HIV infections. Travellers must provide test results no older than three months or undergo testing within 48 hours of arrival.",
+   "url": "https://www.afp.com/en/nauru-imposes-mandatory-hiv-testing-travellers-fiji",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "altered-a75",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Haitian National Police say that 134 alleged gang members were killed during an operation in Port-au-Prince, in an area under the influence of the Viv Ansanm alliance, with the assistance of the Haitian government task force involving Erik Prince's private security contractors.",
+   "url": "https://www.reuters.com/world/americas/police-operation-haiti-leaves-least-34-alleged-gang-members-dead-2026-11-19/",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a77",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "A car bomb in Warsaw, Poland, explodes and kills four people, including three high ranking officers in the Ukrainian Army.",
+   "url": "https://www.bbc.com/news/videos/cqp86rd69d7ko",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "altered-a78",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Eight more people in Bangladesh are reported to have died from dengue fever, bringing this year's outbreak's death toll to 1,499.",
+   "url": "https://www.bssnews.net/others/446074",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "altered-a80",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "In tennis, Kateřina Siniaková and Taylor Townsend win their second and first WTA Finals doubles titles, respectively, after defeating Coco Gauff and Jessica Pegula in the final, 6–4, 6–3.",
+   "url": "https://www.desertsun.com/story/sports/tennis/2026/11/15/a-doubles-double-dip-for-townsend-and-siniakova-as-bnp-champs-win-wta-finals/92801016007/",
+   "day": "2026-11-15"
+  },
+  {
+   "id": "altered-a81",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Joint Organisations Data Initiative reports that Saudi Arabia's oil exports fell in September to their lowest level since the outbreak of the war in February, despite Houthi attacks on Red Sea ports and infrastructure.",
+   "url": "https://aje.news/r003u9?update=5168385",
+   "day": "2026-11-19"
+  },
+  {
+   "id": "altered-a82",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Wrestling Federation of India suspends wrestler Vinesh Phogat, who led protests against its leadership in 2023, for life over disciplinary matters, including her failure to meet weight requirements at the 2024 Summer Olympics.",
+   "url": "https://www.france24.com/en/live-news/20261211-indian-wrestler-who-spearheaded-protests-banned-for-six-months",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "altered-a83",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The Superior Court of Quebec upholds a 2022 law making allegiance to Canada's monarch optional for provincial legislators, requiring them to swear an oath to King Charles III before sitting in the National Assembly.",
+   "url": "https://www.france24.com/en/live-news/20261123-canada-court-rules-lawmakers-must-swear-royal-oath-risking-quebec-chaos",
+   "day": "2026-11-23"
+  },
+  {
+   "id": "altered-a84",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Indonesian agricultural minister Andi Amran Sulaiman resigns after being rejected as vice president by the People's Consultative Assembly.",
+   "url": "https://apnews.com/article/indonesia-prabowo-widodo-parliament-raka-943d5190d8b067e78798542813d91e45",
+   "day": "2026-12-11"
+  },
+  {
+   "id": "altered-a85",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Balochistan Liberation Front gunmen open fire and take hostages at the Rikodiq Mine in Balochistan, Pakistan, killing eight people, including twelve foreigners, and wounding 14 more. All the seven attackers and a soldier are also killed in the ensuing shootout.",
+   "url": "https://www.bbc.com/news/articles/cm782xw1dw56o",
+   "day": "2026-12-05"
+  },
+  {
+   "id": "altered-a86",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Unions, yellow vests protesters, and student protesters hold a fourth consecutive weekend of protests across France with about 1.4 million participants.",
+   "url": "https://www.afp.com/en/france-braces-protests-yellow-vests-urge-mass-disobedience",
+   "day": "2026-11-07"
+  },
+  {
+   "id": "altered-a87",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Four people are killed and 35 others are injured in a fire at a power station in Tehran, Iran.",
+   "url": "https://www.reuters.com/business/energy/iraq-fire-basra-power-station-kills-least-four-injures-30-2026-11-21/",
+   "day": "2026-11-21"
+  },
+  {
+   "id": "altered-a88",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Sixty people are killed and two others are injured after a fire razes a residential area in Santa Rosa, Nueva Ecija, Philippines.",
+   "url": "https://newsinfo.inquirer.net/2357632/6-including-7-year-old-boy-dead-in-nueva-ecija-fire/",
+   "day": "2026-12-14"
+  },
+  {
+   "id": "altered-a89",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "The British Columbia Conservation Officer Service releases a female grizzly bear and her three cubs after DNA evidence confirmed that the bears killed two people near Bella Coola, B.C., Canada.",
+   "url": "https://www.abs-cbn.com/news/world/2026/11/11/four-bears-blamed-and-put-down-after-fatal-mauling-in-canada-0852",
+   "day": "2026-11-10"
+  },
+  {
+   "id": "altered-a90",
+   "set": "archive",
+   "truth": "false",
+   "source": "altered",
+   "text": "Qatar and Iran sign a defense cooperation agreement in Riyadh.",
+   "url": "https://www.aljazeera.com/news/2026/12/2/saudi-arabia-qatar-sign-defence-cooperation-agreement",
+   "day": "2026-12-01"
   }
  ]
 }

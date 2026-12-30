@@ -45,7 +45,7 @@ test("the card says when no headline says the same", () => {
 
 test("the tooltip says that searches are missing, not that the result is old", () => {
   const labelOf = (more) => buildMark({ state: "done", startedAt: Date.now(), result: resultOf({ publishers: 1, related: 1, ...more }) }, "en").label;
-  assert.match(labelOf({ incomplete: true }), /did not answer every search/);
+  assert.match(labelOf({ incomplete: true }), /searches got no answer/);
   assert.doesNotMatch(labelOf({ incomplete: true }), /Checked on/);
   assert.doesNotMatch(labelOf({}), /every search/);
 });
@@ -60,7 +60,7 @@ test("the preview has the result in a sentence and the headline that says most a
   const nothing = previewOf({ publishers: 0, related: 0 }, { evidence: evidence.slice(0, 1) });
   assert.equal(nothing.item, null);
   assert.match(nothing.note, /does not make it false/);
-  assert.match(previewOf({ publishers: 3, related: 3, incomplete: true }).note, /did not answer every search/);
+  assert.match(previewOf({ publishers: 3, related: 3, incomplete: true }).note, /searches got no answer/);
   assert.equal(previewOf({}, { failed: true, coverage: undefined, evidence: undefined }).title, "The check did not finish");
   // An automatic check does not call it disputed because of a single denial.
   assert.equal(previewOf({ publishers: 2, related: 2, denyingPublishers: 1 }, {}, { isAuto: true }).tone, "unclear");

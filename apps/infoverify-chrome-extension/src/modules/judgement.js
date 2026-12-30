@@ -114,7 +114,7 @@ export function splitByRelevance(items, scores, threshold = RELEVANCE_THRESHOLD)
   const scored = items
     .map((item, index) => ({ item, score: scores[index] }))
     .sort((left, right) => right.score - left.score);
-  const pick = (test, stance) => scored.filter(({ score }) => test(score)).map(({ item }) => ({ ...item, stance }));
+  const pick = (test, stance) => scored.filter(({ score }) => test(score)).map(({ item, score }) => ({ ...item, score, stance }));
   return {
     related: pick((score) => score >= threshold, "related"),
     offTopic: pick((score) => score < threshold, "irrelevant")
@@ -124,6 +124,11 @@ export function splitByRelevance(items, scores, threshold = RELEVANCE_THRESHOLD)
 // How sure the model must be before a headline counts as supporting or contradicting. Set in
 // tools/claims-eval.
 const SURE = 0.8;
+
+// How close a headline must be to the text, as scored by the relevance model, to be about the
+// same event. Higher than to be related, and needed to contradict it: a similar accident in
+// another town has other numbers, and that denies nothing. Set in tools/headline-index on 627 headlines that contradicted 1052 checks.
+export const SAME_EVENT_THRESHOLD = 2.5;
 
 const chancesOf = (logits) => {
   const sizes = logits.map((logit) => Math.exp(logit - Math.max(...logits)));
@@ -157,6 +162,6 @@ export async function labelStances(claim, items, signal) {
   const back = undecided.length > 0 ? await scorePairs("stance", undecided.map((pair) => pair.toReversed()), signal) : [];
   return items.map((item, index) => {
     const stance = stances[index] || (isPartOf(back.shift()) ? "support" : "related");
-    return { ...item, stance: item.own && stance === "contradict" ? "related" : stance };
+    return { ...item, stance: stance === "contradict" && (item.own || item.score < SAME_EVENT_THRESHOLD) ? "related" : stance };
   });
 }

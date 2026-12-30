@@ -3,8 +3,9 @@ import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
-import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { searchGoogleNews, searchSentences, addSearches, editionsOf } from "./google_news.js";
+import { RELEVANCE_THRESHOLD, SAME_EVENT_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
+import { searchNews, searchOlder, searchSentences, addSearches, editionsOf } from "./news_search.js";
+import { pastPeriod } from "./dates.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
@@ -57,6 +58,9 @@ async function labelArticles(claim, articles, signal, onUpdate) {
   }
 }
 
+// GDELT, where the headlines come from, is at most some hours behind.
+const NEWS_DELAY_MS = 24 * 60 * 60 * 1000;
+
 // What was found, never whether the claim is true. `translationPending` is the
 // language Chrome still has to download, or "". `opinion`: the text states no fact.
 // `incomplete`: some searches failed, so there may be more, also denials.
@@ -70,10 +74,12 @@ function describeCoverage({ related, filtered, labeled, reason }, news, { isEngl
     inWikipedia: related.some((item) => isWikipedia(item) && item.stance === "support"),
     filtered,
     labeled,
-    reason: !isEnglish ? "untranslated" : news.denied ? "newsDenied" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
+    reason: !isEnglish ? "untranslated" : related.length === 0 && news.errorMessage ? "newsFailed" : filtered ? "" : reason,
     translationPending,
     opinion,
-    incomplete
+    incomplete,
+    // The day on which the news on this device ends, if that is some time ago.
+    newsUntil: news.until < Date.now() - NEWS_DELAY_MS ? new Date(news.until).toISOString() : ""
   };
 }
 
@@ -94,18 +100,23 @@ function checkedParts(text, claim, chosen) {
   return isLongText(text) ? claim.text.split("\n").map((part) => ({ text: part, sentence: part })) : null;
 }
 
+// With fewer publishers in the news of the last days, a text may be about something older. The
+// headlines from before are on a website and take longer to search.
+const ENOUGH_PUBLISHERS = 3;
+const MAX_OLDER_SEARCHES = 2;
+
 // Six sentences with eight articles each: comparing every part of them would take long.
 const PARTS_FOR_CHOICE = 1;
 
 // The sentences to check in a long text, each with what its search found:
 // the page's headline if it fits, then the point of the text. `chosen` is empty when it
 // failed; the rules then decide alone. `incomplete`: a search failed, for whichever sentence.
-async function findStatement(input, signal) {
+async function findStatement(input, signal, settings) {
   try {
     const headline = headlineOf(input.selectionText, input.title);
     const candidates = await findCandidates(input.selectionText, Boolean(headline), signal, editionsOf(input).length);
     const sentences = [...(headline ? [{ text: headline }] : []), ...candidates];
-    const searches = await searchSentences(sentences, input, signal);
+    const searches = await searchSentences(sentences, input, signal, settings);
     const results = sentences.map(({ text }, index) => ({ text, search: searches[index] }));
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
@@ -136,7 +147,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   const found = findFacts(text, isEnglish);
   // The rules search as well, in case that this misses the point. The headline of the
   // page says best what a text is about, when it is about the same.
-  const choosing = isEnglish && settings.googleNewsAllowed && await canFindPoint(text) ? findStatement(preparedInput, signal) : null;
+  const choosing = isEnglish && await canFindPoint(text) ? findStatement(preparedInput, signal, settings) : null;
   choosing?.catch(() => {});
   // Wikipedia cannot confirm what it says itself.
   const mayLookUp = settings.useWikipedia && isEnglish && !found.opinion && !/(^|\.)wikipedia\.org$/.test(normalizeHostname(input.url));
@@ -149,7 +160,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   };
   // Next to the news search when the claim is known already.
   let wikipedia = choosing ? null : lookUp();
-  let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
+  let news = isEnglish ? await searchNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
   let claim = { ...claimFromFacts(text, found.facts), originalOf };
   let statement = null;
@@ -184,6 +195,12 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   // With a headline of the page in front, that is the clearest.
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
+  if (isEnglish && !settings.useGoogleNews && filtered.filtered && distinctDomains(filtered.related.filter(({ score }) => score >= SAME_EVENT_THRESHOLD)) < ENOUGH_PUBLISHERS) {
+    const older = await searchOlder((parts ?? [{ text }]).slice(0, MAX_OLDER_SEARCHES).map((part) => ({ text: part.text, period: pastPeriod(part.text) })), preparedInput, signal);
+    news = addSearches(news, older);
+    incomplete ||= older.some((search) => search.incomplete);
+    filtered = await filterArticles(claim, news.items, signal);
+  }
   const quote = filtered.filtered && await wikipedia;
   if (quote) filtered.related.push(quote);
   const articles = await labelArticles(claim, filtered, signal, onUpdate);

@@ -1,6 +1,6 @@
 // ---------- Settings page ----------
 import { getPreferredOutputLanguage } from "../modules/language.js";
-import { historyEnabled, isFilterDeleted } from "../modules/settings.js";
+import { historyEnabled, isFilterDeleted, isGoogleNewsOn, setGoogleNews } from "../modules/settings.js";
 import { showAutoSettings } from "../auto/auto_settings.js";
 import { getSites } from "../auto/sites.js";
 import { isButtonOn, onButtonChange, turnButtonOff, turnButtonOn } from "../select/select_access.js";
@@ -65,6 +65,13 @@ languageEl.addEventListener("change", async () => {
 historyEl.addEventListener("change", async () => {
   await chrome.storage.local.set({ keepHistory: historyEl.checked });
   showSaved();
+});
+const googleNewsEl = byId("googleNews");
+googleNewsEl.checked = await isGoogleNewsOn();
+googleNewsEl.addEventListener("change", async () => {
+  await setGoogleNews(googleNewsEl.checked);
+  // Chrome's prompt can be declined.
+  googleNewsEl.checked = await isGoogleNewsOn();
 });
 // ---------- The button next to selected text ----------
 const selectEl = byId("selectButton");

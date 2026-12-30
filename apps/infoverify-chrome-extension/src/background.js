@@ -23,7 +23,7 @@ import { onButtonChange, registerButton } from "./select/select_access.js";
 const WELCOME_PATH = "src/welcome/welcome.html";
 // The last version that changed what is saved or sent. The store wants users of earlier ones
 // to be told, and the welcome page says it.
-const DATA_USE_CHANGED_IN = "0.3.0";
+const DATA_USE_CHANGED_IN = "1.1.0";
 const isOlder = (version, other) => version.localeCompare(other, "en", { numeric: true }) < 0;
 
 function startPageScripts() {
@@ -96,8 +96,8 @@ const actions = {
   CHECK_UPDATE: ({ runId, change }) => updateCheck(runId, change),
   CARD_READY: ({ runId }, sender) => showStoredCheck(runId, sender),
   CHECK_AGAIN: checkAgain,
-  // From the button next to selected text. Its access to all websites includes Google News.
-  CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab, Promise.resolve()),
+  // From the button next to selected text.
+  CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab),
   IGNORE_CHECK: ({ runId }) => inOrder(() => ignoreCheck(runId)),
   DELETE_CHECKS: ({ runIds }) => removeChecks(runIds),
   IMAGE_UPDATE: ({ runId, change }) => updateImage(runId, change),

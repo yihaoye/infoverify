@@ -4,7 +4,7 @@
 // like the news. Measured in tools/old-events.
 import { withoutDates } from "./dates.js";
 import { tellingParts, isLongText } from "./facts.js";
-import { editionsOf } from "./google_news.js";
+import { editionsOf } from "./news_search.js";
 import { keyWords, longestWords, splitSentences } from "./keywords.js";
 import { translateText } from "./language.js";
 import { isModelReady, scorePairs } from "./local_models.js";
@@ -75,7 +75,7 @@ export function claimToLookUp(text, facts, chosen = "") {
   return chosen || facts?.[0]?.text || tellingParts(text, Infinity, 1)[0] || "";
 }
 
-// The sentence closest to `claim`, as an article like those of google_news.js. A claim that
+// The sentence closest to `claim`, as an article like those of news_search.js. A claim that
 // was translated is looked up in the Wikipedia of its language as well, in its own words. null
 // when there is none, when the model is missing, and when Wikipedia does not answer in time.
 export async function findInWikipedia(claim, input, signal) {

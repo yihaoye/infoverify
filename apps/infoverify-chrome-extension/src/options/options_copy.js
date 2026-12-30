@@ -10,6 +10,8 @@ export const OPTIONS_COPY = {
     language: "Language",
     languageHelp: "For results and for these pages. Headlines stay in their original language.",
     languageAuto: "Same as the browser",
+    googleNews: "Search Google News",
+    googleNewsHelp: "Instead of the headlines on this device, which come from the GDELT Project (gdeltproject.org). It finds more, also denials of old rumours, but short search queries are sent to Google. Chrome asks for access to news.google.com.",
     keep: "Keep my checks on this device",
     keepHelp: "Never uploaded. Turning this off does not delete what is already saved; you can do that under “Your checks”. Checks from incognito windows are not kept.",
     historyAge: {
@@ -72,6 +74,8 @@ export const OPTIONS_COPY = {
     language: "Idioma",
     languageHelp: "De los resultados y de estas páginas. Los titulares se quedan en su idioma original.",
     languageAuto: "El del navegador",
+    googleNews: "Buscar en Google News",
+    googleNewsHelp: "En lugar de los titulares de este dispositivo, que proceden de GDELT Project (gdeltproject.org). Encuentra más, también desmentidos de bulos antiguos, pero se envían búsquedas cortas a Google. Chrome pide acceso a news.google.com.",
     keep: "Guardar mis comprobaciones en este dispositivo",
     keepHelp: "Nunca se suben. Si lo desactivas, no se borra lo ya guardado; puedes hacerlo en «Tus comprobaciones». Las de ventanas de incógnito no se guardan.",
     historyAge: {
@@ -134,6 +138,8 @@ export const OPTIONS_COPY = {
     language: "言語",
     languageHelp: "結果とこれらのページの言語です。見出しは元の言語のままです。",
     languageAuto: "ブラウザーと同じ",
+    googleNews: "Google News で検索",
+    googleNewsHelp: "この端末にある見出し（GDELT Project、gdeltproject.org 提供）の代わりに使います。古いデマの検証記事など、より多く見つかりますが、短い検索語が Google に送られます。Chrome が news.google.com へのアクセス許可を求めます。",
     keep: "確認の結果をこの端末に保存する",
     keepHelp: "アップロードはしません。オフにしても保存済みのものはすぐには消えず、「確認の履歴」で削除できます。シークレットウィンドウでの確認は保存しません。",
     historyAge: {
@@ -196,6 +202,8 @@ export const OPTIONS_COPY = {
     language: "语言",
     languageHelp: "用于核查结果和这些页面。新闻标题保持原文。",
     languageAuto: "跟随浏览器",
+    googleNews: "用 Google News 搜索",
+    googleNewsHelp: "代替本机上的标题（来自 GDELT Project，gdeltproject.org）。能找到更多报道，包括旧谣言的辟谣，但会把简短的搜索词发给 Google。Chrome 会请你允许访问 news.google.com。",
     keep: "在本机保存核查结果",
     keepHelp: "不会上传。关闭后，已保存的不会马上删除，可以在“核查历史”里删除。无痕窗口里的核查不保存。",
     historyAge: {

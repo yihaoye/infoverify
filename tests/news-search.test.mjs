@@ -2,11 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { addSearches, searchGoogleNews, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/google_news.js";
+import { addSearches, searchNews, searchOlder, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/news_search.js";
 import { fakeNews } from "./helpers/fake_news.mjs";
+import { fakeCaches, headlineSite } from "./helpers/headline_site.mjs";
 
-const allowed = { googleNewsAllowed: true };
-const search = (text, { title = "", ...settings } = {}) => searchGoogleNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
+const allowed = { useGoogleNews: true };
+const search = (text, { title = "", ...settings } = {}) => searchNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
 const article = (title, publisher = "paper.com", date = "Tue, 01 Dec 2026 08:00:00 GMT") => ({ title, publisher, date });
 const quietly = async (work) => {
   const { error } = console;
@@ -44,10 +45,16 @@ test("so is the telling part of a text in which no fact is recognised", async ()
   }
 });
 
-test("nothing is searched without access", async () => {
-  const searches = fakeNews(() => []);
-  const { denied, items } = await search("NASA confirms ice on Mars", { googleNewsAllowed: false });
-  assert.deepEqual([denied, items, searches], [true, [], []]);
+test("the headlines on this device are searched, unless the user turned Google News on", async () => {
+  const asked = [];
+  globalThis.caches = { open: async () => ({ match: async () => undefined }) };
+  globalThis.fetch = async (url) => {
+    asked.push(new URL(url).pathname.split("/").at(-1));
+    return new Response("", { status: 404 });
+  };
+  const { items, errorMessage } = await quietly(() => search("NASA confirms ice on Mars", { useGoogleNews: false }));
+  assert.deepEqual([items, asked], [[], ["index.json"]]);
+  assert.match(errorMessage, /404/);
 });
 
 test("articles are read with their publisher, and repeated ones dropped", async () => {
@@ -94,7 +101,7 @@ test("a failure is reported, and not remembered", async () => {
 
 test("one search that fails does not lose the others", async () => {
   fakeNews(({ query }) => (query.includes("Boeing") ? 503 : [article("NASA finds ice")]));
-  const found = await quietly(() => searchSentences([{ text: "Boeing fired workers" }, { text: "NASA finds ice on Mars" }], {}));
+  const found = await quietly(() => searchSentences([{ text: "Boeing fired workers" }, { text: "NASA finds ice on Mars" }], {}, undefined, allowed));
   assert.deepEqual(found.map(({ items }) => items.length), [0, 1]);
 });
 
@@ -104,4 +111,16 @@ test("added searches come first in turn, and none crowds out another", () => {
   assert.deepEqual(merged.slice(0, 4).map(({ title }) => title), ["b0", "a0", "b1", "a1"]);
   assert.equal(merged.length, 20);
   assert.equal(query, "a · b");
+});
+
+test("the word that tells one older event from the others is searched for wherever it is", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  fakeCaches();
+  const day = "2025-10-28";
+  const others = Array.from({ length: 40 }, (_, index) => ({ title: `Donald Trump and White House in Washington, visit ${index}`, url: `https://site${index}.com/visit-${index}`, day }));
+  headlineSite({ older: [...others, { title: "Donald Trump has offices demolished for a ballroom", url: "https://news.example.com/wing", day }, ...others.map((row) => ({ ...row, title: `${row.title} again`, day: "2025-11-20" }))] });
+  for (const text of ["Donald Trump told the White House in Washington to have old offices demolished for a new ballroom", "Old offices were demolished for a new ballroom at the White House in Washington, Donald Trump told reporters"]) {
+    const [{ items }] = await searchOlder([{ text }], { selectionText: text, title: "", url: "" });
+    assert.equal(items[0]?.url, "https://news.example.com/wing", text);
+  }
 });

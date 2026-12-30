@@ -321,7 +321,7 @@ test("the icon shows a pause also next to a number, and until when", async (cont
   await noteFinished({ coverage: { incomplete: true } });
   await read([CHAT]);
   assert.equal(badge, "1!");
-  assert.match(title, /1 paragraph .*until \d+:\d\d.*Google News/);
+  assert.match(title, /1 paragraph .*until \d+:\d\d.*no answer/);
   context.mock.timers.tick(2 * 60 * 1000);
   await read([CHAT]);
   assert.equal(badge, "1");

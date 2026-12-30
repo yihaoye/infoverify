@@ -2,19 +2,24 @@
 // Usage (repo root): node tools/claims-eval/run.mjs results.json [short|long] [part/parts] [set]
 //   short: each claim as a post with small talk, as in tools/auto-check.
 //   long: only the events and their altered versions, inside about 220 words of filler.
-//   set: only the cases of this set: tune, held, check, final or model.
+//   set: only the cases of this set: tune, held, check, final, model, headlines or archive.
+//   SINCE=2026-12-19: only claims from that day on.
+//   SOURCES=events,altered: only claims from these sources.
+//   HEADLINES=folder: search these headlines instead (tools/headline-index).
 //   PROFILE=dir keeps the models. Every result is saved at once, and a run that was
 //   stopped goes on where it was. Then: node tools/claims-eval/report.mjs results.json
 // Needs Playwright.
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { openExtension } from "../auto-check/open-extension.mjs";
+import { serveHeadlines } from "../headline-index/serve.mjs";
 
-const PAUSE_MS = 2000;
+const PAUSE_MS = process.env.HEADLINES ? 0 : 2000;
 // Google News refuses for a while when it was asked too often.
 const REFUSED_PAUSE_MS = 90_000;
 const MAX_TRIES = 4;
 const DATA_SET = "https://huggingface.co/datasets/TrustworthyComp/ClaimReview2025Q4/resolve/main/claim_review_2025q4.json";
+const { HEADLINES, SOURCES, SINCE = "" } = process.env;
 const PLACES = ["start", "middle", "end"];
 
 const [file, form = "short", share = "1/1", set] = process.argv.slice(2);
@@ -41,24 +46,27 @@ function toText({ text }, index) {
   return { place, text: around.toSpliced(at, 0, text).join(form === "long" ? "\n\n" : " ") };
 }
 
-const check = (page, text) => page.evaluate(async (selectionText) => {
+const check = (page, text) => page.evaluate(async ([selectionText, useGoogleNews]) => {
   const { runAnalysis } = await import("../modules/analysis.js");
   const { outcomeOf } = await import("../modules/outcome.js");
-  const result = await runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { googleNewsAllowed: true }, new AbortController().signal, () => {});
-  return { outcome: outcomeOf(result), ...result };
-}, text);
+  const started = performance.now();
+  const result = await runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { useGoogleNews }, new AbortController().signal, () => {});
+  return { outcome: outcomeOf(result), ms: Math.round(performance.now() - started), ...result };
+}, [text, !HEADLINES]);
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = existsSync(file) ? JSON.parse(await readFile(file)) : [];
 const done = new Set(results.map(({ id }) => id));
 const rows = (await withTexts(cases))
-  .filter((row) => (!set || row.set === set) && (form === "short" || ["events", "altered"].includes(row.source)))
+  .filter((row) => (!set || row.set === set) && (row.day ?? "") >= SINCE && (!SOURCES || SOURCES.split(",").includes(row.source)) && (form === "short" || ["events", "altered"].includes(row.source)))
   .map((row, index) => ({ row, ...toText(row, index) }))
   .filter(({ row }, index) => index % parts === part - 1 && !done.has(row.id));
 
 const { page, close } = await openExtension();
+const fetched = HEADLINES ? await serveHeadlines(page, HEADLINES) : { files: 0, bytes: 0 };
 await page.evaluate(async () => (await import("../modules/local_models.js")).downloadModel("news"));
 for (const { row, place, text } of rows) {
+  const before = { ...fetched };
   let result;
   for (let tries = 1; ; tries += 1) {
     result = await check(page, text);
@@ -66,8 +74,8 @@ for (const { row, place, text } of rows) {
     console.log(`${row.id}: search refused, waiting`);
     await wait(REFUSED_PAUSE_MS);
   }
-  const { outcome, coverage, evidence, overall_score: overall, rule_scores: scores, reputation: { own, confirmed }, excerpts } = result;
-  results.push({ id: row.id, set: row.set, truth: row.truth, source: row.source, form, place, claim: row.text, outcome, coverage, overall, scores, own, confirmed, excerpts, evidence: evidence.map(({ title, source, stance, publishedAt }) => ({ title, source, stance, publishedAt })) });
+  const { outcome, ms, coverage, evidence, overall_score: overall, rule_scores: scores, reputation: { own, confirmed }, excerpts } = result;
+  results.push({ id: row.id, set: row.set, truth: row.truth, source: row.source, form, place, claim: row.text, outcome, ms, files: fetched.files - before.files, bytes: fetched.bytes - before.bytes, coverage, overall, scores, own, confirmed, excerpts, evidence: evidence.map(({ title, source, stance, publishedAt }) => ({ title, source, stance, publishedAt })) });
   await writeFile(file, JSON.stringify(results, null, 1));
   console.log(`${row.id} ${outcome} ${coverage.publishers}/${coverage.supportingPublishers}/${coverage.denyingPublishers}`);
   await wait(PAUSE_MS);

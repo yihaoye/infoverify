@@ -30,10 +30,24 @@ export async function neededModels() {
   return await isFilterDeleted() ? [] : ["news"];
 }
 
+// Searching Google News instead of the headlines on this device. Access to it is not enough:
+// the button next to selected text brings access to all websites.
+const GOOGLE_NEWS_ACCESS = { origins: [GOOGLE_NEWS_ORIGIN] };
+
+export async function isGoogleNewsOn() {
+  const { googleNews } = await chrome.storage.local.get({ googleNews: false });
+  return googleNews && await chrome.permissions.contains(GOOGLE_NEWS_ACCESS);
+}
+
+// Call it directly from a click: Chrome shows its prompt only then.
+export async function setGoogleNews(wanted) {
+  if (!wanted || await chrome.permissions.request(GOOGLE_NEWS_ACCESS).catch(() => false)) await chrome.storage.local.set({ googleNews: wanted });
+}
+
 // Everything a check needs to know. Automatic ones do not ask Wikipedia: they are about
 // news, and what somebody reads should not go to one more website without their asking.
 export async function getCheckSettings(input, isAuto) {
-  return { languageGuess: await guessLanguage(input), googleNewsAllowed: await chrome.permissions.contains({ origins: [GOOGLE_NEWS_ORIGIN] }), useWikipedia: !isAuto, outputLanguage: await getPreferredOutputLanguage() };
+  return { languageGuess: await guessLanguage(input), useGoogleNews: await isGoogleNewsOn(), useWikipedia: !isAuto, outputLanguage: await getPreferredOutputLanguage() };
 }
 
 // What earlier versions let the user choose.

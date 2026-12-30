@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { runAnalysis } from "../apps/infoverify-chrome-extension/src/modules/analysis.js";
 import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 import { fakeNews } from "./helpers/fake_news.mjs";
+import { headlineSite } from "./helpers/headline_site.mjs";
 import { fakeWikipedia } from "./helpers/fake_wikipedia.mjs";
 import { isReusable, outcomeOf } from "../apps/infoverify-chrome-extension/src/modules/outcome.js";
 import { buildCardView } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
@@ -12,7 +13,7 @@ const POINT = "Boeing announced on Monday that it fired 2,000 workers in Seattle
 const TALK = ["The morning was quiet and the coffee tasted better than usual.", "Nobody in our street hurried, and the dog slept until ten.", "Later we painted the old fence, which took the whole afternoon."];
 const NEWS = ["one.com", "two.com", "three.com", "four.com", "five.com"].map((publisher) => ({ title: "Boeing fired workers in Seattle", publisher, date: "Tue, 01 Dec 2026 08:00:00 GMT" }));
 
-const analyse = (text, title = "") => runAnalysis({ selectionText: text, title, url: "" }, { googleNewsAllowed: true }, undefined, () => {});
+const analyse = (text, title = "") => runAnalysis({ selectionText: text, title, url: "" }, { useGoogleNews: true }, undefined, () => {});
 
 function start(answer, score = sharedWords) {
   fakeModel(score);
@@ -88,7 +89,7 @@ async function checkWithWikipedia(outputs, { settings = { useWikipedia: true }, 
   // The outputs are remembered by text.
   const text = `The Berlin Wall fell in November 1989 after ${Math.max(...outputs)} weeks of protest ${outputs.indexOf(9)}.`;
   const searches = fakeWikipedia({ "Berlin Wall": `It was long. ${text}` });
-  const result = await runAnalysis({ selectionText: text, title: "", url }, { googleNewsAllowed: true, ...settings }, undefined, () => {});
+  const result = await runAnalysis({ selectionText: text, title: "", url }, { useGoogleNews: true, ...settings }, undefined, () => {});
   return { text, searches, result, outcome: outcomeOf(result) };
 }
 
@@ -114,7 +115,7 @@ test("in a long text the point is looked up, wherever it is", async () => {
   for (const at of [0, 1, 3]) {
     start(({ query }) => (query.includes("Boeing") ? NEWS : []));
     const searches = fakeWikipedia({});
-    await runAnalysis({ selectionText: TALK.toSpliced(at, 0, POINT).join(" "), title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
+    await runAnalysis({ selectionText: TALK.toSpliced(at, 0, POINT).join(" "), title: "", url: "" }, { useGoogleNews: true, useWikipedia: true }, undefined, () => {});
     assert.equal(searches.length, 1);
     assert.match(searches[0], /Boeing/);
   }
@@ -137,7 +138,7 @@ test("a text in another language is checked like its English translation, wherev
     for (const text of [english.join(" "), english.map((sentence) => SPANISH.get(sentence)).join(" ")]) {
       if (results.length > 0) translation(t);
       const searches = start(({ query }) => (query.includes("Boeing") ? NEWS : []));
-      results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "en" }, undefined, () => {}), searches });
+      results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, outputLanguage: "en" }, undefined, () => {}), searches });
       delete globalThis.LanguageDetector;
     }
     const [own, translated] = results.map(({ excerpts, searches, news_query: query, ...result }) => result);
@@ -153,7 +154,7 @@ test("a text in another language is also searched for in its own words and editi
   const local = NEWS.map((article) => ({ ...article, title: SPANISH.get(article.title) ?? article.title }));
   const searches = start(({ query, language }) => (language === "es" && query.includes("Boeing") ? local : []));
   const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
-  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { useGoogleNews: true, outputLanguage: "es" }, undefined, () => {});
   assert.equal(coverage.supportingPublishers, 5);
   assert.ok(evidence.every(({ title, own }) => title === local[0].title && !own));
   assert.ok(searches.length <= 16, `${searches.length} searches`);
@@ -164,7 +165,7 @@ test("what the card quotes is in the language of the reader", async (t) => {
   translation(t);
   start(({ query }) => (query.includes("Boeing") ? NEWS : []));
   const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
-  const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, outputLanguage: "es" }, undefined, () => {});
   assert.equal(checked, SPANISH.get(POINT));
   assert.ok(evidence.length > 0 && evidence.every(({ title }) => title === SPANISH.get(NEWS[0].title)));
 });
@@ -172,7 +173,7 @@ test("what the card quotes is in the language of the reader", async (t) => {
 test("a text that cannot be translated is not searched, and the card says so", async () => {
   for (const text of ["柏林墙于1989年倒塌", "보잉이 월요일에 시애틀에서 직원 2,000명을 해고했다고 발표했다."]) {
     const searches = [start(() => []), fakeWikipedia({})];
-    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
+    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, useWikipedia: true }, undefined, () => {});
     assert.deepEqual(searches, [[], []]);
     assert.deepEqual([outcomeOf(result), buildCardView({ state: "done", result }, "en").title], ["failed", "This text could not be translated into English"]);
   }
@@ -194,7 +195,7 @@ test("when Google News refuses some of the searches, the result says so and is n
       assert.equal(result.coverage.incomplete, isIncomplete, `${number}`);
       const check = { state: "done", startedAt: Date.now(), input: {}, result };
       assert.equal(isReusable(check), !isIncomplete);
-      assert.equal(buildCardView(check, "en").notes.some((note) => /did not answer every search/.test(note)), isIncomplete);
+      assert.equal(buildCardView(check, "en").notes.some((note) => /searches got no answer/.test(note)), isIncomplete);
     }
   } finally {
     console.error = error;
@@ -204,6 +205,27 @@ test("when Google News refuses some of the searches, the result says so and is n
 test("without Chrome's detector, a text in a guessed language is not taken for English", async () => {
   const searches = start(() => NEWS);
   const text = "Boeing a annoncé lundi avoir licencié 2 000 employés à Seattle.";
-  const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, languageGuess: "fr" }, undefined, () => {});
+  const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, languageGuess: "fr" }, undefined, () => {});
   assert.deepEqual([outcomeOf(result), result.coverage.reason, searches], ["failed", "untranslated", []]);
+});
+
+test("older headlines are searched when the recent ones have too few publishers or are only roughly about it, and the card says when the news ends", async (t) => {
+  const NOW = Date.UTC(2026, 11, 29, 12);
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
+  const reports = (day, count, about = "Boeing fired workers in Seattle") => ["one", "two", "three", "four", "five"].slice(0, count).map((publisher) => ({ title: `${about}, ${publisher} says`, url: `https://${publisher}.com/a`, day }));
+  const others = Array.from({ length: 300 }, (_, index) => ({ title: `Town ${index} elects a mayor`, url: `https://town.com/${index}`, day: "2026-12-01" }));
+  for (const [lastDay, recent, older, isBehind, about] of [["2026-12-29", 4, 0, false], ["2026-12-29", 1, 5, false], ["2026-12-29", 4, 5, false, "Boeing opens a Seattle museum"], ["2026-12-25", 4, 0, true]]) {
+    start(() => []);
+    const lists = caches.open;
+    const stored = new Map();
+    caches.open = async (name) => (name === "infoverify-headlines" ? { match: async (url) => stored.get(url)?.clone(), put: async (url, response) => void stored.set(url, response), keys: async () => [], delete: async () => true } : lists());
+    const asked = headlineSite({ recent: [...others.map((row) => ({ ...row, day: lastDay })), ...reports(lastDay, recent, about)], older: [...others, ...reports("2026-12-02", older)] });
+    const result = await runAnalysis({ selectionText: `Boeing fired workers in Seattle, ${recent}${older}${lastDay} say.`, title: "", url: "" }, {}, undefined, () => {});
+    assert.equal(result.coverage.publishers, older || recent);
+    if (older === 0) assert.ok(!asked.some((name) => name.startsWith("archive/")));
+    const { notes } = buildCardView({ state: "done", startedAt: NOW, input: {}, result }, "en");
+    assert.equal(notes.some((note) => /ends on Dec 2\d, 2026/.test(note)), isBehind);
+    // The lists in memory are given up.
+    t.mock.timers.tick(5 * 60 * 1000);
+  }
 });
