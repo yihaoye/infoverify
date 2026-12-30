@@ -5,7 +5,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { brotliCompressSync, constants, gunzipSync } from "node:zlib";
+import { shorten } from "./address.mjs";
+import { wordsOf } from "./words.mjs";
 
 // The same files as data.gdeltproject.org, one for each minute with news, in UTC.
 const SOURCE = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv3/gal";
@@ -39,29 +41,46 @@ function headlineOf({ title, outletName, domain }) {
   return isPublisher ? headline : decode(title);
 }
 
-const database = new DatabaseSync(file);
-database.exec("PRAGMA journal_mode = OFF; CREATE VIRTUAL TABLE headlines USING fts5(title, url UNINDEXED, domain UNINDEXED, publisher UNINDEXED, date UNINDEXED, tokenize = 'porter unicode61')");
-const insert = database.prepare("INSERT INTO headlines VALUES (?, ?, ?, ?, ?)");
-const seen = new Set();
-for (let time = Date.parse(first); time <= Date.parse(last); time += DAY_MS) {
-  const day = new Date(time).toISOString().slice(0, 10);
-  const folder = join(raw, day);
-  if (!existsSync(folder)) await download(day, folder);
-  const lines = [];
-  database.exec("BEGIN");
+async function headlinesOf(folder) {
+  const headlines = [];
   for (const name of (await readdir(folder)).sort()) {
     for (const line of gunzipSync(await readFile(join(folder, name))).toString().split("\n")) {
       if (!line.includes("\"lang\": \"en\"")) continue;
       const article = JSON.parse(line);
-      if (!article.title || (sites === "rated" && !isRated(article.domain))) continue;
-      const title = headlineOf(article);
-      const keys = [article.url, `${article.domain}|${title}`];
-      if (keys.some((key) => seen.has(key))) continue;
-      keys.forEach((key) => seen.add(key));
-      insert.run(title, article.url, article.domain, article.outletName || article.domain, article.date);
-      lines.push(`${article.url}\t${title}`);
+      const reliable = isRated(article.domain);
+      if (article.title && (sites === "all" || reliable)) headlines.push({ ...article, title: headlineOf(article), reliable });
     }
   }
-  database.exec("COMMIT");
-  console.log(`${day}: ${lines.length} headlines, ${(gzipSync(lines.join("\n")).length / 1e6).toFixed(2)} MB`);
+  // Of the same headline on several websites, one with a rating is kept.
+  return headlines.sort((left, right) => right.reliable - left.reliable);
 }
+
+// The file a user would download: headlines, then addresses, in the order of the addresses.
+function sizeOf(headlines) {
+  const sorted = headlines.toSorted((left, right) => (left.url < right.url ? -1 : 1));
+  const text = [...sorted.map(({ title }) => title), ...sorted.map(({ url, title }) => shorten(url, title))].join("\n");
+  return brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 9, [constants.BROTLI_PARAM_LGWIN]: 24 } }).length;
+}
+
+const database = new DatabaseSync(file);
+database.exec("PRAGMA journal_mode = OFF; CREATE VIRTUAL TABLE headlines USING fts5(words, title UNINDEXED, url UNINDEXED, domain UNINDEXED, publisher UNINDEXED, date UNINDEXED, tokenize = 'porter unicode61')");
+const insert = database.prepare("INSERT INTO headlines VALUES (?, ?, ?, ?, ?, ?)");
+const seen = new Set();
+const sizes = [];
+for (let time = Date.parse(first); time <= Date.parse(last); time += DAY_MS) {
+  const day = new Date(time).toISOString().slice(0, 10);
+  const folder = join(raw, day);
+  if (!existsSync(folder)) await download(day, folder);
+  const headlines = (await headlinesOf(folder)).filter(({ url, title }) => {
+    const keys = [url, wordsOf(title).join(" ")];
+    if (keys.some((key) => seen.has(key))) return false;
+    keys.forEach((key) => seen.add(key));
+    return true;
+  });
+  database.exec("BEGIN");
+  for (const { title, url, domain, outletName, date } of headlines) insert.run(wordsOf(title).join(" "), title, url, domain, outletName || domain, date);
+  database.exec("COMMIT");
+  sizes.push(sizeOf(headlines));
+  console.log(`${day}: ${headlines.length} headlines, ${(sizes.at(-1) / 1e6).toFixed(2)} MB`);
+}
+console.log(`mean ${(sizes.reduce((total, size) => total + size, 0) / sizes.length / 1e6).toFixed(2)} MB a day`);
