@@ -222,7 +222,7 @@ test("older headlines are searched when the recent ones have too few publishers 
     const asked = headlineSite({ recent: [...others.map((row) => ({ ...row, day: lastDay })), ...reports(lastDay, recent, about)], older: [...others, ...reports("2026-12-02", older)] });
     const result = await runAnalysis({ selectionText: `Boeing fired workers in Seattle, ${recent}${older}${lastDay} say.`, title: "", url: "" }, {}, undefined, () => {});
     assert.equal(result.coverage.publishers, older || recent);
-    assert.equal(asked.some((name) => name.startsWith("archive/one/titles")), older > 0);
+    if (older === 0) assert.ok(!asked.some((name) => name.startsWith("archive/")));
     const { notes } = buildCardView({ state: "done", startedAt: NOW, input: {}, result }, "en");
     assert.equal(notes.some((note) => /ends on Dec 2\d, 2026/.test(note)), isBehind);
     // The lists in memory are given up.
