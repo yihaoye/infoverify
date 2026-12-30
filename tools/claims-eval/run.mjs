@@ -49,7 +49,7 @@ function toText({ text }, index) {
 const check = (page, text) => page.evaluate(async (selectionText) => {
   const { runAnalysis } = await import("../modules/analysis.js");
   const { outcomeOf } = await import("../modules/outcome.js");
-  const result = await runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { googleNewsAllowed: true }, new AbortController().signal, () => {});
+  const result = await runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { useGoogleNews: true }, new AbortController().signal, () => {});
   return { outcome: outcomeOf(result), ...result };
 }, text);
 

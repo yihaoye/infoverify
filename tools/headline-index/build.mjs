@@ -6,7 +6,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { brotliCompressSync, constants, gunzipSync } from "node:zlib";
-import { shorten } from "./address.mjs";
+import { shorten } from "../../apps/infoverify-chrome-extension/src/headlines/address.js";
 import { wordsOf } from "./words.mjs";
 
 // The same files as data.gdeltproject.org, one for each minute with news, in UTC.

@@ -96,8 +96,8 @@ const actions = {
   CHECK_UPDATE: ({ runId, change }) => updateCheck(runId, change),
   CARD_READY: ({ runId }, sender) => showStoredCheck(runId, sender),
   CHECK_AGAIN: checkAgain,
-  // From the button next to selected text. Its access to all websites includes Google News.
-  CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab, Promise.resolve()),
+  // From the button next to selected text.
+  CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab),
   IGNORE_CHECK: ({ runId }) => inOrder(() => ignoreCheck(runId)),
   DELETE_CHECKS: ({ runIds }) => removeChecks(runIds),
   IMAGE_UPDATE: ({ runId, change }) => updateImage(runId, change),

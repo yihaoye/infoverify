@@ -32,6 +32,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
   const requests = [];
   const inputs = [];
   const guesses = [];
+  const usesGoogleNews = [];
   const models = [];
   const chrome = {
     runtime: {
@@ -45,6 +46,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
         if (message.type === "RUN_CHECK") requests.push(message.runId);
         if (message.type === "RUN_CHECK") inputs.push(message.input);
         if (message.type === "RUN_CHECK") guesses.push(message.settings.languageGuess);
+        if (message.type === "RUN_CHECK") usesGoogleNews.push(message.settings.useGoogleNews);
         return true;
       }
     },
@@ -62,7 +64,7 @@ async function startBackground({ session = {}, local = {}, sync = {}, saved = []
   version += 1;
   await import(`../apps/infoverify-chrome-extension/src/background.js?${version}`);
   await settle();
-  return { chrome, requests, inputs, guesses, models };
+  return { chrome, requests, inputs, guesses, usesGoogleNews, models };
 }
 const savedById = async () => Object.fromEntries((await listSaved()).map((saved) => [saved.runId, saved]));
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
@@ -118,8 +120,7 @@ test("finishing or deleting a check also removes its pending entry", async () =>
 test("a check is remembered for a restart, except in an incognito window", async () => {
   for (const incognito of [false, true]) {
     const { chrome, requests } = await startBackground({});
-    chrome.permissions.request = async () => true;
-    chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "A text" }, { id: 1, url: "https://a.example/", title: "", incognito });
+      chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "A text" }, { id: 1, url: "https://a.example/", title: "", incognito });
     await settle();
     assert.equal(requests.length, 1);
     assert.equal(Object.keys(chrome.storage.local.stored).some((key) => key.startsWith("pending:")), !incognito);
@@ -140,7 +141,6 @@ test("the welcome page opens after the installation, and once after the update t
 test("a text on the welcome page is marked there, and the page does not count as its source", async () => {
   const { chrome } = await startBackground({});
   const sent = [];
-  chrome.permissions.request = async () => true;
   chrome.tabs.sendMessage = async (tabId, message) => sent.push([tabId, message.type]) > 0;
   const url = "chrome-extension://id/src/welcome/welcome.html";
   chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText: "A text", pageUrl: url }, { id: 7, url, title: "Welcome" });
@@ -162,6 +162,23 @@ test("the button next to selected text starts a check of it, in the page or on t
   own.chrome.tabs.sendMessage = async () => true;
   await click(own.chrome, "chrome-extension://id/src/welcome/welcome.html");
   assert.deepEqual(own.inputs, [{ selectionText: "A text", url: "", title: "" }]);
+});
+
+test("Google News is searched only when the user turned it on, also with access to all websites", async () => {
+  const { setGoogleNews } = await import("../apps/infoverify-chrome-extension/src/modules/settings.js");
+  const { chrome, usesGoogleNews } = await startBackground({});
+  let answer = false;
+  chrome.permissions.request = async () => answer;
+  const check = async (wanted) => {
+    if (wanted !== undefined) await setGoogleNews(wanted);
+    await right(chrome, `Text ${usesGoogleNews.length}`);
+    return usesGoogleNews.at(-1);
+  };
+  assert.equal(await check(), false);
+  assert.equal(await check(true), false);
+  answer = true;
+  assert.equal(await check(true), true);
+  assert.equal(await check(false), false);
 });
 
 test("the button runs on all websites while it is on and Chrome allows it, and starts no automatic checks", async () => {
@@ -302,7 +319,6 @@ test("after a reload, the marks of the checks of that page come back", async () 
 });
 
 const right = (chrome, selectionText, url = "https://a.example/") => {
-  chrome.permissions.request = async () => true;
   chrome.contextMenus.onClicked.emit({ menuItemId: "infoverify.verifySelection", selectionText }, { id: 1, url, title: "", incognito: false });
   return settle();
 };

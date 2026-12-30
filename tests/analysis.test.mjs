@@ -12,7 +12,7 @@ const POINT = "Boeing announced on Monday that it fired 2,000 workers in Seattle
 const TALK = ["The morning was quiet and the coffee tasted better than usual.", "Nobody in our street hurried, and the dog slept until ten.", "Later we painted the old fence, which took the whole afternoon."];
 const NEWS = ["one.com", "two.com", "three.com", "four.com", "five.com"].map((publisher) => ({ title: "Boeing fired workers in Seattle", publisher, date: "Tue, 01 Dec 2026 08:00:00 GMT" }));
 
-const analyse = (text, title = "") => runAnalysis({ selectionText: text, title, url: "" }, { googleNewsAllowed: true }, undefined, () => {});
+const analyse = (text, title = "") => runAnalysis({ selectionText: text, title, url: "" }, { useGoogleNews: true }, undefined, () => {});
 
 function start(answer, score = sharedWords) {
   fakeModel(score);
@@ -88,7 +88,7 @@ async function checkWithWikipedia(outputs, { settings = { useWikipedia: true }, 
   // The outputs are remembered by text.
   const text = `The Berlin Wall fell in November 1989 after ${Math.max(...outputs)} weeks of protest ${outputs.indexOf(9)}.`;
   const searches = fakeWikipedia({ "Berlin Wall": `It was long. ${text}` });
-  const result = await runAnalysis({ selectionText: text, title: "", url }, { googleNewsAllowed: true, ...settings }, undefined, () => {});
+  const result = await runAnalysis({ selectionText: text, title: "", url }, { useGoogleNews: true, ...settings }, undefined, () => {});
   return { text, searches, result, outcome: outcomeOf(result) };
 }
 
@@ -114,7 +114,7 @@ test("in a long text the point is looked up, wherever it is", async () => {
   for (const at of [0, 1, 3]) {
     start(({ query }) => (query.includes("Boeing") ? NEWS : []));
     const searches = fakeWikipedia({});
-    await runAnalysis({ selectionText: TALK.toSpliced(at, 0, POINT).join(" "), title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
+    await runAnalysis({ selectionText: TALK.toSpliced(at, 0, POINT).join(" "), title: "", url: "" }, { useGoogleNews: true, useWikipedia: true }, undefined, () => {});
     assert.equal(searches.length, 1);
     assert.match(searches[0], /Boeing/);
   }
@@ -137,7 +137,7 @@ test("a text in another language is checked like its English translation, wherev
     for (const text of [english.join(" "), english.map((sentence) => SPANISH.get(sentence)).join(" ")]) {
       if (results.length > 0) translation(t);
       const searches = start(({ query }) => (query.includes("Boeing") ? NEWS : []));
-      results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "en" }, undefined, () => {}), searches });
+      results.push({ ...await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, outputLanguage: "en" }, undefined, () => {}), searches });
       delete globalThis.LanguageDetector;
     }
     const [own, translated] = results.map(({ excerpts, searches, news_query: query, ...result }) => result);
@@ -153,7 +153,7 @@ test("a text in another language is also searched for in its own words and editi
   const local = NEWS.map((article) => ({ ...article, title: SPANISH.get(article.title) ?? article.title }));
   const searches = start(({ query, language }) => (language === "es" && query.includes("Boeing") ? local : []));
   const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
-  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  const { coverage, evidence } = await runAnalysis({ selectionText: text, title: SPANISH.get(POINT), url: "" }, { useGoogleNews: true, outputLanguage: "es" }, undefined, () => {});
   assert.equal(coverage.supportingPublishers, 5);
   assert.ok(evidence.every(({ title, own }) => title === local[0].title && !own));
   assert.ok(searches.length <= 16, `${searches.length} searches`);
@@ -164,7 +164,7 @@ test("what the card quotes is in the language of the reader", async (t) => {
   translation(t);
   start(({ query }) => (query.includes("Boeing") ? NEWS : []));
   const text = [...TALK, POINT].map((sentence) => SPANISH.get(sentence)).join(" ");
-  const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, outputLanguage: "es" }, undefined, () => {});
+  const { checked, evidence } = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, outputLanguage: "es" }, undefined, () => {});
   assert.equal(checked, SPANISH.get(POINT));
   assert.ok(evidence.length > 0 && evidence.every(({ title }) => title === SPANISH.get(NEWS[0].title)));
 });
@@ -172,7 +172,7 @@ test("what the card quotes is in the language of the reader", async (t) => {
 test("a text that cannot be translated is not searched, and the card says so", async () => {
   for (const text of ["柏林墙于1989年倒塌", "보잉이 월요일에 시애틀에서 직원 2,000명을 해고했다고 발표했다."]) {
     const searches = [start(() => []), fakeWikipedia({})];
-    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, undefined, () => {});
+    const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, useWikipedia: true }, undefined, () => {});
     assert.deepEqual(searches, [[], []]);
     assert.deepEqual([outcomeOf(result), buildCardView({ state: "done", result }, "en").title], ["failed", "This text could not be translated into English"]);
   }
@@ -204,6 +204,6 @@ test("when Google News refuses some of the searches, the result says so and is n
 test("without Chrome's detector, a text in a guessed language is not taken for English", async () => {
   const searches = start(() => NEWS);
   const text = "Boeing a annoncé lundi avoir licencié 2 000 employés à Seattle.";
-  const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { googleNewsAllowed: true, languageGuess: "fr" }, undefined, () => {});
+  const result = await runAnalysis({ selectionText: text, title: "", url: "" }, { useGoogleNews: true, languageGuess: "fr" }, undefined, () => {});
   assert.deepEqual([outcomeOf(result), result.coverage.reason, searches], ["failed", "untranslated", []]);
 });

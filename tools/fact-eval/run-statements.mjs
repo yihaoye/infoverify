@@ -45,7 +45,7 @@ const rows = await page.evaluate(async (passages) => {
   const { RELEVANCE_THRESHOLD } = await import("../modules/judgement.js");
   await downloadModel("relevance");
   await scorePairs("relevance", [["a", "b"]]);
-  const settings = { googleNewsAllowed: true };
+  const settings = { useGoogleNews: true };
   const results = [];
   for (const { text, claim } of passages) {
     const from = performance.now();

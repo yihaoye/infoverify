@@ -2,7 +2,6 @@
 // The checks run in the offscreen document, one after another. Their state is kept in
 // storage (see history.js), because the background script is stopped whenever it is idle.
 import { noteFinished } from "../auto/limits.js";
-import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { deleteChecks, deleteChecksBefore, findCheck, keptSince, listChecks, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
 import { failedResult, isReusable, isUncompared } from "../modules/outcome.js";
 import { getCheckSettings, historyDays, historyEnabled } from "../modules/settings.js";
@@ -12,15 +11,7 @@ import { sendToOffscreen, starting } from "./offscreen.js";
 import { inOrder } from "./order.js";
 import { markOwnText, markText, markedText, openCardWindow, pageTabOf, tellPages, updateCard } from "./pages.js";
 
-export function requestGoogleNewsPermission() {
-  try {
-    return chrome.permissions.request({ origins: [GOOGLE_NEWS_ORIGIN] }).catch(() => false);
-  } catch {
-    return Promise.resolve(false);
-  }
-}
-
-export async function checkSelection(info, tab, permission) {
+export async function checkSelection(info, tab) {
   const runId = await runIdOf(info.selectionText, tab.incognito);
   // The welcome page has texts to try. It is not where they come from.
   const isOwnPage = Boolean(info.pageUrl?.startsWith(chrome.runtime.getURL("")));
@@ -39,7 +30,7 @@ export async function checkSelection(info, tab, permission) {
     return;
   }
   // Nothing from an incognito window is kept.
-  await startCheck({ runId, input, isPrivate: tab.incognito, shown, permission });
+  await startCheck({ runId, input, isPrivate: tab.incognito, shown });
 }
 
 // Ignored once the check was deleted.
@@ -63,7 +54,7 @@ export function updateCheck(runId, change) {
 
 // `pageTitle`: only for the history, when it must not be part of the input.
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
-export async function startCheck({ runId, input, isPrivate, isAuto = false, pageTitle, shown, permission, otherTabs = [] }) {
+export async function startCheck({ runId, input, isPrivate, isAuto = false, pageTitle, shown, otherTabs = [] }) {
   starting.add(runId);
   const earlier = await findCheck(runId);
   await inOrder(async () => {
@@ -77,7 +68,6 @@ export async function startCheck({ runId, input, isPrivate, isAuto = false, page
   // Picks up a model that is missing, e.g. after a failed download.
   void downloadMissingModels();
   await updateCheck(runId, { tabId: await shown.catch(() => null) });
-  await permission;
   await runCheck({ runId, input, isAuto });
 }
 
@@ -91,7 +81,7 @@ export async function reuseCheck(runId, { url, tabId, isAuto = true }) {
 }
 
 export function startAutoCheck({ runId, input, pageTitle, tabId }) {
-  return startCheck({ runId, input, pageTitle, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId), permission: Promise.resolve() });
+  return startCheck({ runId, input, pageTitle, isPrivate: false, isAuto: true, shown: Promise.resolve(tabId) });
 }
 
 export async function runCheck({ runId, input, isAuto = false }) {
@@ -117,8 +107,7 @@ export async function checkAgain({ runId, text }, sender) {
     runId,
     input: selectionText ? { ...input, original: markedText(earlier), selectionText, edited: true } : input,
     isPrivate,
-    shown: Promise.resolve(pageTabOf(sender)),
-    permission: Promise.resolve()
+    shown: Promise.resolve(pageTabOf(sender))
   });
 }
 
@@ -133,7 +122,7 @@ export async function redoUncompared() {
   for (const { runId, input, isPrivate = false } of checks.slice(0, MAX_REDONE)) {
     // Saved checks do not say which tab they were made in.
     const otherTabs = tabs.filter(({ incognito }) => Boolean(incognito) === isPrivate).map(({ id }) => id);
-    await startCheck({ runId, input, isPrivate, otherTabs, shown: Promise.resolve(null), permission: Promise.resolve() });
+    await startCheck({ runId, input, isPrivate, otherTabs, shown: Promise.resolve(null) });
   }
 }
 

@@ -29,7 +29,7 @@ async function check(texts) {
   for (const text of texts) {
     results.push(await page.evaluate(async (selectionText) => {
       const { runAnalysis } = await import("../modules/analysis.js");
-      return runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { googleNewsAllowed: true }, new AbortController().signal, () => {});
+      return runAnalysis({ selectionText, title: "", url: "https://x.com/someone/status/1" }, { useGoogleNews: true }, new AbortController().signal, () => {});
     }, text));
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }

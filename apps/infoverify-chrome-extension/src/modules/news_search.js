@@ -6,7 +6,11 @@ import { isLongText, pastOf, tellingParts } from "./facts.js";
 import { MAX_ENGLISH_QUERIES, englishQueries, keyWords, longestWords } from "./keywords.js";
 import { translateText } from "./language.js";
 import { EDITIONS, fetchGoogleNews } from "./google_news.js";
+import { fetchHeadlines } from "../headlines/headlines.js";
 import { normalizeHostname } from "./utils.js";
+
+// The headlines on this device, or Google News for those who turned it on in Settings.
+const sourceOf = ({ useGoogleNews }) => (useGoogleNews ? fetchGoogleNews : fetchHeadlines);
 
 function emptyNewsBundle(errorMessage) {
   return { query: "", items: [], errorMessage, incomplete: Boolean(errorMessage) };
@@ -15,23 +19,20 @@ function emptyNewsBundle(errorMessage) {
 // Collects candidate articles for the claim. `found` holds its facts (see facts.js). More are returned
 // than are shown, because unrelated ones are filtered out afterwards. Failures are
 // returned as `errorMessage`, never thrown; only an aborted run throws.
-export async function searchNews(input, found, signal, { googleNewsAllowed }) {
+export async function searchNews(input, found, signal, settings) {
   const anchorTime = extractAnchorTime(input);
   try {
-    if (!googleNewsAllowed) {
-      return { ...emptyNewsBundle("Google News access was not granted."), denied: true, incomplete: false };
-    }
-    return await findNews(input, found, anchorTime, signal);
+    return await findNews(input, found, anchorTime, signal, sourceOf(settings));
   } catch (err) {
     if (signal?.aborted) throw err;
     reportError("searchNews", err, {
       input: { url: input.url, title: input.title }
     });
-    return emptyNewsBundle(`Google News fetch failed: ${String(err?.message || err)}`);
+    return emptyNewsBundle(`News search failed: ${String(err?.message || err)}`);
   }
 }
 
-async function findNews(input, found, anchorTime, signal) {
+async function findNews(input, found, anchorTime, signal, search) {
   // The selection is the claim to verify; page text is intentionally not used.
   const claim = String(input?.selectionText || "").trim();
   const [mainPoint] = tellingParts(claim, Infinity, 1);
@@ -48,7 +49,7 @@ async function findNews(input, found, anchorTime, signal) {
   if (cached) return cached;
 
   const results = await Promise.all(searches.map(async ({ query: text, language, period, isMain }) => {
-    const { items, errorMessage } = await fetchGoogleNews(text, signal, language);
+    const { items, errorMessage } = await search(text, signal, language);
     return { items: await inEnglishWords(keepBest(items, anchorTime, period, isMain ? FIRST_QUERY_ITEMS : EXTRA_QUERY_ITEMS), language), errorMessage };
   }));
   const items = mergeNewsItems(results.map((result) => result.items)).slice(0, MAX_CANDIDATES);
@@ -86,11 +87,12 @@ function keepBest(items, anchorTime, period, count) {
 // One search per sentence and edition, for its most important words, and another in its
 // `period` if it has one. Returns the articles of each: { query, items, incomplete }. A
 // search that fails has none, and `incomplete` says that there was one.
-export async function searchSentences(sentences, input, signal) {
+export async function searchSentences(sentences, input, signal, settings) {
   const anchorTime = extractAnchorTime(input);
+  const fetchNews = sourceOf(settings);
   const search = async (query, language, period) => {
     try {
-      const { items, errorMessage } = await fetchGoogleNews(query, signal, language);
+      const { items, errorMessage } = await fetchNews(query, signal, language);
       return { items: await inEnglishWords(keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS), language), failed: Boolean(errorMessage) };
     } catch (err) {
       if (signal?.aborted) throw err;

@@ -26,7 +26,7 @@ async function check() {
   for (const { text } of rows) {
     results.push(await page.evaluate(async (selectionText) => {
       const { runAnalysis } = await import("../modules/analysis.js");
-      return runAnalysis({ selectionText, title: "", url: "" }, { googleNewsAllowed: true, useWikipedia: true }, new AbortController().signal, () => {});
+      return runAnalysis({ selectionText, title: "", url: "" }, { useGoogleNews: true, useWikipedia: true }, new AbortController().signal, () => {});
     }, text));
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }

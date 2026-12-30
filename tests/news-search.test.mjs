@@ -5,7 +5,7 @@ import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts
 import { addSearches, searchNews, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/news_search.js";
 import { fakeNews } from "./helpers/fake_news.mjs";
 
-const allowed = { googleNewsAllowed: true };
+const allowed = { useGoogleNews: true };
 const search = (text, { title = "", ...settings } = {}) => searchNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
 const article = (title, publisher = "paper.com", date = "Tue, 01 Dec 2026 08:00:00 GMT") => ({ title, publisher, date });
 const quietly = async (work) => {
@@ -44,10 +44,16 @@ test("so is the telling part of a text in which no fact is recognised", async ()
   }
 });
 
-test("nothing is searched without access", async () => {
-  const searches = fakeNews(() => []);
-  const { denied, items } = await search("NASA confirms ice on Mars", { googleNewsAllowed: false });
-  assert.deepEqual([denied, items, searches], [true, [], []]);
+test("the headlines on this device are searched, unless the user turned Google News on", async () => {
+  const asked = [];
+  globalThis.caches = { open: async () => ({ match: async () => undefined }) };
+  globalThis.fetch = async (url) => {
+    asked.push(new URL(url).pathname.split("/").at(-1));
+    return new Response("", { status: 404 });
+  };
+  const { items, errorMessage } = await quietly(() => search("NASA confirms ice on Mars", { useGoogleNews: false }));
+  assert.deepEqual([items, asked], [[], ["index.json"]]);
+  assert.match(errorMessage, /404/);
 });
 
 test("articles are read with their publisher, and repeated ones dropped", async () => {
@@ -94,7 +100,7 @@ test("a failure is reported, and not remembered", async () => {
 
 test("one search that fails does not lose the others", async () => {
   fakeNews(({ query }) => (query.includes("Boeing") ? 503 : [article("NASA finds ice")]));
-  const found = await quietly(() => searchSentences([{ text: "Boeing fired workers" }, { text: "NASA finds ice on Mars" }], {}));
+  const found = await quietly(() => searchSentences([{ text: "Boeing fired workers" }, { text: "NASA finds ice on Mars" }], {}, undefined, allowed));
   assert.deepEqual(found.map(({ items }) => items.length), [0, 1]);
 });
 
