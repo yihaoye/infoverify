@@ -325,6 +325,54 @@ test("the same text is searched and saved once, and its pages are kept", async (
   assert.equal(requests.length, 2);
 });
 
+test("an ignored text gets no mark any more, until the user checks it again", async () => {
+  const { chrome, requests } = await startBackground({});
+  await right(chrome, "A text");
+  await finish(chrome, requests[0], { coverage: { filtered: true, labeled: true, publishers: 1, related: 1, denyingPublishers: 0 } });
+  const marksAfterReload = async () => {
+    let list = [];
+    chrome.scripting.executeScript = async ({ args }) => void (list = args?.[0] ?? list);
+    chrome.tabs.onUpdated.emit(1, { status: "complete" }, { id: 1, incognito: false, url: "https://a.example/" });
+    await settle();
+    return list.length;
+  };
+  assert.equal(await marksAfterReload(), 1);
+  chrome.runtime.onMessage.emit({ type: "IGNORE_CHECK", runId: requests[0] }, {});
+  await settle();
+  assert.equal(await marksAfterReload(), 0);
+  // The history keeps it.
+  assert.equal((await listSaved()).length, 1);
+  await right(chrome, "A text");
+  assert.deepEqual([requests.length, await marksAfterReload()], [1, 1]);
+});
+
+test("texts checked before the models were there are checked again when they are, and shown in the open pages", async () => {
+  const done = (runId, coverage, more = {}) => check(runId, { state: "done", startedAt: Date.now(), result: { evidence: [], coverage: { filtered: true, labeled: true, publishers: 1, related: 1, denyingPublishers: 0, ...coverage } }, ...more });
+  const missing = { filtered: false, labeled: false, reason: "needsDownload" };
+  const { chrome, requests } = await startBackground({ saved: [
+    done("complete", {}),
+    done("unfiltered", missing),
+    done("unlabeled", { labeled: false }),
+    done("automatic", missing, { isAuto: true }),
+    done("ignored", missing, { isIgnored: true }),
+    done("old", missing, { startedAt: Date.now() - 2 * DAY })
+  ] });
+  chrome.tabs.query = async () => [{ id: 7 }, { id: 8, incognito: true }];
+  const told = [];
+  chrome.tabs.sendMessage = async (tabId, { type, runId }) => void told.push([tabId, type, runId].join());
+  const download = (name, state) => chrome.runtime.onMessage.emit({ type: "MODEL_DOWNLOAD", name, download: { state, percent: 100 } }, {});
+  download("news", "running");
+  download("imageText", "done");
+  await settle();
+  assert.deepEqual(requests, []);
+  download("news", "done");
+  await settle();
+  assert.deepEqual(requests.toSorted(), ["unfiltered", "unlabeled"]);
+  told.length = 0;
+  await finish(chrome, "unfiltered");
+  assert.deepEqual(told, ["7,CARD_VIEW,unfiltered"]);
+});
+
 test("a failed check is made again", async () => {
   const { chrome, requests } = await startBackground({});
   await right(chrome, "A text");

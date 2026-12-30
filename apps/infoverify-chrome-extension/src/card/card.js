@@ -173,15 +173,15 @@
     card.append(header, body);
     root.append(card);
 
-    // Every action so far leads to Settings.
-    function actionButton(label) {
+    // It leads to Settings or repeats the check, in this card.
+    function actionButton({ label, type }) {
       const button = element("button", "primary", label);
       button.addEventListener("click", () => {
         // Fails only when the extension was updated or removed after the card opened.
         try {
-          chrome.runtime.sendMessage({ type: "OPEN_SETTINGS" }).catch(() => {});
+          chrome.runtime.sendMessage({ type, runId }).catch(() => {});
         } catch {}
-        if (!isFramed) close();
+        if (type === "OPEN_SETTINGS" && !isFramed) close();
       });
       return button;
     }
@@ -401,6 +401,6 @@
   }
 
   let closeOpenCard = null;
-  globalThis.infoverifyCard = { open, close: () => closeOpenCard?.() };
+  globalThis.infoverifyCard = { open, close: () => closeOpenCard?.(), isOpen: () => Boolean(closeOpenCard) };
   if (windowRunId) open({ runId: windowRunId });
 })();

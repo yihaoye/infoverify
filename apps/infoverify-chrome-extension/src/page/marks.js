@@ -1,7 +1,7 @@
 // ---------- Marks on the checked text ----------
-// Injected into the page on right-click only, after theme.js and card.js. Marks the selected
+// Injected into the page on right-click only, after theme.js, card.js and preview.js. Marks the selected
 // text while it is checked, shows the outcome by its colour and a small badge with the score,
-// and opens the card on a click. Nothing in the page itself is changed.
+// a preview under the pointer, and opens the card on a click. Nothing in the page itself is changed.
 (() => {
   // A new right-click finds the marks still there. After an update of the extension the
   // old script cannot be reached any more, so this one takes its place.
@@ -216,16 +216,25 @@
     // The extension was updated or removed: nobody could fill the card.
     if (!isAlive()) return destroy();
     const mark = marks.get(runId);
+    globalThis.infoverifyPreview.hide();
     globalThis.infoverifyCard.open({ runId, range: mark?.range?.cloneRange() });
   }
 
+  // Its text is left alone from now on. The history keeps the result.
+  function ignore(runId) {
+    if (!isAlive()) return destroy();
+    remove(runId);
+    chrome.runtime.sendMessage({ type: "IGNORE_CHECK", runId }).catch(() => {});
+  }
+
   function remove(runId) {
+    globalThis.infoverifyPreview.hide(runId);
     marks.get(runId)?.badge.remove();
     marks.delete(runId);
     paint();
   }
 
-  function update(runId, { state, badge, label, excerpts = null, expiresAt = Infinity, isHidden = false }) {
+  function update(runId, { state, badge, label, preview, excerpts = null, expiresAt = Infinity, isHidden = false }) {
     const mark = marks.get(runId);
     if (!mark) return;
     mark.isHidden = isHidden;
@@ -234,9 +243,10 @@
     // One that the user asked for stays, however old it is.
     mark.expiresAt = mark.isAsked ? Infinity : expiresAt;
     mark.parts = findParts(mark);
+    mark.preview = preview;
+    globalThis.infoverifyPreview.update(runId, preview);
     mark.badge.className = state;
     mark.badge.textContent = badge;
-    mark.badge.title = label;
     mark.badge.setAttribute("aria-label", label);
     paint();
     place(mark);
@@ -248,6 +258,8 @@
     const badge = document.createElement("button");
     badge.type = "button";
     badge.addEventListener("click", () => openCard(runId));
+    badge.addEventListener("pointerenter", () => pointAt(runId, badge.getBoundingClientRect()));
+    badge.addEventListener("pointerleave", () => pointAt(null));
     root.append(badge);
     marks.set(runId, { ...mark, badge });
     if (!host.isConnected) document.documentElement.append(host);
@@ -255,7 +267,7 @@
   }
 
   function add(runId, range, isAuto = false) {
-    addMark(runId, { range, text: range.toString(), ...contextOf(range), isAuto }, { state: "waiting", badge: "…", label: "InfoVerify", isHidden: isAuto });
+    addMark(runId, { range, text: range.toString(), ...contextOf(range), isAuto }, { state: "waiting", badge: "…", label: "InfoVerify", preview: null, isHidden: isAuto });
   }
 
   // After a reload: `list` has the earlier checks of this page, the newest first.
@@ -325,19 +337,43 @@
 
   const CONTROLS = "a, button, input, textarea, select, summary, label, [role=button], [contenteditable]";
 
+  // The marked text under the pointer: its run id and the line, or null.
+  function hitBy({ target, clientX, clientY }) {
+    const isInside = ({ left, right, top, bottom }) => clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+    for (const [runId, { range, isHidden }] of marks) {
+      const line = range && !isHidden && range.intersectsNode(target) && visibleRects(range).find(isInside);
+      if (line) return { runId, line };
+    }
+    return null;
+  }
+
   // A click on marked text opens the card too, but links in it still work.
   function onClick(event) {
     if (event.button !== 0 || !getSelection().isCollapsed || event.target === host || event.target.closest?.(CONTROLS)) return;
-    const isInside = ({ left, right, top, bottom }) => event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
-    const hit = [...marks].find(([, { range, isHidden }]) => range && !isHidden && range.intersectsNode(event.target) && visibleRects(range).some(isInside));
+    const hit = hitBy(event);
     if (!hit) return;
     event.preventDefault();
     event.stopPropagation();
-    openCard(hit[0]);
+    openCard(hit.runId);
+  }
+
+  function pointAt(runId, rect) {
+    const mark = marks.get(runId);
+    globalThis.infoverifyPreview.point(mark && isAlive() ? { runId, rect, view: mark.preview, open: () => openCard(runId), ignore: () => ignore(runId) } : null);
+  }
+
+  // Not while text is being selected or the card is there.
+  function onMove(event) {
+    if (marks.size === 0 || event.target === host || event.target === globalThis.infoverifyPreview.host) return;
+    const isFree = event.buttons === 0 && getSelection().isCollapsed && !globalThis.infoverifyCard.isOpen();
+    const hit = isFree && hitBy(event);
+    if (hit) pointAt(hit.runId, new DOMRect(event.clientX, hit.line.top, 0, hit.line.height));
+    else pointAt(null);
   }
 
   chrome.runtime.onMessage.addListener(onMessage);
   addEventListener("click", onClick, { capture: true, signal });
+  addEventListener("pointermove", onMove, { capture: true, passive: true, signal });
   addEventListener("scroll", placeAll, { capture: true, passive: true, signal });
   addEventListener("resize", placeAll, { signal });
   for (const type of ["pointerdown", "mousedown", "mouseup", "click", "keydown", "keypress", "keyup"]) {

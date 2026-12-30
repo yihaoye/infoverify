@@ -48,12 +48,20 @@ export async function noteReadAgain(runId, { url, tabId = null, isAuto }) {
   const live = await findLive(runId);
   const check = live || await findSaved(runId);
   if (!check) return null;
-  const next = { ...check, isAuto: Boolean(check.isAuto && isAuto) };
+  // The user wants to see it after all when they check it themselves.
+  const next = { ...check, isAuto: Boolean(check.isAuto && isAuto), isIgnored: Boolean(check.isIgnored && isAuto) };
   if (url && !isOnPage(check, url)) next.pages = [url, ...(check.pages || [])].slice(0, MAX_PAGES);
   // The tab in which it was started still waits for it.
   if (check.state !== "done" && tabId !== check.tabId) next.otherTabs = [...(check.otherTabs || []), tabId];
   await (live ? setLive(next) : save(next));
   return next;
+}
+
+// Its text gets no mark any more, and automatic checks pass it by.
+export async function ignoreCheck(runId) {
+  const live = await findLive(runId);
+  const check = live || await findSaved(runId);
+  if (check) await (live ? setLive : save)({ ...check, isIgnored: true });
 }
 
 // Checks saved by earlier versions had random ids: the newest of each text is kept.

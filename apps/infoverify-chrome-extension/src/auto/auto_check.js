@@ -90,6 +90,7 @@ async function answer(tab, paragraphs, settings, start, reuse, isByline) {
   const state = await readState();
   const runId = await runIdOf(text);
   const known = await findCheck(runId);
+  if (known?.isIgnored) return { ...reply, skip: [...skip, best] };
   if (known && isCurrent(known)) {
     await reuse(runId, { url: tab.url, tabId: tab.id });
     // What the user had checked is not checked again by itself.

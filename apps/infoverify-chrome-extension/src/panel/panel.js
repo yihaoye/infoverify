@@ -4,7 +4,9 @@
 import { showOnPage } from "../background/pages.js";
 import { checkItem, copy, language } from "../history/check_item.js";
 import { listChecksOn, onChecksChange } from "../modules/history.js";
+import { isButtonOn, onButtonChange } from "../select/select_access.js";
 import { PANEL_COPY } from "./panel_copy.js";
+import { showSwitches } from "./switches.js";
 
 const byId = (id) => document.getElementById(id);
 const [listEl, noteEl, detailEl, cardEl] = ["list", "note", "detail", "card"].map(byId);
@@ -16,9 +18,10 @@ let isClickedPage = true;
 let selectedId = "";
 let latest = 0;
 
-function noteFor(url, checks) {
+async function noteFor(url, checks) {
   if (!url) return isClickedPage ? texts.noAddress : texts.otherPage;
-  return checks.length === 0 ? texts.empty : "";
+  if (checks.length > 0) return "";
+  return await isButtonOn() ? texts.emptyWithButton : texts.empty;
 }
 
 async function refresh() {
@@ -26,13 +29,15 @@ async function refresh() {
   const turn = latest;
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   const checks = tab?.url ? await listChecksOn(tab) : [];
+  const note = await noteFor(tab?.url, checks);
   // The tab may show another page by now.
   if (turn !== latest) return;
   if (!checks.some(({ runId }) => runId === selectedId)) selectedId = "";
   const focusedId = document.activeElement.dataset.id;
   listEl.replaceChildren(...checks.map((check) => checkItem(check, select, true)));
   [...listEl.querySelectorAll("button")].find(({ dataset }) => dataset.id === focusedId)?.focus();
-  noteEl.textContent = noteFor(tab?.url, checks);
+  noteEl.textContent = note;
+  void showSwitches(tab?.url || "", texts);
   render();
 }
 
@@ -73,4 +78,5 @@ chrome.runtime.onMessage.addListener((message) => {
   void refresh();
 });
 onChecksChange(() => void refresh());
+onButtonChange(() => void refresh());
 await refresh();
