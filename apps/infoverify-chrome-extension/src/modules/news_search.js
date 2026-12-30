@@ -6,7 +6,7 @@ import { isLongText, pastOf, tellingParts } from "./facts.js";
 import { MAX_ENGLISH_QUERIES, englishQueries, keyWords, longestWords } from "./keywords.js";
 import { translateText } from "./language.js";
 import { EDITIONS, fetchGoogleNews } from "./google_news.js";
-import { fetchHeadlines } from "../headlines/headlines.js";
+import { fetchHeadlines, fetchOlderHeadlines } from "../headlines/headlines.js";
 import { normalizeHostname } from "./utils.js";
 
 // The headlines on this device, or Google News for those who turned it on in Settings.
@@ -87,9 +87,13 @@ function keepBest(items, anchorTime, period, count) {
 // One search per sentence and edition, for its most important words, and another in its
 // `period` if it has one. Returns the articles of each: { query, items, incomplete }. A
 // search that fails has none, and `incomplete` says that there was one.
-export async function searchSentences(sentences, input, signal, settings) {
+export const searchSentences = (sentences, input, signal, settings) => searchEach(sentences, input, signal, sourceOf(settings), editionsOf(input));
+
+// The same in the headlines from before those on this device.
+export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"]);
+
+async function searchEach(sentences, input, signal, fetchNews, editions) {
   const anchorTime = extractAnchorTime(input);
-  const fetchNews = sourceOf(settings);
   const search = async (query, language, period) => {
     try {
       const { items, errorMessage } = await fetchNews(query, signal, language);
@@ -100,7 +104,7 @@ export async function searchSentences(sentences, input, signal, settings) {
       return { items: [], failed: true };
     }
   };
-  const queriesOf = ({ text, sentence = text, period = null }) => editionsOf(input).flatMap((language) => {
+  const queriesOf = ({ text, sentence = text, period = null }) => editions.flatMap((language) => {
     const words = language === "en" ? keyWords(text) : ownWords(sentence, input);
     const undated = period && (language === "en" ? keyWords(withoutDates(text)) : words);
     return [undated && { query: `${undated} ${searchLimit(period)}`, language, period }, words && { query: words, language, period }].filter(Boolean);

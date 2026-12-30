@@ -4,7 +4,8 @@ import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { searchNews, searchSentences, addSearches, editionsOf } from "./news_search.js";
+import { searchNews, searchOlder, searchSentences, addSearches, editionsOf } from "./news_search.js";
+import { pastPeriod } from "./dates.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
@@ -93,6 +94,11 @@ function checkedParts(text, claim, chosen) {
   if (chosen) return chosen.map(({ text: checked, sentence = checked }) => ({ text: checked, sentence }));
   return isLongText(text) ? claim.text.split("\n").map((part) => ({ text: part, sentence: part })) : null;
 }
+
+// With fewer publishers in the news of the last days, a text may be about something older. The
+// headlines from before are on a website and take longer to search.
+const ENOUGH_PUBLISHERS = 3;
+const MAX_OLDER_SEARCHES = 2;
 
 // Six sentences with eight articles each: comparing every part of them would take long.
 const PARTS_FOR_CHOICE = 1;
@@ -184,6 +190,12 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   // With a headline of the page in front, that is the clearest.
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
+  if (isEnglish && !settings.useGoogleNews && filtered.filtered && distinctDomains(filtered.related) < ENOUGH_PUBLISHERS) {
+    const older = await searchOlder((parts ?? [{ text }]).slice(0, MAX_OLDER_SEARCHES).map((part) => ({ text: part.text, period: pastPeriod(part.text) })), preparedInput, signal);
+    news = addSearches(news, older);
+    incomplete ||= older.some((search) => search.incomplete);
+    filtered = await filterArticles(claim, news.items, signal);
+  }
   const quote = filtered.filtered && await wikipedia;
   if (quote) filtered.related.push(quote);
   const articles = await labelArticles(claim, filtered, signal, onUpdate);

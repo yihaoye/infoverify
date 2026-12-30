@@ -1,0 +1,62 @@
+name: Headline trial (temporary)
+on:
+  push:
+    branches: [claude/project-thread-0uewit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: headlines
+          path: /tmp
+          run-id: 52703594286
+          github-token: ${{ github.token }}
+      - run: |
+          export NODE_OPTIONS="--no-warnings --max-old-space-size=12000"
+          node tools/headline-index/lists.mjs /tmp/site /tmp/raw en 2026-12-17 2026-12-30
+          cp -r /tmp/site /tmp/site-checks
+          time node tools/headline-index/archive.mjs /tmp/headlines.db /tmp/site/archive 2026-12-17
+          curl -sf -o /tmp/data.json https://storage.googleapis.com/datacommons-feeds/claimreview/latest/data.json
+          python3 -I tools/headline-index/fact-checks.py /tmp/data.json /tmp/headlines.db
+          node tools/headline-index/archive.mjs /tmp/headlines.db /tmp/site-checks/archive 2026-12-17
+          du -sh --apparent-size /tmp/site /tmp/site-checks; du -ch --apparent-size /tmp/site/archive/words-* | tail -1; ls -lS /tmp/site/archive | head -4; ls -l /tmp/site/archive/about.json
+          tar -cf /tmp/plain.tar -C /tmp site; tar -cf /tmp/checks.tar -C /tmp site-checks
+      - uses: actions/upload-artifact@v4
+        with: { name: plain, path: /tmp/plain.tar, retention-days: 3, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: checks, path: /tmp/checks.tar, retention-days: 3, compression-level: 0 }
+  run:
+    needs: site
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [older, oldchk, recent]
+        part: [1, 2, 3, 4, 5, 6]
+    env:
+      PROFILE: /tmp/profile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.variant == 'oldchk' && 'checks' || 'plain' }}
+          path: /tmp
+      - run: |
+          tar -xf /tmp/*.tar -C /tmp; export HEADLINES=$(ls -d /tmp/site*)
+          if [ ${{ matrix.variant }} = recent ]; then node tools/claims-eval/run.mjs /tmp/results.json short ${{ matrix.part }}/6 headlines; exit; fi
+          export SOURCES=checked-2025-false,checked-2025-true,checked-2026-false
+          for set in tune held; do node tools/claims-eval/run.mjs /tmp/results.json short ${{ matrix.part }}/6 $set; done
+      - if: always()
+        run: echo "RESULTS $(gzip -c /tmp/results.json | base64 -w0)"

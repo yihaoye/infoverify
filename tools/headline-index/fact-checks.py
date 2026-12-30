@@ -22,15 +22,11 @@ for item in items():
         claim = re.sub(r"\s+", " ", claim).strip(" \"“”.")
         if not claim.isascii() and sum(c.isascii() for c in claim) < .95 * len(claim) or len(COMMON.findall(claim)) < 2 or not verdict.isascii(): continue
         url = str(review.get("url") or item.get("url"))
-        domain = re.sub(r"^https?://(?:www\.)?", "", url).split("/")[0]
-        rows.append((f"Fact check: \"{claim}\" - {verdict}", url, domain, str(one(review.get("author")).get("name") or domain), str(review.get("datePublished") or item.get("dateCreated"))))
-known = collections.Counter(row[2] for row in rows)
-rows = [row for row in dict.fromkeys(rows) if known[row[2]] >= 20]
+        rows.append((f"Fact check: \"{claim}\" - {verdict}", url, str(review.get("datePublished") or item.get("dateCreated"))[:10]))
+site = lambda url: re.sub(r"^https?://(?:www\.)?", "", url).split("/")[0]
+known = collections.Counter(site(row[1]) for row in rows)
+rows = [row for row in dict.fromkeys(rows) if known[site(row[1])] >= 20 and re.fullmatch(r"20\d\d-\d\d-\d\d", row[2])]
 print(len(rows), "fact checks,", round(len(gzip.compress("\n".join(row[0] + "\t" + row[1] for row in rows).encode())) / 1e6, 2), "MB", known.most_common(15))
-NUMBERS = {word: str(number) for number, word in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
-def words(text):
-    text = re.sub(r"(\d),(?=\d{3}\b)", r"\1", text.lower())
-    return " ".join(NUMBERS.get(word, word) for word in re.findall(r"\d+(?:\.\d+)?|\w+", re.sub(r"['’]s\b", "", text)))
 connection = sqlite3.connect(database)
-connection.executemany("INSERT INTO headlines VALUES (?, ?, ?, ?, ?, ?)", [(words(row[0]), *row) for row in rows])
+connection.executemany("INSERT INTO headlines (title, url, date) VALUES (?, ?, ?)", rows)
 connection.commit()

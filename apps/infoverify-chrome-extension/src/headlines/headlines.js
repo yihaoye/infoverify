@@ -1,6 +1,7 @@
 // ---------- One search in the recent headlines, answered like Google News ----------
 import { normalizeHostname } from "../modules/utils.js";
 import { restore } from "./address.js";
+import { searchArchive } from "./archive.js";
 import { openHeadlines } from "./store.js";
 
 const MAX_RESULTS = 20;
@@ -11,15 +12,22 @@ function readQuery(query) {
   return { words: query.replace(/\b(?:after|before):\S+/g, ""), after: day("after", 0), before: day("before", Infinity) };
 }
 
-// Returns { items, errorMessage }, as `fetchGoogleNews` does.
+function toItem({ title, url, time }) {
+  const domain = normalizeHostname(url);
+  return { title, url, retrieved_at: new Date(time).toISOString(), source: domain, domain };
+}
+
+// Both return { items, errorMessage }, as `fetchGoogleNews` does.
 export async function fetchHeadlines(query, signal, language) {
   const { find } = await openHeadlines(language);
   signal?.throwIfAborted();
   const { words, after, before } = readQuery(query);
-  const items = find(words, MAX_RESULTS, ({ from, to }) => to > after && from < before).map(({ title, address, list }) => {
-    const url = restore(address, title);
-    const domain = normalizeHostname(url);
-    return { title, url, retrieved_at: new Date(list.from).toISOString(), source: domain, domain };
-  });
-  return { items, errorMessage: "" };
+  const found = find(words, MAX_RESULTS, ({ from, to }) => to > after && from < before);
+  return { items: found.map(({ title, address, list }) => toItem({ title, url: restore(address, title), time: list.from })), errorMessage: "" };
+}
+
+// Those from before the lists on this device. In English only.
+export async function fetchOlderHeadlines(query, signal) {
+  const { words, ...days } = readQuery(query);
+  return { items: (await searchArchive(words, MAX_RESULTS, signal, days)).map(toItem), errorMessage: "" };
 }

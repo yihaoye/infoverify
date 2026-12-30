@@ -3,9 +3,9 @@
 // used until the index no longer names it.
 import { reportError } from "../modules/logging.js";
 import { prepareList, searcherOf } from "./search.js";
+import { HEADLINES_URL, unzip } from "./website.js";
 
 const CACHE_NAME = "infoverify-headlines";
-export const HEADLINES_URL = "https://yihaoye.github.io/infoverify-headlines/";
 const INDEX_URL = `${HEADLINES_URL}index.json`;
 const HOUR_MS = 60 * 60 * 1000;
 // How often new lists come out.
@@ -55,8 +55,6 @@ async function update(language) {
   }));
   return { cache, lists };
 }
-
-const unzip = async (response) => new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 
 async function open(language) {
   const { cache, lists } = await update(language);

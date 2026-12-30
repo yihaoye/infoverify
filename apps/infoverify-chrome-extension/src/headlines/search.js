@@ -17,14 +17,23 @@ const INSIDE_A_WORD = /[\p{L}\p{N}]/u;
 export const wordsOf = (text) => [...new Set((text.toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/['’]s(?!\p{L})/gu, "").match(WORDS) ?? [])
   .map((word) => VALUES.get(word) ?? word))];
 
+// The part that the forms of a word have in common.
+export function stemOf(word) {
+  const stem = word.replace(ENDING, "");
+  return stem.length < MIN_STEM || UNSPACED.test(word) ? word : stem;
+}
+
+// Of a word that `count` of `total` headlines have. Rare ones say more.
+export const chanceWeight = (total, count) => Math.log(1 + (total - count + 0.5) / (count + 0.5));
+
 // How `word` can start in a headline, and what may follow. "attacks" is to find "attack" and
 // "attacked" too.
 function formsOf(word) {
   if (UNSPACED.test(word)) return { starts: [word], end: null };
   const end = (endings) => new RegExp(`${endings}(?![\\p{L}\\p{N}])`, "uy");
   if (/^\d+$/.test(word)) return { starts: [...new Set([word, word.replace(/\B(?=(?:\d{3})+$)/g, ","), NUMBERS[word] ?? word])], end: end("") };
-  const stem = word.replace(ENDING, "");
-  return stem.length < MIN_STEM ? { starts: [word], end: end("s?") } : { starts: [stem], end: end(ENDINGS) };
+  const stem = stemOf(word);
+  return { starts: [stem], end: end(stem.length < MIN_STEM ? "s?" : ENDINGS) };
 }
 
 // Where each line of a text or of its bytes starts.
@@ -83,7 +92,7 @@ export function searcherOf(lists) {
       const forms = formsOf(word);
       const lines = lists.map((list) => linesWith(list, forms));
       const count = lines.reduce((sum, { size }) => sum + size, 0);
-      found.set(word, { lines, weight: Math.log(1 + (total - count + 0.5) / (count + 0.5)) });
+      found.set(word, { lines, weight: chanceWeight(total, count) });
     }
     return found.get(word);
   };
