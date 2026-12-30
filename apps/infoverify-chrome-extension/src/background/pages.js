@@ -29,7 +29,7 @@ const storedMark = (check, language) => ({ runId: check.runId, text: markedText(
 // Puts the marks of earlier checks back on their texts. A text from an image is not on the page.
 export async function restoreMarks(tab) {
   if (!/^https?:/.test(tab.url)) return;
-  const checks = (await listChecksOn(tab)).filter((check) => markedText(check) && isCurrent(check));
+  const checks = (await listChecksOn(tab)).filter((check) => markedText(check) && !check.isIgnored && isCurrent(check));
   if (checks.length === 0) return;
   const language = await getPreferredOutputLanguage();
   const marks = checks.map((check) => storedMark(check, language));

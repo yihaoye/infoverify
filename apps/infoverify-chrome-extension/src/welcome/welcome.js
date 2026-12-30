@@ -34,7 +34,15 @@ function sample(text) {
   const words = document.createElement("span");
   box.className = "sample";
   words.textContent = text;
-  box.append(words);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Check";
+  button.addEventListener("click", () => {
+    // What the background script then has marked.
+    getSelection().selectAllChildren(words);
+    void chrome.runtime.sendMessage({ type: "CHECK_SELECTION", text }).catch(() => {});
+  });
+  box.append(words, button);
   return box;
 }
 
@@ -49,13 +57,12 @@ async function showModelState() {
   byId("retry").hidden = !failed;
 }
 
-// Chrome runs no page scripts here, so the button for the samples is started by the page itself.
+// Chrome runs no page scripts here, so the page starts the button itself, to show it.
 async function showSelectButton() {
   const isOn = await isButtonOn();
   byId("selectOn").hidden = isOn;
   byId("selectAccess").hidden = isOn;
   byId("selectState").hidden = !isOn;
-  byId("steps").replaceChildren(...[copy.steps[0], isOn ? selectCopy.step : copy.steps[1], copy.steps[2]].map((text) => item(text)));
   if (!isOn) return;
   const script = document.createElement("script");
   script.src = "../select/select_button.js";
@@ -76,7 +83,7 @@ chrome.storage.onChanged.addListener((changes) => {
 
 document.documentElement.lang = language;
 document.title = `${copy.heading} · InfoVerify`;
-for (const id of ["heading", "intro", "tryHeading", "colorsHeading", "privacyHeading", "more", "retry"]) byId(id).textContent = copy[id];
+for (const id of ["heading", "intro", "tryHeading", "tryAbout", "colorsHeading", "privacyHeading", "more", "retry"]) byId(id).textContent = copy[id];
 byId("selectHeading").textContent = selectCopy.heading;
 byId("selectAbout").textContent = selectCopy.about;
 byId("selectAccess").textContent = selectCopy.access;

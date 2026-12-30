@@ -181,6 +181,12 @@ test("a result from before a restart of the browser is used again, but none for 
   assert.equal(started.length, 3);
 });
 
+test("a text that the user ignores is passed by", async () => {
+  await save({ runId: await runIdOf(NEWS), state: "done", isAuto: true, isIgnored: true, startedAt: 0, input: { selectionText: NEWS, url: "" }, result: { evidence: [], coverage: { filtered: true, publishers: 0 } } });
+  assert.deepEqual((await read([NEWS])).skip, [0]);
+  assert.deepEqual([started.length, reused.length], [0, 0]);
+});
+
 test("several can wait, but not many", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
   for (let count = 0; count < 5; count += 1) {

@@ -16,12 +16,11 @@
       #selectAccess { margin-top: 6px; }
       #selectOn { margin-top: 14px; padding: 9px 16px; background: var(--text); color: var(--surface); }
       #selectState { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-      ol, ul { padding-left: 22px; }
+      ul { padding-left: 22px; }
       li + li { margin-top: 4px; }
       #status { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--muted); }
-      /* One click selects the whole sentence. */
-      .sample { margin-top: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 17px; }
-      .sample span { user-select: all; cursor: pointer; }
+      .sample { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 14px 16px 14px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 17px; }
+      .sample button { font-size: 14px; }
       #colors { padding: 0; list-style: none; }
       #colors li { display: flex; align-items: baseline; gap: 10px; }
       #auto .help { margin-top: 8px; }
@@ -34,16 +33,16 @@
     <div class="brand"><img src="../../assets/icon32.png" alt="" width="24" height="24" />InfoVerify</div>
     <h1 id="heading"></h1>
     <p id="intro" class="muted"></p>
+    <h2 id="tryHeading"></h2>
+    <p id="tryAbout"></p>
+    <div id="status"><span id="statusText" aria-live="polite"></span><button id="retry" type="button" hidden></button></div>
+    <progress id="progress" max="100" hidden></progress>
+    <div id="samples" lang="en"></div>
     <h2 id="selectHeading"></h2>
     <p id="selectAbout"></p>
     <p id="selectAccess" class="muted"></p>
     <button id="selectOn" type="button" hidden></button>
     <p id="selectState" class="sign covered" role="status" hidden></p>
-    <h2 id="tryHeading"></h2>
-    <ol id="steps"></ol>
-    <div id="status"><span id="statusText" aria-live="polite"></span><button id="retry" type="button" hidden></button></div>
-    <progress id="progress" max="100" hidden></progress>
-    <div id="samples" lang="en"></div>
     <h2 id="colorsHeading"></h2>
     <ul id="colors"></ul>
     <h2 id="autoHeading"></h2>
@@ -52,6 +51,7 @@
     <ul id="privacy"></ul>
     <p id="more" class="muted"></p>
     <script src="../card/card.js"></script>
+    <script src="../page/preview.js"></script>
     <script src="../page/marks.js"></script>
     <script type="module" src="./welcome.js"></script>
   </body>

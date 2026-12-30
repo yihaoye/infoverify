@@ -3,8 +3,8 @@
 // storage (see history.js), because the background script is stopped whenever it is idle.
 import { noteFinished } from "../auto/auto_check.js";
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
-import { deleteChecks, deleteChecksBefore, findCheck, keptSince, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
-import { failedResult, isReusable } from "../modules/outcome.js";
+import { deleteChecks, deleteChecksBefore, findCheck, keptSince, listChecks, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
+import { failedResult, isReusable, isUncompared } from "../modules/outcome.js";
 import { getCheckSettings, historyDays, historyEnabled } from "../modules/settings.js";
 import { formatError } from "../modules/utils.js";
 import { downloadMissingModels } from "./models.js";
@@ -64,12 +64,12 @@ export function updateCheck(runId, change) {
 
 // `pageTitle`: only for the history, when it must not be part of the input.
 // `shown` resolves to the tab with the marked text, or to null when the card is elsewhere.
-export async function startCheck({ runId, input, isPrivate, isAuto = false, pageTitle, shown, permission }) {
+export async function startCheck({ runId, input, isPrivate, isAuto = false, pageTitle, shown, permission, otherTabs = [] }) {
   starting.add(runId);
   const earlier = await findCheck(runId);
   await inOrder(async () => {
     const isBusy = (await listLiveChecks()).some((check) => check.state !== "done" && check.runId !== runId);
-    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), runId, input, pages: earlier?.pages || [], pageTitle: pageTitle || earlier?.pageTitle || "", isPrivate, isAuto };
+    const check = { state: "loading", stage: isBusy ? "waiting" : "prepare", startedAt: Date.now(), runId, input, pages: earlier?.pages || [], pageTitle: pageTitle || earlier?.pageTitle || "", isPrivate, isAuto, otherTabs };
     await setLive(check);
     // Nobody waits for an automatic one after a restart.
     if (!isPrivate && !isAuto && await historyEnabled()) await setPending(check);
@@ -121,6 +121,21 @@ export async function checkAgain({ runId, text }, sender) {
     shown: Promise.resolve(pageTabOf(sender)),
     permission: Promise.resolve()
   });
+}
+
+// Those that the user made while the models were still on their way, now that they are there.
+// Not older ones: nobody waits for them. A new user tries a few texts, not many.
+const REDO_WITHIN_MS = 24 * 60 * 60 * 1000;
+const MAX_REDONE = 10;
+
+export async function redoUncompared() {
+  const checks = (await listChecks()).filter(({ state, isAuto, isIgnored, startedAt, result }) => state === "done" && !isAuto && !isIgnored && startedAt > Date.now() - REDO_WITHIN_MS && isUncompared(result));
+  const tabs = await chrome.tabs.query({});
+  for (const { runId, input, isPrivate = false } of checks.slice(0, MAX_REDONE)) {
+    // Saved checks do not say which tab they were made in.
+    const otherTabs = tabs.filter(({ incognito }) => Boolean(incognito) === isPrivate).map(({ id }) => id);
+    await startCheck({ runId, input, isPrivate, otherTabs, shown: Promise.resolve(null), permission: Promise.resolve() });
+  }
 }
 
 // Saved checks do not say which tab they were made in, so every tab is told.

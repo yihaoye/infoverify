@@ -25,13 +25,15 @@ WHAT THE COLOURS MEAN
 • Red: sources deny it or report the opposite.
 • Grey: too few reports, a mixed picture, or no headline that clearly says the same.
 
-Click the mark to see the articles, which of them support or contradict the text, and an evidence score out of 100. The score is based on how many independent sources report it, how reliable those sources usually are, and how concrete the text is.
+Point at the marked text for the result in one sentence and the most telling headline. Click it to see the articles, which of them support or contradict the text, and an evidence score out of 100. The score is based on how many independent sources report it, how reliable those sources usually are, and how concrete the text is.
 
 InfoVerify helps you compare sources. It can be wrong, green is not proof, and the score is not the chance that something is true. Open the articles before you decide.
 
 MORE WAYS TO CHECK
 • Text in images: right-click an image, correct the text that was read if needed, then check it.
 • While you read (optional, off by default): on websites you add yourself, paragraphs that look like news are checked after they have been on your screen for about 3 seconds.
+• The side panel, opened with the InfoVerify icon, lists the checks of the page and turns automatic checks on or off for its website.
+• Ignore: remove a mark you do not need, and that text is left alone.
 • History: find, repeat or delete earlier checks. They are saved on your device only and deleted after 30 days, or when you choose. You can turn saving off.
 
 PRIVACY

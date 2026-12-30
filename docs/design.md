@@ -139,7 +139,7 @@ flowchart TB
 ```
 
 - **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的 Google News 和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
-- **缺少模型时也能用。** 筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
+- **缺少模型时也能用。** 手动核查的结果会在模型下载完后自动补查。筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
 - **部分搜索失败时说明不完整。** 只要有一次搜索失败（例如被 Google News 限流），结果就带 `incomplete`：颜色按已找到的报道算，卡片写明可能漏掉报道，再次核查时重新搜索，不沿用这个结果。
 - **语言识别有两种。** 优先用 Chrome 的 `LanguageDetector`。它还没下载时，由后台脚本用 `chrome.i18n.detectLanguage` 猜（offscreen document 里没有这个接口），只认它有把握的西班牙文、法文、德文、葡萄牙文和意大利文，因为它会把名字多的英文短句认成别的语言。
 - **颜色不存进结果。** 保存的是报道和评分，颜色和有效期每次由 `outcomeOf`、`expiryOf` 现算。改了颜色规则后，旧记录会按新规则显示，不用迁移数据。
@@ -191,7 +191,7 @@ stateDiagram-v2
 
 | 方向 | 消息 |
 |---|---|
-| 网页、卡片 → 后台 | `CARD_READY`、`CHECK_AGAIN`、`CHECK_IMAGE_TEXT`、`OPEN_SETTINGS`；选中文字后的按钮：`CHECK_SELECTION`；自动核查：`AUTO_START`、`AUTO_READ`（这两个有回答） |
+| 网页、卡片 → 后台 | `CARD_READY`、`CHECK_AGAIN`、`IGNORE_CHECK`、`CHECK_IMAGE_TEXT`、`OPEN_SETTINGS`；选中文字后的按钮和欢迎页：`CHECK_SELECTION`；自动核查：`AUTO_START`、`AUTO_READ`（这两个有回答） |
 | 插件页面 → 后台 | `CHECK_AGAIN`、`DELETE_CHECKS`、`ADD_MODEL`、`REMOVE_MODEL`、`DOWNLOAD_MISSING_MODELS` |
 | 后台 → 网页、卡片 | `CARD_VIEW`、`CHECKS_GONE`、`SELECT_BUTTON_OFF`；只发给欢迎页：`MARK_SELECTION` |
 | 后台 → offscreen | `RUN_CHECK`、`STOP_CHECKS`、`READ_IMAGE`、`DOWNLOAD_MODEL`、`DELETE_MODEL`、`LIST_CHECKS`、`LIST_DOWNLOADS`、`IS_BYLINE` |
@@ -241,6 +241,7 @@ erDiagram
     string state "loading 或 done"
     number startedAt "毫秒时间戳"
     boolean isAuto "是否自动核查"
+    boolean isIgnored "用户忽略了：不标记，也不自动再查"
     string_array pages "还在哪些网页读到，最多 20 个"
     string pageTitle "网页标题，只给历史页用。自动核查才有，因为它的 input.title 特意留空"
   }
