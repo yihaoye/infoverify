@@ -2,6 +2,7 @@
 // None at first. Each is added by the user, and Chrome then asks for access to that
 // website only. Stored on this device, because the access is not synced either.
 import { MARK_SCRIPTS } from "../modules/constants.js";
+import { keepPageScript } from "../background/page_scripts.js";
 
 const SCRIPT_ID = "auto";
 const SCRIPTS = [...MARK_SCRIPTS, "src/auto/reader.js"];
@@ -48,24 +49,13 @@ export async function removeSite(site) {
   await chrome.permissions.remove({ origins: [patternOf(site)] }).catch(() => false);
 }
 
-// Makes Chrome start the reader on the chosen websites. Registered scripts are lost with
-// every update of the extension, and access can be taken back in Chrome's settings.
+// Makes Chrome start the reader on the chosen websites. Access can be taken back in Chrome's
+// settings.
 export async function registerReader() {
   const sites = await getSites();
   const allowed = [];
   for (const site of sites) {
     if (await chrome.permissions.contains({ origins: [patternOf(site)] })) allowed.push(site);
   }
-  const registered = await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
-  if (allowed.length === 0) {
-    if (registered.length > 0) await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
-    return;
-  }
-  const matches = allowed.map(patternOf);
-  if (registered.length > 0) await chrome.scripting.updateContentScripts([{ id: SCRIPT_ID, matches, js: SCRIPTS }]);
-  else await chrome.scripting.registerContentScripts([{ id: SCRIPT_ID, matches, js: SCRIPTS, runAt: "document_idle", persistAcrossSessions: true }]);
-  // Pages that are open already.
-  for (const { id } of await chrome.tabs.query({ url: matches })) {
-    await chrome.scripting.executeScript({ target: { tabId: id }, files: SCRIPTS }).catch(() => {});
-  }
+  await keepPageScript(SCRIPT_ID, allowed.map(patternOf), SCRIPTS);
 }
