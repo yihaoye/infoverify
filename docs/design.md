@@ -176,7 +176,7 @@ stateDiagram-v2
 默认关闭，只在用户添加的网站上运行。
 
 1. `reader.js` 在网页里计时。一段文字在屏幕上停留 3 秒后，把它发给后台脚本（`AUTO_READ`）。
-2. `choose.js` 在本机按内容打分，不像新闻的不搜索。
+2. offscreen document 先把其他语言的段落译成英文（和核查时同一段代码，`toEnglish`），`choose.js` 再按内容打分，不像新闻的不搜索（`CHOOSE`）。标记和记录仍用原文。Chrome 的翻译没下载时，直接给原文打分。
 3. `auto_check.js` 先看有没有可以沿用的结果，再检查频率限制：两次至少间隔 5 秒，每小时最多 100 次，最多 3 个没查完的。Google News 没有回应全部搜索时暂停 15 分钟。
 4. `byline.js` 用筛选相关报道的模型（offscreen 里，`IS_BYLINE`）认出署名、发布时间这类不是正文的文字，跳过，不搜索也不标记，也不占次数。模型出错时照常核查。
 5. 通过后走同一套核查流程，但不查维基百科，也不带网页标题。
@@ -194,7 +194,7 @@ stateDiagram-v2
 | 网页、卡片 → 后台 | `CARD_READY`、`CHECK_AGAIN`、`CHECK_IMAGE_TEXT`、`OPEN_SETTINGS`；选中文字后的按钮：`CHECK_SELECTION`；自动核查：`AUTO_START`、`AUTO_READ`（这两个有回答） |
 | 插件页面 → 后台 | `CHECK_AGAIN`、`DELETE_CHECKS`、`ADD_MODEL`、`REMOVE_MODEL`、`DOWNLOAD_MISSING_MODELS` |
 | 后台 → 网页、卡片 | `CARD_VIEW`、`CHECKS_GONE`、`SELECT_BUTTON_OFF`；只发给欢迎页：`MARK_SELECTION` |
-| 后台 → offscreen | `RUN_CHECK`、`STOP_CHECKS`、`READ_IMAGE`、`DOWNLOAD_MODEL`、`DELETE_MODEL`、`LIST_CHECKS`、`LIST_DOWNLOADS`、`IS_BYLINE` |
+| 后台 → offscreen | `RUN_CHECK`、`STOP_CHECKS`、`READ_IMAGE`、`DOWNLOAD_MODEL`、`DELETE_MODEL`、`LIST_CHECKS`、`LIST_DOWNLOADS`；有回答的：`CHOOSE`、`IS_BYLINE` |
 | offscreen → 后台 | `CHECK_UPDATE`、`IMAGE_UPDATE`、`MODEL_DOWNLOAD` |
 
 ### 2.7 权限

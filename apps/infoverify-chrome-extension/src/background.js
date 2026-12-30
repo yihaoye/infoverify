@@ -79,12 +79,17 @@ function startReading(sender) {
   return startReader(sender);
 }
 
-const isByline = async (text) => (await sendToOffscreen({ type: "IS_BYLINE", text })).isByline;
+const autoWork = {
+  start: startAutoCheck,
+  reuse: reuseCheck,
+  choose: (paragraphs) => sendToOffscreen({ type: "CHOOSE", paragraphs }),
+  isByline: async (text) => (await sendToOffscreen({ type: "IS_BYLINE", text })).isByline
+};
 
 // Those that get an answer.
 const answers = {
   AUTO_START: (message, sender) => startReading(sender),
-  AUTO_READ: ({ paragraphs }, sender) => answerReader(sender, paragraphs, startAutoCheck, reuseCheck, isByline)
+  AUTO_READ: ({ paragraphs }, sender) => answerReader(sender, paragraphs, autoWork)
 };
 
 const actions = {

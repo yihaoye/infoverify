@@ -111,6 +111,10 @@ async function getTranslator(sourceLanguage, targetLanguage) {
   }
 }
 
+// Automatic checks ask for the same paragraph several times before it is checked.
+const translations = new Map();
+const MAX_TRANSLATIONS = 2000;
+
 export async function translateText(value, sourceLanguage, targetLanguage) {
   const text = String(value || "");
   if (!text) return text;
@@ -119,8 +123,13 @@ export async function translateText(value, sourceLanguage, targetLanguage) {
   const translator = await getTranslator(sourceLanguage, targetLanguage);
   if (!translator) return text;
 
+  const key = JSON.stringify([sourceLanguage, targetLanguage, text]);
+  if (translations.has(key)) return translations.get(key);
   try {
-    return await translator.translate(text);
+    const translated = await translator.translate(text);
+    if (translations.size >= MAX_TRANSLATIONS) translations.clear();
+    translations.set(key, translated);
+    return translated;
   } catch {
     return text;
   }
@@ -191,6 +200,8 @@ export async function prepareEnglishAnalysisInput(input, languageGuess) {
     translationPending: !isEnglish && /^download/.test(await translationAvailability(detected.language, "en")) ? detected.language : ""
   };
 }
+
+export const toEnglish = async (text) => (await prepareEnglishAnalysisInput({ selectionText: text })).selectionText;
 
 // `result` for the reader: what is quoted in it, in their language. The sentences of a text
 // that is in that language already are shown as they are.

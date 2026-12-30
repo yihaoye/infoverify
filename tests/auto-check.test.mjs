@@ -6,7 +6,7 @@ import { save } from "../apps/infoverify-chrome-extension/src/modules/saved_chec
 import { emptyDatabase } from "./helpers/database.mjs";
 import { fakeModel } from "./helpers/fake_model.mjs";
 import { isByline } from "../apps/infoverify-chrome-extension/src/auto/byline.js";
-import { choose } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
+import { choose, chooseTranslated } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
 import { findSite, siteOf } from "../apps/infoverify-chrome-extension/src/auto/sites.js";
 import { AUTO_COPY } from "../apps/infoverify-chrome-extension/src/auto/auto_copy.js";
 import { buildMark } from "../apps/infoverify-chrome-extension/src/card/card_view.js";
@@ -74,7 +74,7 @@ const start = async (check) => {
   started.push(check);
 };
 const tab = { id: 3, url: "https://news.example.com/a", title: "News" };
-const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start, async (runId, page) => void reused.push([runId, page]), async (text) => bylines.includes(text));
+const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), { start, reuse: async (runId, page) => void reused.push([runId, page]), choose: chooseTranslated, isByline: async (text) => bylines.includes(text) });
 
 beforeEach(async () => {
   await emptyDatabase();
@@ -113,6 +113,29 @@ test("a byline is neither checked nor counted, and the news after it is checked 
   assert.deepEqual(await read([byline]), { seconds: 3, skip: [0], waitMs: 1000 });
   assert.deepEqual([started.length, badge], [0, ""]);
   assert.equal((await read([NEWS])).check.index, 0);
+});
+
+test("a paragraph in another language is chosen and judged by its translation", async (t) => {
+  const zh = "泰森食品周一宣布，将关闭内布拉斯加州一家有3200名工人的牛肉加工厂。";
+  const chat = "我觉得大家都应该冷静下来，好好享受周末，因为人生苦短。";
+  const line = "简·米勒发表于2026年12月29日17时00分星期二";
+  const english = { [zh]: NEWS, [chat]: CHAT, [line]: "Posted by Jane Miller on Tuesday December 29, 2026 at 17:00." };
+  let translated = 0;
+  globalThis.Translator = { availability: async () => "available", create: async () => ({ translate: async (text) => { translated += 1; return english[text]; } }) };
+  t.after(() => { delete globalThis.Translator; });
+  for (const place of [0, 1, 2]) {
+    const paragraphs = [chat, chat, chat].map((text, index) => ({ text: index === place ? zh : text, position: 0.5 }));
+    const { best, skip } = await chooseTranslated(paragraphs);
+    assert.deepEqual([best, skip.length], [place, 2]);
+  }
+  // The original is what is shown and kept.
+  await read([chat, zh]);
+  assert.equal(started[0].input.selectionText, zh);
+  const before = translated;
+  await chooseTranslated([{ text: zh, position: 0 }]);
+  assert.equal(translated, before);
+  fakeModel(([query, sentence]) => [query.startsWith("byline") && sentence.startsWith("Posted") ? 0 : -8]);
+  assert.deepEqual([await isByline(line), await isByline(zh)], [true, false]);
 });
 
 test("a paragraph is a byline only when every sentence worth a check is one", async () => {
