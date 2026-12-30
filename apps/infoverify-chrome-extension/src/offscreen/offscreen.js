@@ -1,6 +1,7 @@
 // ---------- Runs checks and downloads models in the background ----------
 // Only chrome.runtime is available here: settings arrive with the check, and
 // updates go to the background script, which stores and shows them.
+import { isByline } from "../auto/byline.js";
 import { googleNewsCacheTtlMs } from "../modules/constants.js";
 import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
@@ -16,6 +17,10 @@ let activeJobs = 0;
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys(), ...listImagesInWork()]);
   if (message?.type === "LIST_DOWNLOADS") sendResponse(listDownloads());
+  if (message?.type === "IS_BYLINE") {
+    void whileActive(async () => sendResponse({ isByline: await isByline(message.text) }));
+    return true;
+  }
   const job = {
     RUN_CHECK: enqueue,
     STOP_CHECKS: stop,

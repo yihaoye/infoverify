@@ -20,6 +20,13 @@ function worthOf(sentence) {
 // That of its best sentence, wherever it is.
 export const worthOfText = (text) => Math.max(-Infinity, ...splitSentences(text).map(worthOf));
 
+// Those that make a paragraph worth a check, best first.
+export const worthySentences = (text) => splitSentences(text)
+  .map((sentence) => ({ sentence, worth: worthOf(sentence) }))
+  .filter(({ worth }) => worth >= MIN_WORTH)
+  .sort((left, right) => right.worth - left.worth)
+  .map(({ sentence }) => sentence);
+
 // `skip`: the indexes of those with nothing to look up. `best`: the index of the one to
 // check, or -1.
 export function choose(paragraphs) {
