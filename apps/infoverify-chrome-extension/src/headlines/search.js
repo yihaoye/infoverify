@@ -64,6 +64,14 @@ function linesWith({ text, starts }, forms) {
 const K1 = 1.2;
 const B = 0.75;
 
+// A headline that shares only a few common words with the query is left out, because the models
+// would take long to read them all. The weight of a word is about ln(headlines / headlines with
+// it), so the sum of a headline reaches ln(headlines) when chance would give less than one with
+// the same words. The first few stay in any case: a short query may have nothing better.
+// Measured in tools/headline-index/README.md.
+const ALWAYS_KEPT = 3;
+const isByChance = (sum, total) => sum < Math.log(total);
+
 // `lists`: from `prepareList`. Returns what finds the best headlines for a query, among the
 // lists that `accepts` takes: { list, title, address }. A word is looked for only once.
 export function searcherOf(lists) {
@@ -86,8 +94,9 @@ export function searcherOf(lists) {
       const sums = new Map();
       for (const { lines, weight } of words) for (const line of lines[index]) sums.set(line, (sums.get(line) ?? 0) + weight);
       const lengthOf = (line) => (list.starts[line + 1] ?? list.text.length + 1) - 1 - list.starts[line];
-      return [...sums].map(([line, sum]) => ({ list, line, score: sum / (1 + K1 * (1 - B + B * lengthOf(line) / usual)) }));
+      return [...sums].map(([line, sum]) => ({ list, line, sum, score: sum / (1 + K1 * (1 - B + B * lengthOf(line) / usual)) }));
     }).sort((left, right) => right.score - left.score).slice(0, limit)
+      .filter(({ sum }, rank) => rank < ALWAYS_KEPT || !isByChance(sum, total))
       .map(({ list, line }) => ({ list, ...list.read(line) }));
   };
 }

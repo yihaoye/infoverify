@@ -30,6 +30,14 @@ test("more words, and rarer ones, come first, wherever the headline is in the li
   for (const place of [0, 1, 2, 3]) assert.equal(found("Boeing fired workers Seattle", ...others.toSpliced(place, 0, best))[0], best);
 });
 
+test("headlines that share only common words are left out, after the first few", () => {
+  const others = Array.from({ length: 60 }, (_, index) => `Workers meet in town ${index + 100}`);
+  const titles = found("Boeing workers strike", ...others, "Boeing hit by strike", "Boeing strike ends", "Boeing strike talks", "Strike at Boeing plant");
+  assert.equal(titles.length, 4);
+  assert.ok(titles.every((title) => title.includes("Boeing")));
+  assert.equal(found("workers", ...others).length, 3);
+});
+
 test("addresses come back unchanged", () => {
   for (const [title, url] of [["8 dead in Delhi bus crash", "https://www.paper.com/news/8-dead-in-delhi-bus-crash.html"], ["Crash", "http://paper.com/a-b?id=1"], ["İstanbul’da kar", "https://paper.com/ā/istanbulda-kar"]]) {
     assert.equal(restore(shorten(url, title), title), url);
