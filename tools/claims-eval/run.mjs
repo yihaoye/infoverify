@@ -3,18 +3,22 @@
 //   short: each claim as a post with small talk, as in tools/auto-check.
 //   long: only the events and their altered versions, inside about 220 words of filler.
 //   set: only the cases of this set: tune, held, check, final or model.
+//   SINCE=2026-12-19: only claims from that day on.
+//   HEADLINES=file: search this list of headlines instead (tools/headline-index).
 //   PROFILE=dir keeps the models. Every result is saved at once, and a run that was
 //   stopped goes on where it was. Then: node tools/claims-eval/report.mjs results.json
 // Needs Playwright.
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { openExtension } from "../auto-check/open-extension.mjs";
+import { answerFromHeadlines } from "../headline-index/search.mjs";
 
-const PAUSE_MS = 2000;
+const PAUSE_MS = process.env.HEADLINES ? 0 : 2000;
 // Google News refuses for a while when it was asked too often.
 const REFUSED_PAUSE_MS = 90_000;
 const MAX_TRIES = 4;
 const DATA_SET = "https://huggingface.co/datasets/TrustworthyComp/ClaimReview2025Q4/resolve/main/claim_review_2025q4.json";
+const { HEADLINES, SINCE = "" } = process.env;
 const PLACES = ["start", "middle", "end"];
 
 const [file, form = "short", share = "1/1", set] = process.argv.slice(2);
@@ -52,11 +56,12 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = existsSync(file) ? JSON.parse(await readFile(file)) : [];
 const done = new Set(results.map(({ id }) => id));
 const rows = (await withTexts(cases))
-  .filter((row) => (!set || row.set === set) && (form === "short" || ["events", "altered"].includes(row.source)))
+  .filter((row) => (!set || row.set === set) && (row.day ?? "") >= SINCE && (form === "short" || ["events", "altered"].includes(row.source)))
   .map((row, index) => ({ row, ...toText(row, index) }))
   .filter(({ row }, index) => index % parts === part - 1 && !done.has(row.id));
 
 const { page, close } = await openExtension();
+if (HEADLINES) await answerFromHeadlines(page, HEADLINES);
 await page.evaluate(async () => (await import("../modules/local_models.js")).downloadModel("news"));
 for (const { row, place, text } of rows) {
   let result;
