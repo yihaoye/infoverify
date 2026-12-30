@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: ["1", "2", "3", "4"]
+        variant: [olderfix, recentfix]
         part: [1, 2, 3, 4, 5]
     env:
       PROFILE: /tmp/profile
-      VARIANT: ${{ matrix.variant }}
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +30,7 @@ jobs:
           github-token: ${{ github.token }}
       - run: |
           tar -xf /tmp/*.tar -C /tmp; export HEADLINES=$(ls -d /tmp/site*)
+          if [ ${{ matrix.variant }} = recentfix ]; then node tools/claims-eval/run.mjs /tmp/results.json short ${{ matrix.part }}/5 headlines; exit; fi
           export SOURCES=checked-2025-false,checked-2025-true,checked-2026-false
           for set in tune held; do node tools/claims-eval/run.mjs /tmp/results.json short ${{ matrix.part }}/5 $set; done
       - if: always()

@@ -91,18 +91,18 @@ function keepBest(items, anchorTime, period, count) {
 // search that fails has none, and `incomplete` says that there was one.
 export const searchSentences = (sentences, input, signal, settings) => searchEach(sentences, input, signal, sourceOf(settings), editionsOf(input));
 
-// The same in the headlines from before those on this device.
-export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"], ["1", "4"].includes(globalThis.VARIANT) ? 12 : 5, globalThis.VARIANT === "4" ? 20 : 8);
-export async function searchOlderQueries(queries, input, signal) {
-  return Promise.all(queries.map(async (query) => ({ query, items: keepBest((await fetchOlderHeadlines(query, signal)).items, null, null, 8), incomplete: false })));
-}
+// The same in the headlines from before those on this device. There a headline does not need all
+// the words, and more of them tell one event of two years from the others: with 12 instead of
+// 5, 45 of 60 old true claims had publishers instead of 28 (tools/headline-index).
+const OLDER_KEY_WORDS = 12;
+export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"], OLDER_KEY_WORDS);
 
-async function searchEach(sentences, input, signal, fetchNews, editions, words = 5, kept = FIRST_QUERY_ITEMS) {
+async function searchEach(sentences, input, signal, fetchNews, editions, wordCount) {
   const anchorTime = extractAnchorTime(input);
   const search = async (query, language, period) => {
     try {
       const { items, errorMessage } = await fetchNews(query, signal, language);
-      return { items: await inEnglishWords(keepBest(items, anchorTime, period, kept), language), failed: Boolean(errorMessage) };
+      return { items: await inEnglishWords(keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS), language), failed: Boolean(errorMessage) };
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
@@ -110,9 +110,9 @@ async function searchEach(sentences, input, signal, fetchNews, editions, words =
     }
   };
   const queriesOf = ({ text, sentence = text, period = null }) => editions.flatMap((language) => {
-    const words_ = words; const own_ = language === "en" ? keyWords(text, words_) : ownWords(sentence, input);
-    const undated = period && (language === "en" ? keyWords(withoutDates(text), words) : own_);
-    return [undated && { query: `${undated} ${searchLimit(period)}`, language, period }, own_ && { query: own_, language, period }].filter(Boolean);
+    const words = language === "en" ? keyWords(text, wordCount) : ownWords(sentence, input);
+    const undated = period && (language === "en" ? keyWords(withoutDates(text), wordCount) : words);
+    return [undated && { query: `${undated} ${searchLimit(period)}`, language, period }, words && { query: words, language, period }].filter(Boolean);
   });
   return await Promise.all(sentences.map(async (sentence) => {
     const queries = queriesOf(sentence);

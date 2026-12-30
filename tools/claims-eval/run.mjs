@@ -65,7 +65,6 @@ const rows = (await withTexts(cases))
 const { page, close } = await openExtension();
 const fetched = HEADLINES ? await serveHeadlines(page, HEADLINES) : { files: 0, bytes: 0 };
 await page.evaluate(async () => (await import("../modules/local_models.js")).downloadModel("news"));
-await page.evaluate((variant) => { globalThis.VARIANT = variant; }, process.env.VARIANT);
 for (const { row, place, text } of rows) {
   const before = { ...fetched };
   let result;
