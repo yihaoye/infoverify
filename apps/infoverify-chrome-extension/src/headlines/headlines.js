@@ -5,6 +5,7 @@ import { searchArchive } from "./archive.js";
 import { openHeadlines } from "./store.js";
 
 const MAX_RESULTS = 20;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // "after:" and "before:" limit the days, as on Google News (see dates.js).
 function readQuery(query) {
@@ -28,6 +29,7 @@ export async function fetchHeadlines(query, signal, language) {
 
 // Those from before the lists on this device. In English only.
 export async function fetchOlderHeadlines(query, signal) {
-  const { words, ...days } = readQuery(query);
-  return { items: (await searchArchive(words, MAX_RESULTS, signal, days)).map(toItem), errorMessage: "" };
+  const { words, after, before } = readQuery(query);
+  const { since } = await openHeadlines("en");
+  return { items: (await searchArchive(words, MAX_RESULTS, signal, { after, before: Math.min(before, since + DAY_MS) })).map(toItem), errorMessage: "" };
 }

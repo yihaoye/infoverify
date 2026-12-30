@@ -1,0 +1,44 @@
+# Publishes the headlines that the extension searches, as a website on GitHub Pages. Called on a
+# schedule by the two repositories that hold those websites (see tools/headline-index/README.md),
+# so that this repository's own website stays as it is.
+name: Headlines
+on:
+  workflow_call:
+    inputs:
+      script:
+        description: recent or archive
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+concurrency: headlines
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: yihaoye/infoverify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --max-old-space-size=12000 tools/headline-index/${{ inputs.script }}.mjs site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+      # GitHub stops the schedule of a repository without changes for 60 days, unless it is
+      # switched on again.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # A failed run sends an e-mail to the owner.
+      - name: Fail when GDELT has had no news for 12 hours
+        if: inputs.script == 'recent'
+        run: test "$(jq '[.languages.en[].to] | max' site/index.json)" -gt "$(( ($(date +%s) - 12 * 3600) * 1000 ))"

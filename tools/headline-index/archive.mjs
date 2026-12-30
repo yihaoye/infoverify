@@ -1,25 +1,28 @@
-// Makes the files that src/headlines/archive.js reads.
-// Usage: node tools/headline-index/archive.mjs headlines.db folder 2026-12-17
-//   Takes the headlines in the list (see build.mjs) from before that day.
+// Makes the website with the older headlines that src/headlines/archive.js reads.
+// Usage: node tools/headline-index/archive.mjs folder
+//   Takes what is on the website and adds the days since then, or all days if it is empty.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
-import { shorten } from "../../apps/infoverify-chrome-extension/src/headlines/address.js";
-import { BLOCK, WORD_FILES, termsOf, wordFileOf } from "../../apps/infoverify-chrome-extension/src/headlines/archive.js";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { restore, shorten } from "../../apps/infoverify-chrome-extension/src/headlines/address.js";
+import { ARCHIVE_URL, BLOCK, WORD_FILES, termsOf, wordFileOf } from "../../apps/infoverify-chrome-extension/src/headlines/archive.js";
+import { DAY_MS, readHeadlines, readPublished, remember } from "./gal.mjs";
 
+// A website on GitHub may have 1 GB, and 533 days took 684 MB.
+const DAYS = 550;
 // GitHub takes files up to 100 MB.
 const BLOCKS_IN_A_PART = 3000;
 
-// `rows`: { title, url, day }, by day. `write` gets each file: its name and content.
-export function makeArchive(rows, write) {
+// `rows`: { title, url, day }, by day. `write` gets each file: its name and content. All but
+// about.json are in `folder`, a new one each time, so that no search mixes two versions.
+export async function makeArchive(rows, folder, write) {
   const days = [], parts = [], words = new Map();
   let count = 0, block = [], part = [], starts = [0];
 
   function endPart() {
     if (part.length === 0) return;
-    write(`titles-${parts.length}`, Buffer.concat(part));
+    write(`${folder}/titles-${parts.length}`, Buffer.concat(part));
     parts.push(starts);
     [part, starts] = [[], [0]];
   }
@@ -45,8 +48,8 @@ export function makeArchive(rows, write) {
     entry.bytes[entry.size++] = rest;
   }
 
-  for (const { title, url, day } of rows) {
-    if (days.at(-1)?.[0] !== Date.parse(day)) days.push([Date.parse(day), count]);
+  for await (const { title, url, day } of rows) {
+    if (days.at(-1)?.[0] !== day) days.push([day, count]);
     for (const word of termsOf(title)) add(word, count);
     block.push({ title, url });
     count += 1;
@@ -54,7 +57,7 @@ export function makeArchive(rows, write) {
   }
   endBlock();
   endPart();
-  write("about.json", JSON.stringify({ days, count, parts }));
+  write("about.json", JSON.stringify({ folder, days, count, parts }));
 
   const files = Array.from({ length: WORD_FILES }, () => []);
   for (const entry of words) files[wordFileOf(entry[0])].push(entry);
@@ -62,14 +65,48 @@ export function makeArchive(rows, write) {
     const places = {};
     let size = 0;
     for (const [word, entry] of entries) places[word] = [size, size += entry.size];
-    write(`words-${index}`, gzipSync(Buffer.concat([Buffer.from(`${JSON.stringify(places)}\n`), ...entries.map(([, entry]) => entry.bytes.subarray(0, entry.size))])));
+    write(`${folder}/words-${index}`, gzipSync(Buffer.concat([Buffer.from(`${JSON.stringify(places)}\n`), ...entries.map(([, entry]) => entry.bytes.subarray(0, entry.size))])));
   });
   console.log(`${count} headlines, ${words.size} words, ${parts.length} parts`);
 }
 
+// The headlines on the website, from the day `first`: { title, url, day }, by day.
+async function* published(about, first) {
+  let number = 0, place = 0;
+  for (const [part, starts] of about.parts.entries()) {
+    const bytes = await readPublished(ARCHIVE_URL, `${about.folder}/titles-${part}`);
+    for (let block = 0; block < starts.length - 1; block += 1) {
+      const lines = gunzipSync(bytes.subarray(starts[block], starts[block + 1])).toString().split("\n");
+      for (let line = 0; line < lines.length / 2; line += 1, number += 1) {
+        while (about.days[place + 1]?.[1] <= number) place += 1;
+        const day = about.days[place][0];
+        if (day >= first) yield { title: lines[line], url: restore(lines[lines.length / 2 + line], lines[line]), day };
+      }
+    }
+  }
+}
+
+// What the website has, and the days after that up to yesterday.
+export async function* rowsUntil(today) {
+  const first = today - DAYS * DAY_MS;
+  const about = await readPublished(ARCHIVE_URL, "about.json").then((bytes) => bytes && JSON.parse(bytes));
+  if (about) yield* published(about, first);
+  let isNew = remember();
+  const start = about ? about.days.at(-1)[0] + DAY_MS : first;
+  for (let day = start; day < today; day += DAY_MS) {
+    // For a month: a Set does not hold the headlines of all days.
+    if (new Date(day).getUTCDate() === 1) isNew = remember();
+    const headlines = (await readHeadlines(day, day + DAY_MS, ["en"], { onlyRated: true })).get("en").filter(isNew);
+    console.log(`${new Date(day).toISOString().slice(0, 10)}: ${headlines.length} headlines`);
+    yield* headlines.map(({ title, url }) => ({ title, url, day }));
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [list, folder, before] = process.argv.slice(2);
-  mkdirSync(folder, { recursive: true });
-  const rows = new DatabaseSync(list, { readOnly: true }).prepare("SELECT title, url, substr(date, 1, 10) AS day FROM headlines WHERE date < ? ORDER BY date").iterate(before);
-  makeArchive(rows, (name, content) => writeFileSync(join(folder, name), content));
+  const folder = process.argv[2];
+  const today = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+  await makeArchive(rowsUntil(today), `${new Date(today).toISOString().slice(0, 10)}`, (name, content) => {
+    mkdirSync(dirname(join(folder, name)), { recursive: true });
+    writeFileSync(join(folder, name), content);
+  });
 }

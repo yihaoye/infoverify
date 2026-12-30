@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
 import { addSearches, searchNews, searchOlder, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/news_search.js";
 import { fakeNews } from "./helpers/fake_news.mjs";
-import { headlineSite } from "./helpers/headline_site.mjs";
+import { fakeCaches, headlineSite } from "./helpers/headline_site.mjs";
 
 const allowed = { useGoogleNews: true };
 const search = (text, { title = "", ...settings } = {}) => searchNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
@@ -113,7 +113,9 @@ test("added searches come first in turn, and none crowds out another", () => {
   assert.equal(query, "a · b");
 });
 
-test("the word that tells one older event from the others is searched for wherever it is", async () => {
+test("the word that tells one older event from the others is searched for wherever it is", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  fakeCaches();
   const day = "2025-10-28";
   const others = Array.from({ length: 40 }, (_, index) => ({ title: `Donald Trump and White House in Washington, visit ${index}`, url: `https://site${index}.com/visit-${index}`, day }));
   headlineSite({ older: [...others, { title: "Donald Trump has offices demolished for a ballroom", url: "https://news.example.com/wing", day }, ...others.map((row) => ({ ...row, title: `${row.title} again`, day: "2025-11-20" }))] });

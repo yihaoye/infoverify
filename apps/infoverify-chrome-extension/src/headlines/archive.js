@@ -1,14 +1,14 @@
 // ---------- Searching older headlines, which stay on the website ----------
 // There are too many to download. For a search only the words and the headlines that it needs
 // are fetched. Files made by tools/headline-index/archive.mjs:
-// - archive/about.json: { days: [[day, first headline]], count, parts: [[where each block starts]] }.
-// - archive/words-<n>: for each word that belongs there, the headlines with it.
-// - archive/titles-<n>: blocks of headlines, each compressed on its own.
+// - about.json: { folder, days: [[day, first headline]], count, parts: [[where each block starts]] }.
+// - <folder>/words-<n>: for each word that belongs there, the headlines with it.
+// - <folder>/titles-<n>: blocks of headlines, each compressed on its own.
 import { restore } from "./address.js";
 import { chanceWeight, stemOf, wordsOf } from "./search.js";
-import { unzip, HEADLINES_URL } from "./website.js";
+import { unzip } from "./website.js";
 
-const ARCHIVE_URL = `${HEADLINES_URL}archive/`;
+export const ARCHIVE_URL = "https://yihaoye.github.io/infoverify-headlines-archive/";
 export const WORD_FILES = 2048;
 export const BLOCK = 256;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -52,8 +52,9 @@ function readNumbers(bytes) {
   return numbers;
 }
 
-async function headlinesWith(word) {
-  const file = await once(`words-${wordFileOf(word)}`, async () => unzip(await get(`words-${wordFileOf(word)}`)));
+async function headlinesWith({ folder }, word) {
+  const name = `${folder}/words-${wordFileOf(word)}`;
+  const file = await once(name, async () => unzip(await get(name)));
   const end = file.indexOf("\n".charCodeAt());
   const [from, to] = JSON.parse(new TextDecoder().decode(file.subarray(0, end)))[word] ?? [0, 0];
   return readNumbers(file.subarray(end + 1 + from, end + 1 + to));
@@ -74,7 +75,7 @@ async function readHeadline(about, number, signal) {
   let block = Math.floor(number / BLOCK), part = 0;
   for (; block >= about.parts[part].length - 1; part += 1) block -= about.parts[part].length - 1;
   const starts = about.parts[part];
-  const lines = await once(`titles-${part}/${block}`, async () => new TextDecoder().decode(await unzip(await get(`titles-${part}`, signal, [starts[block], starts[block + 1]]))).split("\n"));
+  const lines = await once(`titles-${part}/${block}`, async () => new TextDecoder().decode(await unzip(await get(`${about.folder}/titles-${part}`, signal, [starts[block], starts[block + 1]]))).split("\n"));
   const line = number % BLOCK;
   const title = lines[line];
   return { title, url: restore(lines[lines.length / 2 + line], title), time: about.days[lastUpTo(about.days, number, ([, first]) => first)][0] };
@@ -84,7 +85,7 @@ async function readHeadline(about, number, signal) {
 // Limited to the days from `after` to `before`.
 export async function searchArchive(query, limit, signal, { after = 0, before = Infinity } = {}) {
   const about = await once("about", async () => (await get("about.json")).json());
-  const found = await Promise.all(termsOf(query).map(headlinesWith));
+  const found = await Promise.all(termsOf(query).map((word) => headlinesWith(about, word)));
   signal?.throwIfAborted();
   const firstOf = (time) => about.days.find(([day]) => day + DAY_MS > time)?.[1] ?? about.count;
   const [from, to] = [firstOf(after), firstOf(before)];

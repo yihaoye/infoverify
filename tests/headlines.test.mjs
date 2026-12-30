@@ -5,7 +5,8 @@ import { gzipSync } from "node:zlib";
 import { restore, shorten } from "../apps/infoverify-chrome-extension/src/headlines/address.js";
 import { fetchHeadlines } from "../apps/infoverify-chrome-extension/src/headlines/headlines.js";
 import { prepareList, searcherOf } from "../apps/infoverify-chrome-extension/src/headlines/search.js";
-import { searchArchive } from "../apps/infoverify-chrome-extension/src/headlines/archive.js";
+import { ARCHIVE_URL, searchArchive } from "../apps/infoverify-chrome-extension/src/headlines/archive.js";
+import { fakeCaches } from "./helpers/headline_site.mjs";
 import { makeArchive } from "../tools/headline-index/archive.mjs";
 import { HEADLINES_URL } from "../apps/infoverify-chrome-extension/src/headlines/website.js";
 
@@ -46,21 +47,8 @@ test("addresses come back unchanged", () => {
   }
 });
 
-// Cache Storage and the website with the lists. `files`: [{ file, from, to, titles }].
-// Returns the addresses asked for.
-const caches = new Map();
-globalThis.caches = {
-  open: async (name) => {
-    if (!caches.has(name)) caches.set(name, new Map());
-    const stored = caches.get(name);
-    return {
-      match: async (url) => stored.get(url)?.clone(),
-      put: async (url, response) => void stored.set(url, response),
-      delete: async (url) => stored.delete(url),
-      keys: async () => [...stored.keys()].map((url) => ({ url }))
-    };
-  }
-};
+const caches = fakeCaches();
+// The website with the lists. `files`: [{ file, from, to, titles }]. Returns the names asked for.
 function publish(files) {
   const asked = [];
   globalThis.fetch = async (url) => {
@@ -121,19 +109,19 @@ test("an archive answers with the headlines of the days asked for, and fetches o
   // More than a block of others before, between and after.
   const old = ["Bridge collapses in Genoa", "Genoa bridge collapse kills 43", "Moon landing succeeds"];
   const files = new Map();
-  makeArchive(old.flatMap((title, place) => {
-    const day = `2026-0${place + 1}-10`;
+  await makeArchive(old.flatMap((title, place) => {
+    const day = Date.UTC(2026, place, 10);
     return [...Array.from({ length: 700 }, (_, index) => ({ title: `Town ${place * 700 + index} elects a mayor`, url: `https://www.paper.com/${place}/${index}`, day })), { title, url: addressOf(title), day }];
-  }), (name, content) => files.set(name, Buffer.from(content)));
+  }), "one", (name, content) => files.set(name, Buffer.from(content)));
   const asked = [];
   globalThis.fetch = async (url, { headers: { Range: range } }) => {
-    const name = url.slice(`${HEADLINES_URL}archive/`.length);
+    const name = url.slice(ARCHIVE_URL.length);
     asked.push(name);
     const [from, to] = range?.match(/\d+/g).map(Number) ?? [0, Infinity];
     return new Response(files.get(name).subarray(from, to + 1));
   };
   assert.deepEqual((await searchArchive("Genoa bridge collapsed", 8)).map(({ title }) => title), ["Genoa bridge collapse kills 43", "Bridge collapses in Genoa"]);
-  assert.deepEqual(asked.filter((name) => name.startsWith("titles")), ["titles-0", "titles-0"]);
+  assert.deepEqual(asked.filter((name) => name.startsWith("one/titles")), ["one/titles-0", "one/titles-0"]);
   const [first, ...others] = await searchArchive("Genoa bridge collapsed", 8, undefined, { after: Date.UTC(2026, 0, 1), before: Date.UTC(2026, 0, 31) });
   assert.deepEqual([first, others], [{ title: old[0], url: addressOf(old[0]), time: Date.UTC(2026, 0, 10) }, []]);
   assert.deepEqual(await searchArchive("mayor", 8), []);

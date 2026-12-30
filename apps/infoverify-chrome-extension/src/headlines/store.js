@@ -1,5 +1,5 @@
 // ---------- The lists of recent headlines, kept on this device ----------
-// Files made by tools/headline-index/collect.mjs. A list never changes: once downloaded it is
+// Files made by tools/headline-index/recent.mjs. A list never changes: once downloaded it is
 // used until the index no longer names it.
 import { reportError } from "../modules/logging.js";
 import { prepareList, searcherOf } from "./search.js";
@@ -59,13 +59,13 @@ async function update(language) {
 async function open(language) {
   const { cache, lists } = await update(language);
   const prepared = await Promise.all(lists.map(async (list) => prepareList(await unzip(await cache.match(list.url)), list)));
-  return { find: searcherOf(prepared), until: Math.max(0, ...lists.map(({ to }) => to)) };
+  return { find: searcherOf(prepared), since: Math.min(...lists.map(({ from }) => from)), until: Math.max(0, ...lists.map(({ to }) => to)) };
 }
 
 const opened = new Map();
 
-// { find, until }: what searches the headlines in `language` (see search.js), and up to when
-// there are any. All searches at the same time share the download, so none of them stops it.
+// { find, since, until }: what searches the headlines in `language` (see search.js), and from
+// when up to when there are any. All searches at the same time share the download, so none of them stops it.
 export function openHeadlines(language) {
   const entry = opened.get(language) ?? { ready: open(language) };
   const close = () => {
