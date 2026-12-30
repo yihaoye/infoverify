@@ -38,7 +38,7 @@ async function findNews(input, found, anchorTime, signal, search) {
   const [mainPoint] = tellingParts(claim, Infinity, 1);
   const facts = found.facts.length > 0 || !mainPoint ? found.facts : [{ text: mainPoint }];
   const [, own] = editionsOf(input);
-  const inEnglish = addDatedSearch(englishQueries(claim, facts), claim, facts, "en", (text) => keyWords(withoutDates(text))).slice(0, MAX_ENGLISH_QUERIES);
+  const inEnglish = addDatedSearch(globalThis.VARIANT === "words" && search === fetchHeadlines ? [...new Set((facts.length ? facts : [{ text: claim }]).map((fact) => keyWords(fact.text, 12)))].slice(0, 3) : englishQueries(claim, facts), claim, facts, "en", (text) => keyWords(withoutDates(text))).slice(0, MAX_ENGLISH_QUERIES);
   const inOwn = own ? addDatedSearch([ownWords(isLongText(claim) ? facts[0]?.text || "" : claim, input)], claim, facts, own, (text) => ownWords(text, input)) : [];
   const searches = takeTurns([inEnglish, inOwn]).slice(0, own ? MAX_QUERIES_IN_TWO : MAX_ENGLISH_QUERIES);
   const query = joinQueries(searches.map((search) => search.query));
@@ -89,13 +89,13 @@ function keepBest(items, anchorTime, period, count) {
 // One search per sentence and edition, for its most important words, and another in its
 // `period` if it has one. Returns the articles of each: { query, items, incomplete }. A
 // search that fails has none, and `incomplete` says that there was one.
-export const searchSentences = (sentences, input, signal, settings) => searchEach(sentences, input, signal, sourceOf(settings), editionsOf(input));
+export const searchSentences = (sentences, input, signal, settings) => searchEach(sentences, input, signal, sourceOf(settings), editionsOf(input), globalThis.VARIANT === "words" ? 12 : undefined);
 
 // The same in the headlines from before those on this device. There a headline does not need all
 // the words, and more of them tell one event of two years from the others: with 12 instead of
 // 5, 45 of 60 old true claims had publishers instead of 28 (tools/headline-index).
 const OLDER_KEY_WORDS = 12;
-export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"], OLDER_KEY_WORDS);
+export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"], 12);
 
 async function searchEach(sentences, input, signal, fetchNews, editions, wordCount) {
   const anchorTime = extractAnchorTime(input);
