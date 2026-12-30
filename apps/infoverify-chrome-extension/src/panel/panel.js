@@ -37,7 +37,7 @@ async function refresh() {
   listEl.replaceChildren(...checks.map((check) => checkItem(check, select, true)));
   [...listEl.querySelectorAll("button")].find(({ dataset }) => dataset.id === focusedId)?.focus();
   noteEl.textContent = note;
-  void showSwitches(tab?.url || "", texts);
+  void showSwitches({ url: tab?.url || "", tabId }, texts);
   render();
 }
 

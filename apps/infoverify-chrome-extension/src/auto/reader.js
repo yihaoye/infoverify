@@ -128,7 +128,9 @@
       seconds.clear();
       isChanged = true;
     }
-    if (document.hidden || !document.hasFocus() || Date.now() - movedAt > AWAY_AFTER_MS || scrolled > MAX_SCROLL_PX) return;
+    // Not by the focus of the keyboard: it stays in the side panel or the address bar when
+    // the user only scrolls afterwards.
+    if (document.hidden || Date.now() - movedAt > AWAY_AFTER_MS || scrolled > MAX_SCROLL_PX) return;
     if (isChanged && Date.now() - collectedAt > COLLECT_AGAIN_MS) {
       paragraphs = collect();
       isChanged = false;
@@ -155,7 +157,8 @@
     isAsking = true;
     try {
       const answer = await chrome.runtime.sendMessage({ type: "AUTO_READ", paragraphs: read.map(({ text, position }) => ({ text, position })) });
-      if (!answer || answer.stop) return stop();
+      // No answer at all is an error, and the next one may be fine.
+      if (answer.stop) return stop();
       settings.seconds = answer.seconds;
       for (const index of answer.skip) finished.set(read[index].text, Infinity);
       if (answer.check) {
@@ -181,15 +184,25 @@
     return Boolean(chrome.runtime?.id) && !signal.aborted;
   }
 
+  // The side panel asks whether this runs, and how much had nothing to look up.
+  function onMessage(message, sender, respond) {
+    if (message?.type === "READER_STATUS") respond({ passed: [...finished.values()].filter((until) => until === Infinity).length });
+  }
+
   function stop() {
+    chrome.runtime?.onMessage?.removeListener(onMessage);
     clearInterval(timer);
     observer.disconnect();
     events.abort();
   }
 
   async function start() {
-    settings = await chrome.runtime.sendMessage({ type: "AUTO_START" }).catch(() => null);
-    if (!settings || settings.stop) return stop();
+    while (!settings) {
+      settings = await chrome.runtime.sendMessage({ type: "AUTO_START" }).catch(() => null);
+      if (!isAlive() || settings?.stop) return stop();
+      if (!settings) await new Promise((resolve) => setTimeout(resolve, COLLECT_AGAIN_MS));
+    }
+    chrome.runtime.onMessage.addListener(onMessage);
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchmove"]) {
       addEventListener(type, () => { movedAt = Date.now(); }, { capture: true, passive: true, signal });
