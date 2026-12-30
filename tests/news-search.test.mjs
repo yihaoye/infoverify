@@ -2,11 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findFacts } from "../apps/infoverify-chrome-extension/src/modules/facts.js";
-import { addSearches, searchGoogleNews, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/google_news.js";
+import { addSearches, searchNews, searchSentences } from "../apps/infoverify-chrome-extension/src/modules/news_search.js";
 import { fakeNews } from "./helpers/fake_news.mjs";
 
 const allowed = { googleNewsAllowed: true };
-const search = (text, { title = "", ...settings } = {}) => searchGoogleNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
+const search = (text, { title = "", ...settings } = {}) => searchNews({ selectionText: text, title }, findFacts(text), undefined, { ...allowed, ...settings });
 const article = (title, publisher = "paper.com", date = "Tue, 01 Dec 2026 08:00:00 GMT") => ({ title, publisher, date });
 const quietly = async (work) => {
   const { error } = console;

@@ -4,7 +4,7 @@ import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { searchGoogleNews, searchSentences, addSearches, editionsOf } from "./google_news.js";
+import { searchNews, searchSentences, addSearches, editionsOf } from "./news_search.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { headlineOf } from "./keywords.js";
 import { canFindPoint, choosePoints, findCandidates } from "./statement.js";
@@ -149,7 +149,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   };
   // Next to the news search when the claim is known already.
   let wikipedia = choosing ? null : lookUp();
-  let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
+  let news = isEnglish ? await searchNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
   let claim = { ...claimFromFacts(text, found.facts), originalOf };
   let statement = null;

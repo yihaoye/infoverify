@@ -123,7 +123,7 @@ sequenceDiagram
 flowchart TB
   input["选中的文字"] --> lang["识别语言，非英文时逐句译成英文<br/>language.js"]
   lang --> facts["挑出能查证的事实<br/>facts.js · dates.js"]
-  facts --> search["用事实搜索新闻<br/>google_news.js · keywords.js"]
+  facts --> search["用事实搜索新闻<br/>news_search.js · keywords.js"]
   facts --> point["长文：分别搜索几句，<br/>选报道最多的那一句<br/>statement.js"]
   facts --> wiki["右键核查：找维基百科里<br/>最接近的一句<br/>wikipedia.js"]
   search --> filter["模型筛掉无关的报道<br/>judgement.js"]

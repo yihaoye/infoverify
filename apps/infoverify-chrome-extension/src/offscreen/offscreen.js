@@ -3,7 +3,7 @@
 // updates go to the background script, which stores and shows them.
 import { isByline } from "../auto/byline.js";
 import { chooseTranslated } from "../auto/choose.js";
-import { googleNewsCacheTtlMs } from "../modules/constants.js";
+import { newsCacheTtlMs } from "../modules/constants.js";
 import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
 import { failedResult } from "../modules/outcome.js";
@@ -64,7 +64,7 @@ async function whileActive(job) {
     await job();
   } finally {
     activeJobs -= 1;
-    if (activeJobs === 0) idleTimer = window.setTimeout(() => window.close(), googleNewsCacheTtlMs);
+    if (activeJobs === 0) idleTimer = window.setTimeout(() => window.close(), newsCacheTtlMs);
   }
 }
 

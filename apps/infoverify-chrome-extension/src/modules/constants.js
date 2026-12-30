@@ -2,7 +2,7 @@
 export const DEBUG_PREFIX = "[InfoVerify]";
 export const GOOGLE_NEWS_ORIGIN = "https://news.google.com/*";
 // Avoid repeated searches for the same claim.
-export const googleNewsCacheTtlMs = 15 * 60 * 1000;
+export const newsCacheTtlMs = 15 * 60 * 1000;
 
 // Injected into a page, in this order.
 export const CARD_SCRIPTS = ["src/theme.js", "src/card/card.js"];
