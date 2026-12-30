@@ -55,7 +55,8 @@ for (const language of ["es", "ja", "zh"]) {
 }
 
 // ---------- The background side ----------
-const { answerReader, noteFinished, noteModelChange, startReader } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
+const { answerReader, noteModelChange, startReader } = await import("../apps/infoverify-chrome-extension/src/auto/auto_check.js");
+const { noteFinished, readStatus } = await import("../apps/infoverify-chrome-extension/src/auto/limits.js");
 
 function area(stored) {
   return {
@@ -69,6 +70,7 @@ function area(stored) {
 let started = [];
 let reused = [];
 let badge = "";
+let title = "";
 let bylines = [];
 const start = async (check) => {
   started.push(check);
@@ -85,7 +87,7 @@ beforeEach(async () => {
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
   globalThis.chrome = {
     storage: { local: area({ autoSites: ["example.com"] }), session: area({}), sync: area({}) },
-    action: { getBadgeText: async () => badge, setBadgeText: async ({ text }) => void (badge = text), setTitle: async () => {}, setBadgeBackgroundColor: async () => {} }
+    action: { getBadgeText: async () => badge, setBadgeText: async ({ text }) => void (badge = text), setTitle: async (change) => void (title = change.title), setBadgeBackgroundColor: async () => {} }
   };
 });
 
@@ -111,7 +113,7 @@ test("a byline is neither checked nor counted, and the news after it is checked 
   assert.equal(choose([{ text: byline }]).best, 0);
   bylines = [byline];
   assert.deepEqual(await read([byline]), { seconds: 3, skip: [0], waitMs: 1000 });
-  assert.deepEqual([started.length, badge], [0, ""]);
+  assert.deepEqual([started.length, badge], [0, "on"]);
   assert.equal((await read([NEWS])).check.index, 0);
 });
 
@@ -259,8 +261,71 @@ test("the icon says that the model is still missing", async () => {
   assert.equal(badge, "on");
 });
 
-test("a pause as well when it refused only some of the searches", async (context) => {
+test("a shorter pause when it refused only some of the searches, longer when that goes on", async (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
-  await noteFinished({ coverage: { reason: "", incomplete: true } });
-  assert.equal((await read([NEWS])).waitMs, 15 * 60 * 1000);
+  const MINUTE = 60 * 1000;
+  for (const minutes of [2, 5, 15, 15]) {
+    await noteFinished({ coverage: { reason: "", incomplete: true } });
+    assert.equal((await read([NEWS])).waitMs, minutes * MINUTE);
+    context.mock.timers.tick(minutes * MINUTE);
+    assert.equal((await readStatus()).name, "on");
+  }
+  context.mock.timers.tick(60 * MINUTE);
+  await noteFinished({ coverage: { reason: "newsFailed" } });
+  // A later one of only some searches does not shorten it.
+  await noteFinished({ coverage: { incomplete: true } });
+  assert.equal((await read([NEWS])).waitMs, 15 * MINUTE);
+  // An answer to every search changes nothing.
+  await noteFinished({ coverage: {} });
+  assert.equal((await readStatus()).name, "paused");
+});
+
+test("a text whose translation is still missing is not given up", async (t) => {
+  let isDownloaded = false;
+  globalThis.LanguageDetector = { availability: async () => "available", create: async () => ({ detect: async () => [{ detectedLanguage: "ja", confidence: 1 }] }) };
+  globalThis.Translator = { availability: async () => (isDownloaded ? "available" : "downloadable"), create: async () => (isDownloaded ? { translate: async () => NEWS } : Promise.reject(new Error("needs a click"))) };
+  t.after(() => { delete globalThis.Translator; delete globalThis.LanguageDetector; });
+  const ja = "カーギルは月曜日、従業員三千人余りのネブラスカ州の牛肉工場を閉鎖すると発表した。";
+  const reply = await read([ja]);
+  assert.deepEqual([reply.skip, reply.waitMs, badge], [[], 3000, "!"]);
+  assert.match(title, /translation/);
+  assert.equal(chrome.storage.session.stored.translationPending, "ja");
+  isDownloaded = true;
+  assert.equal((await read([ja])).check.index, 0);
+});
+
+test("an answer that never comes does not hold up the next page", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const hanging = answerReader({ tab }, [{ text: NEWS }], { choose: () => new Promise(() => {}) });
+  const next = read([NEWS]);
+  const failed = assert.rejects(hanging);
+  for (let count = 0; count < 5; count += 1) await new Promise(setImmediate);
+  context.mock.timers.tick(30_000);
+  await failed;
+  assert.equal((await next).check.index, 0);
+});
+
+test("if every check meets a refusal, there are at most 6 an hour", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  for (let second = 0; second < 3600; second += 10) {
+    const { check } = await read([NEWS.replace("3,200", String(1000 + second))]);
+    if (check) await noteFinished({ coverage: { incomplete: true } });
+    context.mock.timers.tick(10_000);
+  }
+  assert.ok(started.length <= 6, String(started.length));
+});
+
+test("the icon shows a pause also next to a number, and until when", async (context) => {
+  context.mock.timers.enable({ apis: ["Date"], now: 1_000_000_000 });
+  await read([NEWS]);
+  await noteFinished({ coverage: { incomplete: true } });
+  await read([CHAT]);
+  assert.equal(badge, "1!");
+  assert.match(title, /1 paragraph .*until \d+:\d\d.*Google News/);
+  context.mock.timers.tick(2 * 60 * 1000);
+  await read([CHAT]);
+  assert.equal(badge, "1");
+  assert.doesNotMatch(title, /pause/);
+  await read([NEWS.replace("3,200", "4,100")]);
+  assert.equal(badge, "2");
 });

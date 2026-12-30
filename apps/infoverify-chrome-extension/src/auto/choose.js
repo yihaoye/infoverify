@@ -1,6 +1,6 @@
 // ---------- Which paragraph is worth a check ----------
 // By what they say, on this device: nothing is searched for the others.
-import { toEnglish } from "../modules/language.js";
+import { prepareEnglishAnalysisInput } from "../modules/language.js";
 import { newsworthiness } from "../modules/facts.js";
 import { countContentWords, splitSentences } from "../modules/keywords.js";
 
@@ -39,6 +39,10 @@ export function choose(paragraphs) {
 }
 
 // The rules read English, so other languages are translated first, like in a check.
+// `untranslated`: a language whose translation Chrome has to download first. Texts in it are
+// not skipped, because that may happen while the page is open.
 export async function chooseTranslated(paragraphs) {
-  return choose(await Promise.all(paragraphs.map(async ({ text, position }) => ({ text: await toEnglish(text), position }))));
+  const inputs = await Promise.all(paragraphs.map(({ text }) => prepareEnglishAnalysisInput({ selectionText: text })));
+  const { skip, best } = choose(paragraphs.map(({ position }, index) => ({ text: inputs[index].selectionText, position })));
+  return { skip: skip.filter((index) => !inputs[index].translationPending), best, untranslated: inputs.find(({ translationPending }) => translationPending)?.translationPending || "" };
 }

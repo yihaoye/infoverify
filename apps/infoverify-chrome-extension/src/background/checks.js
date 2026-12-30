@@ -1,7 +1,7 @@
 // ---------- Starting checks and storing what they find ----------
 // The checks run in the offscreen document, one after another. Their state is kept in
 // storage (see history.js), because the background script is stopped whenever it is idle.
-import { noteFinished } from "../auto/auto_check.js";
+import { noteFinished } from "../auto/limits.js";
 import { GOOGLE_NEWS_ORIGIN } from "../modules/constants.js";
 import { deleteChecks, deleteChecksBefore, findCheck, keptSince, listChecks, listLiveChecks, noteReadAgain, runIdOf, saveFinished, setLive, setPending } from "../modules/history.js";
 import { failedResult, isReusable, isUncompared } from "../modules/outcome.js";
@@ -50,7 +50,7 @@ export function updateCheck(runId, change) {
     const next = { ...current, ...change };
     if (next.state === "done") {
       const keep = !next.isPrivate && await historyEnabled();
-      if (next.isAuto) await noteFinished(next.result);
+      await noteFinished(next.result);
       await saveFinished(next, keep);
       const translationPending = next.result.coverage?.translationPending;
       if (translationPending) await chrome.storage.session.set({ translationPending });

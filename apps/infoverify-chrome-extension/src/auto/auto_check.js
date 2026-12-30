@@ -1,46 +1,19 @@
 // ---------- Automatic checks, in the background script ----------
 // Answers the reader of a page (reader.js): which of the paragraphs that were read is
-// checked now. Google News may block someone who searches a lot, so there are limits.
+// checked now.
 import "../theme.js";
 import { findCheck, listLiveChecks, runIdOf } from "../modules/history.js";
-import { isModelReady } from "../modules/local_models.js";
 import { SHORTEST_VALID_MS, expiryOf, isCurrent } from "../modules/outcome.js";
-import { isFilterDeleted } from "../modules/settings.js";
+import { MAX_PER_HOUR, MIN_GAP_MS, clockTime, gapEnd, inOrder, noteStarted, readState, readStatus } from "./limits.js";
 import { addSite, findSite, getSites, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
 
 // How long a paragraph must stay in view. Shorter would also check what is only passed by.
 const SECONDS_IN_VIEW = 3;
-// One check needs up to ten searches, or sixteen in two languages. 158 checks in 21 minutes were not blocked, see
-// tools/auto-check/README.md.
-const MIN_GAP_MS = 5000;
-const MAX_PER_HOUR = 100;
 // Automatic checks that wait or run. More would be done long after the text was read.
 const MAX_UNFINISHED = 3;
-const HOUR_MS = 60 * 60 * 1000;
-// After Google News did not answer, or not every search.
-const PAUSE_MS = 15 * 60 * 1000;
-// Run ids of the texts that were checked since the browser started, so that one that the
-// user deleted is not checked again.
-const MAX_KNOWN = 300;
 const ASK_AGAIN_MS = 1000;
-
-const STATE_KEY = "autoState";
-
-// { started: times of the last hour, pausedUntil, known: run ids }
-async function readState() {
-  const { [STATE_KEY]: state } = await chrome.storage.session.get({ [STATE_KEY]: { started: [], pausedUntil: 0, known: [] } });
-  return state;
-}
-
-const writeState = (state) => chrome.storage.session.set({ [STATE_KEY]: state });
-
-// Several pages can ask at once.
-let queue = Promise.resolve();
-function inOrder(work) {
-  const result = queue.then(work);
-  queue = result.catch(() => {});
-  return result;
-}
+// While only texts wait whose translation is missing.
+const UNTRANSLATED_AGAIN_MS = 3000;
 
 // Never in an incognito window.
 async function settingsFor({ tab }) {
@@ -48,24 +21,12 @@ async function settingsFor({ tab }) {
   return isOn ? { seconds: SECONDS_IN_VIEW } : { stop: true };
 }
 
-const missingState = async () => (await isFilterDeleted() ? "deleted" : "download");
-
 // Says on the icon that it is running, or why it is not: otherwise nobody could tell.
 export async function startReader(sender) {
   const settings = await settingsFor(sender);
   const { tab } = sender;
-  if (!settings.stop) await showOnIcon(tab.id, await isModelReady("news") ? "on" : await missingState());
+  if (!settings.stop) await showOnIcon(tab.id, await readStatus());
   return settings;
-}
-
-function waitFor({ started, pausedUntil }, now) {
-  const recent = started.filter((time) => now - time < HOUR_MS);
-  return Math.max(
-    pausedUntil - now,
-    recent.length > 0 ? recent.at(-1) + MIN_GAP_MS - now : 0,
-    recent.length >= MAX_PER_HOUR ? recent[recent.length - MAX_PER_HOUR] + HOUR_MS - now : 0,
-    0
-  );
 }
 
 // `start` begins a check: { runId, input, tabId }. `reuse` shows one that is there already
@@ -74,19 +35,25 @@ function waitFor({ started, pausedUntil }, now) {
 export async function answerReader(sender, paragraphs, work) {
   const settings = await settingsFor(sender);
   if (settings.stop) {
-    if (sender.tab) await showOnIcon(sender.tab.id, "off");
+    if (sender.tab) await showOnIcon(sender.tab.id, { name: "off" });
     return settings;
   }
   return inOrder(() => answer(sender.tab, paragraphs, settings, work));
 }
 
 async function answer(tab, paragraphs, settings, { start, reuse, choose, isByline }) {
-  const { skip, best } = await choose(paragraphs);
+  const { skip, best, untranslated } = await choose(paragraphs);
   const reply = { ...settings, skip, waitMs: ASK_AGAIN_MS };
-  if (best < 0) return reply;
+  // Settings offers the download.
+  if (untranslated) await chrome.storage.session.set({ translationPending: untranslated });
+  const now = Date.now();
+  const state = await readState();
+  const status = await readStatus(state, now);
+  const isUntranslated = best < 0 && Boolean(untranslated);
+  await showOnIcon(tab.id, isUntranslated && status.name === "on" ? { name: "untranslated" } : status);
+  if (best < 0) return { ...reply, waitMs: isUntranslated ? UNTRANSLATED_AGAIN_MS : ASK_AGAIN_MS };
 
   const { text } = paragraphs[best];
-  const state = await readState();
   const runId = await runIdOf(text);
   const known = await findCheck(runId);
   if (known?.isIgnored) return { ...reply, skip: [...skip, best] };
@@ -99,24 +66,16 @@ async function answer(tab, paragraphs, settings, { start, reuse, choose, isBylin
   // The user deleted it.
   if (!known && state.known.includes(runId)) return { ...reply, skip: [...skip, best] };
 
-  const now = Date.now();
-  const waitMs = waitFor(state, now);
-  if (waitMs > 0) {
-    await showOnIcon(tab.id, state.pausedUntil > now ? "paused" : waitMs > MIN_GAP_MS ? "limit" : "on");
-    return { ...reply, waitMs };
-  }
-  // The user's own checks go first (offscreen.js). Without the models every result would be grey.
+  const waitMs = Math.max(status.until, gapEnd(state)) - now;
+  if (waitMs > 0) return { ...reply, waitMs };
+  // The user's own checks go first (offscreen.js).
   const isBusy = (await listLiveChecks()).filter((check) => check.isAuto && check.state !== "done").length >= MAX_UNFINISHED;
-  const isReady = await isModelReady("news");
-  if (!isReady) await showOnIcon(tab.id, await missingState());
-  if (isBusy || !isReady) return { ...reply, waitMs: ASK_AGAIN_MS };
+  if (isBusy || status.name !== "on") return reply;
 
   // Last, because it takes the model. The next request brings the other paragraphs.
   if (await isByline(text)) return { ...reply, skip: [...skip, best] };
 
-  state.started = [...state.started.filter((time) => now - time < HOUR_MS), now];
-  state.known = [...state.known.filter((id) => id !== runId), runId].slice(-MAX_KNOWN);
-  await writeState(state);
+  await noteStarted(state, runId, now);
   await countOnIcon(tab.id);
   // Without the title of the page: with it, any paragraph of an article would turn green
   // because the headline is widely reported.
@@ -126,12 +85,13 @@ async function answer(tab, paragraphs, settings, { start, reuse, choose, isBylin
 
 // ---------- The toolbar icon ----------
 const ICON_STATES = {
-  on: { text: "on", title: "automatic checks are on for this website. Nothing on this page was checked yet" },
-  download: { text: "↓", title: "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
-  deleted: { text: "off", title: "automatic checks need the article comparison, which is not downloaded. Download it in Settings" },
-  paused: { text: "!", title: "automatic checks pause for up to 15 minutes, because Google News did not answer" },
-  limit: { text: "!", title: `automatic checks pause, because ${MAX_PER_HOUR} were made in the last hour` },
-  off: { text: "", title: "your checks" }
+  on: { text: "on", title: () => "automatic checks are on for this website. Nothing on this page was checked yet" },
+  download: { text: "↓", title: () => "automatic checks start when the on-device model is downloaded. Settings show how far it is" },
+  deleted: { text: "off", title: () => "automatic checks need the article comparison, which is not downloaded. Download it in Settings" },
+  paused: { text: "!", title: (until) => `automatic checks pause until ${clockTime(until)}, because Google News did not answer every search` },
+  limit: { text: "!", title: (until) => `automatic checks pause until ${clockTime(until)}, because ${MAX_PER_HOUR} were made in the last hour` },
+  untranslated: { text: "!", title: () => "text in another language is only checked when Chrome's translation is downloaded. Download it in Settings" },
+  off: { text: "", title: () => "your checks" }
 };
 
 async function writeOnIcon(tabId, text, title) {
@@ -150,26 +110,25 @@ export async function noteModelChange() {
   await Promise.all(tabs.map((tab) => startReader({ tab })));
 }
 
-const countShown = async (tabId) => Number(await chrome.action.getBadgeText({ tabId }).catch(() => "")) || 0;
+// "3" and "3!" are both three.
+const countShown = async (tabId) => parseInt(await chrome.action.getBadgeText({ tabId }).catch(() => ""), 10) || 0;
 
-// A number that is there already stays.
-async function showOnIcon(tabId, name) {
+// A number that is there already stays, with a "!" while nothing more is checked.
+async function showOnIcon(tabId, { name, until }) {
   const { text, title } = ICON_STATES[name];
   const count = name === "off" ? 0 : await countShown(tabId);
-  if (count === 0) await writeOnIcon(tabId, text, title);
-  else if (name !== "on") await writeOnIcon(tabId, String(count), title);
+  if (count === 0) await writeOnIcon(tabId, text, title(until));
+  else if (name === "on") await writeOnIcon(tabId, String(count), countTitle(count));
+  else await writeOnIcon(tabId, `${count}!`, `${countTitle(count)}. Now ${title(until)}`);
 }
+
+const countTitle = (count) => `${count} paragraph${count === 1 ? "" : "s"} of this page checked automatically`;
 
 // How many paragraphs of this page were checked. Otherwise a page on which nothing was
 // found would look as if nothing had happened. Chrome clears it with the next page.
 async function countOnIcon(tabId) {
   const count = await countShown(tabId) + 1;
-  await writeOnIcon(tabId, String(count), `${count} paragraph${count === 1 ? "" : "s"} of this page checked automatically`);
-}
-
-export async function noteFinished({ coverage }) {
-  if (coverage?.reason !== "newsFailed" && !coverage?.incomplete) return;
-  await inOrder(async () => writeState({ ...await readState(), pausedUntil: Date.now() + PAUSE_MS }));
+  await writeOnIcon(tabId, String(count), countTitle(count));
 }
 
 // From the menu of the toolbar icon. The list in Settings shows what came of it.
