@@ -4,7 +4,7 @@
 import { answerReader, startReader } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { showStoredCheck } from "./background/cards.js";
-import { checkAgain, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
+import { checkAgain, checkSelection, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
@@ -17,6 +17,7 @@ import { giveTextIds } from "./modules/history.js";
 import { moveSavedChecks } from "./modules/history_move.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
 import { removeOldSettings } from "./modules/settings.js";
+import { onButtonChange, registerButton } from "./select/select_access.js";
 
 const WELCOME_PATH = "src/welcome/welcome.html";
 // The last version that changed what is saved or sent. The store wants users of earlier ones
@@ -24,13 +25,18 @@ const WELCOME_PATH = "src/welcome/welcome.html";
 const DATA_USE_CHANGED_IN = "0.3.0";
 const isOlder = (version, other) => version.localeCompare(other, "en", { numeric: true }) < 0;
 
+function startPageScripts() {
+  void registerReader();
+  void registerButton();
+}
+
 // ---------- Installation and start ----------
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   createMenus();
   // First: the others below find the checks in the database.
   if (reason === "update") void inOrder(moveSavedChecks);
   if (reason === "update") void inOrder(removeCloudMode);
-  void registerReader();
+  startPageScripts();
   // Also after an update, for users of versions that waited for a click.
   void downloadMissingModels();
   void removeOutdatedFiles().catch(() => {});
@@ -42,7 +48,7 @@ chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
 // Continues a download that was cut off when the browser closed.
 chrome.runtime.onStartup.addListener(() => {
   void downloadMissingModels();
-  void registerReader();
+  startPageScripts();
 });
 
 // ---------- What the user does in Chrome ----------
@@ -50,6 +56,7 @@ chrome.contextMenus.onClicked.addListener(onMenuClick);
 chrome.action.onClicked.addListener(openPanel);
 // The user can take the access to a website back in Chrome's settings.
 chrome.permissions.onRemoved.addListener(() => void registerReader());
+onButtonChange(() => void registerButton());
 
 // Chrome lets the extension back into a tab after a reload, until it shows another website,
 // and into the websites with automatic checks at any time. Elsewhere it does not say the
@@ -81,6 +88,8 @@ const actions = {
   CHECK_UPDATE: ({ runId, change }) => updateCheck(runId, change),
   CARD_READY: ({ runId }, sender) => showStoredCheck(runId, sender),
   CHECK_AGAIN: checkAgain,
+  // From the button next to selected text. Its access to all websites includes Google News.
+  CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab, Promise.resolve()),
   DELETE_CHECKS: ({ runIds }) => removeChecks(runIds),
   IMAGE_UPDATE: ({ runId, change }) => updateImage(runId, change),
   CHECK_IMAGE_TEXT: checkImageText,

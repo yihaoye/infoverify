@@ -18,6 +18,7 @@ flowchart TB
   subgraph pages["网页（用户正在看的）"]
     marks["标记和小卡片<br/>src/page/ · src/card/"]
     reader["自动核查的阅读计时<br/>src/auto/reader.js"]
+    select["选中文字后的按钮<br/>src/select/select_button.js"]
   end
 
   subgraph own["插件自己的页面"]
@@ -51,6 +52,7 @@ flowchart TB
 
   marks <-- "消息" --> events
   reader <-- "消息" --> events
+  select -- "消息" --> events
   ui <-- "消息" --> events
   work <-- "消息" --> jobs
   work <--> storage
@@ -75,7 +77,9 @@ offscreen document 里只能用 `chrome.runtime`，不能用 `chrome.storage`。
 
 ## 2. 系统设计
 
-### 2.1 一次右键核查
+### 2.1 一次手动核查
+
+从右键菜单开始，或点选中文字后出现的“Check”按钮（`CHECK_SELECTION`），之后的流程一样。
 
 ```mermaid
 sequenceDiagram
@@ -186,9 +190,9 @@ stateDiagram-v2
 
 | 方向 | 消息 |
 |---|---|
-| 网页、卡片 → 后台 | `CARD_READY`、`CHECK_AGAIN`、`CHECK_IMAGE_TEXT`、`OPEN_SETTINGS`；自动核查：`AUTO_START`、`AUTO_READ`（这两个有回答） |
+| 网页、卡片 → 后台 | `CARD_READY`、`CHECK_AGAIN`、`CHECK_IMAGE_TEXT`、`OPEN_SETTINGS`；选中文字后的按钮：`CHECK_SELECTION`；自动核查：`AUTO_START`、`AUTO_READ`（这两个有回答） |
 | 插件页面 → 后台 | `CHECK_AGAIN`、`DELETE_CHECKS`、`ADD_MODEL`、`REMOVE_MODEL`、`DOWNLOAD_MISSING_MODELS` |
-| 后台 → 网页、卡片 | `CARD_VIEW`、`CHECKS_GONE`；只发给欢迎页：`MARK_SELECTION` |
+| 后台 → 网页、卡片 | `CARD_VIEW`、`CHECKS_GONE`、`SELECT_BUTTON_OFF`；只发给欢迎页：`MARK_SELECTION` |
 | 后台 → offscreen | `RUN_CHECK`、`STOP_CHECKS`、`READ_IMAGE`、`DOWNLOAD_MODEL`、`DELETE_MODEL`、`LIST_CHECKS`、`LIST_DOWNLOADS` |
 | offscreen → 后台 | `CHECK_UPDATE`、`IMAGE_UPDATE`、`MODEL_DOWNLOAD` |
 
@@ -202,7 +206,7 @@ stateDiagram-v2
 | `sidePanel` | 点图标后在侧边栏列出本页的核查 |
 | `offscreen` | 在后台执行核查 |
 | `https://news.google.com/*` | 读取搜索结果 |
-| 可选：`*://*/*` | 自动核查。用户添加一个网站时，只申请那一个网站 |
+| 可选：`*://*/*` | 自动核查：用户添加一个网站时，只申请那一个网站。“Check”按钮：用户开启时，申请所有网站 |
 
 ## 3. 数据存储设计
 
@@ -305,6 +309,7 @@ erDiagram
 | `keepHistory` | 布尔，`true` | 是否保存历史 |
 | `historyDays` | 数字，`30` | 核查保留几天：7、30、90，0 是不按时间删除 |
 | `filterDeleted` | 布尔，`false` | 用户删除了新闻模型，不再自动下载 |
+| `selectButton` | 布尔，`false` | 是否显示选中文字后的按钮。还要有所有网站的权限才生效 |
 | `autoSites` | 字符串数组，`[]` | 开了自动核查的网站，例如 `bbc.com`，包含子域名 |
 | `pending:<runId>` | 对象 | 手动核查没查完时的简短记录，重启浏览器后据此继续；查完就删除 |
 
