@@ -26,11 +26,14 @@ async function createOffscreen() {
   });
 }
 
+// Returns the answer.
 export async function sendToOffscreen(message) {
   await ensureOffscreen();
   const received = await chrome.runtime.sendMessage(message).catch(() => false);
-  if (received) return;
+  if (received) return received;
   // It closes itself when idle, possibly just now.
   await ensureOffscreen();
-  if (!(await chrome.runtime.sendMessage(message))) throw new Error("The background page did not start.");
+  const answer = await chrome.runtime.sendMessage(message);
+  if (!answer) throw new Error("The background page did not start.");
+  return answer;
 }

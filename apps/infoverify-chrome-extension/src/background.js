@@ -8,6 +8,7 @@ import { checkAgain, checkSelection, removeChecks, removeOldChecks, reuseCheck, 
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
+import { sendToOffscreen } from "./background/offscreen.js";
 import { inOrder } from "./background/order.js";
 import { restoreMarks } from "./background/pages.js";
 import { openPanel } from "./background/panel.js";
@@ -78,10 +79,12 @@ function startReading(sender) {
   return startReader(sender);
 }
 
+const isByline = async (text) => (await sendToOffscreen({ type: "IS_BYLINE", text })).isByline;
+
 // Those that get an answer.
 const answers = {
   AUTO_START: (message, sender) => startReading(sender),
-  AUTO_READ: ({ paragraphs }, sender) => answerReader(sender, paragraphs, startAutoCheck, reuseCheck)
+  AUTO_READ: ({ paragraphs }, sender) => answerReader(sender, paragraphs, startAutoCheck, reuseCheck, isByline)
 };
 
 const actions = {

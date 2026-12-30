@@ -70,17 +70,18 @@ function waitFor({ started, pausedUntil }, now) {
 }
 
 // `start` begins a check: { runId, input, tabId }. `reuse` shows one that is there already
-// in this page too: (runId, { url, tabId }).
-export async function answerReader(sender, paragraphs, start, reuse) {
+// in this page too: (runId, { url, tabId }). `isByline` says whether a text is only about
+// another one, such as who posted it and when.
+export async function answerReader(sender, paragraphs, start, reuse, isByline) {
   const settings = await settingsFor(sender);
   if (settings.stop) {
     if (sender.tab) await showOnIcon(sender.tab.id, "off");
     return settings;
   }
-  return inOrder(() => answer(sender.tab, paragraphs, settings, start, reuse));
+  return inOrder(() => answer(sender.tab, paragraphs, settings, start, reuse, isByline));
 }
 
-async function answer(tab, paragraphs, settings, start, reuse) {
+async function answer(tab, paragraphs, settings, start, reuse, isByline) {
   const { skip, best } = choose(paragraphs);
   const reply = { ...settings, skip, waitMs: ASK_AGAIN_MS };
   if (best < 0) return reply;
@@ -109,6 +110,9 @@ async function answer(tab, paragraphs, settings, start, reuse) {
   const isReady = await isModelReady("news");
   if (!isReady) await showOnIcon(tab.id, await missingState());
   if (isBusy || !isReady) return { ...reply, waitMs: ASK_AGAIN_MS };
+
+  // Last, because it takes the model. The next request brings the other paragraphs.
+  if (await isByline(text)) return { ...reply, skip: [...skip, best] };
 
   state.started = [...state.started.filter((time) => now - time < HOUR_MS), now];
   state.known = [...state.known.filter((id) => id !== runId), runId].slice(-MAX_KNOWN);

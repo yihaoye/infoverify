@@ -103,6 +103,11 @@ export const WIKIPEDIA_THRESHOLD = 4;
 // denies something is often about a side of the story.
 export const DISPUTED_SHARE = 1 / 3;
 
+// What the relevance model must answer for a line to count as a byline (auto/byline.js): its
+// score for the description of one, less this share of its score for news. Set on 191 lines
+// and paragraphs, see tools/auto-check/README.md.
+export const BYLINE_LIMITS = { min: -2.14, newsShare: 0.5 };
+
 export function capped(count, step, cap) {
   return Math.min(cap, count * step);
 }

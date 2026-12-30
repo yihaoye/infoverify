@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { runIdOf } from "../apps/infoverify-chrome-extension/src/modules/history.js";
 import { save } from "../apps/infoverify-chrome-extension/src/modules/saved_checks.js";
 import { emptyDatabase } from "./helpers/database.mjs";
+import { fakeModel } from "./helpers/fake_model.mjs";
+import { isByline } from "../apps/infoverify-chrome-extension/src/auto/byline.js";
 import { choose } from "../apps/infoverify-chrome-extension/src/auto/choose.js";
 import { findSite, siteOf } from "../apps/infoverify-chrome-extension/src/auto/sites.js";
 import { AUTO_COPY } from "../apps/infoverify-chrome-extension/src/auto/auto_copy.js";
@@ -67,16 +69,18 @@ function area(stored) {
 let started = [];
 let reused = [];
 let badge = "";
+let bylines = [];
 const start = async (check) => {
   started.push(check);
 };
 const tab = { id: 3, url: "https://news.example.com/a", title: "News" };
-const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start, async (runId, page) => void reused.push([runId, page]));
+const read = (texts, more = {}) => answerReader({ tab: { ...tab, ...more } }, texts.map((text) => ({ text, position: 0 })), start, async (runId, page) => void reused.push([runId, page]), async (text) => bylines.includes(text));
 
 beforeEach(async () => {
   await emptyDatabase();
   started = [];
   reused = [];
+  bylines = [];
   badge = "";
   globalThis.caches = { open: async () => ({ match: async () => ({}), keys: async () => [] }), has: async () => true, match: async () => ({}) };
   globalThis.chrome = {
@@ -99,6 +103,29 @@ test("one check at a time, with a pause in between", async (context) => {
 test("the title of the page is kept for the history, and is not part of what is checked", async () => {
   await read([NEWS]);
   assert.deepEqual([started[0].pageTitle, started[0].input.title], ["News", ""]);
+});
+
+test("a byline is neither checked nor counted, and the news after it is checked at once", async () => {
+  const byline = "Posted by BeauHD on Tuesday December 29, 2026 @05:00PM from the sign-of-the-times dept.";
+  // The rules alone take it for news.
+  assert.equal(choose([{ text: byline }]).best, 0);
+  bylines = [byline];
+  assert.deepEqual(await read([byline]), { seconds: 3, skip: [0], waitMs: 1000 });
+  assert.deepEqual([started.length, badge], [0, ""]);
+  assert.equal((await read([NEWS])).check.index, 0);
+});
+
+test("a paragraph is a byline only when every sentence worth a check is one", async () => {
+  // As the relevance model answers: [the description or the question, the sentence].
+  fakeModel(([query, sentence]) => [query.startsWith("byline") && /^(?:Posted|Updated)/.test(sentence) ? 0 : -8]);
+  const posted = "Posted by Jane Miller on Tuesday December 29, 2026 at 05:00 PM.";
+  assert.equal(await isByline(posted), true);
+  assert.equal(await isByline(`${posted} Updated by John Smith on Wednesday December 30, 2026.`), true);
+  assert.equal(await isByline(NEWS), false);
+  for (const text of [`${posted} ${NEWS}`, `${NEWS} ${posted}`]) assert.equal(await isByline(text), false);
+  // Without an answer nothing is lost.
+  fakeModel(() => undefined);
+  assert.equal(await isByline(posted.replace("Miller", "Brown")), false);
 });
 
 test("no more than 100 an hour", async (context) => {
