@@ -151,7 +151,7 @@ export function countContentWords(sentence) {
 // (tools/fact-eval).
 const MAX_KEY_WORDS = 5;
 
-export function keyWords(sentence) {
+export function keyWords(sentence, count = MAX_KEY_WORDS) {
   const words = cleanQueryTokens(sentence.normalize("NFKC")).filter((token) => !isStopword(token));
   // The added word keeps a name at the start from being taken for a plain first word.
   const names = new Set(findNames(`x ${sentence}`).flatMap((name) => name.toLowerCase().split(/\s+/)));
@@ -163,7 +163,7 @@ export function keyWords(sentence) {
   return words
     .map((word, index) => ({ word, index, weight: weight(word) }))
     .sort((left, right) => right.weight - left.weight || left.index - right.index)
-    .slice(0, MAX_KEY_WORDS)
+    .slice(0, count)
     .sort((left, right) => left.index - right.index)
     .map(({ word }) => word)
     .join(" ");

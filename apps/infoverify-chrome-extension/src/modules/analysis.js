@@ -4,7 +4,7 @@ import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
 import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
-import { searchNews, searchOlder, searchSentences, addSearches, editionsOf } from "./news_search.js";
+import { searchNews, searchOlder, searchOlderQueries, searchSentences, addSearches, editionsOf } from "./news_search.js";
 import { pastPeriod } from "./dates.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
 import { headlineOf } from "./keywords.js";
@@ -196,7 +196,8 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
   if (isEnglish && !settings.useGoogleNews && filtered.filtered && distinctDomains(filtered.related) < ENOUGH_PUBLISHERS) {
-    const older = await searchOlder((parts ?? [{ text }]).slice(0, MAX_OLDER_SEARCHES).map((part) => ({ text: part.text, period: pastPeriod(part.text) })), preparedInput, signal);
+    const texts = parts ? [...new Set([parts[0].text, found.facts[0]?.text].filter(Boolean))].map((text) => ({ text })) : [{ text }];
+    const older = globalThis.VARIANT === "2" ? await searchOlderQueries(news.query.split(" · "), preparedInput, signal) : await searchOlder(texts.slice(0, MAX_OLDER_SEARCHES).map((part) => ({ text: part.text, period: pastPeriod(part.text) })), preparedInput, signal);
     news = addSearches(news, older);
     incomplete ||= older.some((search) => search.incomplete);
     filtered = await filterArticles(claim, news.items, signal);

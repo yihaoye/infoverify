@@ -92,14 +92,17 @@ function keepBest(items, anchorTime, period, count) {
 export const searchSentences = (sentences, input, signal, settings) => searchEach(sentences, input, signal, sourceOf(settings), editionsOf(input));
 
 // The same in the headlines from before those on this device.
-export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"]);
+export const searchOlder = (sentences, input, signal) => searchEach(sentences, input, signal, fetchOlderHeadlines, ["en"], ["1", "4"].includes(globalThis.VARIANT) ? 12 : 5, globalThis.VARIANT === "4" ? 20 : 8);
+export async function searchOlderQueries(queries, input, signal) {
+  return Promise.all(queries.map(async (query) => ({ query, items: keepBest((await fetchOlderHeadlines(query, signal)).items, null, null, 8), incomplete: false })));
+}
 
-async function searchEach(sentences, input, signal, fetchNews, editions) {
+async function searchEach(sentences, input, signal, fetchNews, editions, words = 5, kept = FIRST_QUERY_ITEMS) {
   const anchorTime = extractAnchorTime(input);
   const search = async (query, language, period) => {
     try {
       const { items, errorMessage } = await fetchNews(query, signal, language);
-      return { items: await inEnglishWords(keepBest(items, anchorTime, period, FIRST_QUERY_ITEMS), language), failed: Boolean(errorMessage) };
+      return { items: await inEnglishWords(keepBest(items, anchorTime, period, kept), language), failed: Boolean(errorMessage) };
     } catch (err) {
       if (signal?.aborted) throw err;
       reportError("searchSentences", err);
@@ -107,9 +110,9 @@ async function searchEach(sentences, input, signal, fetchNews, editions) {
     }
   };
   const queriesOf = ({ text, sentence = text, period = null }) => editions.flatMap((language) => {
-    const words = language === "en" ? keyWords(text) : ownWords(sentence, input);
-    const undated = period && (language === "en" ? keyWords(withoutDates(text)) : words);
-    return [undated && { query: `${undated} ${searchLimit(period)}`, language, period }, words && { query: words, language, period }].filter(Boolean);
+    const words_ = words; const own_ = language === "en" ? keyWords(text, words_) : ownWords(sentence, input);
+    const undated = period && (language === "en" ? keyWords(withoutDates(text), words) : own_);
+    return [undated && { query: `${undated} ${searchLimit(period)}`, language, period }, own_ && { query: own_, language, period }].filter(Boolean);
   });
   return await Promise.all(sentences.map(async (sentence) => {
     const queries = queriesOf(sentence);
