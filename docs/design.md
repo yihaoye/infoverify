@@ -141,6 +141,7 @@ flowchart TB
 - **所有语言走同一条流程。** 只在进和出两处翻译，中间只处理英文。唯一的不同是也搜文字本身语言的 Google News 和维基百科，找到的标题译成英文后和英文标题一样处理。不能翻译的文字不搜索，结果写明原因（`untranslated`）。
 - **缺少模型时也能用。** 手动核查的结果会在模型下载完后自动补查。筛选模型没有下载好时，直接列出 Google News 的结果，不评分，显示灰色。支持/反对模型没有下载好时，能评分，但不会变绿或变红。
 - **部分搜索失败时说明不完整。** 只要有一次搜索失败（例如被 Google News 限流），结果就带 `incomplete`：颜色按已找到的报道算，卡片写明可能漏掉报道，再次核查时重新搜索，不沿用这个结果。
+- **不影响结果的计算不做。** 长文先选句子，只有选出的句子找到的媒体不足以评分时，才再按规则筛一遍来比较；标题已经能判断支持或反对时，不再反方向比较。2026-12-30 用 22 段文字、同样的搜索结果比较，改前改后的结果完全相同。
 - **语言识别有两种。** 优先用 Chrome 的 `LanguageDetector`。它还没下载时，由后台脚本用 `chrome.i18n.detectLanguage` 猜（offscreen document 里没有这个接口），只认它有把握的西班牙文、法文、德文、葡萄牙文和意大利文，因为它会把名字多的英文短句认成别的语言。
 - **颜色不存进结果。** 保存的是报道和评分，颜色和有效期每次由 `outcomeOf`、`expiryOf` 现算。改了颜色规则后，旧记录会按新规则显示，不用迁移数据。
 - **阈值和权重只写在一处。** 权重和颜色的界限在 `weights.js`，模型的阈值在 `judgement.js`。
@@ -167,7 +168,7 @@ stateDiagram-v2
   failed --> waiting: 重新核查
 ```
 
-执行中的 `stage` 依次是 `prepare`、`news`、`filtering`、`refining`（只有中英文长文）、`labeling`。没有内容要处理的阶段会跳过。
+执行中的 `stage` 依次是 `prepare`、`news`、`refining`（只有长文：找出要核查的句子）、`filtering`、`labeling`。没有内容要处理的阶段会跳过。
 
 **中断后恢复**（`src/background/recovery.js`）：offscreen document 工作时和后台脚本保持一条连接。连接断开或后台脚本重新启动时，后台脚本问它手上还有哪些核查，存储里有而它没有的就重新排队。只是在排队的核查不算中断次数。
 
@@ -338,7 +339,7 @@ erDiagram
 | `autoState` | 对象 | 自动核查的限制：`started`（一小时内的开始时间）、`pausedUntil`、`known`（查过的编号，最多 300 个，用户删除后不再自动查） |
 | `translationPending` | 字符串 | 设置页要提示下载的语言包 |
 
-进行中的核查另外有 `stage`、`found`（已找到的报道）、`tabId`、`otherTabs`、`isPrivate`、`restarts`。这些只在进行中有用，写进历史前会去掉。
+进行中的核查另外有 `stage`、`tabId`、`otherTabs`、`isPrivate`、`restarts`。这些只在进行中有用，写进历史前会去掉。
 
 **Cache Storage**
 

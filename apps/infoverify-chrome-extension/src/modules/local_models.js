@@ -4,8 +4,9 @@
 // judgement.js were fitted to exactly these weights.
 import { LOCAL_MODELS, MODEL_CACHE_NAME, filesOf, modelFiles } from "./model_files.js";
 
-// A worker holds hundreds of MB once a model is loaded; drop it when unused.
-const WORKER_IDLE_MS = 5 * 60 * 1000;
+// A worker holds hundreds of MB once a model is loaded; drop it when unused. Loading it again
+// takes about a second, next to the search.
+const WORKER_IDLE_MS = 2 * 60 * 1000;
 
 async function missingFiles(name) {
   const cache = await caches.open(MODEL_CACHE_NAME);

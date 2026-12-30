@@ -49,7 +49,6 @@ export function updateCheck(runId, change) {
     if (!current) return;
     const next = { ...current, ...change };
     if (next.state === "done") {
-      delete next.found;
       const keep = !next.isPrivate && await historyEnabled();
       if (next.isAuto) await noteFinished(next.result);
       await saveFinished(next, keep);

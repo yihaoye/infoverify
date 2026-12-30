@@ -4,7 +4,8 @@ import { MODEL_CACHE_NAME, modelFiles } from "./model_files.js";
 
 ort.env.wasm.wasmPaths = new URL("../vendor/", import.meta.url).href;
 // Threads need cross-origin isolation (set in the manifest); without it one is used.
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.ceil(navigator.hardwareConcurrency / 2)) : 1;
+// Twice as many take about half the time, so all but one core are used, up to four.
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency - 1)) : 1;
 
 export { ort };
 
