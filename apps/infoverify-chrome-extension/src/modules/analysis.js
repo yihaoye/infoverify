@@ -3,7 +3,7 @@ import { reportError } from "./logging.js";
 import { prepareEnglishAnalysisInput, translateResult } from "./language.js";
 import { isModelReady, preloadModel } from "./local_models.js";
 import { partsOf } from "./model_files.js";
-import { RELEVANCE_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
+import { RELEVANCE_THRESHOLD, SAME_EVENT_THRESHOLD, matchParts, scoreRelevance, addSameStory, splitByRelevance, labelStances } from "./judgement.js";
 import { searchNews, searchOlder, searchSentences, addSearches, editionsOf } from "./news_search.js";
 import { pastPeriod } from "./dates.js";
 import { findFacts, focusOnFacts, isLongText } from "./facts.js";
@@ -195,7 +195,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   // With a headline of the page in front, that is the clearest.
   wikipedia ??= lookUp(statement?.[0]);
   filtered ??= await filterArticles(claim, news.items, signal);
-  if (isEnglish && !settings.useGoogleNews && filtered.filtered && distinctDomains(filtered.related) < ENOUGH_PUBLISHERS) {
+  if (isEnglish && !settings.useGoogleNews && filtered.filtered && distinctDomains(filtered.related.filter(({ score }) => score >= SAME_EVENT_THRESHOLD)) < ENOUGH_PUBLISHERS) {
     const older = await searchOlder((parts ?? [{ text }]).slice(0, MAX_OLDER_SEARCHES).map((part) => ({ text: part.text, period: pastPeriod(part.text) })), preparedInput, signal);
     news = addSearches(news, older);
     incomplete ||= older.some((search) => search.incomplete);

@@ -209,17 +209,17 @@ test("without Chrome's detector, a text in a guessed language is not taken for E
   assert.deepEqual([outcomeOf(result), result.coverage.reason, searches], ["failed", "untranslated", []]);
 });
 
-test("older headlines are searched when the recent ones have too few publishers, and the card says when the news ends", async (t) => {
+test("older headlines are searched when the recent ones have too few publishers or are only roughly about it, and the card says when the news ends", async (t) => {
   const NOW = Date.UTC(2026, 11, 29, 12);
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
-  const reports = (day, count) => ["one", "two", "three", "four", "five"].slice(0, count).map((publisher) => ({ title: `Boeing fired workers in Seattle, ${publisher} says`, url: `https://${publisher}.com/a`, day }));
+  const reports = (day, count, about = "Boeing fired workers in Seattle") => ["one", "two", "three", "four", "five"].slice(0, count).map((publisher) => ({ title: `${about}, ${publisher} says`, url: `https://${publisher}.com/a`, day }));
   const others = Array.from({ length: 300 }, (_, index) => ({ title: `Town ${index} elects a mayor`, url: `https://town.com/${index}`, day: "2026-12-01" }));
-  for (const [lastDay, recent, older, isBehind] of [["2026-12-29", 4, 0, false], ["2026-12-29", 1, 5, false], ["2026-12-25", 4, 0, true]]) {
+  for (const [lastDay, recent, older, isBehind, about] of [["2026-12-29", 4, 0, false], ["2026-12-29", 1, 5, false], ["2026-12-29", 4, 5, false, "Boeing opens a Seattle museum"], ["2026-12-25", 4, 0, true]]) {
     start(() => []);
     const lists = caches.open;
     const stored = new Map();
     caches.open = async (name) => (name === "infoverify-headlines" ? { match: async (url) => stored.get(url)?.clone(), put: async (url, response) => void stored.set(url, response), keys: async () => [], delete: async () => true } : lists());
-    const asked = headlineSite({ recent: [...others.map((row) => ({ ...row, day: lastDay })), ...reports(lastDay, recent)], older: [...others, ...reports("2026-12-02", older)] });
+    const asked = headlineSite({ recent: [...others.map((row) => ({ ...row, day: lastDay })), ...reports(lastDay, recent, about)], older: [...others, ...reports("2026-12-02", older)] });
     const result = await runAnalysis({ selectionText: `Boeing fired workers in Seattle, ${recent}${older}${lastDay} say.`, title: "", url: "" }, {}, undefined, () => {});
     assert.equal(result.coverage.publishers, older || recent);
     assert.equal(asked.some((name) => name.startsWith("archive/one/titles")), older > 0);

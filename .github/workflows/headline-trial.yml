@@ -6,32 +6,12 @@ permissions:
   contents: read
   actions: read
 jobs:
-  site:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        part: [recent, archive]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: |
-          /usr/bin/time -v node --max-old-space-size=12000 tools/headline-index/${{ matrix.part }}.mjs /tmp/${{ matrix.part }} 2>&1 | tail -60
-          du -sm /tmp/${{ matrix.part }}; tar -cf /tmp/${{ matrix.part }}.tar -C /tmp ${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: site-${{ matrix.part }}
-          path: /tmp/${{ matrix.part }}.tar
-          compression-level: 0
-          retention-days: 3
   run:
-    needs: site
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        variant: [archive, headlines, before, old]
+        variant: [archive, headlines]
         part: [1, 2, 3, 4, 5]
     env:
       PROFILE: /tmp/profile
@@ -45,6 +25,8 @@ jobs:
         with:
           pattern: site-*
           merge-multiple: true
+          run-id: 52745289030
+          github-token: ${{ github.token }}
           path: /tmp/site
       - run: |
           cd /tmp/site; tar -xf recent.tar; tar -xf archive.tar; mv archive recent/archive; cd -; export HEADLINES=/tmp/site/recent
