@@ -67,12 +67,14 @@ export const isCurrent = (check) => !check.isAuto || isFresh(check);
 
 export const isOutdated = (check) => !isFresh(check);
 
+// The articles were not compared with the text, because a model was missing or failed.
+export const isUncompared = ({ coverage } = {}) => coverage?.reason === "needsDownload" || (coverage?.related > 0 && !coverage.labeled);
+
 // Whether a right-click on the same text may show the result that is there already. Not
 // what the user typed in place of the text.
 export function isReusable(check) {
   if (!check || check.input.edited) return false;
-  const coverage = check.result?.coverage;
   // The model that was missing may be there now.
-  if (coverage?.reason === "needsDownload" || (coverage?.related > 0 && !coverage.labeled)) return false;
+  if (isUncompared(check.result)) return false;
   return isFresh(check);
 }

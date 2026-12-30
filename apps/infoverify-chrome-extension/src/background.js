@@ -4,7 +4,7 @@
 import { answerReader, startReader } from "./auto/auto_check.js";
 import { registerReader } from "./auto/sites.js";
 import { showStoredCheck } from "./background/cards.js";
-import { checkAgain, checkSelection, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
+import { checkAgain, checkSelection, redoUncompared, removeChecks, removeOldChecks, reuseCheck, startAutoCheck, updateCheck } from "./background/checks.js";
 import { checkImageText, updateImage } from "./background/images.js";
 import { createMenus, onMenuClick } from "./background/menus.js";
 import { addModel, downloadMissingModels, onModelDownload, removeModel } from "./background/models.js";
@@ -14,7 +14,7 @@ import { restoreMarks } from "./background/pages.js";
 import { openPanel } from "./background/panel.js";
 import { resumeLostChecks } from "./background/recovery.js";
 import { removeCloudMode } from "./modules/cloud_removal.js";
-import { giveTextIds } from "./modules/history.js";
+import { giveTextIds, ignoreCheck } from "./modules/history.js";
 import { moveSavedChecks } from "./modules/history_move.js";
 import { removeOutdatedFiles } from "./modules/local_models.js";
 import { removeOldSettings } from "./modules/settings.js";
@@ -98,6 +98,7 @@ const actions = {
   CHECK_AGAIN: checkAgain,
   // From the button next to selected text. Its access to all websites includes Google News.
   CHECK_SELECTION: ({ text }, { tab, url }) => checkSelection({ selectionText: text, pageUrl: url }, tab, Promise.resolve()),
+  IGNORE_CHECK: ({ runId }) => inOrder(() => ignoreCheck(runId)),
   DELETE_CHECKS: ({ runIds }) => removeChecks(runIds),
   IMAGE_UPDATE: ({ runId, change }) => updateImage(runId, change),
   CHECK_IMAGE_TEXT: checkImageText,
@@ -105,7 +106,10 @@ const actions = {
   DOWNLOAD_MISSING_MODELS: downloadMissingModels,
   ADD_MODEL: ({ name }) => addModel(name),
   REMOVE_MODEL: ({ name }) => removeModel(name),
-  MODEL_DOWNLOAD: ({ name, download }) => onModelDownload(name, download)
+  MODEL_DOWNLOAD: async ({ name, download }) => {
+    await onModelDownload(name, download);
+    if (name === "news" && download.state === "done") await redoUncompared();
+  }
 };
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {

@@ -9,21 +9,33 @@
   const DELAY_MS = 250;
   // One or two words are selected to be copied or looked up, and say nothing to check.
   const MIN_WORDS = 3;
-  const GAP = 5;
-  // Translation buttons are where the pointer stopped, centred on it or to its right: mostly
-  // below the text after selecting forwards and above it after selecting backwards (Google
-  // Translate, DeepL and Immersive Translate, 2026-12-30). This one goes to the left of that
-  // point and to the other side, so that both can be used.
-  const ASIDE = 18;
+  // Always below and to the left of the pointer, so that the user knows where it comes.
+  // Translation buttons are centred on the pointer or to its right (Google Translate, DeepL and
+  // Immersive Translate, 2026-12-30), so both fit in a row.
+  const GAP = 12;
+  const ASIDE = 16;
+  // From the selected text. A pointer further away is somewhere else on the page.
+  const MAX_AWAY = 60;
+  // Chrome does not arrange the buttons of extensions. When something is there already, this
+  // one goes further left. From this z-index on, it is taken for a button or a menu.
+  const MIN_LAYER = 1000;
+  const PROBE_STEP = 7;
+  const STEPS_LEFT = 6;
+  // So often the button is used with its word, until the icon is known.
+  const LEARNED_AFTER = 3;
 
   const { tokens, shadow } = globalThis.infoverifyTheme;
   const STYLES = `
     button {${tokens}
-      display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; margin: 0;
+      display: flex; align-items: center; height: 28px; padding: 0 4px; margin: 0;
       border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 8px ${shadow};
       color: var(--text); font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
     }
     button:hover { background: var(--fill); }
+    span { max-width: 0; overflow: hidden; transition: max-width 0.15s; }
+    .new span, button:hover span, button:focus-visible span { max-width: 80px; }
+    span::before { content: ""; padding-left: 6px; }
+    span::after { content: ""; padding-left: 6px; }
     svg { width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round; }
   `;
   // The glasses of the extension's icon.
@@ -46,13 +58,18 @@
   const button = document.createElement("button");
   button.type = "button";
   button.title = "Check with InfoVerify";
-  button.append(icon, "Check");
+  const word = document.createElement("span");
+  word.textContent = "Check";
+  button.append(icon, word);
   root.append(button);
 
   const events = new AbortController();
   const { signal } = events;
   let timer = 0;
   let isPressed = false;
+  let used = 0;
+  // Where the mouse button was released, or null after a key.
+  let pointer = null;
   // From the end of a click or key until Esc or the next click.
   let isWanted = false;
 
@@ -65,10 +82,30 @@
     return false;
   }
 
-  // The first or last line that can be seen, where the user stopped selecting.
-  function lineOf(selection, isBackward) {
-    const lines = [...selection.getRangeAt(0).getClientRects()].filter(({ width, height, top, bottom }) => width > 0 && height > 0 && top >= 0 && bottom <= innerHeight);
-    return lines.at(isBackward ? 0 : -1);
+  // The last line that can be seen.
+  function lineOf(selection) {
+    return [...selection.getRangeAt(0).getClientRects()].findLast(({ width, height, top, bottom }) => width > 0 && height > 0 && top >= 0 && bottom <= innerHeight);
+  }
+
+  // Whether something floats above the page there. `text` is a part of the page.
+  function isTaken(x, y, text) {
+    const top = document.elementFromPoint(x, y);
+    if (!top || top.contains(text)) return false;
+    for (let node = top; node && !node.contains(text); node = node.parentElement) {
+      if (Number(getComputedStyle(node).zIndex) >= MIN_LAYER) return true;
+    }
+    // Drawn in a shadow root: the element itself is empty and somewhere else.
+    const box = top.getBoundingClientRect();
+    return !top.hasChildNodes() && (x < box.left || x > box.right || y < box.top || y > box.bottom);
+  }
+
+  function isFree(left, top, { width, height }, text) {
+    for (let x = left; x <= left + width; x += PROBE_STEP) {
+      for (let y = top; y <= top + height; y += PROBE_STEP) {
+        if (isTaken(x, y, text)) return false;
+      }
+    }
+    return true;
   }
 
   function show() {
@@ -80,18 +117,26 @@
     const { anchorNode } = selection;
     // Somebody writes there. A text field keeps its selection to itself.
     if ((anchorNode.parentElement ?? anchorNode).isContentEditable || anchorNode.isContentEditable) return;
-    const isBackward = selection.direction === "backward";
-    const line = lineOf(selection, isBackward);
+    const line = lineOf(selection);
     if (!line || !hasEnoughWords(selection.toString())) return;
 
+    button.classList.toggle("new", used < LEARNED_AFTER);
+    // Measured out of sight, so that it does not hide what may be there.
+    host.style.setProperty("top", "-99px", "important");
     document.documentElement.append(host);
-    const { offsetWidth: width, offsetHeight: height } = button;
-    const above = line.top - GAP - height;
-    const below = line.bottom + GAP;
-    const isBelow = isBackward ? below + height <= innerHeight : above < 0;
-    const x = isBackward ? line.left : line.right;
-    host.style.setProperty("top", `${isBelow ? below : above}px`, "important");
-    host.style.setProperty("left", `${x - ASIDE - width >= 0 ? x - ASIDE - width : x + ASIDE}px`, "important");
+    const size = { width: button.offsetWidth, height: button.offsetHeight };
+    // The pointer can be far from the end of the text: after a triple click, or when the mouse
+    // was released beside it. Without a pointer nearby, as if it were at the end.
+    const area = selection.getRangeAt(0).getBoundingClientRect();
+    const isNear = pointer && pointer.y > area.top - MAX_AWAY && pointer.y < area.bottom + MAX_AWAY;
+    const { x, y } = isNear ? pointer : { x: line.right, y: line.bottom - GAP / 2 };
+    const top = y + GAP + size.height <= innerHeight ? y + GAP : y - GAP - size.height;
+    const right = Math.max(x - ASIDE, size.width);
+    const steps = Array.from({ length: STEPS_LEFT }, (_, step) => right - step * size.height).filter((edge) => edge >= size.width);
+    const edge = steps.find((at) => isFree(at - size.width, top, size, selection.anchorNode)) ?? right;
+    host.style.setProperty("top", `${top}px`, "important");
+    // By its right edge: the word opens to the left, away from the others.
+    host.style.setProperty("right", `${document.documentElement.clientWidth - edge}px`, "important");
   }
 
   function hide() {
@@ -110,6 +155,8 @@
     // As Chrome gives it to the right-click menu.
     const text = getSelection().toString().replace(/\s+/g, " ").trim();
     hide();
+    used += 1;
+    void chrome.storage.local.set({ selectUsed: used });
     // The mark takes the place of the selection. Nobody answers after the extension was updated.
     if (text) chrome.runtime.sendMessage({ type: "CHECK_SELECTION", text }).catch(destroy);
   }
@@ -124,14 +171,19 @@
     if (isPressed) isWanted = false;
   });
   for (const type of ["pointerup", "pointercancel"]) {
-    listen(type, () => {
+    listen(type, ({ clientX: x, clientY: y }) => {
       isPressed = false;
+      pointer = { x, y };
       showSoon();
     });
   }
   listen("keydown", ({ key }) => key === "Escape" && hide());
   // After selecting with the keyboard.
-  listen("keyup", ({ key }) => key !== "Escape" && !host.isConnected && showSoon());
+  listen("keyup", ({ key }) => {
+    if (key === "Escape" || host.isConnected) return;
+    pointer = null;
+    showSoon();
+  });
   // The text moved, or it is another one, which Chrome can say after the click that selected
   // it. The button comes back when everything stands still.
   for (const type of ["selectionchange", "scroll", "resize"]) {
@@ -161,5 +213,8 @@
   }
 
   chrome.runtime.onMessage.addListener(onMessage);
+  void chrome.storage.local.get({ selectUsed: 0 }).then(({ selectUsed }) => {
+    used = selectUsed;
+  });
   globalThis.infoverifySelect = { isAlive, destroy };
 })();

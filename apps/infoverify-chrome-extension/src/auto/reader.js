@@ -23,6 +23,8 @@
 
   const BLOCKS = "p, div, li, td, th, dd, dt, blockquote, h1, h2, h3, h4, h5, h6, article, section, main, figcaption, body";
   const SKIPPED = "nav, footer, aside, button, form, input, textarea, select, code, pre, script, style, noscript, svg, [contenteditable]:not([contenteditable=false]), [role=navigation], [role=banner], [role=contentinfo], [role=complementary], [role=textbox], [aria-hidden=true]";
+  // Where the page says that its content is. What is around it are banners, pop-ups and menus.
+  const CONTENT = "main, [role=main]";
   const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
   let settings = null;
@@ -42,11 +44,19 @@
   const events = new AbortController();
   const { signal } = events;
 
+  // Some pages have their styles in the middle of a paragraph.
+  function textOf(range, block) {
+    if (!block.querySelector("style, script")) return range.toString();
+    const copy = range.cloneContents();
+    copy.querySelectorAll("style, script").forEach((node) => node.remove());
+    return copy.textContent;
+  }
+
   const clean = (text) => text.replace(/\s+/g, " ").trim();
 
   // ---------- Paragraphs ----------
-  function isSkipped(block) {
-    if (block.closest(SKIPPED)) return true;
+  function isSkipped(block, hasContent) {
+    if (block.closest(SKIPPED) || (hasContent && !block.closest(CONTENT))) return true;
     // The header of an article has its headline, the one of a page has menus.
     return Boolean(block.closest("header")) && !block.closest("article, main");
   }
@@ -55,6 +65,7 @@
   function collect() {
     const found = [];
     const skipped = new Map();
+    const hasContent = [...document.querySelectorAll(CONTENT)].some((part) => part.textContent.trim());
     let run = [];
     let runBlock = null;
     const finish = () => {
@@ -73,7 +84,7 @@
       if (!block) continue;
       if (block !== runBlock) finish();
       runBlock = block;
-      if (!skipped.has(block)) skipped.set(block, isSkipped(block));
+      if (!skipped.has(block)) skipped.set(block, isSkipped(block, hasContent));
       if (!skipped.get(block) && !node.parentElement.closest(SKIPPED)) run.push(node);
     }
     finish();
@@ -84,19 +95,23 @@
     const range = new Range();
     range.setStart(nodes[0], nodes[0].data.search(/\S/));
     range.setEnd(nodes.at(-1), nodes.at(-1).data.trimEnd().length);
-    const text = clean(range.toString());
+    const text = clean(textOf(range, block));
     if (text.length < (HAN.test(text) ? MIN_HAN_CHARS : MIN_CHARS) || text.length > MAX_CHARS) return null;
     // Lists of links are menus and teasers. A headline may be a link.
     const linked = nodes.filter((node) => node.parentElement.closest("a")).reduce((sum, node) => sum + clean(node.data).length, 0);
     if (linked > text.length * 0.6 && !block.closest("h1, h2, h3")) return null;
-    return { range, text };
+    return { range, block, text };
   }
 
   // 0 at the edge of the window, 1 in the middle; null when too little is in view.
-  function positionOf({ range }) {
+  function positionOf({ range, block }) {
     if (!range.startContainer.isConnected) return null;
-    const { top, bottom, width, height } = range.getBoundingClientRect();
-    if (width === 0 || height === 0) return null;
+    // Words for screen readers can be far outside of the paragraph.
+    const [text, box] = [range, block].map((part) => part.getBoundingClientRect());
+    const top = Math.max(text.top, box.top);
+    const bottom = Math.min(text.bottom, box.bottom);
+    const height = bottom - top;
+    if (text.width === 0 || height <= 0) return null;
     const visible = Math.min(bottom, innerHeight) - Math.max(top, 0);
     if (visible < Math.min(height, innerHeight) * MIN_VISIBLE) return null;
     return Math.max(0, 1 - Math.abs((top + bottom) / 2 - innerHeight / 2) / (innerHeight / 2));

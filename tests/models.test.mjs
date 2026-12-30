@@ -105,5 +105,7 @@ test("the card says why the articles are not filtered", () => {
   assert.match(view("running").notes[0], /still downloading/);
   assert.match(view("failed").notes[0], /could not be downloaded/);
   assert.match(view("deleted").notes[0], /is not downloaded/);
-  assert.equal(view("deleted").action, "Open Settings");
+  assert.deepEqual(view("deleted").action, { label: "Open Settings", type: "OPEN_SETTINGS" });
+  // Nothing was compared, so nothing is said about a score.
+  assert.equal(view("running").score, null);
 });
