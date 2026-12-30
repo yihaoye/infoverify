@@ -2,6 +2,7 @@
 // Only chrome.runtime is available here: settings arrive with the check, and
 // updates go to the background script, which stores and shows them.
 import { isByline } from "../auto/byline.js";
+import { chooseTranslated } from "../auto/choose.js";
 import { googleNewsCacheTtlMs } from "../modules/constants.js";
 import { reportError } from "../modules/logging.js";
 import { formatError } from "../modules/utils.js";
@@ -14,11 +15,18 @@ import { listImagesInWork, readImageText } from "../ocr/image_jobs.js";
 let idleTimer = 0;
 let activeJobs = 0;
 
+// What automatic checks ask. Only this document can translate.
+const answers = {
+  CHOOSE: ({ paragraphs }) => chooseTranslated(paragraphs),
+  IS_BYLINE: async ({ text }) => ({ isByline: await isByline(text) })
+};
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "LIST_CHECKS") sendResponse([...controllers.keys(), ...listImagesInWork()]);
   if (message?.type === "LIST_DOWNLOADS") sendResponse(listDownloads());
-  if (message?.type === "IS_BYLINE") {
-    void whileActive(async () => sendResponse({ isByline: await isByline(message.text) }));
+  const answer = answers[message?.type];
+  if (answer) {
+    void whileActive(async () => sendResponse(await answer(message)));
     return true;
   }
   const job = {
@@ -36,9 +44,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 // The background script notices by this connection when the document ends early, for
 // example because memory ran out. That script stops whenever it is idle, which ends the
 // connection too, so it is opened again.
+let connection = null;
 function stayConnected() {
-  if (activeJobs === 0) return;
-  chrome.runtime.connect({ name: "checks" }).onDisconnect.addListener(stayConnected);
+  if (activeJobs === 0 || connection) return;
+  connection = chrome.runtime.connect({ name: "checks" });
+  connection.onDisconnect.addListener(() => {
+    connection = null;
+    stayConnected();
+  });
 }
 
 // Closes the document some time after its last job, once the cached searches have

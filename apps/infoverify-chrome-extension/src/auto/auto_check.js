@@ -7,7 +7,6 @@ import { isModelReady } from "../modules/local_models.js";
 import { SHORTEST_VALID_MS, expiryOf, isCurrent } from "../modules/outcome.js";
 import { isFilterDeleted } from "../modules/settings.js";
 import { addSite, findSite, getSites, patternOf, removeSite, requestAccess, siteOf } from "./sites.js";
-import { choose } from "./choose.js";
 
 // How long a paragraph must stay in view. Shorter would also check what is only passed by.
 const SECONDS_IN_VIEW = 3;
@@ -71,18 +70,18 @@ function waitFor({ started, pausedUntil }, now) {
 
 // `start` begins a check: { runId, input, tabId }. `reuse` shows one that is there already
 // in this page too: (runId, { url, tabId }). `isByline` says whether a text is only about
-// another one, such as who posted it and when.
-export async function answerReader(sender, paragraphs, start, reuse, isByline) {
+// another one, such as who posted it and when. `choose`: see choose.js.
+export async function answerReader(sender, paragraphs, work) {
   const settings = await settingsFor(sender);
   if (settings.stop) {
     if (sender.tab) await showOnIcon(sender.tab.id, "off");
     return settings;
   }
-  return inOrder(() => answer(sender.tab, paragraphs, settings, start, reuse, isByline));
+  return inOrder(() => answer(sender.tab, paragraphs, settings, work));
 }
 
-async function answer(tab, paragraphs, settings, start, reuse, isByline) {
-  const { skip, best } = choose(paragraphs);
+async function answer(tab, paragraphs, settings, { start, reuse, choose, isByline }) {
+  const { skip, best } = await choose(paragraphs);
   const reply = { ...settings, skip, waitMs: ASK_AGAIN_MS };
   if (best < 0) return reply;
 

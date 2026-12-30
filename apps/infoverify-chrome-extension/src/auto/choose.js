@@ -1,8 +1,10 @@
 // ---------- Which paragraph is worth a check ----------
 // By what they say, on this device: nothing is searched for the others.
+import { toEnglish } from "../modules/language.js";
 import { newsworthiness } from "../modules/facts.js";
 import { countContentWords, splitSentences } from "../modules/keywords.js";
 
+// Only text that could not be translated still has these.
 const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 // "Guitar Center is where I bought my first guitar": nothing the news would report.
 const PERSONAL = /\b(?:I|me|[Mm]y|mine|[Ww]e|us|[Oo]ur|[Yy]ou|[Yy]our)\b(?!\.)/;
@@ -34,4 +36,9 @@ export function choose(paragraphs) {
   const worthy = rated.filter(({ worth }) => worth >= MIN_WORTH);
   const [best] = worthy.sort((left, right) => right.worth + POSITION_WEIGHT * right.position - left.worth - POSITION_WEIGHT * left.position);
   return { skip: rated.filter(({ worth }) => worth < MIN_WORTH).map(({ index }) => index), best: best?.index ?? -1 };
+}
+
+// The rules read English, so other languages are translated first, like in a check.
+export async function chooseTranslated(paragraphs) {
+  return choose(await Promise.all(paragraphs.map(async ({ text, position }) => ({ text: await toEnglish(text), position }))));
 }
