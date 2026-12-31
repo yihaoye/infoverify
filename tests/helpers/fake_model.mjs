@@ -22,8 +22,8 @@ export function fakeModel(score) {
 
 const wordsOf = (text) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []);
 
-// How many words two texts share. Enough to tell news on one event from news on another.
+// How many words two texts share, or below zero, as the real model, for none. Enough to tell news on one event from news on another.
 export function sharedWords([left, right]) {
   const known = wordsOf(left);
-  return [[...wordsOf(right)].filter((word) => known.has(word)).length];
+  return [[...wordsOf(right)].filter((word) => known.has(word)).length || -1];
 }

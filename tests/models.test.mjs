@@ -92,7 +92,7 @@ test("a failed download says so and can be tried again", async () => {
 });
 
 test("the part that filters comes first, so that checks can use it early", () => {
-  const isFilter = ({ url }) => url.includes("reranker");
+  const isFilter = ({ url }) => url.includes("marco");
   const files = filesOf("news").map(isFilter);
   assert.deepEqual(files, files.toSorted((left, right) => right - left));
   assert.ok(files.includes(true) && files.includes(false));

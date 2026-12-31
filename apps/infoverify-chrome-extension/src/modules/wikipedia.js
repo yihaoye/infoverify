@@ -81,7 +81,7 @@ export function claimToLookUp(text, facts, chosen = "") {
 export async function findInWikipedia(claim, input, signal) {
   const [, own] = editionsOf(input);
   const original = input.originalOf(claim);
-  const found = await Promise.all([findQuote("en", claim, keyWords(withoutDates(claim)), signal), own && findQuote(own, original, longestWords(original, own), signal)]);
+  const found = await Promise.all([findQuote("en", claim, claim, keyWords(withoutDates(claim)), signal), own && findQuote(own, claim, original, longestWords(original, own), signal)]);
   const [best] = found.filter(Boolean).sort((left, right) => right.score - left.score);
   if (!best) return null;
   // The sentence alone often does not name what it is about.
@@ -98,15 +98,17 @@ export async function findInWikipedia(claim, input, signal) {
   };
 }
 
-async function findQuote(language, claim, query, signal) {
+// `original` is the claim in that language.
+async function findQuote(language, claim, original, query, signal) {
   // A single word finds an article, but none about the claim.
   if (!query.includes(" ") || !(await isModelReady("relevance"))) return null;
   const limited = AbortSignal.any([signal, AbortSignal.timeout(MAX_MS)].filter(Boolean));
   try {
     const titles = await findArticles(language, query, limited);
     const articles = await Promise.all(titles.map(async (title) => ({ title, text: await readArticle(language, title, limited) })));
-    const sentences = closestSentences(claim, articles);
-    const scores = await scorePairs("relevance", sentences.map(({ sentence }) => [claim, sentence]), limited);
+    const sentences = closestSentences(original, articles);
+    const english = await Promise.all(sentences.map(({ sentence }) => translateText(sentence, language, "en")));
+    const scores = await scorePairs("relevance", english.map((sentence) => [claim, sentence]), limited);
     const [best] = sentences.map((found, index) => ({ ...found, language, score: scores[index][0] })).sort((left, right) => right.score - left.score);
     return best?.score >= WIKIPEDIA_THRESHOLD ? best : null;
   } catch (err) {

@@ -64,14 +64,14 @@ test("one sentence of a long text is looked up", () => {
   assert.equal(claimToLookUp(long, []), POINT);
 });
 
-test("a translated text is also looked up in its own language, in its own words", async (t) => {
+test("a translated text is also looked up in its own language, in its own words, and compared in English", async (t) => {
   const SPANISH = "El Muro de Berlín cayó en noviembre de 1989 tras semanas de protestas.";
-  globalThis.Translator = { availability: async () => "available", create: async () => ({ translate: async (text) => `English: ${text}` }) };
+  globalThis.Translator = { availability: async () => "available", create: async () => ({ translate: async (text) => text.replace(SPANISH, POINT) }) };
   t.after(() => { delete globalThis.Translator; });
   fakeModel(sharedWords);
   const searches = fakeWikipedia({ Muro: SPANISH });
   const { title, own, url } = await findInWikipedia("The Berlin Wall fell in November 1989.", { analysisLanguage: "es", originalOf: () => SPANISH });
   assert.deepEqual(searches, ["Berlin Wall fell", "Muro Berlín noviembre protestas"]);
-  assert.deepEqual([title, own], [`English: Muro: ${SPANISH}`, { title: `Muro: ${SPANISH}`, language: "es" }]);
+  assert.deepEqual([title, own], [`Muro: ${POINT}`, { title: `Muro: ${SPANISH}`, language: "es" }]);
   assert.match(url, /^https:\/\/es\.wikipedia\.org\/wiki\/Muro#/);
 });

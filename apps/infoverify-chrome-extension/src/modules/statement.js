@@ -20,7 +20,7 @@ const MAX_CANDIDATES_WITH_HEADLINE = 3;
 // whole text takes three, and sixteen with two, where it takes four.
 const MAX_SEARCHES = 6;
 const NEWS_QUESTION = "What happened this week?";
-const QUESTION_WEIGHT = 0.5;
+const QUESTION_WEIGHT = 0.27;
 // "This week brought a new turn" is recent but says nothing. One point less for each
 // missing word.
 const MIN_CONTENT_WORDS = 4;

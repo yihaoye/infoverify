@@ -136,13 +136,13 @@ test("a paragraph in another language is chosen and judged by its translation", 
   const before = translated;
   await chooseTranslated([{ text: zh, position: 0 }]);
   assert.equal(translated, before);
-  fakeModel(([query, sentence]) => [query.startsWith("byline") && sentence.startsWith("Posted") ? 0 : -8]);
+  fakeModel(([, sentence]) => [sentence.startsWith("Posted") ? 0 : -12]);
   assert.deepEqual([await isByline(line), await isByline(zh)], [true, false]);
 });
 
 test("a paragraph is a byline only when every sentence worth a check is one", async () => {
-  // As the relevance model answers: [the description or the question, the sentence].
-  fakeModel(([query, sentence]) => [query.startsWith("byline") && /^(?:Posted|Updated)/.test(sentence) ? 0 : -8]);
+  // As the relevance model answers: [the description, the sentence].
+  fakeModel(([, sentence]) => [/^(?:Posted|Updated)/.test(sentence) ? 0 : -12]);
   const posted = "Posted by Jane Miller on Tuesday December 29, 2026 at 05:00 PM.";
   assert.equal(await isByline(posted), true);
   assert.equal(await isByline(`${posted} Updated by John Smith on Wednesday December 30, 2026.`), true);

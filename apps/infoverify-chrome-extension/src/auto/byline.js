@@ -5,18 +5,17 @@
 import { toEnglish } from "../modules/language.js";
 import { reportError } from "../modules/logging.js";
 import { scorePairs } from "../modules/local_models.js";
-import { BYLINE_LIMITS } from "../modules/weights.js";
+import { BYLINE_THRESHOLD } from "../modules/weights.js";
 import { worthySentences } from "./choose.js";
 
-const DESCRIPTION = "byline: author name, date and time of the post";
-const NEWS_QUESTION = "What happened this week?";
+const DESCRIPTION = "social media post header: name, @handle, time";
 
 // Whether nothing else in `text` is worth a check. False when the model fails.
 export async function isByline(text) {
   try {
     for (const sentence of worthySentences(await toEnglish(text))) {
-      const [[byline], [news]] = await scorePairs("relevance", [[DESCRIPTION, sentence], [NEWS_QUESTION, sentence]]);
-      if (byline - BYLINE_LIMITS.newsShare * news <= BYLINE_LIMITS.min) return false;
+      const [[byline]] = await scorePairs("relevance", [[DESCRIPTION, sentence]]);
+      if (byline <= BYLINE_THRESHOLD) return false;
     }
     return true;
   } catch (err) {

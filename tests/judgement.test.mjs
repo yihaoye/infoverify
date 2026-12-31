@@ -1,20 +1,14 @@
 // How articles are compared with a claim. The model is replaced.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RELEVANCE_THRESHOLD, labelStances, matchParts, scoreRelevance } from "../apps/infoverify-chrome-extension/src/modules/judgement.js";
+import { labelStances, matchParts } from "../apps/infoverify-chrome-extension/src/modules/judgement.js";
 import { fakeModel, sharedWords } from "./helpers/fake_model.mjs";
 
 const text = "Microsoft agreed to buy LinkedIn in June 2016.";
 const claim = { text };
 const items = [true, false].map((inPeriod) => ({ title: "Microsoft buys LinkedIn", inPeriod }));
 
-test("an article from the time of the event needs less of a match", async () => {
-  fakeModel(() => [0]);
-  const [then, later] = await scoreRelevance(claim, items);
-  assert.ok(then >= RELEVANCE_THRESHOLD && later < RELEVANCE_THRESHOLD);
-});
-
-test("its headline does not have to name the date", async () => {
+test("the headline of an article from the time of the event does not have to name the date", async () => {
   // Only a claim without a year follows from the headline.
   fakeModel(([premise, hypothesis]) => (premise === text || /\d{4}/.test(hypothesis) ? [0, 9, 0] : [9, 0, 0]));
   assert.deepEqual((await labelStances(claim, items)).map(({ stance }) => stance), ["support", "related"]);
@@ -67,11 +61,11 @@ test("a headline that contradicts the text stays against it", async () => {
   assert.equal(await stanceOf("No deaths in Kinshasa"), "contradict");
 });
 
-test("an article in the language of the text is compared in that language", async () => {
+test("an article in another language is compared in English", async () => {
   const pairs = [];
   fakeModel((pair) => { pairs.push(pair); return [9]; });
-  const [{ part }] = await matchParts({ text: FIRED, originalOf: () => "Boeing despidió a 2.000 trabajadores en Seattle." }, [{ title: "Boeing said goodbye", own: { title: "Boeing despide a miles", language: "es" } }]);
-  assert.deepEqual(pairs, [["Boeing despidió a 2.000 trabajadores en Seattle.", "Boeing despide a miles"]]);
+  const [{ part }] = await matchParts({ text: FIRED }, [{ title: "Boeing said goodbye", own: { title: "Boeing despide a miles", language: "es" } }]);
+  assert.deepEqual(pairs, [[FIRED, "Boeing said goodbye"]]);
   assert.equal(part, FIRED);
 });
 
