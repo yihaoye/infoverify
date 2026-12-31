@@ -21,6 +21,10 @@ function getModel(name) {
   return models.get(name);
 }
 
+// 0 for the first text of a pair and 1 for the second, for the models that ask for it. Each text
+// ends with the same token.
+const textOf = (ids) => ids.map((_, index) => Number(index > ids.indexOf(ids.at(-1))));
+
 const idTensor = (ids) => new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]);
 
 // Drops tokens from the longer text until the pair fits, keeping both readable.
@@ -42,7 +46,8 @@ async function score(name, pairs) {
   const results = [];
   for (const [first, second] of pairs) {
     const ids = encodePair(tokenizer, first, second);
-    const output = await session.run({ input_ids: idTensor(ids), attention_mask: idTensor(ids.map(() => 1)) });
+    const inputs = { input_ids: ids, attention_mask: ids.map(() => 1), token_type_ids: textOf(ids) };
+    const output = await session.run(Object.fromEntries(session.inputNames.map((input) => [input, idTensor(inputs[input])])));
     results.push(Array.from(output[session.outputNames[0]].data));
   }
   return results;

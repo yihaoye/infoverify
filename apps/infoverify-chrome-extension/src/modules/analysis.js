@@ -110,7 +110,7 @@ async function findStatement(input, signal) {
     const forHeadline = headline ? results.shift() : null;
     const matched = [];
     for (const [index, { text, search }] of results.entries()) {
-      const scores = await scoreRelevance({ text, originalOf: input.originalOf }, search.items, signal, PARTS_FOR_CHOICE);
+      const scores = await scoreRelevance({ text }, search.items, signal, PARTS_FOR_CHOICE);
       matched.push({ ...candidates[index], search, articles: search.items.filter((_, item) => scores[item] >= RELEVANCE_THRESHOLD) });
     }
     return { chosen: [...(forHeadline ? [forHeadline] : []), ...choosePoints(matched)], incomplete: searches.some((search) => search.incomplete) };
@@ -151,7 +151,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
   let wikipedia = choosing ? null : lookUp();
   let news = isEnglish ? await searchGoogleNews(preparedInput, found, signal, settings) : { query: "", items: [], errorMessage: "" };
 
-  let claim = { ...claimFromFacts(text, found.facts), originalOf };
+  let claim = claimFromFacts(text, found.facts);
   let statement = null;
   let parts = checkedParts(text, claim);
   let filtered = null;
@@ -163,7 +163,7 @@ export async function runAnalysis(input, settings, signal, onUpdate) {
     onUpdate({ stage: "filtering" });
     if (chosen.length > 0) {
       statement = chosen.map((sentence) => sentence.text);
-      const point = { text: statement.join("\n"), isLong: false, isList: true, originalOf };
+      const point = { text: statement.join("\n"), isLong: false, isList: true };
       const added = addSearches(news, chosen.map(({ search }) => search));
       const again = await filterArticles(point, added.items, signal);
       // Finding too little to score, and less than the rules do, means that it missed the point.

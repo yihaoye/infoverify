@@ -1,5 +1,5 @@
 {
- "about": "Longer wordings of claims in dataset.json and dataset-news.json, as people paste them from posts and articles. The headline labels of the original claims still apply. Written by Claude before scoring any of them.",
+ "about": "Longer wordings of claims in dataset.json and dataset-news.json, as people paste them from posts and articles. The headline labels of the original claims still apply. Written by Claude before scoring any of them. dev_en and test_en: the Chinese ones, translated by Chrome.",
  "dev": {
   "eiffel-fire": "Videos that have been viewed millions of times on TikTok since the weekend appear to show thick smoke and flames around one of the most famous landmarks in Paris. According to the people sharing them, the Eiffel Tower caught fire in January 2024 and tourists had to be evacuated.",
   "nvidia-5t": "In a sign of how much money investors are pouring into artificial intelligence, the chip designer led by Jensen Huang has just passed another milestone on Wall Street, with Nvidia becoming the first company to reach a $5 trillion market value only months after it crossed $4 trillion.",
@@ -25,5 +25,17 @@
   "millet-price": "今年秋收以来，北方几个主产区的农民朋友普遍反映收入比去年要好。受天气和种植面积减少的影响，2026年10月高粱和小米等杂粮的收购价格继续上涨，有的地方一斤比去年同期贵了好几毛钱，贸易商也在抢着收粮。",
   "pfizer-infertility": "My sister in law is a nurse and she has been telling everyone in the family to think twice before going to the clinic. She says that doctors are hiding the real side effects from young women, and that the Pfizer vaccine causes infertility, which is why birth rates have been falling everywhere since 2021.",
   "python-github": "If you are thinking about learning to program this year, the choice has become much easier. The annual report of the world's largest code hosting site shows that Python has overtaken JavaScript as the most popular language on GitHub, mainly because of the boom in data science and machine learning."
+ },
+ "dev_en": {
+  "sz20-delay": "According to the China Manned Space Engineering Office, the return task originally scheduled to be implemented on November 5 has been adjusted. The Shenzhou 20 manned spacecraft is suspected to have been hit by small debris in space, and is currently undergoing impact analysis and risk assessment.",
+  "byd-tesla": "The competition pattern of the new energy vehicle industry has undergone significant changes in the past year. According to the annual data released by the two companies, BYD's pure electric vehicle sales in 2025 surpassed Tesla for the first time, becoming the world's first, while Tesla's delivery volume has declined for the second consecutive year, and the performance of the European market is particularly weak.",
+  "taipo-fire": "There are many statements on the Internet about the fire in Hongfuyuan, Tai Po, Hong Kong. Don't trust rumors. I have relatives who live nearby. According to him, the firefighters arrived very timely, and all the residents had evacuated to a safe place. The fire did not cause any death, but the scaffolding of the outer wall was burnt.",
+  "nobel-canxue": "The Chinese writers who have been favored by the outside world for many years have finally waited for this day. The Swedish Academy announced in Stockholm that the Chinese writer Can Xue, who is famous for his pioneering novels, won the Nobel Prize for Literature in 2025, and she has also become the second Chinese writer to win this award after Mo Yan."
+ },
+ "test_en": {
+  "bytedance-profit": "As the parent company of the short video platform Douyin and TikTok, ByteDance has maintained rapid growth in recent years. However, people familiar with the matter revealed that due to the substantial increase in artificial intelligence investment in data centers, chips and large models, the company's net profit in the first half of 2026 has declined year-on-year.",
+  "lixiang-recall": "Recently, many car owners have been discussing this. Ideal Automobile decides to recall a batch of vehicles that have been sold because of the hidden safety hazards of the power battery. In addition to replacing the battery for free, the company will also compensate each affected car owner 4,000 yuan, and the customer service will call one by one within a week.",
+  "coffee-dementia": "Many people worry that drinking too much coffee will affect sleep and heart, but there is also good news. A study that lasted for 40 years, which lasted for 40 years, found that drinking two to three cups of caffeinated coffee a day can reduce the risk of dementia, while drinking coffee without caffeine does not have the same effect.",
+  "millet-price": "Since the autumn harvest this year, farmers in several major producing areas in the north have generally reported that their income is better than last year. Affected by the reduction of weather and planting area, the purchase price of sorghum and millet and other grains in October 2026 continued to rise."
  }
 }

@@ -5,14 +5,9 @@ import { splitSentences } from "./keywords.js";
 import { scorePairs } from "./local_models.js";
 import { textUnits } from "./utils.js";
 
-// Fitted on tools/stance-eval/dataset.json and checked on dataset-news.json with
-// tools/stance-eval/run-extension.mjs. Refit when a model in model_files.js changes.
-export const RELEVANCE_THRESHOLD = 1.558;
-
-// An article that came out in the days that the claim names needs less of a match. Set on
-// tools/old-events: at 0 and above, such headlines were about the event, and for invented
-// events there were none.
-const PERIOD_BONUS = RELEVANCE_THRESHOLD;
+// Fitted on the 195 headlines in tools/stance-eval and checked on 817 newer ones, see its README.
+// Refit when a model in model_files.js changes.
+export const RELEVANCE_THRESHOLD = 0;
 
 // A headline covers one point, so against a long text even an exact match scores
 // low. Long claims are therefore also compared part by part.
@@ -54,17 +49,16 @@ function claimParts(text, isList, limit) {
 }
 
 // The best match of each article with any part of the claim: { score, part, statement }. Fewer
-// `parts` take less time. An article found in the language of the text is compared in that
-// language, which the model reads as well: a translation of both would garble the names twice.
+// `parts` take less time.
 export async function matchParts(claim, items, signal, parts = MAX_CLAIM_PARTS) {
   const pairs = items.flatMap((item, index) =>
     claimParts(claim.text, claim.isList, parts).map(({ part, statement }) =>
-      ({ index, part, statement, pair: item.own ? [claim.originalOf(part), item.own.title] : [part, item.title] })));
+      ({ index, part, statement, pair: [part, item.title] })));
   if (pairs.length === 0) return [];
   const logits = await scorePairs("relevance", pairs.map(({ pair }) => pair), signal);
   const matches = items.map(() => ({ score: -Infinity, part: "", statement: "" }));
   pairs.forEach(({ index, part, statement }, i) => {
-    const score = logits[i][0] + (items[index].inPeriod ? PERIOD_BONUS : 0);
+    const [score] = logits[i];
     if (score > matches[index].score) matches[index] = { score, part, statement };
   });
   return matches;
@@ -78,9 +72,9 @@ export async function scoreRelevance(claim, items, signal, parts) {
 // The best matches are therefore compared with the headlines just missed, and a
 // close match counts as related too. Short claims are left alone: they match
 // directly, and this would only add other news on the same subject.
-const SEED_THRESHOLD = 0.8;
+const SEED_THRESHOLD = -0.4;
 const MAX_SEEDS = 3;
-const SAME_STORY_THRESHOLD = 2;
+const SAME_STORY_THRESHOLD = 1.4;
 // The second round compares the rest with the headlines the first one added.
 const SAME_STORY_ROUNDS = 2;
 

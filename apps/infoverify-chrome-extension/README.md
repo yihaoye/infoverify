@@ -61,10 +61,10 @@
 - Google News RSS 检索不需要 API Key
 - 网站评级来自维基百科编辑的来源讨论，通过 [Cite Unseen 的列表](https://meta.wikimedia.org/wiki/Cite_Unseen/sources)读取，许可为 CC BY-SA 4.0。内置副本是 `src/data/site_ratings.json`，发布前运行 `node tools/site-ratings/build.mjs`（仓库根目录）更新
 - 上网查时下载的是整份列表，不发送当前网址，结果缓存 7 天（`src/modules/site_rating.js`）。Wikimedia 接口允许跨域读取，所以不需要新权限
-- 需要 Chrome 138+，不需要独立显卡。筛选相关报道的模型约 303 MB，判断标题支持还是反对的模型约 274 MB，都从 Hugging Face 下载一次，保存在本机。它们在安装或更新插件后自动下载，设置里合成一项（`model_files.js` 的 `news`），先下载筛选的：它好了就能筛选和评分，另一个好了才会标绿色，自动核查也才开始
+- 需要 Chrome 138+，不需要独立显卡。筛选相关报道的模型约 24 MB，判断标题支持还是反对的模型约 274 MB，都从 Hugging Face 下载一次，保存在本机。它们在安装或更新插件后自动下载，设置里合成一项（`model_files.js` 的 `news`），先下载筛选的：它好了就能筛选和评分，另一个好了才会标绿色，自动核查也才开始
 - 模型还没下载好或下载失败时，直接显示未筛选的 Google News 结果，卡片会说明原因；浏览器启动、核查和打开设置页时会自动重试。下载完后，一天内这样查过的文字自动再查一次，最多 10 条（`redoUncompared`，`src/background/checks.js`）
 - 没查成，或有搜索失败时，卡片上有“再试一次”
 - 用户删除或取消下载这两个模型后，`chrome.storage.local` 的 `filterDeleted` 记下这个选择，启动、更新和核查都不会再自动下载，直到用户在设置页点下载。没有它时结果不筛选、不评分、标成灰色，自动核查停用。图片模型删除后，下次核查图片时会重新下载。下载和删除都在 `src/offscreen/model_jobs.js`，同一个模型按顺序处理
 - 模型版本固定在 `src/modules/model_files.js`，阈值在 `judgement.js`；换模型后要用 `tools/stance-eval/run-extension.mjs` 重新定阈值
 - 推理组件（ONNX Runtime Web 等）在 `src/vendor/`，随插件打包
-- 所有语言走同一条流程（yihao，2026-12-29）：其他语言的文字和网页标题先用 Chrome 内置翻译逐句译成英文，之后和英文文字完全一样；最后把卡片上引用的内容（核查的句子、事实、细节、报道标题）译成用户选的语言（`src/modules/language.js` 的 `prepareEnglishAnalysisInput` 和 `translateResult`）。文字本来就是用户的语言时，直接引用原句。除了翻译，只有一处不同（yihao，2026-12-29）：除了英文版，也搜这种语言的 Google News 和维基百科，因为本地的事英文媒体很少报道。搜索词是原句里最长的 4 个词（`longestWords`，`keywords.js`，不用词表），找到的标题先译成英文，再和英文标题一起筛选、判断、计分。支持的语言是 `google_news.js` 的 `EDITIONS`，两种版本合计最多搜 16 次。别处不要按语言分开处理。不能翻译时不搜索，卡片会说明，并提示下载语言包；语言包通常要在设置页点一次「Download」才会下载
+- 所有语言走同一条流程（yihao，2026-12-29）：其他语言的文字和网页标题先用 Chrome 内置翻译逐句译成英文，之后和英文文字完全一样；最后把卡片上引用的内容（核查的句子、事实、细节、报道标题）译成用户选的语言（`src/modules/language.js` 的 `prepareEnglishAnalysisInput` 和 `translateResult`）。文字本来就是用户的语言时，直接引用原句。除了翻译，只有一处不同（yihao，2026-12-29）：除了英文版，也搜这种语言的 Google News 和维基百科，因为本地的事英文媒体很少报道。搜索词是原句里最长的 4 个词（`longestWords`，`keywords.js`，不用词表），找到的标题先译成英文，再和英文标题一起筛选、判断、计分；两个模型都只读英文。支持的语言是 `google_news.js` 的 `EDITIONS`，两种版本合计最多搜 16 次。别处不要按语言分开处理。不能翻译时不搜索，卡片会说明，并提示下载语言包；语言包通常要在设置页点一次「Download」才会下载

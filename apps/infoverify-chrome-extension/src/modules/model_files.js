@@ -2,11 +2,12 @@
 export const MODEL_CACHE_NAME = "infoverify-models";
 
 export const LOCAL_MODELS = {
-  // Scores how relevant a headline is to the claim. Apache-2.0.
+  // Scores how relevant a headline is to the claim. Reads English only. Apache-2.0. Compared
+  // with others in tools/stance-eval.
   relevance: {
-    repo: "Horizon-Labs/multilingual-reranker-small",
-    revision: "71cee4be46041e0d204350b57189e5903fe735e1",
-    files: { model: ["onnx/model_quantized.onnx", 268407694], tokenizer: ["tokenizer.json", 34363439], config: ["tokenizer_config.json", 46440] }
+    repo: "cross-encoder/ms-marco-MiniLM-L6-v2",
+    revision: "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    files: { model: ["onnx/model_quint8_avx2.onnx", 23200716], tokenizer: ["tokenizer.json", 711396], config: ["tokenizer_config.json", 1330] }
   },
   // Outputs [entailment, neutral, contradiction]. Reads English only. Apache-2.0. The 8-bit
   // file is smaller but gives other answers than the original: see tools/stance-eval.

@@ -12,7 +12,9 @@ import { fitRelevance } from "./fit.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const extension = fileURLToPath(new URL("../../apps/infoverify-chrome-extension", import.meta.url));
-const read = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url))).cases;
+// The models read English only, as in a real check.
+const read = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url))).cases
+  .map((entry) => ({ ...entry, claim: entry.claim_en, items: entry.items.map((item) => ({ ...item, title: item.title_en })) }));
 
 const context = await chromium.launchPersistentContext(process.env.PROFILE || await mkdtemp(`${tmpdir()}/infoverify-`), {
   channel: "chromium",
@@ -54,8 +56,8 @@ const news = await evaluate(await read("dataset-news.json"));
 const long = JSON.parse(await readFile(new URL("long-claims.json", import.meta.url)));
 const withLongClaims = async (name, claims) => (await read(name))
   .filter(({ id }) => claims[id]).map((entry) => ({ ...entry, claim: claims[entry.id] }));
-const devLong = await evaluate(await withLongClaims("dataset.json", long.dev));
-const newsLong = await evaluate(await withLongClaims("dataset-news.json", long.test));
+const devLong = await evaluate(await withLongClaims("dataset.json", { ...long.dev, ...long.dev_en }));
+const newsLong = await evaluate(await withLongClaims("dataset-news.json", { ...long.test, ...long.test_en }));
 await context.close();
 
 const threshold = fitRelevance(dev.rows.map((row) => ({ ...row, relevance: row.direct })));
